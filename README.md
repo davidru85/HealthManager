@@ -1,0 +1,108 @@
+# Health Manager
+
+An Android application built with Kotlin, Jetpack Compose, and clean architecture that integrates with **Health Connect** to cache, display, and analyze health and fitness metrics.
+
+---
+
+## Phased Approach
+
+The project is structured in two progressive phases:
+1. **Phase 1 — Core Health Integration:** Integrates with Health Connect to request permissions, read health data across 6 categories, and persist the records locally in a Room database with progressive sync synchronization using WorkManager.
+2. **Phase 2 — AI-Powered Insights:** Adds a provider-agnostic AI analysis contract (`AiAnalysisProvider`) and a dummy mock adapter returning detailed, markdown-rendered progress analysis reports with simulated latency.
+
+---
+
+## Main Features
+
+### Phase 1: Health Connect Caching
+* **Six Health Categories:** Weight, Steps, Sleep, Heart Rate, Calories (Basal and Active), and Exercise Activities.
+* **Hybrid Room Schema:** Uses type-specific flat tables for quick queries, and serializes high-frequency data streams (like heart rate sample lists) into JSON string columns using KotlinX Serialization TypeConverters.
+* **Progressive Sync Strategies:**
+  * *Scenario 1 (Initial Sync):* Imports history (2 years if history permission is granted, otherwise 30 days default) in resumable windows, storing baseline changes tokens.
+  * *Scenario 2 (Incremental Sync):* Queries the Health Connect changes API using saved tokens to apply changes (upserts and deletions) incrementally without re-querying dates.
+  * *Token Recovery:* Time-based recovery flow if changes tokens expire.
+* **SDK Availability Handling:** Detects SDK availability and prompts users to update or install Health Connect from the Google Play Store if needed.
+
+### Phase 2: AI Health Analysis
+* **Structured Payload Compilation:** Gathers and serializes local Room data from the last 30 days into a structured JSON request schema.
+* **Markdown Renderer:** Renders detailed Markdown reports natively in Jetpack Compose, supporting headings, dividers, and bullet points.
+* **Mock Provider Integration:** Includes a mock provider simulating 1.5s network delay and returning customized health reports.
+
+---
+
+## Clean Architecture Summary
+
+The codebase enforces a strict separation of concerns:
+```
+┌─────────────────────────────────────────────────────────┐
+│                    Presentation Layer                   │
+│        (Compose Screens, ViewModels, UI State)          │
+└────────────────────────────┬────────────────────────────┘
+                             │ Uses
+┌────────────────────────────▼────────────────────────────┐
+│                       Domain Layer                      │
+│        (Sealed Models, Use Cases, Interfaces)           │
+└────────────────────────────▲────────────────────────────┘
+                             │ Implements
+┌────────────────────────────┴────────────────────────────┐
+│                       Data Layer                        │
+│   (Room DB, Health Connect Client, WorkManager Workers) │
+└─────────────────────────────────────────────────────────┘
+```
+
+* **Domain Layer:** Pure Kotlin modules containing sealed data models (`HealthRecord`), sync metadata (`SyncMetadata`), repository interfaces (`HealthRepository`, `SyncMetadataRepository`), and Use Cases (`SyncHealthDataUseCase`, `GetHealthDataUseCase`, `RequestAiAnalysisUseCase`).
+* **Data Layer:** Bridges the domain layer with infrastructure. Contains Room entities, DAOs, converters, repository implementations (`HealthRepositoryImpl`, `SyncMetadataRepositoryImpl`, `DummyAiAnalysisRepositoryImpl`), and WorkManager Workers.
+* **Presentation Layer:** Jetpack Compose screens (`DashboardScreen`, `DetailScreen`, `PermissionsScreen`, `AiAnalysisScreen`) powered by Hilt-injected ViewModels (`DashboardViewModel`, `DetailViewModel`, `AiAnalysisViewModel`).
+
+### Hilt Dependency Injection Configuration
+* [DatabaseModule](file:///Users/davidruizurraca/Projects/HealthManager/app/src/main/java/com/ruizurraca/healthmanager/di/DatabaseModule.kt): Provides singleton `AppDatabase` and individual DAOs.
+* [HealthModule](file:///Users/davidruizurraca/Projects/HealthManager/app/src/main/java/com/ruizurraca/healthmanager/di/HealthModule.kt): Binds repositories to their interfaces.
+* [AppModule](file:///Users/davidruizurraca/Projects/HealthManager/app/src/main/java/com/ruizurraca/healthmanager/di/AppModule.kt): Binds AI analysis providers.
+
+---
+
+## Required Permissions
+
+To run the application, the following Health Connect permissions must be granted:
+* `android.permission.health.READ_STEPS`
+* `android.permission.health.READ_WEIGHT`
+* `android.permission.health.READ_SLEEP`
+* `android.permission.health.READ_HEART_RATE`
+* `android.permission.health.READ_ACTIVE_CALORIES_BURNED`
+* `android.permission.health.READ_BASAL_METABOLIC_RATE`
+* `android.permission.health.READ_EXERCISE`
+* `android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND` (background syncs)
+* `android.permission.health.READ_HEALTH_DATA_HISTORY` (full historical reads older than 30 days)
+
+---
+
+## Running Quality Checks
+
+### 1. Build the App
+Compile and build the application:
+```bash
+./gradlew build
+```
+
+### 2. Run Tests
+* **Unit Tests:** Execute tests for Use Cases and ViewModels:
+  ```bash
+  ./gradlew test
+  ```
+* **Room Integration Tests:** Run instrumentation tests for Room database queries on a device/emulator:
+  ```bash
+  ./gradlew connectedAndroidTest
+  ```
+
+### 3. Static Analysis
+Verify code formatting and architectural constraints:
+```bash
+./gradlew detekt ktlintCheck
+```
+
+---
+
+## Current Limitations & Future Work
+* **Background Reading:** Background sync is implemented, but subject to Play Store restriction approval. Manual foreground refresh serves as a fallback.
+* **API Keys:** Currently using a Dummy AI provider. Production adapters will require API keys configured in `local.properties` and proxied through a secure backend server.
+* **Planned Chart Support:** Future iterations will introduce graphical charts for tracking category metrics over time.

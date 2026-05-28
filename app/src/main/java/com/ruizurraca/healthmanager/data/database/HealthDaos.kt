@@ -1,0 +1,114 @@
+package com.ruizurraca.healthmanager.data.database
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+
+@Dao
+interface StepsDao {
+    @Query("SELECT * FROM steps_records ORDER BY startTime DESC")
+    fun getStepsFlow(): Flow<List<StepsEntity>>
+
+    @Query("SELECT * FROM steps_records WHERE startTime >= :start AND endTime <= :end")
+    suspend fun getSteps(start: Instant, end: Instant): List<StepsEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSteps(records: List<StepsEntity>)
+
+    @Query("DELETE FROM steps_records WHERE id IN (:ids)")
+    suspend fun deleteSteps(ids: List<String>)
+}
+
+@Dao
+interface WeightDao {
+    @Query("SELECT * FROM weight_records ORDER BY time DESC")
+    fun getWeightFlow(): Flow<List<WeightEntity>>
+
+    @Query("SELECT * FROM weight_records WHERE time >= :start AND time <= :end")
+    suspend fun getWeight(start: Instant, end: Instant): List<WeightEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertWeight(records: List<WeightEntity>)
+
+    @Query("DELETE FROM weight_records WHERE id IN (:ids)")
+    suspend fun deleteWeight(ids: List<String>)
+}
+
+@Dao
+interface SleepDao {
+    @Query("SELECT * FROM sleep_sessions ORDER BY startTime DESC")
+    fun getSleepFlow(): Flow<List<SleepEntity>>
+
+    @Query("SELECT * FROM sleep_sessions WHERE startTime >= :start AND endTime <= :end")
+    suspend fun getSleep(start: Instant, end: Instant): List<SleepEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSleep(records: List<SleepEntity>)
+
+    @Query("DELETE FROM sleep_sessions WHERE id IN (:ids)")
+    suspend fun deleteSleep(ids: List<String>)
+}
+
+@Dao
+interface HeartRateDao {
+    @Query("SELECT * FROM heart_rate_records ORDER BY startTime DESC")
+    fun getHeartRateFlow(): Flow<List<HeartRateEntity>>
+
+    @Query("SELECT * FROM heart_rate_records WHERE startTime >= :start AND endTime <= :end")
+    suspend fun getHeartRate(start: Instant, end: Instant): List<HeartRateEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHeartRate(records: List<HeartRateEntity>)
+
+    @Query("DELETE FROM heart_rate_records WHERE id IN (:ids)")
+    suspend fun deleteHeartRate(ids: List<String>)
+}
+
+@Dao
+interface CaloriesDao {
+    @Query("SELECT * FROM calories_records ORDER BY startTime DESC")
+    fun getCaloriesFlow(): Flow<List<CaloriesEntity>>
+
+    @Query("SELECT * FROM calories_records WHERE startTime >= :start AND endTime <= :end")
+    suspend fun getCalories(start: Instant, end: Instant): List<CaloriesEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCalories(records: List<CaloriesEntity>)
+
+    @Query("DELETE FROM calories_records WHERE id IN (:ids)")
+    suspend fun deleteCalories(ids: List<String>)
+}
+
+@Dao
+interface ExerciseDao {
+    @Query("SELECT * FROM exercise_sessions ORDER BY startTime DESC")
+    fun getExerciseFlow(): Flow<List<ExerciseEntity>>
+
+    @Query("SELECT * FROM exercise_sessions WHERE startTime >= :start AND endTime <= :end")
+    suspend fun getExercise(start: Instant, end: Instant): List<ExerciseEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertExercise(records: List<ExerciseEntity>)
+
+    @Query("DELETE FROM exercise_sessions WHERE id IN (:ids)")
+    suspend fun deleteExercise(ids: List<String>)
+}
+
+@Dao
+interface SyncMetadataDao {
+    @Query("SELECT * FROM sync_metadata WHERE category = :category")
+    fun getSyncMetadataFlow(category: String): Flow<SyncMetadataEntity?>
+
+    @Query("SELECT * FROM sync_metadata WHERE category = :category")
+    suspend fun getSyncMetadata(category: String): SyncMetadataEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveSyncMetadata(metadata: SyncMetadataEntity)
+
+    @Query("DELETE FROM sync_metadata WHERE category = :category")
+    suspend fun clearSyncMetadata(category: String)
+}

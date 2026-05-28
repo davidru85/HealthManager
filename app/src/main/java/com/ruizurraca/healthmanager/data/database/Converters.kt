@@ -1,0 +1,29 @@
+package com.ruizurraca.healthmanager.data.database
+
+import androidx.room.TypeConverter
+import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.time.Instant
+
+class Converters {
+    @TypeConverter
+    fun fromTimestamp(value: Long?): Instant? {
+        return value?.let { Instant.ofEpochMilli(it) }
+    }
+
+    @TypeConverter
+    fun dateToTimestamp(date: Instant?): Long? {
+        return date?.toEpochMilli()
+    }
+
+    @TypeConverter
+    fun fromHeartRateSampleList(value: List<HealthRecord.HeartRateSample>?): String? {
+        return value?.let { Json.encodeToString(it) }
+    }
+
+    @TypeConverter
+    fun toHeartRateSampleList(value: String?): List<HealthRecord.HeartRateSample>? {
+        return value?.let { Json.decodeFromString(it) }
+    }
+}

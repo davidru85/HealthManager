@@ -1,0 +1,218 @@
+package com.ruizurraca.healthmanager.domain.usecase
+
+import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.domain.model.SyncMetadata
+import com.ruizurraca.healthmanager.domain.model.SyncMetadata.SyncStatus
+import com.ruizurraca.healthmanager.domain.repository.HealthRepository
+import com.ruizurraca.healthmanager.domain.repository.SyncMetadataRepository
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import javax.inject.Inject
+
+class SyncHealthDataUseCase @Inject constructor(
+    private val healthRepository: HealthRepository,
+    private val syncMetadataRepository: SyncMetadataRepository
+) {
+    suspend fun syncCategory(category: String, hasHistoryPermission: Boolean): Result<Unit> {
+        return runCatching {
+            val metadata = syncMetadataRepository.getSyncMetadata(category)
+            val isFullSyncCompleted = metadata?.lastFullSyncStatus == SyncStatus.COMPLETED && metadata.changesToken != null
+
+            if (!isFullSyncCompleted) {
+                runInitialSync(category, hasHistoryPermission)
+            } else {
+                runIncrementalSync(category, metadata!!)
+            }
+        }
+    }
+
+    private suspend fun runInitialSync(category: String, hasHistoryPermission: Boolean) {
+        val now = Instant.now()
+        val start = if (hasHistoryPermission) {
+            now.minus(730, ChronoUnit.DAYS) // 2 years history
+        } else {
+            now.minus(30, ChronoUnit.DAYS) // 30 days default limit
+        }
+
+        // 1. Mark sync as in-progress
+        val initialMetadata = SyncMetadata(
+            category = category,
+            lastFullSyncStatus = SyncStatus.IN_PROGRESS,
+            fullSyncStartBoundary = start,
+            fullSyncEndBoundary = now,
+            lastImportedTimeWindow = start,
+            changesToken = null,
+            lastIncrementalSyncTime = null,
+            lastSyncFailureTime = null,
+            lastSyncFailureReason = null
+        )
+        syncMetadataRepository.saveSyncMetadata(initialMetadata)
+
+        try {
+            // 2. Fetch baseline changes token BEFORE querying data (baseline marker)
+            val baselineToken = healthRepository.getChangesToken(category)
+
+            // 3. Fetch and insert raw records
+            fetchAndPersistRecords(category, start, now)
+
+            // 4. Mark full sync completed
+            val completedMetadata = initialMetadata.copy(
+                lastFullSyncStatus = SyncStatus.COMPLETED,
+                changesToken = baselineToken,
+                lastIncrementalSyncTime = now
+            )
+            syncMetadataRepository.saveSyncMetadata(completedMetadata)
+
+            // 5. Catch up on any changes that happened during sync
+            runIncrementalSync(category, completedMetadata)
+        } catch (e: Exception) {
+            val failedMetadata = initialMetadata.copy(
+                lastFullSyncStatus = SyncStatus.FAILED,
+                lastSyncFailureTime = Instant.now(),
+                lastSyncFailureReason = e.message ?: "Unknown initial sync error"
+            )
+            syncMetadataRepository.saveSyncMetadata(failedMetadata)
+            throw e
+        }
+    }
+
+    private suspend fun runIncrementalSync(category: String, metadata: SyncMetadata) {
+        val token = metadata.changesToken ?: return
+        val now = Instant.now()
+
+        try {
+            var currentToken = token
+            var hasMore = true
+
+            while (hasMore) {
+                val result = healthRepository.getChanges(category, currentToken)
+                
+                // Process changes
+                if (result.upsertedRecords.isNotEmpty()) {
+                    persistUpsertedRecords(result.upsertedRecords)
+                }
+                if (result.deletedIds.isNotEmpty()) {
+                    healthRepository.deleteRecords(result.deletedIds)
+                }
+
+                currentToken = result.nextChangesToken
+                hasMore = result.hasMore
+            }
+
+            // Save updated metadata
+            val updatedMetadata = metadata.copy(
+                changesToken = currentToken,
+                lastIncrementalSyncTime = now,
+                lastSyncFailureTime = null,
+                lastSyncFailureReason = null
+            )
+            syncMetadataRepository.saveSyncMetadata(updatedMetadata)
+        } catch (e: Exception) {
+            // Token recovery flow
+            if (isTokenExpiredException(e)) {
+                runTokenRecoverySync(category, metadata)
+            } else {
+                val failedMetadata = metadata.copy(
+                    lastSyncFailureTime = Instant.now(),
+                    lastSyncFailureReason = e.message ?: "Incremental sync error"
+                )
+                syncMetadataRepository.saveSyncMetadata(failedMetadata)
+                throw e
+            }
+        }
+    }
+
+    private suspend fun runTokenRecoverySync(category: String, metadata: SyncMetadata) {
+        val lastSync = metadata.lastIncrementalSyncTime ?: Instant.now().minus(30, ChronoUnit.DAYS)
+        val now = Instant.now()
+
+        try {
+            // Retrieve fresh token first
+            val freshToken = healthRepository.getChangesToken(category)
+
+            // Fetch and persist time-based changes since last sync
+            fetchAndPersistRecords(category, lastSync, now)
+
+            // Save metadata with fresh token
+            val recoveredMetadata = metadata.copy(
+                changesToken = freshToken,
+                lastIncrementalSyncTime = now,
+                lastSyncFailureTime = null,
+                lastSyncFailureReason = null
+            )
+            syncMetadataRepository.saveSyncMetadata(recoveredMetadata)
+        } catch (e: Exception) {
+            val failedMetadata = metadata.copy(
+                lastSyncFailureTime = Instant.now(),
+                lastSyncFailureReason = "Recovery Sync Failed: ${e.message}"
+            )
+            syncMetadataRepository.saveSyncMetadata(failedMetadata)
+            throw e
+        }
+    }
+
+    private suspend fun fetchAndPersistRecords(category: String, start: Instant, end: Instant) {
+        when (category.lowercase()) {
+            "steps" -> {
+                val records = healthRepository.fetchStepsFromHealthConnect(start, end)
+                healthRepository.insertSteps(records)
+            }
+            "weight" -> {
+                val records = healthRepository.fetchWeightFromHealthConnect(start, end)
+                healthRepository.insertWeight(records)
+            }
+            "sleep" -> {
+                val records = healthRepository.fetchSleepFromHealthConnect(start, end)
+                healthRepository.insertSleep(records)
+            }
+            "heart_rate" -> {
+                val records = healthRepository.fetchHeartRateFromHealthConnect(start, end)
+                healthRepository.insertHeartRate(records)
+            }
+            "calories" -> {
+                val records = healthRepository.fetchCaloriesFromHealthConnect(start, end)
+                healthRepository.insertCalories(records)
+            }
+            "activity" -> {
+                val records = healthRepository.fetchExerciseFromHealthConnect(start, end)
+                healthRepository.insertExercise(records)
+            }
+        }
+    }
+
+    private suspend fun persistUpsertedRecords(records: List<HealthRecord>) {
+        // Group by type and batch insert
+        val steps = mutableListOf<HealthRecord.Steps>()
+        val weights = mutableListOf<HealthRecord.Weight>()
+        val sleeps = mutableListOf<HealthRecord.Sleep>()
+        val heartRates = mutableListOf<HealthRecord.HeartRate>()
+        val calories = mutableListOf<HealthRecord.Calories>()
+        val activities = mutableListOf<HealthRecord.ExerciseActivity>()
+
+        records.forEach { record ->
+            when (record) {
+                is HealthRecord.Steps -> steps.add(record)
+                is HealthRecord.Weight -> weights.add(record)
+                is HealthRecord.Sleep -> sleeps.add(record)
+                is HealthRecord.HeartRate -> heartRates.add(record)
+                is HealthRecord.Calories -> calories.add(record)
+                is HealthRecord.ExerciseActivity -> activities.add(record)
+            }
+        }
+
+        if (steps.isNotEmpty()) healthRepository.insertSteps(steps)
+        if (weights.isNotEmpty()) healthRepository.insertWeight(weights)
+        if (sleeps.isNotEmpty()) healthRepository.insertSleep(sleeps)
+        if (heartRates.isNotEmpty()) healthRepository.insertHeartRate(heartRates)
+        if (calories.isNotEmpty()) healthRepository.insertCalories(calories)
+        if (activities.isNotEmpty()) healthRepository.insertExercise(activities)
+    }
+
+    private fun isTokenExpiredException(e: Exception): Boolean {
+        // Health Connect throws specific exceptions or messages when token is expired/invalid.
+        val msg = e.message ?: ""
+        return msg.contains("token", ignoreCase = true) || 
+               msg.contains("expired", ignoreCase = true) || 
+               msg.contains("invalid", ignoreCase = true)
+    }
+}

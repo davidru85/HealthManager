@@ -1,0 +1,266 @@
+package com.ruizurraca.healthmanager.presentation.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisUiState
+import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AiAnalysisScreen(
+    viewModel: AiAnalysisViewModel,
+    onBack: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = if (viewModel.category != null) "Análisis de Tendencia" else "Reporte de Salud General",
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF0F172A)
+                )
+            )
+        },
+        containerColor = Color(0xFF0F172A)
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when (val state = uiState) {
+                is AiAnalysisUiState.Loading -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        CircularProgressIndicator(
+                            color = Color(0xFF6366F1), // Indigo
+                            strokeWidth = 4.dp
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "IA analizando tus datos locales...",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 16.sp
+                        )
+                    }
+                }
+                is AiAnalysisUiState.Error -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = "Error",
+                            tint = Color(0xFFEF4444),
+                            modifier = Modifier.size(64.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Ocurrió un error al generar el análisis:",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = state.message,
+                            color = Color(0xFFEF4444),
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Button(
+                            onClick = { viewModel.runAnalysis() },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1))
+                        ) {
+                            Text("Reintentar")
+                        }
+                    }
+                }
+                is AiAnalysisUiState.Success -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp)
+                    ) {
+                        MarkdownText(state.response.markdownReport)
+                        Spacer(modifier = Modifier.height(32.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MarkdownText(markdown: String) {
+    val lines = markdown.split("\n")
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        var inTipBlock = false
+        val tipLines = mutableListOf<String>()
+
+        lines.forEach { line ->
+            val trimmed = line.trim()
+            
+            // Check for tip blocks
+            if (trimmed.startsWith("> [!TIP]") || (inTipBlock && trimmed.startsWith(">"))) {
+                inTipBlock = true
+                val cleanLine = trimmed.removePrefix("> [!TIP]").removePrefix(">").trim()
+                if (cleanLine.isNotEmpty()) {
+                    tipLines.add(cleanLine)
+                }
+                return@forEach
+            } else if (inTipBlock && !trimmed.startsWith(">")) {
+                // Render accumulated tip block
+                if (tipLines.isNotEmpty()) {
+                    TipBlock(tipLines.joinToString("\n"))
+                    tipLines.clear()
+                }
+                inTipBlock = false
+            }
+
+            when {
+                trimmed.startsWith("# ") -> {
+                    Text(
+                        text = trimmed.removePrefix("# ").trim(),
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White,
+                        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
+                    )
+                }
+                trimmed.startsWith("## ") -> {
+                    Text(
+                        text = trimmed.removePrefix("## ").trim(),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF818CF8), // Indigo 400
+                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
+                    )
+                }
+                trimmed.startsWith("### ") -> {
+                    Text(
+                        text = trimmed.removePrefix("### ").trim(),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFC084FC), // Purple 400
+                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                    )
+                }
+                trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
+                    val raw = trimmed.removePrefix("- ").removePrefix("* ").trim()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 8.dp, top = 2.dp, bottom = 2.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Text("• ", color = Color(0xFF818CF8), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(
+                            text = raw,
+                            color = Color(0xFFE2E8F0),
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp
+                        )
+                    }
+                }
+                trimmed.startsWith("---") -> {
+                    HorizontalDivider(
+                        color = Color(0xFF334155),
+                        thickness = 1.dp,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+                }
+                trimmed.isNotEmpty() -> {
+                    Text(
+                        text = trimmed,
+                        color = Color(0xFFE2E8F0),
+                        fontSize = 14.sp,
+                        lineHeight = 22.sp
+                    )
+                }
+            }
+        }
+        
+        // Render any trailing tip block
+        if (tipLines.isNotEmpty()) {
+            TipBlock(tipLines.joinToString("\n"))
+        }
+    }
+}
+
+@Composable
+fun TipBlock(text: String) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1B4B)), // Dark Indigo
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, Color(0xFF4338CA))
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text(
+                text = "CONSEJO DE IA 💡",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF818CF8)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = text,
+                fontSize = 14.sp,
+                color = Color(0xFFE2E8F0),
+                lineHeight = 20.sp
+            )
+        }
+    }
+}

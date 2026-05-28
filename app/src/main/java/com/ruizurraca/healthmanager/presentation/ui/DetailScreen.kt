@@ -1,0 +1,285 @@
+package com.ruizurraca.healthmanager.presentation.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.domain.model.SyncMetadata
+import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DetailScreen(
+    viewModel: DetailViewModel,
+    onBack: () -> Unit,
+    onNavigateToAnalysis: (String) -> Unit
+) {
+    val records by viewModel.records.collectAsState()
+    val isSyncing by viewModel.isSyncing.collectAsState()
+    val syncMetadata by viewModel.syncMetadata.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = getCategoryTitle(viewModel.category),
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { viewModel.syncCategory() }) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Sync category",
+                            tint = Color.White
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF0F172A)
+                )
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { onNavigateToAnalysis(viewModel.category) },
+                containerColor = Color(0xFF6366F1), // Indigo
+                contentColor = Color.White,
+                icon = { Icon(Icons.Default.Star, contentDescription = "Category Analysis") },
+                text = { Text("Tendencias de IA") },
+                shape = RoundedCornerShape(16.dp)
+            )
+        },
+        containerColor = Color(0xFF0F172A)
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
+        ) {
+            // Show sync status / warnings
+            syncMetadata?.let { meta ->
+                val limitDays = java.time.Duration.between(meta.fullSyncStartBoundary ?: Instant.now(), meta.fullSyncEndBoundary ?: Instant.now()).toDays()
+                
+                if (limitDays <= 31 && meta.lastFullSyncStatus == SyncMetadata.SyncStatus.COMPLETED) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF78350F)), // Dark Amber
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = "History Limit Notice",
+                                tint = Color(0xFFFBBF24),
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = "Mostrando últimos 30 días. Concede permisos de Historial completo para sincronizar rangos más amplios.",
+                                color = Color(0xFFFDE68A),
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (isSyncing) {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    color = Color(0xFF6366F1),
+                    trackColor = Color(0xFF334155)
+                )
+            }
+
+            if (records.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "No hay registros guardados localmente.",
+                        color = Color(0xFF64748B),
+                        fontSize = 16.sp
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(records) { record ->
+                        RecordItem(record)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun RecordItem(record: HealthRecord) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            when (record) {
+                is HealthRecord.Steps -> {
+                    Text("Pasos", fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6), fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("${record.count} pasos", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "${formatTime(record.startTime)} - ${formatTime(record.endTime)} (${formatDate(record.startTime)})",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp
+                    )
+                }
+                is HealthRecord.Weight -> {
+                    Text("Peso Corporal", fontWeight = FontWeight.Bold, color = Color(0xFF10B981), fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("${record.weightKg} kg", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(formatDateTime(record.time), color = Color(0xFF94A3B8), fontSize = 12.sp)
+                }
+                is HealthRecord.Sleep -> {
+                    Text("Sesión de Sueño", fontWeight = FontWeight.Bold, color = Color(0xFF8B5CF6), fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(formatSleepDuration(record.durationMinutes), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "${formatDateTime(record.startTime)} a ${formatDateTime(record.endTime)}",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp
+                    )
+                }
+                is HealthRecord.HeartRate -> {
+                    Text("Frecuencia Cardíaca", fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("Promedio: ${record.avgBpm} lpm", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text("Mín: ${record.minBpm} lpm | Máx: ${record.maxBpm} lpm", color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "${formatDateTime(record.startTime)} (${record.samples.size} lecturas)",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp
+                    )
+                }
+                is HealthRecord.Calories -> {
+                    val color = if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) Color(0xFFF59E0B) else Color(0xFF64748B)
+                    Text(
+                        if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) "Calorías Activas" else "Calorías Basales (BMR)",
+                        fontWeight = FontWeight.Bold,
+                        color = color,
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("${record.calories.toInt()} kcal", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(formatDateTime(record.startTime), color = Color(0xFF94A3B8), fontSize = 12.sp)
+                }
+                is HealthRecord.ExerciseActivity -> {
+                    Text("Actividad Registrada", fontWeight = FontWeight.Bold, color = Color(0xFFEC4899), fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(record.exerciseType, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    record.title?.let {
+                        Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+                    }
+                    record.notes?.let {
+                        Text(it, color = Color(0xFF94A3B8), fontSize = 13.sp)
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "${formatDateTime(record.startTime)} - ${formatDateTime(record.endTime)}",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun getCategoryTitle(category: String): String {
+    return when (category.lowercase()) {
+        "steps" -> "Pasos"
+        "weight" -> "Peso"
+        "sleep" -> "Sueño"
+        "heart_rate" -> "Ritmo Cardíaco"
+        "calories" -> "Calorías"
+        "activity" -> "Ejercicios"
+        else -> category
+    }
+}
+
+private fun formatTime(instant: Instant): String {
+    val formatter = DateTimeFormatter.ofPattern("HH:mm")
+    val localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
+    return localDateTime.format(formatter)
+}
+
+private fun formatDate(instant: Instant): String {
+    val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+    val localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
+    return localDateTime.format(formatter)
+}
+
+private fun formatDateTime(instant: Instant): String {
+    val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+    val localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault())
+    return localDateTime.format(formatter)
+}
+
+private fun formatSleepDuration(minutes: Long): String {
+    val h = minutes / 60
+    val m = minutes % 60
+    return if (h > 0) "${h}h ${m}m" else "${m}m"
+}
