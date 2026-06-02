@@ -161,7 +161,8 @@ class HealthRepositoryImpl @Inject constructor(
                 packageName = record.metadata.dataOrigin.packageName ?: "",
                 startTime = record.startTime,
                 endTime = record.endTime,
-                durationMinutes = Duration.between(record.startTime, record.endTime).toMinutes()
+                durationMinutes = Duration.between(record.startTime, record.endTime).toMinutes(),
+                stages = mapSleepStages(record.stages)
             )
         }
     }
@@ -324,7 +325,8 @@ class HealthRepositoryImpl @Inject constructor(
                 packageName = record.metadata.dataOrigin.packageName ?: "",
                 startTime = record.startTime,
                 endTime = record.endTime,
-                durationMinutes = Duration.between(record.startTime, record.endTime).toMinutes()
+                durationMinutes = Duration.between(record.startTime, record.endTime).toMinutes(),
+                stages = mapSleepStages(record.stages)
             )
             is HeartRateRecord -> {
                 val samples = record.samples.map { sample ->
@@ -374,6 +376,30 @@ class HealthRepositoryImpl @Inject constructor(
                 notes = record.notes
             )
             else -> null
+        }
+    }
+
+    private fun mapSleepStages(stages: List<SleepSessionRecord.Stage>): List<HealthRecord.SleepStage> {
+        return stages.map { stage ->
+            HealthRecord.SleepStage(
+                type = mapSleepStageType(stage.stage),
+                startTime = stage.startTime,
+                endTime = stage.endTime,
+                durationMinutes = Duration.between(stage.startTime, stage.endTime).toMinutes()
+            )
+        }.sortedBy { it.startTime }
+    }
+
+    private fun mapSleepStageType(stage: Int): HealthRecord.SleepStageType {
+        return when (stage) {
+            SleepSessionRecord.STAGE_TYPE_AWAKE,
+            SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> HealthRecord.SleepStageType.AWAKE
+            SleepSessionRecord.STAGE_TYPE_SLEEPING -> HealthRecord.SleepStageType.SLEEPING
+            SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> HealthRecord.SleepStageType.OUT_OF_BED
+            SleepSessionRecord.STAGE_TYPE_LIGHT -> HealthRecord.SleepStageType.LIGHT
+            SleepSessionRecord.STAGE_TYPE_DEEP -> HealthRecord.SleepStageType.DEEP
+            SleepSessionRecord.STAGE_TYPE_REM -> HealthRecord.SleepStageType.REM
+            else -> HealthRecord.SleepStageType.UNKNOWN
         }
     }
 

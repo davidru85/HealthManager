@@ -9,8 +9,8 @@ fun HealthRecord.Steps.toEntity() = StepsEntity(id, lastModifiedTime, packageNam
 fun WeightEntity.toDomain() = HealthRecord.Weight(id, lastModifiedTime, packageName, time, weightKg)
 fun HealthRecord.Weight.toEntity() = WeightEntity(id, lastModifiedTime, packageName, time, weightKg)
 
-fun SleepEntity.toDomain() = HealthRecord.Sleep(id, lastModifiedTime, packageName, startTime, endTime, durationMinutes)
-fun HealthRecord.Sleep.toEntity() = SleepEntity(id, lastModifiedTime, packageName, startTime, endTime, durationMinutes)
+fun SleepEntity.toDomain() = HealthRecord.Sleep(id, lastModifiedTime, packageName, startTime, endTime, durationMinutes, stages)
+fun HealthRecord.Sleep.toEntity() = SleepEntity(id, lastModifiedTime, packageName, startTime, endTime, durationMinutes, stages)
 
 fun HeartRateEntity.toDomain() = HealthRecord.HeartRate(id, lastModifiedTime, packageName, startTime, endTime, minBpm, maxBpm, avgBpm, samples)
 fun HealthRecord.HeartRate.toEntity() = HeartRateEntity(id, lastModifiedTime, packageName, startTime, endTime, minBpm, maxBpm, avgBpm, samples)

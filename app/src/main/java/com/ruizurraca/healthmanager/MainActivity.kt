@@ -18,9 +18,13 @@ import com.ruizurraca.healthmanager.presentation.ui.AiAnalysisScreen
 import com.ruizurraca.healthmanager.presentation.ui.DashboardScreen
 import com.ruizurraca.healthmanager.presentation.ui.DetailScreen
 import com.ruizurraca.healthmanager.presentation.ui.PermissionsScreen
+import com.ruizurraca.healthmanager.presentation.ui.SleepDayScreen
+import com.ruizurraca.healthmanager.presentation.ui.StepDayScreen
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
+import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
+import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.HealthManagerTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -82,7 +86,35 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() },
                             onNavigateToAnalysis = { category ->
                                 navController.navigate(Screen.Analysis.createRoute(category))
+                            },
+                            onNavigateToStepDay = { epochDay ->
+                                navController.navigate(Screen.StepDay.createRoute(epochDay))
+                            },
+                            onNavigateToSleepDay = { sessionId ->
+                                navController.navigate(Screen.SleepDay.createRoute(sessionId))
                             }
+                        )
+                    }
+
+                    composable(
+                        route = Screen.StepDay.route,
+                        arguments = listOf(navArgument("epochDay") { defaultValue = "" })
+                    ) {
+                        val stepDayViewModel = hiltViewModel<StepDayViewModel>()
+                        StepDayScreen(
+                            viewModel = stepDayViewModel,
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable(
+                        route = Screen.SleepDay.route,
+                        arguments = listOf(navArgument("sessionId") { defaultValue = "" })
+                    ) {
+                        val sleepDayViewModel = hiltViewModel<SleepDayViewModel>()
+                        SleepDayScreen(
+                            viewModel = sleepDayViewModel,
+                            onBack = { navController.popBackStack() }
                         )
                     }
 

@@ -31,7 +31,8 @@ data class SleepEntity(
     val packageName: String,
     val startTime: Instant,
     val endTime: Instant,
-    val durationMinutes: Long
+    val durationMinutes: Long,
+    val stages: List<HealthRecord.SleepStage> = emptyList()
 )
 
 @Entity(tableName = "heart_rate_records")

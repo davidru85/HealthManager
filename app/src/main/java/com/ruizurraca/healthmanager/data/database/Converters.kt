@@ -26,4 +26,14 @@ class Converters {
     fun toHeartRateSampleList(value: String?): List<HealthRecord.HeartRateSample>? {
         return value?.let { Json.decodeFromString(it) }
     }
+
+    @TypeConverter
+    fun fromSleepStageList(value: List<HealthRecord.SleepStage>?): String? {
+        return value?.let { Json.encodeToString(it) }
+    }
+
+    @TypeConverter
+    fun toSleepStageList(value: String?): List<HealthRecord.SleepStage>? {
+        return value?.let { Json.decodeFromString(it) }
+    }
 }

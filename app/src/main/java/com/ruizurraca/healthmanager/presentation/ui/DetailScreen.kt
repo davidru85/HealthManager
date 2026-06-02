@@ -1,12 +1,14 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
@@ -14,26 +16,33 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.domain.analytics.DailyStepsSummary
+import com.ruizurraca.healthmanager.domain.analytics.StepsAnalytics
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
 import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
     viewModel: DetailViewModel,
     onBack: () -> Unit,
-    onNavigateToAnalysis: (String) -> Unit
+    onNavigateToAnalysis: (String) -> Unit,
+    onNavigateToStepDay: (Long) -> Unit = {},
+    onNavigateToSleepDay: (String) -> Unit = {}
 ) {
     val records by viewModel.records.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
@@ -146,13 +155,42 @@ fun DetailScreen(
                     )
                 }
             } else {
+                val isSteps = viewModel.category.equals("steps", ignoreCase = true)
+                val isSleep = viewModel.category.equals("sleep", ignoreCase = true)
+                val stepSummaries = remember(records, isSteps) {
+                    if (isSteps) {
+                        StepsAnalytics.groupByDay(records.filterIsInstance<HealthRecord.Steps>())
+                    } else {
+                        emptyList()
+                    }
+                }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(records) { record ->
-                        RecordItem(record)
+                    when {
+                        isSteps -> {
+                            items(stepSummaries, key = { it.date.toEpochDay() }) { summary ->
+                                DailyStepsItem(
+                                    summary = summary,
+                                    onClick = { onNavigateToStepDay(summary.date.toEpochDay()) }
+                                )
+                            }
+                        }
+                        isSleep -> {
+                            items(records, key = { it.id }) { record ->
+                                RecordItem(
+                                    record = record,
+                                    onClick = { onNavigateToSleepDay(record.id) }
+                                )
+                            }
+                        }
+                        else -> {
+                            items(records) { record ->
+                                RecordItem(record)
+                            }
+                        }
                     }
                 }
             }
@@ -161,15 +199,63 @@ fun DetailScreen(
 }
 
 @Composable
-fun RecordItem(record: HealthRecord) {
+fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
+    val today = LocalDate.now()
+    val label = when (summary.date) {
+        today -> "Hoy"
+        today.minusDays(1) -> "Ayer"
+        else -> summary.date.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale("es", "ES")))
+            .replaceFirstChar { it.uppercase() }
+    }
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
         shape = RoundedCornerShape(16.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(label, fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6), fontSize = 14.sp)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("${summary.totalSteps} pasos", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    summary.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                    color = Color(0xFF94A3B8),
+                    fontSize = 12.sp
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = "Ver detalle por hora",
+                tint = Color(0xFF64748B)
+            )
+        }
+    }
+}
+
+@Composable
+fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+          Column(modifier = Modifier.weight(1f)) {
             when (record) {
                 is HealthRecord.Steps -> {
                     Text("Pasos", fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6), fontSize = 14.sp)
@@ -244,6 +330,14 @@ fun RecordItem(record: HealthRecord) {
                     )
                 }
             }
+          }
+          if (onClick != null) {
+              Icon(
+                  imageVector = Icons.Default.ChevronRight,
+                  contentDescription = "Ver fases del sueño",
+                  tint = Color(0xFF64748B)
+              )
+          }
         }
     }
 }

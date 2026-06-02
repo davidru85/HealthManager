@@ -42,8 +42,31 @@ sealed interface HealthRecord {
         override val packageName: String,
         val startTime: Instant,
         val endTime: Instant,
-        val durationMinutes: Long
+        val durationMinutes: Long,
+        val stages: List<SleepStage> = emptyList()
     ) : HealthRecord
+
+    /**
+     * A single contiguous sleep phase within a [Sleep] session, mirroring
+     * Health Connect's SleepSessionRecord.Stage.
+     */
+    @kotlinx.serialization.Serializable
+    data class SleepStage(
+        val type: SleepStageType,
+        val startTime: @kotlinx.serialization.Serializable(with = InstantSerializer::class) Instant,
+        val endTime: @kotlinx.serialization.Serializable(with = InstantSerializer::class) Instant,
+        val durationMinutes: Long
+    )
+
+    enum class SleepStageType {
+        AWAKE,
+        SLEEPING,
+        OUT_OF_BED,
+        LIGHT,
+        DEEP,
+        REM,
+        UNKNOWN
+    }
 
     @kotlinx.serialization.Serializable
     data class HeartRate(

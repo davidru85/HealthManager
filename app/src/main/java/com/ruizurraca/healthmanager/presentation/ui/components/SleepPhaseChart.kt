@@ -1,0 +1,172 @@
+package com.ruizurraca.healthmanager.presentation.ui.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.domain.model.HealthRecord.SleepStageType
+import com.ruizurraca.healthmanager.domain.analytics.SleepPhaseSlice
+import kotlin.math.max
+
+fun sleepStageColor(type: SleepStageType): Color = when (type) {
+    SleepStageType.AWAKE -> Color(0xFFF87171)      // Red
+    SleepStageType.REM -> Color(0xFF38BDF8)        // Sky
+    SleepStageType.LIGHT -> Color(0xFF818CF8)      // Indigo light
+    SleepStageType.DEEP -> Color(0xFF6D28D9)       // Deep purple
+    SleepStageType.SLEEPING -> Color(0xFF8B5CF6)   // Purple
+    SleepStageType.OUT_OF_BED -> Color(0xFF64748B) // Slate
+    SleepStageType.UNKNOWN -> Color(0xFF475569)    // Grey slate
+}
+
+fun sleepStageLabel(type: SleepStageType): String = when (type) {
+    SleepStageType.AWAKE -> "Despierto"
+    SleepStageType.REM -> "REM"
+    SleepStageType.LIGHT -> "Ligero"
+    SleepStageType.DEEP -> "Profundo"
+    SleepStageType.SLEEPING -> "Dormido"
+    SleepStageType.OUT_OF_BED -> "Fuera de cama"
+    SleepStageType.UNKNOWN -> "Sin clasificar"
+}
+
+/**
+ * Horizontal stacked proportion bar: each segment's width is the phase's share of
+ * total recorded sleep, directly visualizing the proportion of each phase.
+ */
+@Composable
+fun SleepProportionBar(
+    slices: List<SleepPhaseSlice>,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(28.dp)
+            .clip(RoundedCornerShape(8.dp))
+    ) {
+        slices.forEach { slice ->
+            Box(
+                modifier = Modifier
+                    .weight(max(0.0001f, slice.fraction))
+                    .fillMaxWidth()
+                    .height(28.dp)
+                    .background(sleepStageColor(slice.type))
+            )
+        }
+    }
+}
+
+/**
+ * Hypnogram: the chronological progression of sleep phases through the night.
+ * Each stage is drawn at a vertical "depth" (awake at top, deep at bottom), giving
+ * the classic sleep-cycle waveform.
+ */
+@Composable
+fun SleepHypnogram(
+    stages: List<HealthRecord.SleepStage>,
+    modifier: Modifier = Modifier
+) {
+    if (stages.isEmpty()) return
+
+    // Vertical ordering of lanes, top (awake) to bottom (deep).
+    val laneOrder = listOf(
+        SleepStageType.AWAKE,
+        SleepStageType.REM,
+        SleepStageType.LIGHT,
+        SleepStageType.SLEEPING,
+        SleepStageType.DEEP,
+        SleepStageType.OUT_OF_BED,
+        SleepStageType.UNKNOWN
+    )
+    val laneIndex = laneOrder.withIndex().associate { (i, t) -> t to i }
+    val lanes = laneOrder.size
+
+    val sorted = stages.sortedBy { it.startTime }
+    val rangeStart = sorted.first().startTime.toEpochMilli()
+    val rangeEnd = sorted.last().endTime.toEpochMilli()
+    val totalSpan = max(1L, rangeEnd - rangeStart)
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(140.dp)
+    ) {
+        val laneH = size.height / lanes
+        val barH = laneH * 0.55f
+        for (stage in sorted) {
+            val lane = laneIndex[stage.type] ?: continue
+            val x0 = ((stage.startTime.toEpochMilli() - rangeStart).toFloat() / totalSpan) * size.width
+            val x1 = ((stage.endTime.toEpochMilli() - rangeStart).toFloat() / totalSpan) * size.width
+            val y = lane * laneH + (laneH - barH) / 2f
+            drawRoundRect(
+                color = sleepStageColor(stage.type),
+                topLeft = Offset(x0, y),
+                size = Size(max(2f, x1 - x0), barH),
+                cornerRadius = CornerRadius(4f, 4f)
+            )
+        }
+    }
+}
+
+@Composable
+fun SleepPhaseLegendRow(slice: SleepPhaseSlice) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(14.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(sleepStageColor(slice.type))
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            sleepStageLabel(slice.type),
+            color = Color.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            formatStageDuration(slice.minutes),
+            color = Color.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            "${(slice.fraction * 100).toInt()}%",
+            color = Color(0xFF94A3B8),
+            fontSize = 14.sp,
+            modifier = Modifier.width(44.dp)
+        )
+    }
+}
+
+private fun formatStageDuration(minutes: Long): String {
+    val h = minutes / 60
+    val m = minutes % 60
+    return if (h > 0) "${h}h ${m}m" else "${m}m"
+}
