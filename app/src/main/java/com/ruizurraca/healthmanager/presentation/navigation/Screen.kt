@@ -19,6 +19,11 @@ sealed class Screen(val route: String) {
         fun createRoute(sessionId: String) = "sleep_day/$sessionId"
     }
 
+    object HeartRateDay {
+        const val route = "heart_rate_day/{epochDay}"
+        fun createRoute(epochDay: Long) = "heart_rate_day/$epochDay"
+    }
+
     object Analysis {
         const val route = "analysis?category={category}"
         fun createRoute(category: String? = null) = if (category != null) "analysis?category=$category" else "analysis"

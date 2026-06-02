@@ -17,12 +17,14 @@ import com.ruizurraca.healthmanager.presentation.navigation.Screen
 import com.ruizurraca.healthmanager.presentation.ui.AiAnalysisScreen
 import com.ruizurraca.healthmanager.presentation.ui.DashboardScreen
 import com.ruizurraca.healthmanager.presentation.ui.DetailScreen
+import com.ruizurraca.healthmanager.presentation.ui.HeartRateDayScreen
 import com.ruizurraca.healthmanager.presentation.ui.PermissionsScreen
 import com.ruizurraca.healthmanager.presentation.ui.SleepDayScreen
 import com.ruizurraca.healthmanager.presentation.ui.StepDayScreen
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
+import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.HealthManagerTheme
@@ -92,6 +94,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onNavigateToSleepDay = { sessionId ->
                                 navController.navigate(Screen.SleepDay.createRoute(sessionId))
+                            },
+                            onNavigateToHeartRateDay = { epochDay ->
+                                navController.navigate(Screen.HeartRateDay.createRoute(epochDay))
                             }
                         )
                     }
@@ -114,6 +119,17 @@ class MainActivity : ComponentActivity() {
                         val sleepDayViewModel = hiltViewModel<SleepDayViewModel>()
                         SleepDayScreen(
                             viewModel = sleepDayViewModel,
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable(
+                        route = Screen.HeartRateDay.route,
+                        arguments = listOf(navArgument("epochDay") { defaultValue = "" })
+                    ) {
+                        val heartRateDayViewModel = hiltViewModel<HeartRateDayViewModel>()
+                        HeartRateDayScreen(
+                            viewModel = heartRateDayViewModel,
                             onBack = { navController.popBackStack() }
                         )
                     }

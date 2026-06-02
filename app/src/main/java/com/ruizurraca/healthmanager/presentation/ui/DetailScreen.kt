@@ -23,7 +23,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.domain.analytics.DailyHeartRateSummary
 import com.ruizurraca.healthmanager.domain.analytics.DailyStepsSummary
+import com.ruizurraca.healthmanager.domain.analytics.HeartRateAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.StepsAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.WeightAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
@@ -45,7 +47,8 @@ fun DetailScreen(
     onBack: () -> Unit,
     onNavigateToAnalysis: (String) -> Unit,
     onNavigateToStepDay: (Long) -> Unit = {},
-    onNavigateToSleepDay: (String) -> Unit = {}
+    onNavigateToSleepDay: (String) -> Unit = {},
+    onNavigateToHeartRateDay: (Long) -> Unit = {}
 ) {
     val records by viewModel.records.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
@@ -161,9 +164,17 @@ fun DetailScreen(
                 val isSteps = viewModel.category.equals("steps", ignoreCase = true)
                 val isSleep = viewModel.category.equals("sleep", ignoreCase = true)
                 val isWeight = viewModel.category.equals("weight", ignoreCase = true)
+                val isHeartRate = viewModel.category.equals("heart_rate", ignoreCase = true)
                 val stepSummaries = remember(records, isSteps) {
                     if (isSteps) {
                         StepsAnalytics.groupByDay(records.filterIsInstance<HealthRecord.Steps>())
+                    } else {
+                        emptyList()
+                    }
+                }
+                val heartRateSummaries = remember(records, isHeartRate) {
+                    if (isHeartRate) {
+                        HeartRateAnalytics.groupByDay(records.filterIsInstance<HealthRecord.HeartRate>())
                     } else {
                         emptyList()
                     }
@@ -194,6 +205,14 @@ fun DetailScreen(
                                 RecordItem(
                                     record = record,
                                     onClick = { onNavigateToSleepDay(record.id) }
+                                )
+                            }
+                        }
+                        isHeartRate -> {
+                            items(heartRateSummaries, key = { it.date.toEpochDay() }) { summary ->
+                                DailyHeartRateItem(
+                                    summary = summary,
+                                    onClick = { onNavigateToHeartRateDay(summary.date.toEpochDay()) }
                                 )
                             }
                         }
@@ -266,6 +285,61 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
                     color = Color(0xFF94A3B8),
                     fontSize = 12.sp
                 )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = "Ver detalle por hora",
+                tint = Color(0xFF64748B)
+            )
+        }
+    }
+}
+
+@Composable
+fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
+    val today = LocalDate.now()
+    val label = when (summary.date) {
+        today -> "Hoy"
+        today.minusDays(1) -> "Ayer"
+        else -> summary.date.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale("es", "ES")))
+            .replaceFirstChar { it.uppercase() }
+    }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(label, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), fontSize = 14.sp)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    if (summary.hasData) "${summary.avgBpm} lpm" else "-- lpm",
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Black
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                if (summary.hasData) {
+                    Text(
+                        "Mín: ${summary.minBpm} | Máx: ${summary.maxBpm} lpm",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp
+                    )
+                } else {
+                    Text(
+                        "Sin lecturas",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp
+                    )
+                }
             }
             Icon(
                 imageVector = Icons.Default.ChevronRight,
@@ -468,6 +542,24 @@ private fun RecordItemExercisePreview() {
 private fun DailyStepsItemPreview() {
     DailyStepsItem(
         summary = DailyStepsSummary(LocalDate.of(2026, 5, 10), 9820, emptyList()),
+        onClick = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun DailyHeartRateItemPreview() {
+    DailyHeartRateItem(
+        summary = DailyHeartRateSummary(LocalDate.of(2026, 5, 10), 74, 52, 140, 103),
+        onClick = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun DailyHeartRateItemEmptyPreview() {
+    DailyHeartRateItem(
+        summary = DailyHeartRateSummary(LocalDate.now(), 0, 0, 0, 0),
         onClick = {}
     )
 }
