@@ -81,6 +81,9 @@ dependencies {
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
 
+    // On-device AI (AICore / Gemini Nano)
+    implementation(libs.google.ai.edge.aicore)
+
     // Local Testing
     testImplementation(libs.junit)
     testImplementation(libs.mockk)

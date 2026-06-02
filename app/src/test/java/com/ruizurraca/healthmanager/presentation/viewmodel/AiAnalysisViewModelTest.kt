@@ -1,0 +1,72 @@
+package com.ruizurraca.healthmanager.presentation.viewmodel
+
+import androidx.lifecycle.SavedStateHandle
+import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
+import com.ruizurraca.healthmanager.domain.usecase.RequestAiAnalysisUseCase
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AiAnalysisViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private val useCase: RequestAiAnalysisUseCase = mockk()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun initEmitsSuccessWhenUseCaseSucceeds() {
+        val response = AiAnalysisResponse("r1", "2026-05-16T00:00:00Z", "# Report")
+        coEvery { useCase.execute("test_user_id", null) } returns Result.success(response)
+
+        val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state is AiAnalysisUiState.Success)
+        assertEquals(response, (state as AiAnalysisUiState.Success).response)
+    }
+
+    @Test
+    fun initPassesCategoryFromSavedStateHandle() {
+        val response = AiAnalysisResponse("r1", "2026-05-16T00:00:00Z", "# Report")
+        coEvery { useCase.execute("test_user_id", "steps") } returns Result.success(response)
+
+        val viewModel = AiAnalysisViewModel(SavedStateHandle(mapOf("category" to "steps")), useCase)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("steps", viewModel.category)
+        coVerify { useCase.execute("test_user_id", "steps") }
+    }
+
+    @Test
+    fun initEmitsErrorWhenUseCaseFails() {
+        coEvery { useCase.execute(any(), any()) } returns Result.failure(RuntimeException("boom"))
+
+        val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state is AiAnalysisUiState.Error)
+        assertEquals("boom", (state as AiAnalysisUiState.Error).message)
+    }
+}

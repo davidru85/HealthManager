@@ -17,6 +17,7 @@ work = "2.10.0"
 healthConnect = "1.1.0-alpha11"
 kotlinxSerializationJson = "1.6.3"
 ktor = "2.3.12"
+aicore = "0.0.1-exp01"
 mockk = "1.13.12"
 detekt = "1.23.8"
 ktlint = "12.1.1"
@@ -66,6 +67,9 @@ ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref =
 ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
+
+# On-device AI (AICore / Gemini Nano)
+google-ai-edge-aicore = { group = "com.google.ai.edge.aicore", name = "aicore", version.ref = "aicore" }
 
 # Testing
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
