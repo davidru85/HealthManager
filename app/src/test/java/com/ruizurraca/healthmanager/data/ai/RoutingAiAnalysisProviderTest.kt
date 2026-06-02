@@ -11,6 +11,7 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class RoutingAiAnalysisProviderTest {
@@ -18,7 +19,7 @@ class RoutingAiAnalysisProviderTest {
     private val localProvider: LocalAiProvider = mockk(relaxed = true)
     private val remoteProvider: RemoteAiProvider = mockk(relaxed = true)
 
-    private val router = RoutingAiAnalysisProvider(localProvider, remoteProvider)
+    private val router = RoutingAiAnalysisProvider(localProvider, listOf(remoteProvider))
 
     private val request = AiAnalysisRequest(
         userId = "test_user_id",
@@ -62,6 +63,63 @@ class RoutingAiAnalysisProviderTest {
         assertEquals(remoteResponse, result)
         coVerify(exactly = 0) { localProvider.analyzeHealthData(any()) }
         coVerify(exactly = 1) { remoteProvider.analyzeHealthData(request) }
+    }
+
+    @Test
+    fun analyzeTriesNextRemoteWhenEarlierRemoteFails() = runBlocking {
+        val primary: RemoteAiProvider = mockk(relaxed = true)
+        val secondary: RemoteAiProvider = mockk(relaxed = true)
+        val secondaryResponse = response("secondary")
+        coEvery { localProvider.isAvailable() } returns false
+        coEvery { primary.analyzeHealthData(request) } throws RuntimeException("primary down")
+        coEvery { secondary.analyzeHealthData(request) } returns secondaryResponse
+
+        val chainRouter = RoutingAiAnalysisProvider(localProvider, listOf(primary, secondary))
+        val result = chainRouter.analyzeHealthData(request)
+
+        assertEquals(secondaryResponse, result)
+        coVerify(exactly = 1) { primary.analyzeHealthData(request) }
+        coVerify(exactly = 1) { secondary.analyzeHealthData(request) }
+    }
+
+    @Test
+    fun analyzeStopsAtFirstSuccessfulRemote() = runBlocking {
+        val primary: RemoteAiProvider = mockk(relaxed = true)
+        val secondary: RemoteAiProvider = mockk(relaxed = true)
+        val primaryResponse = response("primary")
+        coEvery { localProvider.isAvailable() } returns false
+        coEvery { primary.analyzeHealthData(request) } returns primaryResponse
+
+        val chainRouter = RoutingAiAnalysisProvider(localProvider, listOf(primary, secondary))
+        val result = chainRouter.analyzeHealthData(request)
+
+        assertEquals(primaryResponse, result)
+        coVerify(exactly = 0) { secondary.analyzeHealthData(any()) }
+    }
+
+    @Test
+    fun analyzeThrowsWhenLocalUnavailableAndAllRemotesFail() {
+        val primary: RemoteAiProvider = mockk(relaxed = true)
+        val secondary: RemoteAiProvider = mockk(relaxed = true)
+        coEvery { localProvider.isAvailable() } returns false
+        coEvery { primary.analyzeHealthData(request) } throws RuntimeException("primary down")
+        coEvery { secondary.analyzeHealthData(request) } throws RuntimeException("secondary down")
+
+        val chainRouter = RoutingAiAnalysisProvider(localProvider, listOf(primary, secondary))
+
+        assertThrows(RuntimeException::class.java) {
+            runBlocking { chainRouter.analyzeHealthData(request) }
+        }
+    }
+
+    @Test
+    fun analyzeThrowsWhenLocalUnavailableAndNoRemotesConfigured() {
+        coEvery { localProvider.isAvailable() } returns false
+        val chainRouter = RoutingAiAnalysisProvider(localProvider, emptyList())
+
+        assertThrows(IllegalStateException::class.java) {
+            runBlocking { chainRouter.analyzeHealthData(request) }
+        }
     }
 
     private fun response(source: String): AiAnalysisResponse = AiAnalysisResponse(

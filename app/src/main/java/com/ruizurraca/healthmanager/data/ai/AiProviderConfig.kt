@@ -1,11 +1,11 @@
 package com.ruizurraca.healthmanager.data.ai
 
 /**
- * Vendor-neutral configuration for the remote AI provider.
+ * Configuration for the remote AI provider.
  *
- * The concrete vendor (Anthropic, OpenAI, Gemini, ...) is intentionally left open:
- * only the endpoint, model id and api key change here, while the request/response
- * mapping lives in [RemoteAiAnalysisProvider].
+ * Holds the endpoint, model id and api key; the request/response mapping lives in the
+ * concrete [com.ruizurraca.healthmanager.data.ai.GeminiRemoteAiAnalysisProvider]. Kept as
+ * a small data class so swapping vendors only touches the provider and this config's values.
  */
 data class AiProviderConfig(
     val baseUrl: String,

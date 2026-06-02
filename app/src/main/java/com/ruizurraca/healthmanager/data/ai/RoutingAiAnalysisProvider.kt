@@ -10,27 +10,37 @@ import javax.inject.Singleton
 
 /**
  * Adaptive [AiAnalysisProvider] used by the app: it prefers the on-device provider when
- * the device supports it and falls back to the remote provider otherwise, or when
- * on-device inference fails at runtime.
+ * the device supports it, then falls back through an ordered chain of remote providers,
+ * trying the next one whenever the previous fails. The first success wins.
  *
- * It depends only on the [LocalAiProvider] and [RemoteAiProvider] contracts, so the
- * concrete engines (AICore on-device, mock/real remote) can change via DI bindings
- * without touching this class.
+ * It depends only on the [LocalAiProvider] and [RemoteAiProvider] contracts, so the set
+ * of remote engines (and their priority) is controlled entirely by DI: adding a second
+ * vendor is just another entry in the injected [remoteProviders] list — this class does
+ * not change.
  */
 @Singleton
 class RoutingAiAnalysisProvider @Inject constructor(
     private val localProvider: LocalAiProvider,
-    private val remoteProvider: RemoteAiProvider
+    private val remoteProviders: List<@JvmSuppressWildcards RemoteAiProvider>
 ) : AiAnalysisProvider {
 
     override val id: String = "routing_ai_provider"
-    override val displayName: String = "Adaptive AI (on-device with remote fallback)"
+    override val displayName: String = "Adaptive AI (on-device with remote fallback chain)"
 
     override suspend fun analyzeHealthData(request: AiAnalysisRequest): AiAnalysisResponse {
         if (localProvider.isAvailable()) {
             runCatching { localProvider.analyzeHealthData(request) }
                 .onSuccess { return it }
         }
-        return remoteProvider.analyzeHealthData(request)
+
+        var lastError: Throwable? = null
+        for (remote in remoteProviders) {
+            runCatching { remote.analyzeHealthData(request) }
+                .onSuccess { return it }
+                .onFailure { lastError = it }
+        }
+
+        throw lastError
+            ?: IllegalStateException("No AI provider was able to produce a report.")
     }
 }
