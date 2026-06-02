@@ -27,7 +27,7 @@ class RequestAiAnalysisUseCaseTest {
     private val response = AiAnalysisResponse("report_1", "2026-05-16T00:00:00Z", "# Report")
 
     @Test
-    fun executeWithoutCategoryAggregatesAllMetricsOverThirtyDays() = runTest {
+    fun executeWithoutCategoryAggregatesAllMetricsOverThreeMonths() = runTest {
         coEvery { healthRepository.getStepsRecords(any(), any()) } returns listOf(
             HealthRecord.Steps("s1", day, "pkg", day, day.plusSeconds(60), 100),
             HealthRecord.Steps("s2", day, "pkg", day, day.plusSeconds(60), 50)
@@ -71,11 +71,11 @@ class RequestAiAnalysisUseCaseTest {
 
         val start = Instant.parse(slot.captured.syncRange.startIso)
         val end = Instant.parse(slot.captured.syncRange.endIso)
-        assertEquals(30, ChronoUnit.DAYS.between(start, end))
+        assertEquals(90, ChronoUnit.DAYS.between(start, end))
     }
 
     @Test
-    fun executeWithCategoryOnlyPopulatesThatMetricOverTwoYears() = runTest {
+    fun executeWithCategoryOnlyPopulatesThatMetricOverAllAvailableData() = runTest {
         coEvery { healthRepository.getStepsRecords(any(), any()) } returns listOf(
             HealthRecord.Steps("s1", day, "pkg", day, day.plusSeconds(60), 200)
         )
@@ -94,8 +94,7 @@ class RequestAiAnalysisUseCaseTest {
         coVerify(exactly = 0) { healthRepository.getWeightRecords(any(), any()) }
 
         val start = Instant.parse(slot.captured.syncRange.startIso)
-        val end = Instant.parse(slot.captured.syncRange.endIso)
-        assertEquals(730, ChronoUnit.DAYS.between(start, end))
+        assertEquals(Instant.EPOCH, start)
     }
 
     @Test

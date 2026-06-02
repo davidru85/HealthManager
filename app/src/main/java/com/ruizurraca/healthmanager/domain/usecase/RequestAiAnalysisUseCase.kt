@@ -28,11 +28,11 @@ class RequestAiAnalysisUseCase @Inject constructor(
             val now = Instant.now()
             
             val (start, end) = if (category == null) {
-                // Dashboard: Last 30 days
-                Pair(now.minus(30, ChronoUnit.DAYS), now)
+                // Dashboard: Last 3 months
+                Pair(now.minus(90, ChronoUnit.DAYS), now)
             } else {
-                // Category: Full range (let's say 2 years back)
-                Pair(now.minus(730, ChronoUnit.DAYS), now)
+                // Category: All available data
+                Pair(Instant.EPOCH, now)
             }
 
             val metrics = buildMetrics(category, start, end)
