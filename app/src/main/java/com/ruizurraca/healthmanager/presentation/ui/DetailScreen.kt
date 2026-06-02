@@ -24,13 +24,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.domain.analytics.DailyHeartRateSummary
+import com.ruizurraca.healthmanager.domain.analytics.DailySleepDuration
 import com.ruizurraca.healthmanager.domain.analytics.DailyStepsSummary
 import com.ruizurraca.healthmanager.domain.analytics.HeartRateAnalytics
+import com.ruizurraca.healthmanager.domain.analytics.SleepAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.StepsAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.WeightAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
+import com.ruizurraca.healthmanager.presentation.ui.components.SleepDurationBarChart
 import com.ruizurraca.healthmanager.presentation.ui.components.WeightEvolutionChart
 import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
 import java.time.Instant
@@ -179,6 +182,13 @@ fun DetailScreen(
                         emptyList()
                     }
                 }
+                val sleepDurations = remember(records, isSleep) {
+                    if (isSleep) {
+                        SleepAnalytics.dailyDurations(records.filterIsInstance<HealthRecord.Sleep>())
+                    } else {
+                        emptyList()
+                    }
+                }
                 val weightSeries = remember(records, isWeight) {
                     if (isWeight) {
                         WeightAnalytics.lastYearSeries(records.filterIsInstance<HealthRecord.Weight>())
@@ -201,6 +211,26 @@ fun DetailScreen(
                             }
                         }
                         isSleep -> {
+                            if (sleepDurations.any { it.hasData }) {
+                                item(key = "sleep_chart") {
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                                        shape = RoundedCornerShape(16.dp)
+                                    ) {
+                                        Column(modifier = Modifier.padding(16.dp)) {
+                                            Text(
+                                                "Duración (últimos 7 días)",
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFF8B5CF6),
+                                                fontSize = 14.sp
+                                            )
+                                            Spacer(modifier = Modifier.height(12.dp))
+                                            SleepDurationBarChart(days = sleepDurations)
+                                        }
+                                    }
+                                }
+                            }
                             items(records, key = { it.id }) { record ->
                                 RecordItem(
                                     record = record,
