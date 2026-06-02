@@ -14,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ruizurraca.healthmanager.data.health.HealthConnectDataSource
 import com.ruizurraca.healthmanager.presentation.navigation.Screen
+import com.ruizurraca.healthmanager.presentation.ui.ActivityDetailScreen
 import com.ruizurraca.healthmanager.presentation.ui.AiAnalysisScreen
 import com.ruizurraca.healthmanager.presentation.ui.DashboardScreen
 import com.ruizurraca.healthmanager.presentation.ui.DetailScreen
@@ -21,6 +22,7 @@ import com.ruizurraca.healthmanager.presentation.ui.HeartRateDayScreen
 import com.ruizurraca.healthmanager.presentation.ui.PermissionsScreen
 import com.ruizurraca.healthmanager.presentation.ui.SleepDayScreen
 import com.ruizurraca.healthmanager.presentation.ui.StepDayScreen
+import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
@@ -97,6 +99,9 @@ class MainActivity : ComponentActivity() {
                             },
                             onNavigateToHeartRateDay = { epochDay ->
                                 navController.navigate(Screen.HeartRateDay.createRoute(epochDay))
+                            },
+                            onNavigateToActivityDetail = { activityId ->
+                                navController.navigate(Screen.ActivityDetail.createRoute(activityId))
                             }
                         )
                     }
@@ -135,8 +140,28 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable(
+                        route = Screen.ActivityDetail.route,
+                        arguments = listOf(navArgument("activityId") { defaultValue = "" })
+                    ) {
+                        val activityDetailViewModel = hiltViewModel<ActivityDetailViewModel>()
+                        val activityId = it.arguments?.getString("activityId").orEmpty()
+                        ActivityDetailScreen(
+                            viewModel = activityDetailViewModel,
+                            onBack = { navController.popBackStack() },
+                            onConsultAi = {
+                                navController.navigate(
+                                    Screen.Analysis.createRoute(category = "activity", activityId = activityId)
+                                )
+                            }
+                        )
+                    }
+
+                    composable(
                         route = Screen.Analysis.route,
-                        arguments = listOf(navArgument("category") { nullable = true })
+                        arguments = listOf(
+                            navArgument("category") { nullable = true },
+                            navArgument("activityId") { nullable = true }
+                        )
                     ) {
                         val analysisViewModel = hiltViewModel<AiAnalysisViewModel>()
                         AiAnalysisScreen(

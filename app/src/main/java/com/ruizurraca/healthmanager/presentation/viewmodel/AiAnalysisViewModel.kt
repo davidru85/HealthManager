@@ -18,6 +18,7 @@ class AiAnalysisViewModel @Inject constructor(
 ) : ViewModel() {
 
     val category: String? = savedStateHandle["category"]
+    val activityId: String? = savedStateHandle["activityId"]
 
     private val _uiState = MutableStateFlow<AiAnalysisUiState>(AiAnalysisUiState.Loading)
     val uiState: StateFlow<AiAnalysisUiState> = _uiState
@@ -31,7 +32,8 @@ class AiAnalysisViewModel @Inject constructor(
             _uiState.value = AiAnalysisUiState.Loading
             val result = requestAiAnalysisUseCase.execute(
                 userId = "test_user_id",
-                category = category
+                category = category,
+                activityId = activityId
             )
             result.fold(
                 onSuccess = { response ->

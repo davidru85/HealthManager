@@ -98,6 +98,28 @@ class RequestAiAnalysisUseCaseTest {
     }
 
     @Test
+    fun executeWithActivityIdFiltersToSingleActivity() = runTest {
+        coEvery { healthRepository.getExerciseRecords(any(), any()) } returns listOf(
+            HealthRecord.ExerciseActivity("e1", day, "pkg", day, day.plus(1, ChronoUnit.HOURS), "Running", null, null),
+            HealthRecord.ExerciseActivity("e2", day, "pkg", day, day.plus(30, ChronoUnit.MINUTES), "Walking", "Paseo", "Tranquilo")
+        )
+
+        val slot = slot<AiAnalysisRequest>()
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot)) } returns response
+
+        val result = useCase.execute("user_1", category = "activity", activityId = "e2")
+
+        assertTrue(result.isSuccess)
+        val metrics = slot.captured.metrics
+        assertEquals(1, metrics.activities.size)
+        assertEquals("Walking", metrics.activities.first().type)
+        assertEquals(30, metrics.activities.first().durationMinutes)
+        assertEquals("Paseo", metrics.activities.first().title)
+        assertEquals("Tranquilo", metrics.activities.first().notes)
+        assertTrue(metrics.steps.isEmpty())
+    }
+
+    @Test
     fun executeReturnsFailureWhenProviderThrows() = runTest {
         coEvery { aiAnalysisProvider.analyzeHealthData(any()) } throws RuntimeException("provider down")
 

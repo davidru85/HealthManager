@@ -23,10 +23,14 @@ class RequestAiAnalysisUseCase @Inject constructor(
     private val healthRepository: HealthRepository,
     private val aiAnalysisProvider: AiAnalysisProvider
 ) {
-    suspend fun execute(userId: String, category: String? = null): Result<AiAnalysisResponse> {
+    suspend fun execute(
+        userId: String,
+        category: String? = null,
+        activityId: String? = null
+    ): Result<AiAnalysisResponse> {
         return runCatching {
             val now = Instant.now()
-            
+
             val (start, end) = if (category == null) {
                 // Dashboard: Last 3 months
                 Pair(now.minus(90, ChronoUnit.DAYS), now)
@@ -35,7 +39,7 @@ class RequestAiAnalysisUseCase @Inject constructor(
                 Pair(Instant.EPOCH, now)
             }
 
-            val metrics = buildMetrics(category, start, end)
+            val metrics = buildMetrics(category, start, end, activityId)
             val request = AiAnalysisRequest(
                 userId = userId,
                 syncRange = AiSyncRange(
@@ -49,7 +53,12 @@ class RequestAiAnalysisUseCase @Inject constructor(
         }
     }
 
-    private suspend fun buildMetrics(category: String?, start: Instant, end: Instant): AiMetrics {
+    private suspend fun buildMetrics(
+        category: String?,
+        start: Instant,
+        end: Instant,
+        activityId: String? = null
+    ): AiMetrics {
         val steps = if (category == null || category.lowercase() == "steps") {
             healthRepository.getStepsRecords(start, end)
                 .groupBy { getLocalDateString(it.startTime) }
@@ -96,12 +105,15 @@ class RequestAiAnalysisUseCase @Inject constructor(
 
         val activities = if (category == null || category.lowercase() == "activity") {
             healthRepository.getExerciseRecords(start, end)
+                .filter { activityId == null || it.id == activityId }
                 .map {
                     val duration = ChronoUnit.MINUTES.between(it.startTime, it.endTime)
                     AiActivityRecord(
                         date = getLocalDateString(it.startTime),
                         type = it.exerciseType,
-                        durationMinutes = duration
+                        durationMinutes = duration,
+                        title = it.title,
+                        notes = it.notes
                     )
                 }
         } else emptyList()

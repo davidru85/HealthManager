@@ -62,7 +62,9 @@ data class AiCalorieRecord(
 data class AiActivityRecord(
     val date: String,
     val type: String,
-    val durationMinutes: Long
+    val durationMinutes: Long,
+    val title: String? = null,
+    val notes: String? = null
 )
 
 @Serializable

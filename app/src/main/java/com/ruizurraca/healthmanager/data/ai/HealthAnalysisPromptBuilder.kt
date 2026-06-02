@@ -13,22 +13,6 @@ class HealthAnalysisPromptBuilder @Inject constructor(
 ) {
     fun build(request: AiAnalysisRequest): String {
         val payload = json.encodeToString(AiAnalysisRequest.serializer(), request)
-        return """
-            You are a health and wellness analyst for a personal Health Connect app.
-            Analyze the user's aggregated health metrics provided as JSON below and
-            produce a concise, encouraging report.
-
-            Output requirements:
-            - Write the report in Spanish (Spain).
-            - Use GitHub-flavored Markdown: headings (#, ##, ###), bullet points and
-              "---" dividers. You may add one "> [!TIP]" callout for the weekly focus.
-            - Structure: an executive summary, one section per available metric with
-              concrete findings, and an actionable plan.
-            - Base every statement strictly on the provided data; never invent values.
-            - End with a short disclaimer that this is not medical advice.
-
-            Health data (JSON):
-            $payload
-        """.trimIndent()
+        return AiPrompts.healthAnalysis(payload)
     }
 }

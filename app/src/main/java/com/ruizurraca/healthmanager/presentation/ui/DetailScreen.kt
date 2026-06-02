@@ -51,7 +51,8 @@ fun DetailScreen(
     onNavigateToAnalysis: (String) -> Unit,
     onNavigateToStepDay: (Long) -> Unit = {},
     onNavigateToSleepDay: (String) -> Unit = {},
-    onNavigateToHeartRateDay: (Long) -> Unit = {}
+    onNavigateToHeartRateDay: (Long) -> Unit = {},
+    onNavigateToActivityDetail: (String) -> Unit = {}
 ) {
     val records by viewModel.records.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
@@ -168,6 +169,7 @@ fun DetailScreen(
                 val isSleep = viewModel.category.equals("sleep", ignoreCase = true)
                 val isWeight = viewModel.category.equals("weight", ignoreCase = true)
                 val isHeartRate = viewModel.category.equals("heart_rate", ignoreCase = true)
+                val isActivity = viewModel.category.equals("activity", ignoreCase = true)
                 val stepSummaries = remember(records, isSteps) {
                     if (isSteps) {
                         StepsAnalytics.groupByDay(records.filterIsInstance<HealthRecord.Steps>())
@@ -269,6 +271,14 @@ fun DetailScreen(
                             }
                             items(records, key = { it.id }) { record ->
                                 RecordItem(record)
+                            }
+                        }
+                        isActivity -> {
+                            items(records, key = { it.id }) { record ->
+                                RecordItem(
+                                    record = record,
+                                    onClick = { onNavigateToActivityDetail(record.id) }
+                                )
                             }
                         }
                         else -> {
@@ -474,7 +484,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
           if (onClick != null) {
               Icon(
                   imageVector = Icons.Default.ChevronRight,
-                  contentDescription = "Ver fases del sueño",
+                  contentDescription = "Ver detalle",
                   tint = Color(0xFF64748B)
               )
           }
