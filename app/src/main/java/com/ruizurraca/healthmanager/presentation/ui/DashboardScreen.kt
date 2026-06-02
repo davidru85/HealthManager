@@ -214,3 +214,15 @@ private fun formatMinutesToHours(minutes: Long): String {
     val m = minutes % 60
     return if (h > 0) "${h}h ${m}m" else "${m}m"
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A, widthDp = 200)
+@Composable
+private fun CategoryCardPreview() {
+    CategoryCard(
+        title = "Peso",
+        value = "78.4 kg",
+        subtitle = "Último registro",
+        gradientColors = listOf(Color(0xFF10B981), Color(0xFF047857)),
+        onClick = {}
+    )
+}

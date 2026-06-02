@@ -170,3 +170,50 @@ private fun formatStageDuration(minutes: Long): String {
     val m = minutes % 60
     return if (h > 0) "${h}h ${m}m" else "${m}m"
 }
+
+private val previewSlices = listOf(
+    SleepPhaseSlice(SleepStageType.AWAKE, 25, 0.06f),
+    SleepPhaseSlice(SleepStageType.REM, 95, 0.22f),
+    SleepPhaseSlice(SleepStageType.LIGHT, 210, 0.49f),
+    SleepPhaseSlice(SleepStageType.DEEP, 100, 0.23f)
+)
+
+private fun previewStages(): List<HealthRecord.SleepStage> {
+    val base = java.time.Instant.parse("2026-05-10T23:00:00Z")
+    val plan = listOf(
+        SleepStageType.AWAKE to 15L,
+        SleepStageType.LIGHT to 60L,
+        SleepStageType.DEEP to 50L,
+        SleepStageType.LIGHT to 40L,
+        SleepStageType.REM to 35L,
+        SleepStageType.LIGHT to 55L,
+        SleepStageType.DEEP to 30L,
+        SleepStageType.REM to 40L,
+        SleepStageType.AWAKE to 10L
+    )
+    var cursor = base
+    return plan.map { (type, minutes) ->
+        val end = cursor.plusSeconds(minutes * 60)
+        HealthRecord.SleepStage(type, cursor, end, minutes).also { cursor = end }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@Composable
+private fun SleepProportionBarPreview() {
+    SleepProportionBar(slices = previewSlices, modifier = Modifier.padding(16.dp))
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@Composable
+private fun SleepHypnogramPreview() {
+    SleepHypnogram(stages = previewStages(), modifier = Modifier.padding(16.dp))
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@Composable
+private fun SleepPhaseLegendRowPreview() {
+    Column(modifier = Modifier.padding(16.dp)) {
+        previewSlices.forEach { SleepPhaseLegendRow(it) }
+    }
+}

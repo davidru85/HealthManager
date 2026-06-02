@@ -264,3 +264,29 @@ fun TipBlock(text: String) {
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun MarkdownTextPreview() {
+    val sample = """
+        # Reporte de Salud
+        ## Resumen
+        Tu actividad ha sido **constante** esta semana.
+        - Pasos promedio: 8.500
+        - Sueño promedio: 7h 20m
+        ---
+        > [!TIP]
+        > Intenta acostarte 30 minutos antes para mejorar el sueño profundo.
+    """.trimIndent()
+    Column(modifier = Modifier.padding(16.dp)) {
+        MarkdownText(sample)
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun TipBlockPreview() {
+    Column(modifier = Modifier.padding(16.dp)) {
+        TipBlock("Mantén un horario de sueño regular para estabilizar tu ritmo circadiano.")
+    }
+}

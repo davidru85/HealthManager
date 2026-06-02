@@ -133,3 +133,9 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A, widthDp = 200)
+@Composable
+private fun StatCardPreview() {
+    StatCard(label = "Hora pico", value = "18:00 - 19:00", modifier = Modifier.padding(16.dp))
+}

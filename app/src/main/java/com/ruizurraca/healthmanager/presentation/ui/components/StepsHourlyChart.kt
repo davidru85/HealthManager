@@ -190,3 +190,20 @@ private fun LegendDot(color: Color, label: String) {
         )
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@Composable
+private fun StepsHourlyChartPreview() {
+    val hourly = LongArray(24)
+    listOf(7 to 800L, 8 to 1500L, 12 to 1200L, 13 to 900L, 18 to 2200L, 19 to 1800L, 21 to 600L)
+        .forEach { (h, v) -> hourly[h] = v }
+    val cumulative = LongArray(24)
+    var running = 0L
+    for (i in 0 until 24) { running += hourly[i]; cumulative[i] = running }
+    StepsHourlyChart(
+        hourly = hourly,
+        cumulative = cumulative,
+        totalSteps = running,
+        modifier = Modifier.padding(16.dp)
+    )
+}

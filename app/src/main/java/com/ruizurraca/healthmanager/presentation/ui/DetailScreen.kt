@@ -25,8 +25,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.domain.analytics.DailyStepsSummary
 import com.ruizurraca.healthmanager.domain.analytics.StepsAnalytics
+import com.ruizurraca.healthmanager.domain.analytics.WeightAnalytics
+import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
+import com.ruizurraca.healthmanager.presentation.ui.components.WeightEvolutionChart
 import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
 import java.time.Instant
 import java.time.LocalDate
@@ -157,11 +160,19 @@ fun DetailScreen(
             } else {
                 val isSteps = viewModel.category.equals("steps", ignoreCase = true)
                 val isSleep = viewModel.category.equals("sleep", ignoreCase = true)
+                val isWeight = viewModel.category.equals("weight", ignoreCase = true)
                 val stepSummaries = remember(records, isSteps) {
                     if (isSteps) {
                         StepsAnalytics.groupByDay(records.filterIsInstance<HealthRecord.Steps>())
                     } else {
                         emptyList()
+                    }
+                }
+                val weightSeries = remember(records, isWeight) {
+                    if (isWeight) {
+                        WeightAnalytics.lastYearSeries(records.filterIsInstance<HealthRecord.Weight>())
+                    } else {
+                        WeightSeries.EMPTY
                     }
                 }
                 LazyColumn(
@@ -184,6 +195,31 @@ fun DetailScreen(
                                     record = record,
                                     onClick = { onNavigateToSleepDay(record.id) }
                                 )
+                            }
+                        }
+                        isWeight -> {
+                            if (!weightSeries.isEmpty) {
+                                item(key = "weight_chart") {
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                                        shape = RoundedCornerShape(16.dp)
+                                    ) {
+                                        Column(modifier = Modifier.padding(16.dp)) {
+                                            Text(
+                                                "Evolución (último año)",
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color(0xFF10B981),
+                                                fontSize = 14.sp
+                                            )
+                                            Spacer(modifier = Modifier.height(12.dp))
+                                            WeightEvolutionChart(series = weightSeries)
+                                        }
+                                    }
+                                }
+                            }
+                            items(records, key = { it.id }) { record ->
+                                RecordItem(record)
                             }
                         }
                         else -> {
@@ -376,4 +412,62 @@ private fun formatSleepDuration(minutes: Long): String {
     val h = minutes / 60
     val m = minutes % 60
     return if (h > 0) "${h}h ${m}m" else "${m}m"
+}
+
+private val previewInstant: Instant = Instant.parse("2026-05-10T08:30:00Z")
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun RecordItemStepsPreview() {
+    RecordItem(
+        HealthRecord.Steps("s1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 4200)
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun RecordItemWeightPreview() {
+    RecordItem(HealthRecord.Weight("w1", previewInstant, "pkg", previewInstant, 78.4))
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun RecordItemSleepPreview() {
+    RecordItem(
+        HealthRecord.Sleep("sl1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(27000), 450),
+        onClick = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun RecordItemHeartRatePreview() {
+    RecordItem(
+        HealthRecord.HeartRate("h1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(600), 58, 142, 72, emptyList())
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun RecordItemCaloriesPreview() {
+    RecordItem(
+        HealthRecord.Calories("c1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 320.0, HealthRecord.Calories.CalorieType.ACTIVE)
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun RecordItemExercisePreview() {
+    RecordItem(
+        HealthRecord.ExerciseActivity("e1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), "Carrera", "Carrera matutina", "Ritmo suave")
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun DailyStepsItemPreview() {
+    DailyStepsItem(
+        summary = DailyStepsSummary(LocalDate.of(2026, 5, 10), 9820, emptyList()),
+        onClick = {}
+    )
 }

@@ -54,6 +54,33 @@ fun PermissionsScreen(
         }
     }
 
+    PermissionsContent(
+        isAvailable = isAvailable,
+        isUpdateRequired = isUpdateRequired,
+        onConnect = {
+            requestPermissionLauncher.launch(healthConnectDataSource.requiredPermissions)
+        },
+        onUpdate = {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                data = Uri.parse("market://details?id=com.google.android.apps.healthdata")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        }
+    )
+}
+
+/**
+ * Stateless presentation of the permissions card. Driven only by the SDK
+ * availability flags and callbacks, so it is fully previewable.
+ */
+@Composable
+fun PermissionsContent(
+    isAvailable: Boolean,
+    isUpdateRequired: Boolean,
+    onConnect: () -> Unit,
+    onUpdate: () -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -90,7 +117,7 @@ fun PermissionsScreen(
                     color = Color.White,
                     textAlign = TextAlign.Center
                 )
-                
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
@@ -106,9 +133,7 @@ fun PermissionsScreen(
                 when {
                     isAvailable -> {
                         Button(
-                            onClick = {
-                                requestPermissionLauncher.launch(healthConnectDataSource.requiredPermissions)
-                            },
+                            onClick = onConnect,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF6366F1), // Indigo
                                 contentColor = Color.White
@@ -137,13 +162,7 @@ fun PermissionsScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(
-                            onClick = {
-                                val intent = Intent(Intent.ACTION_VIEW).apply {
-                                    data = Uri.parse("market://details?id=com.google.android.apps.healthdata")
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                                context.startActivity(intent)
-                            },
+                            onClick = onUpdate,
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -169,4 +188,16 @@ fun PermissionsScreen(
             }
         }
     }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun PermissionsContentAvailablePreview() {
+    PermissionsContent(isAvailable = true, isUpdateRequired = false, onConnect = {}, onUpdate = {})
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun PermissionsContentUpdatePreview() {
+    PermissionsContent(isAvailable = false, isUpdateRequired = true, onConnect = {}, onUpdate = {})
 }

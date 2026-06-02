@@ -33,18 +33,33 @@ import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepHypnogram
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepPhaseLegendRow
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepProportionBar
+import com.ruizurraca.healthmanager.domain.analytics.SleepAnalytics
+import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SleepDayScreen(
     viewModel: SleepDayViewModel,
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    SleepDayContent(state = state, onBack = onBack)
+}
+
+/**
+ * Stateless body of the sleep-detail screen. Driven entirely by [SleepDayState]
+ * and an [onBack] callback, so it is fully previewable.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SleepDayContent(
+    state: SleepDayState,
+    onBack: () -> Unit
+) {
     val zone = ZoneId.systemDefault()
     val dateFormatter = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("es", "ES"))
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
@@ -155,4 +170,43 @@ private fun formatDuration(minutes: Long): String {
     val h = minutes / 60
     val m = minutes % 60
     return if (h > 0) "${h}h ${m}m" else "${m}m"
+}
+
+private fun previewSleepState(): SleepDayState {
+    val base = java.time.Instant.parse("2026-05-10T23:00:00Z")
+    val plan = listOf(
+        HealthRecord.SleepStageType.AWAKE to 15L,
+        HealthRecord.SleepStageType.LIGHT to 60L,
+        HealthRecord.SleepStageType.DEEP to 50L,
+        HealthRecord.SleepStageType.LIGHT to 40L,
+        HealthRecord.SleepStageType.REM to 35L,
+        HealthRecord.SleepStageType.LIGHT to 55L,
+        HealthRecord.SleepStageType.DEEP to 30L,
+        HealthRecord.SleepStageType.REM to 40L,
+        HealthRecord.SleepStageType.AWAKE to 10L
+    )
+    var cursor = base
+    val stages = plan.map { (type, minutes) ->
+        val end = cursor.plusSeconds(minutes * 60)
+        HealthRecord.SleepStage(type, cursor, end, minutes).also { cursor = end }
+    }
+    val total = stages.sumOf { it.durationMinutes }
+    val session = HealthRecord.Sleep("sl1", base, "pkg", base, cursor, total, stages)
+    return SleepDayState(
+        session = session,
+        slices = SleepAnalytics.phaseDurations(stages),
+        totalStageMinutes = total
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun SleepDayContentPreview() {
+    SleepDayContent(state = previewSleepState(), onBack = {})
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun SleepDayContentEmptyPreview() {
+    SleepDayContent(state = SleepDayState(session = null), onBack = {})
 }
