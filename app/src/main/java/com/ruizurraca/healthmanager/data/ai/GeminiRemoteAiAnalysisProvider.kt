@@ -10,6 +10,9 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.util.UUID
@@ -41,7 +44,7 @@ class GeminiRemoteAiAnalysisProvider @Inject constructor(
         }
 
         val prompt = promptBuilder.build(request)
-        val response: GeminiResponse = httpClient.post("${config.baseUrl}/${config.model}:generateContent") {
+        val httpResponse = httpClient.post("${config.baseUrl}/${config.model}:generateContent") {
             contentType(ContentType.Application.Json)
             parameter("key", config.apiKey)
             setBody(
@@ -53,7 +56,19 @@ class GeminiRemoteAiAnalysisProvider @Inject constructor(
                     )
                 )
             )
-        }.body()
+        }
+
+        if (!httpResponse.status.isSuccess()) {
+            val errorBody = runCatching { httpResponse.bodyAsText() }.getOrElse { "" }
+            val parsedMessage = runCatching {
+                jsonParser.decodeFromString<GeminiErrorResponse>(errorBody)
+                    .error?.message
+            }.getOrNull()
+            val finalMsg = parsedMessage ?: "HTTP ${httpResponse.status.value}"
+            throw IllegalStateException(finalMsg)
+        }
+
+        val response: GeminiResponse = httpResponse.body()
 
         val markdown = response.candidates
             .firstOrNull()
@@ -74,8 +89,19 @@ class GeminiRemoteAiAnalysisProvider @Inject constructor(
     private companion object {
         const val TEMPERATURE = 0.2
         const val MAX_OUTPUT_TOKENS = 2048
+        val jsonParser = Json { ignoreUnknownKeys = true }
     }
 }
+
+@Serializable
+private data class GeminiErrorResponse(
+    val error: GeminiErrorDetails? = null
+)
+
+@Serializable
+private data class GeminiErrorDetails(
+    val message: String? = null
+)
 
 @Serializable
 private data class GeminiRequest(

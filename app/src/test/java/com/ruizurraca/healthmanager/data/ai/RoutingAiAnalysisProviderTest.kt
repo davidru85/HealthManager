@@ -4,20 +4,31 @@ import com.ruizurraca.healthmanager.domain.model.AiAnalysisRequest
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
 import com.ruizurraca.healthmanager.domain.model.AiMetrics
 import com.ruizurraca.healthmanager.domain.model.AiSyncRange
+import com.ruizurraca.healthmanager.domain.repository.AiRoutingEvent
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
 import com.ruizurraca.healthmanager.domain.repository.RemoteAiProvider
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RoutingAiAnalysisProviderTest {
 
-    private val localProvider: LocalAiProvider = mockk(relaxed = true)
-    private val remoteProvider: RemoteAiProvider = mockk(relaxed = true)
+    private val localProvider: LocalAiProvider = mockk(relaxed = true) {
+        every { id } returns "local"
+        every { displayName } returns "Local AI"
+    }
+    private val remoteProvider: RemoteAiProvider = mockk(relaxed = true) {
+        every { id } returns "remote"
+        every { displayName } returns "Remote AI"
+    }
 
     private val router = RoutingAiAnalysisProvider(localProvider, listOf(remoteProvider))
 
@@ -120,6 +131,58 @@ class RoutingAiAnalysisProviderTest {
         assertThrows(IllegalStateException::class.java) {
             runBlocking { chainRouter.analyzeHealthData(request) }
         }
+    }
+
+    @Test
+    fun analyzeEmitsAttemptAndSuccessEvents() = runBlocking {
+        val localResponse = response("local")
+        coEvery { localProvider.isAvailable() } returns true
+        coEvery { localProvider.analyzeHealthData(request) } returns localResponse
+
+        val emittedEvents = mutableListOf<AiRoutingEvent>()
+        val collectJob = launch(Dispatchers.Unconfined) {
+            router.events.collect { emittedEvents.add(it) }
+        }
+
+        router.analyzeHealthData(request)
+        collectJob.cancel()
+
+        assertEquals(2, emittedEvents.size)
+        assertTrue(emittedEvents[0] is AiRoutingEvent.Attempt)
+        assertEquals("local", (emittedEvents[0] as AiRoutingEvent.Attempt).providerId)
+        assertTrue(emittedEvents[1] is AiRoutingEvent.Success)
+        assertEquals("local", (emittedEvents[1] as AiRoutingEvent.Success).providerId)
+    }
+
+    @Test
+    fun analyzeEmitsAttemptFailureAndFallbackEvents() = runBlocking {
+        val remoteResponse = response("remote")
+        coEvery { localProvider.isAvailable() } returns true
+        coEvery { localProvider.analyzeHealthData(request) } throws RuntimeException("local failure")
+        coEvery { remoteProvider.analyzeHealthData(request) } returns remoteResponse
+
+        val emittedEvents = mutableListOf<AiRoutingEvent>()
+        val collectJob = launch(Dispatchers.Unconfined) {
+            router.events.collect { emittedEvents.add(it) }
+        }
+
+        router.analyzeHealthData(request)
+        collectJob.cancel()
+
+        assertEquals(4, emittedEvents.size)
+        // Local Attempt
+        assertTrue(emittedEvents[0] is AiRoutingEvent.Attempt)
+        assertEquals("local", (emittedEvents[0] as AiRoutingEvent.Attempt).providerId)
+        // Local Failure
+        assertTrue(emittedEvents[1] is AiRoutingEvent.Failure)
+        assertEquals("local", (emittedEvents[1] as AiRoutingEvent.Failure).providerId)
+        assertEquals("local failure", (emittedEvents[1] as AiRoutingEvent.Failure).errorMessage)
+        // Remote Attempt
+        assertTrue(emittedEvents[2] is AiRoutingEvent.Attempt)
+        assertEquals("remote", (emittedEvents[2] as AiRoutingEvent.Attempt).providerId)
+        // Remote Success
+        assertTrue(emittedEvents[3] is AiRoutingEvent.Success)
+        assertEquals("remote", (emittedEvents[3] as AiRoutingEvent.Success).providerId)
     }
 
     private fun response(source: String): AiAnalysisResponse = AiAnalysisResponse(

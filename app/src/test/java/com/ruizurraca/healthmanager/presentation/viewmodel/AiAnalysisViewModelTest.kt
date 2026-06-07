@@ -2,12 +2,15 @@ package com.ruizurraca.healthmanager.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
+import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
 import com.ruizurraca.healthmanager.domain.usecase.RequestAiAnalysisUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -22,6 +25,9 @@ class AiAnalysisViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val useCase: RequestAiAnalysisUseCase = mockk()
+    private val aiAnalysisProvider: AiAnalysisProvider = mockk(relaxed = true) {
+        every { events } returns emptyFlow()
+    }
 
     @Before
     fun setUp() {
@@ -38,7 +44,7 @@ class AiAnalysisViewModelTest {
         val response = AiAnalysisResponse("r1", "2026-05-16T00:00:00Z", "# Report")
         coEvery { useCase.execute("test_user_id", null) } returns Result.success(response)
 
-        val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase)
+        val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase, aiAnalysisProvider)
         testDispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -51,7 +57,7 @@ class AiAnalysisViewModelTest {
         val response = AiAnalysisResponse("r1", "2026-05-16T00:00:00Z", "# Report")
         coEvery { useCase.execute("test_user_id", "steps") } returns Result.success(response)
 
-        val viewModel = AiAnalysisViewModel(SavedStateHandle(mapOf("category" to "steps")), useCase)
+        val viewModel = AiAnalysisViewModel(SavedStateHandle(mapOf("category" to "steps")), useCase, aiAnalysisProvider)
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals("steps", viewModel.category)
@@ -62,7 +68,7 @@ class AiAnalysisViewModelTest {
     fun initEmitsErrorWhenUseCaseFails() {
         coEvery { useCase.execute(any(), any()) } returns Result.failure(RuntimeException("boom"))
 
-        val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase)
+        val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase, aiAnalysisProvider)
         testDispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.uiState.value

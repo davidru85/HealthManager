@@ -3,8 +3,12 @@ package com.ruizurraca.healthmanager.data.ai
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisRequest
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
 import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
+import com.ruizurraca.healthmanager.domain.repository.AiRoutingEvent
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
 import com.ruizurraca.healthmanager.domain.repository.RemoteAiProvider
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,17 +31,34 @@ class RoutingAiAnalysisProvider @Inject constructor(
     override val id: String = "routing_ai_provider"
     override val displayName: String = "Adaptive AI (on-device with remote fallback chain)"
 
+    private val _events = MutableSharedFlow<AiRoutingEvent>(extraBufferCapacity = 64)
+    override val events: Flow<AiRoutingEvent> = _events.asSharedFlow()
+
     override suspend fun analyzeHealthData(request: AiAnalysisRequest): AiAnalysisResponse {
         if (localProvider.isAvailable()) {
+            _events.emit(AiRoutingEvent.Attempt(localProvider.id, localProvider.displayName))
             runCatching { localProvider.analyzeHealthData(request) }
-                .onSuccess { return it }
+                .onSuccess {
+                    _events.emit(AiRoutingEvent.Success(localProvider.id, localProvider.displayName))
+                    return it
+                }
+                .onFailure { error ->
+                    _events.emit(AiRoutingEvent.Failure(localProvider.id, localProvider.displayName, error.message ?: error.toString()))
+                }
         }
 
         var lastError: Throwable? = null
         for (remote in remoteProviders) {
+            _events.emit(AiRoutingEvent.Attempt(remote.id, remote.displayName))
             runCatching { remote.analyzeHealthData(request) }
-                .onSuccess { return it }
-                .onFailure { lastError = it }
+                .onSuccess {
+                    _events.emit(AiRoutingEvent.Success(remote.id, remote.displayName))
+                    return it
+                }
+                .onFailure { error ->
+                    lastError = error
+                    _events.emit(AiRoutingEvent.Failure(remote.id, remote.displayName, error.message ?: error.toString()))
+                }
         }
 
         throw lastError
