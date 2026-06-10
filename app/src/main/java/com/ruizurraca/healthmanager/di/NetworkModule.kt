@@ -42,25 +42,29 @@ object NetworkModule {
     }
 
     // Remote provider #1: Google Gemini (Google AI Studio). Key from GEMINI_API_KEY.
+    // gemini-2.0-flash has free_tier limit:0 for this key's project (permanent 429, not a
+    // daily reset); gemini-2.5-flash serves reliably (~0.7s) on the same v1beta endpoint.
     @Provides
     @Singleton
     @GeminiConfig
     fun provideGeminiConfig(): AiProviderConfig = AiProviderConfig(
         baseUrl = "https://generativelanguage.googleapis.com/v1beta/models",
-        model = "gemini-2.0-flash",
+        model = "gemini-2.5-flash",
         apiKey = BuildConfig.GEMINI_API_KEY
     )
 
     // Remote provider #2: OpenRouter (OpenAI-compatible). Key from OPENROUTER_API_KEY.
-    // Model chosen for speed: a Mixture-of-Experts model with only ~3B active params
-    // (the "a3b"), so it generates faster than the dense free alternatives. Swap the
-    // model id for any other OpenRouter model when needed.
+    // `model` is the primary; the provider also sends an OpenRouter `models` fallback list
+    // (see OpenRouterRemoteAiAnalysisProvider.FALLBACK_MODELS) so a single throttled free
+    // model doesn't fail the whole call. The previous default (qwen ...:free) was being
+    // upstream rate-limited (HTTP 429); gemma-4-31b-it:free currently serves reliably and
+    // fast. Swap the model id for any other OpenRouter model when needed.
     @Provides
     @Singleton
     @OpenRouterConfig
     fun provideOpenRouterConfig(): AiProviderConfig = AiProviderConfig(
         baseUrl = "https://openrouter.ai/api/v1/chat/completions",
-        model = "qwen/qwen3-next-80b-a3b-instruct:free",
+        model = "google/gemma-4-31b-it:free",
         apiKey = BuildConfig.OPENROUTER_API_KEY
     )
 }

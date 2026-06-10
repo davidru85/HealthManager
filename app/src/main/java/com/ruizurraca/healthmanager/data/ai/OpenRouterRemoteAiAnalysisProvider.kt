@@ -52,6 +52,10 @@ class OpenRouterRemoteAiAnalysisProvider @Inject constructor(
             setBody(
                 ChatCompletionRequest(
                     model = config.model,
+                    // OpenRouter routes through this list in order, skipping models whose
+                    // upstream is unavailable/rate-limited. Capped at 3 (OpenRouter limit)
+                    // and deduped so config.model stays the primary.
+                    models = (listOf(config.model) + FALLBACK_MODELS).distinct().take(3),
                     messages = listOf(ChatMessage(role = "user", content = prompt))
                 )
             )
@@ -86,6 +90,14 @@ class OpenRouterRemoteAiAnalysisProvider @Inject constructor(
 
     private companion object {
         val jsonParser = Json { ignoreUnknownKeys = true }
+
+        // Server-side fallbacks tried (in order) when the primary model's upstream is
+        // throttled/unavailable. Combined with the primary and capped at 3 by OpenRouter.
+        // Kept to currently-reliable free models; adjust as availability changes.
+        val FALLBACK_MODELS = listOf(
+            "z-ai/glm-4.5-air:free",
+            "nvidia/nemotron-3-super-120b-a12b:free"
+        )
     }
 }
 
@@ -102,6 +114,7 @@ private data class OpenRouterErrorDetails(
 @Serializable
 private data class ChatCompletionRequest(
     val model: String,
+    val models: List<String>? = null,
     val messages: List<ChatMessage>
 )
 
