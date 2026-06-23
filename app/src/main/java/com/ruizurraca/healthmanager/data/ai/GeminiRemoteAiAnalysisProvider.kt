@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.data.ai
 
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisRequest
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
+import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.RemoteAiProvider
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -38,7 +39,10 @@ class GeminiRemoteAiAnalysisProvider @Inject constructor(
     override val id: String = "gemini_remote_ai_provider"
     override val displayName: String = "Google Gemini"
 
-    override suspend fun analyzeHealthData(request: AiAnalysisRequest): AiAnalysisResponse {
+    override suspend fun analyzeHealthData(
+        request: AiAnalysisRequest,
+        aiChoice: AiChoice?
+    ): AiAnalysisResponse {
         check(config.isConfigured) {
             "Remote AI provider is not configured. Set GEMINI_API_KEY (local.properties) and the model/baseUrl."
         }

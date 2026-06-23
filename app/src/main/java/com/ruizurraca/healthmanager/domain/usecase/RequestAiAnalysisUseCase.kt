@@ -12,6 +12,7 @@ import com.ruizurraca.healthmanager.domain.model.AiSyncRange
 import com.ruizurraca.healthmanager.domain.model.AiWeightRecord
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
+import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.HealthRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -26,7 +27,8 @@ class RequestAiAnalysisUseCase @Inject constructor(
     suspend fun execute(
         userId: String,
         category: String? = null,
-        activityId: String? = null
+        activityId: String? = null,
+        aiChoice: AiChoice? = null
     ): Result<AiAnalysisResponse> {
         return runCatching {
             val now = Instant.now()
@@ -49,7 +51,7 @@ class RequestAiAnalysisUseCase @Inject constructor(
                 metrics = metrics
             )
 
-            aiAnalysisProvider.analyzeHealthData(request)
+            aiAnalysisProvider.analyzeHealthData(request, aiChoice)
         }
     }
 

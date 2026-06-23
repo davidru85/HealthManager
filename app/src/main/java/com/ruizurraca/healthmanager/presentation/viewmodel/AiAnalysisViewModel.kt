@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
 import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
+import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.AiRoutingEvent
+import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
 import com.ruizurraca.healthmanager.domain.usecase.RequestAiAnalysisUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -20,17 +22,20 @@ import javax.inject.Inject
 class AiAnalysisViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val requestAiAnalysisUseCase: RequestAiAnalysisUseCase,
+    private val localAiProvider: LocalAiProvider,
     private val aiAnalysisProvider: AiAnalysisProvider
 ) : ViewModel() {
 
     val category: String? = savedStateHandle["category"]
     val activityId: String? = savedStateHandle["activityId"]
 
-    private val _uiState = MutableStateFlow<AiAnalysisUiState>(AiAnalysisUiState.Loading)
+    private val _uiState = MutableStateFlow<AiAnalysisUiState>(AiAnalysisUiState.CheckingAvailability)
     val uiState: StateFlow<AiAnalysisUiState> = _uiState
 
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 64)
     val snackbarMessages: Flow<String> = _snackbarMessages.asSharedFlow()
+
+    private var lastSelectedChoice: AiChoice? = null
 
     init {
         viewModelScope.launch {
@@ -43,16 +48,28 @@ class AiAnalysisViewModel @Inject constructor(
                 _snackbarMessages.emit(message)
             }
         }
-        runAnalysis()
+        checkAvailabilityAndInitialize()
     }
 
-    fun runAnalysis() {
+    private fun checkAvailabilityAndInitialize() {
+        viewModelScope.launch {
+            if (localAiProvider.isAvailable()) {
+                _uiState.value = AiAnalysisUiState.ShowProviderSelection
+            } else {
+                runAnalysis(AiChoice.REMOTE)
+            }
+        }
+    }
+
+    fun runAnalysis(choice: AiChoice) {
+        lastSelectedChoice = choice
         viewModelScope.launch {
             _uiState.value = AiAnalysisUiState.Loading
             val result = requestAiAnalysisUseCase.execute(
                 userId = "test_user_id",
                 category = category,
-                activityId = activityId
+                activityId = activityId,
+                aiChoice = choice
             )
             result.fold(
                 onSuccess = { response ->
@@ -64,9 +81,16 @@ class AiAnalysisViewModel @Inject constructor(
             )
         }
     }
+
+    fun retryAnalysis() {
+        val choice = lastSelectedChoice ?: AiChoice.REMOTE
+        runAnalysis(choice)
+    }
 }
 
 sealed interface AiAnalysisUiState {
+    object CheckingAvailability : AiAnalysisUiState
+    object ShowProviderSelection : AiAnalysisUiState
     object Loading : AiAnalysisUiState
     data class Success(val response: AiAnalysisResponse) : AiAnalysisUiState
     data class Error(val message: String) : AiAnalysisUiState

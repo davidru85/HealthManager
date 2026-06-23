@@ -4,6 +4,7 @@ import com.ruizurraca.healthmanager.domain.model.AiAnalysisRequest
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
+import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.HealthRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -50,7 +51,7 @@ class RequestAiAnalysisUseCaseTest {
         )
 
         val slot = slot<AiAnalysisRequest>()
-        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot)) } returns response
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
 
         val result = useCase.execute("user_1", category = null)
 
@@ -81,7 +82,7 @@ class RequestAiAnalysisUseCaseTest {
         )
 
         val slot = slot<AiAnalysisRequest>()
-        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot)) } returns response
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
 
         val result = useCase.execute("user_1", category = "steps")
 
@@ -105,7 +106,7 @@ class RequestAiAnalysisUseCaseTest {
         )
 
         val slot = slot<AiAnalysisRequest>()
-        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot)) } returns response
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
 
         val result = useCase.execute("user_1", category = "activity", activityId = "e2")
 
@@ -121,10 +122,20 @@ class RequestAiAnalysisUseCaseTest {
 
     @Test
     fun executeReturnsFailureWhenProviderThrows() = runTest {
-        coEvery { aiAnalysisProvider.analyzeHealthData(any()) } throws RuntimeException("provider down")
+        coEvery { aiAnalysisProvider.analyzeHealthData(any(), any()) } throws RuntimeException("provider down")
 
         val result = useCase.execute("user_1", category = null)
 
         assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun executePassesAiChoiceToProvider() = runTest {
+        coEvery { aiAnalysisProvider.analyzeHealthData(any(), any()) } returns response
+
+        val result = useCase.execute("user_1", category = null, aiChoice = AiChoice.LOCAL)
+
+        assertTrue(result.isSuccess)
+        coVerify(exactly = 1) { aiAnalysisProvider.analyzeHealthData(any(), AiChoice.LOCAL) }
     }
 }

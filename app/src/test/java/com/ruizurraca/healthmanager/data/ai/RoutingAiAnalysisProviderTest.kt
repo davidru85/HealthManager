@@ -4,6 +4,7 @@ import com.ruizurraca.healthmanager.domain.model.AiAnalysisRequest
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
 import com.ruizurraca.healthmanager.domain.model.AiMetrics
 import com.ruizurraca.healthmanager.domain.model.AiSyncRange
+import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.AiRoutingEvent
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
 import com.ruizurraca.healthmanager.domain.repository.RemoteAiProvider
@@ -183,6 +184,42 @@ class RoutingAiAnalysisProviderTest {
         // Remote Success
         assertTrue(emittedEvents[3] is AiRoutingEvent.Success)
         assertEquals("remote", (emittedEvents[3] as AiRoutingEvent.Success).providerId)
+    }
+
+    @Test
+    fun analyzeForcedLocalUsesLocal() = runBlocking {
+        val localResponse = response("local")
+        coEvery { localProvider.isAvailable() } returns true
+        coEvery { localProvider.analyzeHealthData(request, any()) } returns localResponse
+
+        val result = router.analyzeHealthData(request, AiChoice.LOCAL)
+
+        assertEquals(localResponse, result)
+        coVerify(exactly = 0) { remoteProvider.analyzeHealthData(any(), any()) }
+    }
+
+    @Test
+    fun analyzeForcedLocalThrowsOnLocalFailureAndDoesNotFallback() = runBlocking {
+        coEvery { localProvider.isAvailable() } returns true
+        coEvery { localProvider.analyzeHealthData(request, any()) } throws RuntimeException("local failure")
+
+        assertThrows(RuntimeException::class.java) {
+            runBlocking { router.analyzeHealthData(request, AiChoice.LOCAL) }
+        }
+        coVerify(exactly = 0) { remoteProvider.analyzeHealthData(any(), any()) }
+    }
+
+    @Test
+    fun analyzeForcedRemoteSkipsLocalAndUsesRemote() = runBlocking {
+        val remoteResponse = response("remote")
+        coEvery { localProvider.isAvailable() } returns true
+        coEvery { remoteProvider.analyzeHealthData(request, any()) } returns remoteResponse
+
+        val result = router.analyzeHealthData(request, AiChoice.REMOTE)
+
+        assertEquals(remoteResponse, result)
+        coVerify(exactly = 0) { localProvider.analyzeHealthData(any(), any()) }
+        coVerify(exactly = 1) { remoteProvider.analyzeHealthData(request, any()) }
     }
 
     private fun response(source: String): AiAnalysisResponse = AiAnalysisResponse(

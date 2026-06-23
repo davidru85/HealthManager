@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
 
@@ -73,6 +74,31 @@ fun AiAnalysisScreen(
                 .padding(innerPadding)
         ) {
             when (val state = uiState) {
+                is AiAnalysisUiState.CheckingAvailability -> {
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        CircularProgressIndicator(
+                            color = Color(0xFF6366F1), // Indigo
+                            strokeWidth = 4.dp
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Comprobando disponibilidad de IA...",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 16.sp
+                        )
+                    }
+                }
+                is AiAnalysisUiState.ShowProviderSelection -> {
+                    ProviderSelectionDialog(
+                        onSelectLocal = { viewModel.runAnalysis(AiChoice.LOCAL) },
+                        onSelectRemote = { viewModel.runAnalysis(AiChoice.REMOTE) },
+                        onDismiss = onBack
+                    )
+                }
                 is AiAnalysisUiState.Loading -> {
                     Column(
                         modifier = Modifier.fillMaxSize(),
@@ -85,7 +111,7 @@ fun AiAnalysisScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "IA analizando tus datos locales...",
+                            text = "IA generando análisis de salud...",
                             color = Color(0xFF94A3B8),
                             fontSize = 16.sp
                         )
@@ -122,7 +148,7 @@ fun AiAnalysisScreen(
                         )
                         Spacer(modifier = Modifier.height(24.dp))
                         Button(
-                            onClick = { viewModel.runAnalysis() },
+                            onClick = { viewModel.retryAnalysis() },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1))
                         ) {
                             Text("Reintentar")
@@ -143,6 +169,99 @@ fun AiAnalysisScreen(
             }
         }
     }
+}
+
+@Composable
+fun ProviderSelectionDialog(
+    onSelectLocal: () -> Unit,
+    onSelectRemote: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Seleccionar Proveedor de IA",
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp,
+                color = Color.White
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Elige cómo deseas procesar y analizar tus datos de salud:",
+                    fontSize = 14.sp,
+                    color = Color(0xFF94A3B8)
+                )
+
+                Button(
+                    onClick = onSelectLocal,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF312E81), // Dark Indigo
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, Color(0xFF6366F1))
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "IA Local (En el dispositivo)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Text(
+                            text = "Máxima privacidad, sin uso de red",
+                            fontSize = 12.sp,
+                            color = Color(0xFFC7D2FE)
+                        )
+                    }
+                }
+
+                Button(
+                    onClick = onSelectRemote,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF1E293B), // Slate 800
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, Color(0xFF475569))
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "IA Remota (Nube)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp
+                        )
+                        Text(
+                            text = "Análisis avanzado, requiere internet",
+                            fontSize = 12.sp,
+                            color = Color(0xFF94A3B8)
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = "Cancelar",
+                    color = Color(0xFF94A3B8),
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        },
+        containerColor = Color(0xFF0F172A), // Slate 900
+        shape = RoundedCornerShape(24.dp)
+    )
 }
 
 @Composable

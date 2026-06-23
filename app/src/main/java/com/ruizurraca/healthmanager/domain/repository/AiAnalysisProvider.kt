@@ -5,6 +5,11 @@ import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
+enum class AiChoice {
+    LOCAL,
+    REMOTE
+}
+
 sealed interface AiRoutingEvent {
     data class Attempt(val providerId: String, val displayName: String) : AiRoutingEvent
     data class Success(val providerId: String, val displayName: String) : AiRoutingEvent
@@ -16,5 +21,8 @@ interface AiAnalysisProvider {
     val displayName: String
     val events: Flow<AiRoutingEvent> get() = emptyFlow()
 
-    suspend fun analyzeHealthData(request: AiAnalysisRequest): AiAnalysisResponse
+    suspend fun analyzeHealthData(
+        request: AiAnalysisRequest,
+        aiChoice: AiChoice? = null
+    ): AiAnalysisResponse
 }

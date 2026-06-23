@@ -5,6 +5,7 @@ import com.google.ai.edge.aicore.GenerativeModel
 import com.google.ai.edge.aicore.generationConfig
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisRequest
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
+import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +43,10 @@ class AiCoreAnalysisProvider @Inject constructor(
         }.getOrDefault(false)
     }
 
-    override suspend fun analyzeHealthData(request: AiAnalysisRequest): AiAnalysisResponse {
+    override suspend fun analyzeHealthData(
+        request: AiAnalysisRequest,
+        aiChoice: AiChoice?
+    ): AiAnalysisResponse {
         val model = GenerativeModel(
             generationConfig = generationConfig {
                 context = this@AiCoreAnalysisProvider.context

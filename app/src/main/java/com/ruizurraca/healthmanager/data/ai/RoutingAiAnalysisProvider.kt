@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.data.ai
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisRequest
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
 import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
+import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.AiRoutingEvent
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
 import com.ruizurraca.healthmanager.domain.repository.RemoteAiProvider
@@ -34,31 +35,37 @@ class RoutingAiAnalysisProvider @Inject constructor(
     private val _events = MutableSharedFlow<AiRoutingEvent>(extraBufferCapacity = 64)
     override val events: Flow<AiRoutingEvent> = _events.asSharedFlow()
 
-    override suspend fun analyzeHealthData(request: AiAnalysisRequest): AiAnalysisResponse {
-        if (localProvider.isAvailable()) {
+    override suspend fun analyzeHealthData(
+        request: AiAnalysisRequest,
+        aiChoice: AiChoice?
+    ): AiAnalysisResponse {
+        val tryLocal = (aiChoice == AiChoice.LOCAL) || (aiChoice == null && localProvider.isAvailable())
+
+        if (tryLocal) {
             _events.emit(AiRoutingEvent.Attempt(localProvider.id, localProvider.displayName))
-            runCatching { localProvider.analyzeHealthData(request) }
-                .onSuccess {
-                    _events.emit(AiRoutingEvent.Success(localProvider.id, localProvider.displayName))
-                    return it
+            try {
+                val result = localProvider.analyzeHealthData(request)
+                _events.emit(AiRoutingEvent.Success(localProvider.id, localProvider.displayName))
+                return result
+            } catch (error: Throwable) {
+                _events.emit(AiRoutingEvent.Failure(localProvider.id, localProvider.displayName, error.message ?: error.toString()))
+                if (aiChoice == AiChoice.LOCAL) {
+                    throw error
                 }
-                .onFailure { error ->
-                    _events.emit(AiRoutingEvent.Failure(localProvider.id, localProvider.displayName, error.message ?: error.toString()))
-                }
+            }
         }
 
         var lastError: Throwable? = null
         for (remote in remoteProviders) {
             _events.emit(AiRoutingEvent.Attempt(remote.id, remote.displayName))
-            runCatching { remote.analyzeHealthData(request) }
-                .onSuccess {
-                    _events.emit(AiRoutingEvent.Success(remote.id, remote.displayName))
-                    return it
-                }
-                .onFailure { error ->
-                    lastError = error
-                    _events.emit(AiRoutingEvent.Failure(remote.id, remote.displayName, error.message ?: error.toString()))
-                }
+            try {
+                val result = remote.analyzeHealthData(request)
+                _events.emit(AiRoutingEvent.Success(remote.id, remote.displayName))
+                return result
+            } catch (error: Throwable) {
+                lastError = error
+                _events.emit(AiRoutingEvent.Failure(remote.id, remote.displayName, error.message ?: error.toString()))
+            }
         }
 
         throw lastError
