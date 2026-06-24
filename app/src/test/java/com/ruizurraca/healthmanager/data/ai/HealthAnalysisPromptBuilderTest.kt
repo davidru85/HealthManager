@@ -19,14 +19,15 @@ class HealthAnalysisPromptBuilderTest {
             syncRange = AiSyncRange("2026-04-01T00:00:00Z", "2026-05-01T00:00:00Z"),
             metrics = AiMetrics(steps = listOf(AiStepRecord("2026-04-10", 9000))),
             category = null,
-            activityId = null
+            activityId = null,
+            language = "Spanish (Spain)"
         )
 
         val prompt = builder.build(request)
 
-        assertTrue(prompt.contains("Spanish"))
-        assertTrue(prompt.contains("Resumen Ejecutivo"))
-        assertTrue(prompt.contains("Análisis Cruzado"))
+        assertTrue(prompt.contains("Spanish (Spain)"))
+        assertTrue(prompt.contains("Executive Summary"))
+        assertTrue(prompt.contains("Cross-Metric Insights"))
         assertTrue(prompt.contains("user_42"))
         assertTrue(prompt.contains("\"totalCount\":9000"))
     }
@@ -38,14 +39,15 @@ class HealthAnalysisPromptBuilderTest {
             syncRange = AiSyncRange("2026-04-01T00:00:00Z", "2026-05-01T00:00:00Z"),
             metrics = AiMetrics(steps = listOf(AiStepRecord("2026-04-10", 9000))),
             category = "steps",
-            activityId = null
+            activityId = null,
+            language = "French (France)"
         )
 
         val prompt = builder.build(request)
 
-        assertTrue(prompt.contains("Spanish"))
+        assertTrue(prompt.contains("French (France)"))
         assertTrue(prompt.contains("steps"))
-        assertTrue(prompt.contains("Resumen de Tendencia"))
+        assertTrue(prompt.contains("Trend Summary"))
         assertTrue(prompt.contains("user_42"))
         assertTrue(prompt.contains("\"totalCount\":9000"))
     }
@@ -57,13 +59,14 @@ class HealthAnalysisPromptBuilderTest {
             syncRange = AiSyncRange("2026-04-01T00:00:00Z", "2026-05-01T00:00:00Z"),
             metrics = AiMetrics(),
             category = "activity",
-            activityId = "run_session_99"
+            activityId = "run_session_99",
+            language = "German (Germany)"
         )
 
         val prompt = builder.build(request)
 
-        assertTrue(prompt.contains("Spanish"))
-        assertTrue(prompt.contains("Resumen del Entrenamiento"))
+        assertTrue(prompt.contains("German (Germany)"))
+        assertTrue(prompt.contains("Workout Summary"))
         assertTrue(prompt.contains("user_42"))
     }
 }

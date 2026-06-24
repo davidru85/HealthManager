@@ -30,7 +30,8 @@ class GeminiRemoteAiAnalysisProviderTest {
     private val request = AiAnalysisRequest(
         userId = "user_1",
         syncRange = AiSyncRange("2026-04-01T00:00:00Z", "2026-05-01T00:00:00Z"),
-        metrics = AiMetrics(steps = listOf(AiStepRecord("2026-04-10", 9000)))
+        metrics = AiMetrics(steps = listOf(AiStepRecord("2026-04-10", 9000))),
+        language = "Spanish (Spain)"
     )
 
     private fun client(engine: MockEngine) = HttpClient(engine) {

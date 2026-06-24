@@ -8,7 +8,8 @@ data class AiAnalysisRequest(
     val syncRange: AiSyncRange,
     val metrics: AiMetrics,
     val category: String? = null,
-    val activityId: String? = null
+    val activityId: String? = null,
+    val language: String? = null
 )
 
 @Serializable

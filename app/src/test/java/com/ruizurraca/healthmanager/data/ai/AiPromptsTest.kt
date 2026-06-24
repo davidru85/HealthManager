@@ -7,36 +7,38 @@ class AiPromptsTest {
 
     @Test
     fun dashboardAnalysisIncludesInstructionsAndEmbedsPayload() {
-        val prompt = AiPrompts.dashboardAnalysis("{\"k\":\"v\"}")
+        val prompt = AiPrompts.dashboardAnalysis("{\"k\":\"v\"}", "French (France)")
 
-        assertTrue(prompt.contains("Spanish"))
+        assertTrue(prompt.contains("French (France)"))
         assertTrue(prompt.contains("Markdown"))
-        assertTrue(prompt.contains("not medical advice"))
-        assertTrue(prompt.contains("Resumen Ejecutivo"))
-        assertTrue(prompt.contains("Análisis Cruzado"))
+        assertTrue(prompt.contains("medical advice"))
+        assertTrue(prompt.contains("Executive Summary"))
+        assertTrue(prompt.contains("Cross-Metric Insights"))
         assertTrue(prompt.contains("{\"k\":\"v\"}"))
     }
 
     @Test
     fun categoryAnalysisIncludesInstructionsAndEmbedsPayload() {
-        val prompt = AiPrompts.categoryAnalysis("steps", "{\"k\":\"v\"}")
+        val prompt = AiPrompts.categoryAnalysis("steps", "{\"k\":\"v\"}", "German (Germany)")
 
-        assertTrue(prompt.contains("Spanish"))
+        assertTrue(prompt.contains("German (Germany)"))
         assertTrue(prompt.contains("Markdown"))
-        assertTrue(prompt.contains("not medical advice"))
+        assertTrue(prompt.contains("medical advice"))
         assertTrue(prompt.contains("steps"))
-        assertTrue(prompt.contains("Resumen de Tendencia"))
+        assertTrue(prompt.contains("Trend Summary"))
+        assertTrue(prompt.contains("Key Findings"))
         assertTrue(prompt.contains("{\"k\":\"v\"}"))
     }
 
     @Test
     fun activityAnalysisIncludesInstructionsAndEmbedsPayload() {
-        val prompt = AiPrompts.activityAnalysis("{\"k\":\"v\"}")
+        val prompt = AiPrompts.activityAnalysis("{\"k\":\"v\"}", "Japanese (Japan)")
 
-        assertTrue(prompt.contains("Spanish"))
+        assertTrue(prompt.contains("Japanese (Japan)"))
         assertTrue(prompt.contains("Markdown"))
-        assertTrue(prompt.contains("not medical advice"))
-        assertTrue(prompt.contains("Resumen del Entrenamiento"))
+        assertTrue(prompt.contains("medical advice"))
+        assertTrue(prompt.contains("Workout Summary"))
+        assertTrue(prompt.contains("Performance Analysis"))
         assertTrue(prompt.contains("{\"k\":\"v\"}"))
     }
 }

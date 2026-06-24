@@ -13,10 +13,11 @@ class HealthAnalysisPromptBuilder @Inject constructor(
 ) {
     fun build(request: AiAnalysisRequest): String {
         val payload = json.encodeToString(AiAnalysisRequest.serializer(), request)
+        val language = request.language ?: "English (United States)"
         return when {
-            request.activityId != null -> AiPrompts.activityAnalysis(payload)
-            request.category != null -> AiPrompts.categoryAnalysis(request.category, payload)
-            else -> AiPrompts.dashboardAnalysis(payload)
+            request.activityId != null -> AiPrompts.activityAnalysis(payload, language)
+            request.category != null -> AiPrompts.categoryAnalysis(request.category, payload, language)
+            else -> AiPrompts.dashboardAnalysis(payload, language)
         }
     }
 }

@@ -42,6 +42,7 @@ class RequestAiAnalysisUseCase @Inject constructor(
             }
 
             val metrics = buildMetrics(category, start, end, activityId)
+            val deviceLanguage = java.util.Locale.getDefault().getDisplayName(java.util.Locale.US)
             val request = AiAnalysisRequest(
                 userId = userId,
                 syncRange = AiSyncRange(
@@ -50,7 +51,8 @@ class RequestAiAnalysisUseCase @Inject constructor(
                 ),
                 metrics = metrics,
                 category = category,
-                activityId = activityId
+                activityId = activityId,
+                language = deviceLanguage
             )
 
             aiAnalysisProvider.analyzeHealthData(request, aiChoice)
