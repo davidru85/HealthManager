@@ -6,7 +6,9 @@ import kotlinx.serialization.Serializable
 data class AiAnalysisRequest(
     val userId: String,
     val syncRange: AiSyncRange,
-    val metrics: AiMetrics
+    val metrics: AiMetrics,
+    val category: String? = null,
+    val activityId: String? = null
 )
 
 @Serializable

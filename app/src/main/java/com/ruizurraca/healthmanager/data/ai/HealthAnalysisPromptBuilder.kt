@@ -13,6 +13,10 @@ class HealthAnalysisPromptBuilder @Inject constructor(
 ) {
     fun build(request: AiAnalysisRequest): String {
         val payload = json.encodeToString(AiAnalysisRequest.serializer(), request)
-        return AiPrompts.healthAnalysis(payload)
+        return when {
+            request.activityId != null -> AiPrompts.activityAnalysis(payload)
+            request.category != null -> AiPrompts.categoryAnalysis(request.category, payload)
+            else -> AiPrompts.dashboardAnalysis(payload)
+        }
     }
 }

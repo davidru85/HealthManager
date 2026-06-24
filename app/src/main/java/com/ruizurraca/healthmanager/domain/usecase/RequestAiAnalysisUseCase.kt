@@ -48,7 +48,9 @@ class RequestAiAnalysisUseCase @Inject constructor(
                     startIso = start.toString(),
                     endIso = end.toString()
                 ),
-                metrics = metrics
+                metrics = metrics,
+                category = category,
+                activityId = activityId
             )
 
             aiAnalysisProvider.analyzeHealthData(request, aiChoice)
