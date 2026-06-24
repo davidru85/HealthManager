@@ -31,7 +31,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ruizurraca.healthmanager"
+        applicationId = "com.ruizurraca.healthmanager.debug"
         minSdk = 33
         targetSdk = 36
         versionCode = 1
