@@ -16,3 +16,4 @@ local.properties
 /.idea/.name
 /.idea/deploymentTargetSelector.xml
 .vscode/
+/.idea/misc.xml
