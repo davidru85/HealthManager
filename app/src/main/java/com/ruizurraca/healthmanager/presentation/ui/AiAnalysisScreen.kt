@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,6 +10,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,7 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -297,134 +307,416 @@ fun ProviderSelectionDialog(
     )
 }
 
+sealed interface MarkdownBlock {
+    data class Header(val level: Int, val text: String) : MarkdownBlock
+    data class Paragraph(val text: String) : MarkdownBlock
+    data class ListBlock(val items: List<String>) : MarkdownBlock
+    data class AlertBlock(val type: AlertType, val text: String) : MarkdownBlock
+    object Divider : MarkdownBlock
+}
+
+enum class AlertType {
+    TIP, NOTE, IMPORTANT, WARNING, CAUTION, GENERIC
+}
+
+private fun getAlertHeaderType(content: String): AlertType? {
+    return when {
+        content.startsWith("[!TIP]", ignoreCase = true) -> AlertType.TIP
+        content.startsWith("[!NOTE]", ignoreCase = true) -> AlertType.NOTE
+        content.startsWith("[!IMPORTANT]", ignoreCase = true) -> AlertType.IMPORTANT
+        content.startsWith("[!WARNING]", ignoreCase = true) -> AlertType.WARNING
+        content.startsWith("[!CAUTION]", ignoreCase = true) -> AlertType.CAUTION
+        else -> null
+    }
+}
+
+private fun getAlertHeaderPrefix(content: String): String {
+    return when {
+        content.startsWith("[!TIP]", ignoreCase = true) -> "[!TIP]"
+        content.startsWith("[!NOTE]", ignoreCase = true) -> "[!NOTE]"
+        content.startsWith("[!IMPORTANT]", ignoreCase = true) -> "[!IMPORTANT]"
+        content.startsWith("[!WARNING]", ignoreCase = true) -> "[!WARNING]"
+        content.startsWith("[!CAUTION]", ignoreCase = true) -> "[!CAUTION]"
+        else -> ""
+    }
+}
+
+fun parseMarkdown(markdown: String): List<MarkdownBlock> {
+    val lines = markdown.split("\n")
+    val blocks = mutableListOf<MarkdownBlock>()
+    
+    var currentListItems: MutableList<String>? = null
+    var currentAlertLines: MutableList<String>? = null
+    var currentAlertType: AlertType? = null
+    
+    fun finalizeList() {
+        currentListItems?.let {
+            if (it.isNotEmpty()) {
+                blocks.add(MarkdownBlock.ListBlock(it.toList()))
+            }
+            currentListItems = null
+        }
+    }
+    
+    fun finalizeAlert() {
+        currentAlertLines?.let {
+            if (it.isNotEmpty()) {
+                blocks.add(MarkdownBlock.AlertBlock(currentAlertType ?: AlertType.GENERIC, it.joinToString("\n")))
+            }
+            currentAlertLines = null
+            currentAlertType = null
+        }
+    }
+    
+    for (line in lines) {
+        val trimmed = line.trim()
+        val isQuote = trimmed.startsWith(">")
+        val isListItem = !isQuote && (trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("+ "))
+        
+        if (isQuote) {
+            finalizeList()
+            var content = trimmed.removePrefix(">").trim()
+            val alertHeaderType = getAlertHeaderType(content)
+            if (alertHeaderType != null) {
+                finalizeAlert()
+                currentAlertType = alertHeaderType
+                val headerPrefix = getAlertHeaderPrefix(content)
+                content = content.removePrefix(headerPrefix).trim()
+            } else if (currentAlertLines == null) {
+                currentAlertType = AlertType.GENERIC
+            }
+            if (currentAlertLines == null) {
+                currentAlertLines = mutableListOf()
+            }
+            if (content.isNotEmpty()) {
+                currentAlertLines?.add(content)
+            }
+        } else if (isListItem) {
+            finalizeAlert()
+            if (currentListItems == null) {
+                currentListItems = mutableListOf()
+            }
+            val content = when {
+                trimmed.startsWith("- ") -> trimmed.removePrefix("- ")
+                trimmed.startsWith("* ") -> trimmed.removePrefix("* ")
+                else -> trimmed.removePrefix("+ ")
+            }.trim()
+            currentListItems?.add(content)
+        } else {
+            finalizeList()
+            finalizeAlert()
+            
+            when {
+                trimmed.startsWith("# ") -> {
+                    blocks.add(MarkdownBlock.Header(1, trimmed.removePrefix("# ").trim()))
+                }
+                trimmed.startsWith("## ") -> {
+                    blocks.add(MarkdownBlock.Header(2, trimmed.removePrefix("## ").trim()))
+                }
+                trimmed.startsWith("### ") -> {
+                    blocks.add(MarkdownBlock.Header(3, trimmed.removePrefix("### ").trim()))
+                }
+                trimmed.startsWith("#### ") -> {
+                    blocks.add(MarkdownBlock.Header(4, trimmed.removePrefix("#### ").trim()))
+                }
+                trimmed == "---" || trimmed == "***" -> {
+                    blocks.add(MarkdownBlock.Divider)
+                }
+                trimmed.isNotEmpty() -> {
+                    blocks.add(MarkdownBlock.Paragraph(trimmed))
+                }
+            }
+        }
+    }
+    
+    finalizeList()
+    finalizeAlert()
+    
+    return blocks
+}
+
+fun parseMarkdownInline(text: String): AnnotatedString {
+    return buildAnnotatedString {
+        var i = 0
+        val length = text.length
+        while (i < length) {
+            when {
+                // Triple star/underscore (Bold Italic)
+                text.startsWith("***", i) -> {
+                    val endIdx = text.indexOf("***", i + 3)
+                    if (endIdx != -1) {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)) {
+                            append(text.substring(i + 3, endIdx))
+                        }
+                        i = endIdx + 3
+                    } else {
+                        append("***")
+                        i += 3
+                    }
+                }
+                text.startsWith("___", i) -> {
+                    val endIdx = text.indexOf("___", i + 3)
+                    if (endIdx != -1) {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)) {
+                            append(text.substring(i + 3, endIdx))
+                        }
+                        i = endIdx + 3
+                    } else {
+                        append("___")
+                        i += 3
+                    }
+                }
+                // Double star/underscore (Bold)
+                text.startsWith("**", i) -> {
+                    val endIdx = text.indexOf("**", i + 2)
+                    if (endIdx != -1) {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append(text.substring(i + 2, endIdx))
+                        }
+                        i = endIdx + 2
+                    } else {
+                        append("**")
+                        i += 2
+                    }
+                }
+                text.startsWith("__", i) -> {
+                    val endIdx = text.indexOf("__", i + 2)
+                    if (endIdx != -1) {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append(text.substring(i + 2, endIdx))
+                        }
+                        i = endIdx + 2
+                    } else {
+                        append("__")
+                        i += 2
+                    }
+                }
+                // Single star/underscore (Italic)
+                text.startsWith("*", i) -> {
+                    val endIdx = text.indexOf("*", i + 1)
+                    if (endIdx != -1) {
+                        withStyle(style = SpanStyle(fontStyle = FontStyle.Italic)) {
+                            append(text.substring(i + 1, endIdx))
+                        }
+                        i = endIdx + 1
+                    } else {
+                        append("*")
+                        i += 1
+                    }
+                }
+                text.startsWith("_", i) -> {
+                    val endIdx = text.indexOf("_", i + 1)
+                    if (endIdx != -1) {
+                        withStyle(style = SpanStyle(fontStyle = FontStyle.Italic)) {
+                            append(text.substring(i + 1, endIdx))
+                        }
+                        i = endIdx + 1
+                    } else {
+                        append("_")
+                        i += 1
+                    }
+                }
+                // Backtick (Code)
+                text.startsWith("`", i) -> {
+                    val endIdx = text.indexOf("`", i + 1)
+                    if (endIdx != -1) {
+                        withStyle(
+                            style = SpanStyle(
+                                fontFamily = FontFamily.Monospace,
+                                color = AiPrimary,
+                                background = Color.White.copy(alpha = 0.1f)
+                            )
+                        ) {
+                            append(text.substring(i + 1, endIdx))
+                        }
+                        i = endIdx + 1
+                    } else {
+                        append("`")
+                        i += 1
+                    }
+                }
+                else -> {
+                    append(text[i])
+                    i++
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MarkdownHeader(level: Int, text: String) {
+    val fontSize = when (level) {
+        1 -> 24.sp
+        2 -> 19.sp
+        3 -> 16.sp
+        else -> 15.sp
+    }
+    val fontWeight = when (level) {
+        1 -> FontWeight.Black
+        2 -> FontWeight.Bold
+        3 -> FontWeight.Bold
+        else -> FontWeight.Bold
+    }
+    val color = when (level) {
+        1 -> Color.White
+        2 -> AiPrimary
+        3 -> AccentSleep
+        else -> OnSurfaceVariant
+    }
+    val topPadding = when (level) {
+        1 -> Dimens.spacingLarge
+        2 -> Dimens.spacingMediumLarge
+        3 -> Dimens.spacingMedium
+        else -> Dimens.spacingMedium
+    }
+    val bottomPadding = when (level) {
+        1 -> Dimens.spacingSmall
+        2 -> Dimens.spacingSmall
+        3 -> Dimens.spacingExtraSmall
+        else -> Dimens.spacingExtraSmall
+    }
+
+    Text(
+        text = parseMarkdownInline(text),
+        fontSize = fontSize,
+        fontWeight = fontWeight,
+        color = color,
+        modifier = Modifier.padding(top = topPadding, bottom = bottomPadding)
+    )
+}
+
+@Composable
+fun MarkdownList(items: List<String>) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingExtraSmall)
+    ) {
+        items.forEach { item ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Dimens.spacingMedium),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    text = "• ",
+                    color = AiPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 1.dp)
+                )
+                Text(
+                    text = parseMarkdownInline(item),
+                    color = Color.White.copy(alpha = 0.9f),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun MarkdownAlert(type: AlertType, text: String) {
+    val (accentColor, icon, titleText) = when (type) {
+        AlertType.TIP -> Triple(AiPrimary, Icons.Default.Stars, stringResource(R.string.ai_tip_title))
+        AlertType.NOTE -> Triple(AccentSteps, Icons.Default.Info, "NOTE")
+        AlertType.IMPORTANT -> Triple(AccentExercise, Icons.Default.Star, "IMPORTANT")
+        AlertType.WARNING -> Triple(AccentCalories, Icons.Default.Warning, "WARNING")
+        AlertType.CAUTION -> Triple(AccentHeartRate, Icons.Default.Warning, "CAUTION")
+        AlertType.GENERIC -> Triple(OnSurfaceVariant, Icons.Default.Info, "INFO")
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .background(SurfaceContainer, shape = RoundedCornerShape(Dimens.cornerRadiusMedium))
+            .border(BorderStroke(1.dp, accentColor.copy(alpha = 0.3f)), shape = RoundedCornerShape(Dimens.cornerRadiusMedium))
+    ) {
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .fillMaxHeight()
+                .background(accentColor)
+        )
+        
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(Dimens.spacingLarge)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(Dimens.spacingSmall))
+                Text(
+                    text = titleText,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor,
+                    letterSpacing = 0.5.sp
+                )
+            }
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+            Text(
+                text = parseMarkdownInline(text),
+                fontSize = 14.sp,
+                color = Color.White.copy(alpha = 0.9f),
+                lineHeight = 20.sp
+            )
+        }
+    }
+}
+
 @Composable
 fun MarkdownText(markdown: String) {
-    val lines = markdown.split("\n")
+    val blocks = remember(markdown) { parseMarkdown(markdown) }
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium)
     ) {
-        var inTipBlock = false
-        val tipLines = mutableListOf<String>()
-
-        lines.forEach { line ->
-            val trimmed = line.trim()
-            
-            // Check for tip blocks
-            if (trimmed.startsWith("> [!TIP]") || (inTipBlock && trimmed.startsWith(">"))) {
-                inTipBlock = true
-                val cleanLine = trimmed.removePrefix("> [!TIP]").removePrefix(">").trim()
-                if (cleanLine.isNotEmpty()) {
-                    tipLines.add(cleanLine)
+        blocks.forEach { block ->
+            when (block) {
+                is MarkdownBlock.Header -> {
+                    MarkdownHeader(block.level, block.text)
                 }
-                return@forEach
-            } else if (inTipBlock && !trimmed.startsWith(">")) {
-                // Render accumulated tip block
-                if (tipLines.isNotEmpty()) {
-                    TipBlock(tipLines.joinToString("\n"))
-                    tipLines.clear()
-                }
-                inTipBlock = false
-            }
-
-            when {
-                trimmed.startsWith("# ") -> {
+                is MarkdownBlock.Paragraph -> {
                     Text(
-                        text = trimmed.removePrefix("# ").trim(),
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White,
-                        modifier = Modifier.padding(top = Dimens.spacingLarge, bottom = Dimens.spacingSmall)
+                        text = parseMarkdownInline(block.text),
+                        color = Color.White.copy(alpha = 0.9f),
+                        fontSize = 14.sp,
+                        lineHeight = 22.sp
                     )
                 }
-                trimmed.startsWith("## ") -> {
-                    Text(
-                        text = trimmed.removePrefix("## ").trim(),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = AiPrimary,
-                        modifier = Modifier.padding(top = Dimens.spacingMediumLarge, bottom = Dimens.spacingSmall)
-                    )
+                is MarkdownBlock.ListBlock -> {
+                    MarkdownList(block.items)
                 }
-                trimmed.startsWith("### ") -> {
-                    Text(
-                        text = trimmed.removePrefix("### ").trim(),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = AccentSleep,
-                        modifier = Modifier.padding(top = Dimens.spacingMedium, bottom = Dimens.spacingExtraSmall)
-                    )
+                is MarkdownBlock.AlertBlock -> {
+                    MarkdownAlert(block.type, block.text)
                 }
-                trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
-                    val raw = trimmed.removePrefix("- ").removePrefix("* ").trim()
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = Dimens.spacingMedium, top = Dimens.spacingExtraSmall, bottom = Dimens.spacingExtraSmall),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Text("• ", color = AiPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(
-                            text = raw,
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp
-                        )
-                    }
-                }
-                trimmed.startsWith("---") -> {
+                MarkdownBlock.Divider -> {
                     HorizontalDivider(
                         color = OnSurfaceVariant.copy(alpha = 0.2f),
                         thickness = 1.dp,
                         modifier = Modifier.padding(vertical = Dimens.spacingMediumLarge)
                     )
                 }
-                trimmed.isNotEmpty() -> {
-                    Text(
-                        text = trimmed,
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        lineHeight = 22.sp
-                    )
-                }
             }
-        }
-        
-        // Render any trailing tip block
-        if (tipLines.isNotEmpty()) {
-            TipBlock(tipLines.joinToString("\n"))
         }
     }
 }
 
 @Composable
 fun TipBlock(text: String) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = Dimens.spacingMedium),
-        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-        border = BorderStroke(1.dp, AiPrimary)
-    ) {
-        Column(
-            modifier = Modifier.padding(Dimens.spacingLarge)
-        ) {
-            Text(
-                text = stringResource(R.string.ai_tip_title),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = AiPrimary
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            Text(
-                text = text,
-                fontSize = 14.sp,
-                color = Color.White,
-                lineHeight = 20.sp
-            )
-        }
-    }
+    MarkdownAlert(type = AlertType.TIP, text = text)
 }
 
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
