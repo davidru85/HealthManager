@@ -113,7 +113,12 @@ class MainActivity : ComponentActivity() {
                         val stepDayViewModel = hiltViewModel<StepDayViewModel>()
                         StepDayScreen(
                             viewModel = stepDayViewModel,
-                            onBack = { navController.popBackStack() }
+                            onBack = { navController.popBackStack() },
+                            onConsultAi = { date ->
+                                navController.navigate(
+                                    Screen.Analysis.createRoute(category = "steps", date = date)
+                                )
+                            }
                         )
                     }
 
@@ -124,7 +129,12 @@ class MainActivity : ComponentActivity() {
                         val sleepDayViewModel = hiltViewModel<SleepDayViewModel>()
                         SleepDayScreen(
                             viewModel = sleepDayViewModel,
-                            onBack = { navController.popBackStack() }
+                            onBack = { navController.popBackStack() },
+                            onConsultAi = { sessionId ->
+                                navController.navigate(
+                                    Screen.Analysis.createRoute(category = "sleep", sessionId = sessionId)
+                                )
+                            }
                         )
                     }
 
@@ -135,7 +145,12 @@ class MainActivity : ComponentActivity() {
                         val heartRateDayViewModel = hiltViewModel<HeartRateDayViewModel>()
                         HeartRateDayScreen(
                             viewModel = heartRateDayViewModel,
-                            onBack = { navController.popBackStack() }
+                            onBack = { navController.popBackStack() },
+                            onConsultAi = { date ->
+                                navController.navigate(
+                                    Screen.Analysis.createRoute(category = "heart_rate", date = date)
+                                )
+                            }
                         )
                     }
 
@@ -160,7 +175,9 @@ class MainActivity : ComponentActivity() {
                         route = Screen.Analysis.route,
                         arguments = listOf(
                             navArgument("category") { nullable = true },
-                            navArgument("activityId") { nullable = true }
+                            navArgument("activityId") { nullable = true },
+                            navArgument("date") { nullable = true },
+                            navArgument("sessionId") { nullable = true }
                         )
                     ) {
                         val analysisViewModel = hiltViewModel<AiAnalysisViewModel>()

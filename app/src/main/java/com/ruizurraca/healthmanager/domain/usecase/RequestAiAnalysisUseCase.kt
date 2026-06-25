@@ -10,12 +10,18 @@ import com.ruizurraca.healthmanager.domain.model.AiSleepRecord
 import com.ruizurraca.healthmanager.domain.model.AiStepRecord
 import com.ruizurraca.healthmanager.domain.model.AiSyncRange
 import com.ruizurraca.healthmanager.domain.model.AiWeightRecord
+import com.ruizurraca.healthmanager.domain.model.AiHourlySteps
+import com.ruizurraca.healthmanager.domain.model.AiHourlyHeartRate
+import com.ruizurraca.healthmanager.domain.model.AiSleepStage
+import com.ruizurraca.healthmanager.domain.analytics.StepsAnalytics
+import com.ruizurraca.healthmanager.domain.analytics.HeartRateAnalytics
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
 import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.HealthRepository
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
@@ -28,20 +34,35 @@ class RequestAiAnalysisUseCase @Inject constructor(
         userId: String,
         category: String? = null,
         activityId: String? = null,
+        date: String? = null,
+        sessionId: String? = null,
         aiChoice: AiChoice? = null
     ): Result<AiAnalysisResponse> {
         return runCatching {
-            val now = Instant.now()
+            var start = Instant.EPOCH
+            var end = Instant.now()
+            val zone = ZoneId.systemDefault()
 
-            val (start, end) = if (category == null) {
+            if (sessionId != null) {
+                // Find session to determine exact start/end
+                val session = healthRepository.getSleepRecords(Instant.EPOCH, Instant.now())
+                    .firstOrNull { it.id == sessionId }
+                if (session != null) {
+                    start = session.startTime
+                    end = session.endTime
+                }
+            } else if (date != null) {
+                val localDate = LocalDate.parse(date)
+                start = localDate.atStartOfDay(zone).toInstant()
+                end = localDate.plusDays(1).atStartOfDay(zone).toInstant()
+            } else if (category == null) {
                 // Dashboard: Last 3 months
-                Pair(now.minus(90, ChronoUnit.DAYS), now)
-            } else {
-                // Category: All available data
-                Pair(Instant.EPOCH, now)
+                val now = Instant.now()
+                start = now.minus(90, ChronoUnit.DAYS)
+                end = now
             }
 
-            val metrics = buildMetrics(category, start, end, activityId)
+            val metrics = buildMetrics(category, start, end, activityId, sessionId, date)
             val deviceLanguage = java.util.Locale.getDefault().getDisplayName(java.util.Locale.US)
             val request = AiAnalysisRequest(
                 userId = userId,
@@ -52,6 +73,8 @@ class RequestAiAnalysisUseCase @Inject constructor(
                 metrics = metrics,
                 category = category,
                 activityId = activityId,
+                date = date,
+                sessionId = sessionId,
                 language = deviceLanguage
             )
 
@@ -63,14 +86,32 @@ class RequestAiAnalysisUseCase @Inject constructor(
         category: String?,
         start: Instant,
         end: Instant,
-        activityId: String? = null
+        activityId: String? = null,
+        sessionId: String? = null,
+        date: String? = null
     ): AiMetrics {
         val steps = if (category == null || category.lowercase() == "steps") {
-            healthRepository.getStepsRecords(start, end)
-                .groupBy { getLocalDateString(it.startTime) }
-                .map { (date, records) ->
-                    AiStepRecord(date, records.sumOf { it.count })
+            val rawRecords = healthRepository.getStepsRecords(start, end)
+            if (date != null) {
+                val localDate = LocalDate.parse(date)
+                val hourlyArray = StepsAnalytics.hourlyBuckets(rawRecords, localDate, ZoneId.systemDefault())
+                val hourlyList = hourlyArray.mapIndexed { index, stepsCount ->
+                    AiHourlySteps(hour = index, count = stepsCount)
                 }
+                listOf(
+                    AiStepRecord(
+                        date = date,
+                        totalCount = hourlyArray.sum(),
+                        hourly = hourlyList
+                    )
+                )
+            } else {
+                rawRecords
+                    .groupBy { getLocalDateString(it.startTime) }
+                    .map { (dateStr, records) ->
+                        AiStepRecord(dateStr, records.sumOf { it.count })
+                    }
+            }
         } else emptyList()
 
         val weight = if (category == null || category.lowercase() == "weight") {
@@ -81,31 +122,71 @@ class RequestAiAnalysisUseCase @Inject constructor(
         } else emptyList()
 
         val heartRateSummary = if (category == null || category.lowercase() == "heart_rate") {
-            healthRepository.getHeartRateRecords(start, end)
-                .groupBy { getLocalDateString(it.startTime) }
-                .map { (date, records) ->
-                    val avg = records.map { it.avgBpm }.average().toInt().coerceAtLeast(1)
-                    val max = records.maxOfOrNull { it.maxBpm } ?: 0
-                    val min = records.minOfOrNull { it.minBpm } ?: 0
-                    AiHeartRateSummaryRecord(date, avg, max, min)
-                }
+            val rawRecords = healthRepository.getHeartRateRecords(start, end)
+            if (date != null) {
+                val localDate = LocalDate.parse(date)
+                val hourlyList = HeartRateAnalytics.hourlyBuckets(rawRecords, localDate, ZoneId.systemDefault())
+                    .map { hhr ->
+                        AiHourlyHeartRate(
+                            hour = hhr.hour,
+                            avgBpm = hhr.avgBpm,
+                            minBpm = hhr.minBpm,
+                            maxBpm = hhr.maxBpm,
+                            count = hhr.count
+                        )
+                    }
+                val summary = HeartRateAnalytics.daySummary(rawRecords, localDate, ZoneId.systemDefault())
+                if (summary != null) {
+                    listOf(
+                        AiHeartRateSummaryRecord(
+                            date = date,
+                            avgBpm = summary.avgBpm,
+                            maxBpm = summary.maxBpm,
+                            minBpm = summary.minBpm,
+                            hourly = hourlyList
+                        )
+                    )
+                } else emptyList()
+            } else {
+                rawRecords
+                    .groupBy { getLocalDateString(it.startTime) }
+                    .map { (dateStr, records) ->
+                        val avg = records.map { it.avgBpm }.average().toInt().coerceAtLeast(1)
+                        val max = records.maxOfOrNull { it.maxBpm } ?: 0
+                        val min = records.minOfOrNull { it.minBpm } ?: 0
+                        AiHeartRateSummaryRecord(dateStr, avg, max, min)
+                    }
+            }
         } else emptyList()
 
         val sleep = if (category == null || category.lowercase() == "sleep") {
             healthRepository.getSleepRecords(start, end)
-                .groupBy { getLocalDateString(it.startTime) }
-                .map { (date, records) ->
-                    AiSleepRecord(date, records.sumOf { it.durationMinutes })
+                .filter { sessionId == null || it.id == sessionId }
+                .map { session ->
+                    AiSleepRecord(
+                        date = getLocalDateString(session.startTime),
+                        durationMinutes = session.durationMinutes,
+                        stages = if (sessionId != null || date != null) {
+                            session.stages.map { stage ->
+                                AiSleepStage(
+                                    type = stage.type.name,
+                                    startTimeIso = stage.startTime.toString(),
+                                    endTimeIso = stage.endTime.toString(),
+                                    durationMinutes = stage.durationMinutes
+                                )
+                            }
+                        } else emptyList()
+                    )
                 }
         } else emptyList()
 
         val calories = if (category == null || category.lowercase() == "calories") {
             healthRepository.getCaloriesRecords(start, end)
                 .groupBy { getLocalDateString(it.startTime) }
-                .map { (date, records) ->
+                .map { (dateStr, records) ->
                     val active = records.filter { it.type == HealthRecord.Calories.CalorieType.ACTIVE }.sumOf { it.calories }.toInt()
                     val basal = records.filter { it.type == HealthRecord.Calories.CalorieType.BASAL }.sumOf { it.calories }.toInt()
-                    AiCalorieRecord(date, active, basal)
+                    AiCalorieRecord(dateStr, active, basal)
                 }
         } else emptyList()
 

@@ -30,11 +30,18 @@ sealed class Screen(val route: String) {
     }
 
     object Analysis {
-        const val route = "analysis?category={category}&activityId={activityId}"
-        fun createRoute(category: String? = null, activityId: String? = null): String {
+        const val route = "analysis?category={category}&activityId={activityId}&date={date}&sessionId={sessionId}"
+        fun createRoute(
+            category: String? = null,
+            activityId: String? = null,
+            date: String? = null,
+            sessionId: String? = null
+        ): String {
             val params = buildList {
                 if (category != null) add("category=$category")
                 if (activityId != null) add("activityId=$activityId")
+                if (date != null) add("date=$date")
+                if (sessionId != null) add("sessionId=$sessionId")
             }
             return if (params.isEmpty()) "analysis" else "analysis?${params.joinToString("&")}"
         }

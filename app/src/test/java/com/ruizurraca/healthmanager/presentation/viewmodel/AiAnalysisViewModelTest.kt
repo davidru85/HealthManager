@@ -46,7 +46,7 @@ class AiAnalysisViewModelTest {
     fun initEmitsSuccessWhenUseCaseSucceeds() {
         val response = AiAnalysisResponse("r1", "2026-05-16T00:00:00Z", "# Report")
         coEvery { localAiProvider.isAvailable() } returns false
-        coEvery { useCase.execute("test_user_id", null, null, AiChoice.REMOTE) } returns Result.success(response)
+        coEvery { useCase.execute("test_user_id", null, null, null, null, AiChoice.REMOTE) } returns Result.success(response)
 
         val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase, localAiProvider, aiAnalysisProvider)
         testDispatcher.scheduler.advanceUntilIdle()
@@ -60,19 +60,39 @@ class AiAnalysisViewModelTest {
     fun initPassesCategoryFromSavedStateHandle() {
         val response = AiAnalysisResponse("r1", "2026-05-16T00:00:00Z", "# Report")
         coEvery { localAiProvider.isAvailable() } returns false
-        coEvery { useCase.execute("test_user_id", "steps", null, AiChoice.REMOTE) } returns Result.success(response)
+        coEvery { useCase.execute("test_user_id", "steps", null, null, null, AiChoice.REMOTE) } returns Result.success(response)
 
         val viewModel = AiAnalysisViewModel(SavedStateHandle(mapOf("category" to "steps")), useCase, localAiProvider, aiAnalysisProvider)
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals("steps", viewModel.category)
-        coVerify { useCase.execute("test_user_id", "steps", null, AiChoice.REMOTE) }
+        coVerify { useCase.execute("test_user_id", "steps", null, null, null, AiChoice.REMOTE) }
+    }
+
+    @Test
+    fun initPassesDateAndSessionIdFromSavedStateHandle() {
+        val response = AiAnalysisResponse("r1", "2026-05-16T00:00:00Z", "# Report")
+        coEvery { localAiProvider.isAvailable() } returns false
+        coEvery { useCase.execute("test_user_id", "steps", null, "2026-05-10", "sess_42", AiChoice.REMOTE) } returns Result.success(response)
+
+        val viewModel = AiAnalysisViewModel(
+            SavedStateHandle(mapOf("category" to "steps", "date" to "2026-05-10", "sessionId" to "sess_42")),
+            useCase,
+            localAiProvider,
+            aiAnalysisProvider
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("steps", viewModel.category)
+        assertEquals("2026-05-10", viewModel.date)
+        assertEquals("sess_42", viewModel.sessionId)
+        coVerify { useCase.execute("test_user_id", "steps", null, "2026-05-10", "sess_42", AiChoice.REMOTE) }
     }
 
     @Test
     fun initEmitsErrorWhenUseCaseFails() {
         coEvery { localAiProvider.isAvailable() } returns false
-        coEvery { useCase.execute(any(), any(), any(), any()) } returns Result.failure(RuntimeException("boom"))
+        coEvery { useCase.execute(any(), any(), any(), any(), any(), any()) } returns Result.failure(RuntimeException("boom"))
 
         val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase, localAiProvider, aiAnalysisProvider)
         testDispatcher.scheduler.advanceUntilIdle()
@@ -97,7 +117,7 @@ class AiAnalysisViewModelTest {
     fun runAnalysisTriggersUseCaseWithSelectedChoice() {
         coEvery { localAiProvider.isAvailable() } returns true
         val response = AiAnalysisResponse("r1", "2026-05-16T00:00:00Z", "# Report")
-        coEvery { useCase.execute("test_user_id", null, null, AiChoice.LOCAL) } returns Result.success(response)
+        coEvery { useCase.execute("test_user_id", null, null, null, null, AiChoice.LOCAL) } returns Result.success(response)
 
         val viewModel = AiAnalysisViewModel(SavedStateHandle(), useCase, localAiProvider, aiAnalysisProvider)
         viewModel.runAnalysis(AiChoice.LOCAL)

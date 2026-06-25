@@ -16,6 +16,9 @@ class HealthAnalysisPromptBuilder @Inject constructor(
         val language = request.language ?: "English (United States)"
         return when {
             request.activityId != null -> AiPrompts.activityAnalysis(payload, language)
+            request.sessionId != null -> AiPrompts.sleepDayAnalysis(payload, language)
+            request.date != null && request.category?.lowercase() == "steps" -> AiPrompts.stepDayAnalysis(payload, language)
+            request.date != null && request.category?.lowercase() == "heart_rate" -> AiPrompts.heartRateDayAnalysis(payload, language)
             request.category != null -> AiPrompts.categoryAnalysis(request.category, payload, language)
             else -> AiPrompts.dashboardAnalysis(payload, language)
         }

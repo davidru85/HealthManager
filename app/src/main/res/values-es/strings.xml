@@ -109,6 +109,8 @@
     <!-- AI Analysis Screen -->
     <string name="analysis_trend_title">Análisis de Tendencia</string>
     <string name="analysis_general_title">Reporte de Salud General</string>
+    <string name="analysis_daily_title">Reporte de Salud Diario</string>
+    <string name="analysis_session_title">Análisis de Sesión</string>
     <string name="checking_ai_availability">Comprobando disponibilidad de IA...</string>
     <string name="generating_ai_analysis">IA generando análisis de salud...</string>
     <string name="ai_analysis_error_title">Ocurrió un error al generar el análisis:</string>

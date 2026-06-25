@@ -138,4 +138,53 @@ class RequestAiAnalysisUseCaseTest {
         assertTrue(result.isSuccess)
         coVerify(exactly = 1) { aiAnalysisProvider.analyzeHealthData(any(), AiChoice.LOCAL) }
     }
+
+    @Test
+    fun executeWithDateQueriesSingleDay() = runTest {
+        coEvery { healthRepository.getStepsRecords(any(), any()) } returns listOf(
+            HealthRecord.Steps("s1", day, "pkg", day, day.plusSeconds(60), 200)
+        )
+
+        val slot = slot<AiAnalysisRequest>()
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
+
+        val result = useCase.execute("user_1", category = "steps", date = "2026-05-15")
+
+        assertTrue(result.isSuccess)
+        val metrics = slot.captured.metrics
+        assertEquals(1, metrics.steps.size)
+        // With date parameter, it calculates hourly buckets and sets hourly details.
+        // Since day is 2026-05-15T10:00:00Z, it falls into hour 10 in UTC (which is hour 12 in Madrid CET/CEST depending on system default timezone, but hourly buckets uses system timezone)
+        // We just verify it populated hourly list of size 24.
+        assertEquals(24, metrics.steps.first().hourly?.size)
+        assertEquals("2026-05-15", metrics.steps.first().date)
+
+        val start = Instant.parse(slot.captured.syncRange.startIso)
+        val end = Instant.parse(slot.captured.syncRange.endIso)
+        // verify it is exactly 1 day range
+        assertEquals(24, ChronoUnit.HOURS.between(start, end))
+    }
+
+    @Test
+    fun executeWithSessionIdQueriesSingleSleepSession() = runTest {
+        val stages = listOf(
+            HealthRecord.SleepStage(HealthRecord.SleepStageType.LIGHT, day, day.plusSeconds(3600), 60)
+        )
+        coEvery { healthRepository.getSleepRecords(any(), any()) } returns listOf(
+            HealthRecord.Sleep("sl1", day, "pkg", day, day.plusSeconds(3600), 60, stages)
+        )
+
+        val slot = slot<AiAnalysisRequest>()
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
+
+        val result = useCase.execute("user_1", category = "sleep", sessionId = "sl1")
+
+        assertTrue(result.isSuccess)
+        val metrics = slot.captured.metrics
+        assertEquals(1, metrics.sleep.size)
+        assertEquals("sl1", slot.captured.sessionId)
+        assertEquals(1, metrics.sleep.first().stages.size)
+        assertEquals("LIGHT", metrics.sleep.first().stages.first().type)
+        assertEquals(60, metrics.sleep.first().stages.first().durationMinutes)
+    }
 }

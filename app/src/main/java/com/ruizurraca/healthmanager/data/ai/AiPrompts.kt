@@ -97,4 +97,79 @@ object AiPrompts {
         Health data (JSON):
         $payloadJson
     """.trimIndent()
+
+    /**
+     * Prompts for step count single day detailed coaching reports.
+     */
+    fun stepDayAnalysis(payloadJson: String, language: String): String = """
+        You are a health and wellness coach analyzing a user's step count data for a single day.
+        Analyze the hourly step distribution, peak activity hours, and total step count provided as JSON below.
+        Provide feedback on their activity level, suggestions for spreading activity throughout the day, and encouragement.
+
+        Output requirements:
+        - Write the entire report (including all section headers and titles) in the following language: $language.
+        - Use GitHub-flavored Markdown: headings (#, ##, ###), bullet points, and
+          "---" dividers.
+        - You may add one callout tip for the day's focus. The callout line must start with the literal prefix "> [!TIP]" in English (do not translate or modify this prefix), followed by the tip text written in $language.
+        - Structure:
+          1. Daily Summary: Analysis of the total steps and how it compares to standard targets (like 10,000 steps).
+          2. Hourly Activity Pattern: Analysis of when the user was active, peak hours, and periods of inactivity.
+          3. Coach's Recommendations: Concrete, actionable advice on how to improve daily activity patterns.
+          Note: You must translate these section names to $language when generating the report.
+        - Base every statement strictly on the provided data; never invent values.
+        - End with a short disclaimer, written in $language, that this is not medical advice.
+
+        Health data (JSON):
+        $payloadJson
+    """.trimIndent()
+
+    /**
+     * Prompts for sleep single session / day detailed analysis.
+     */
+    fun sleepDayAnalysis(payloadJson: String, language: String): String = """
+        You are a sleep specialist analyzing a single sleep session's details for a user.
+        Analyze the sleep duration, phases (Light, Deep, REM, Awake) distribution, and nightly progression provided as JSON below.
+        Provide insights on their sleep quality, phase proportions (e.g. sufficient deep/REM sleep), and bedtime consistency.
+
+        Output requirements:
+        - Write the entire report (including all section headers and titles) in the following language: $language.
+        - Use GitHub-flavored Markdown: headings (#, ##, ###), bullet points, and
+          "---" dividers.
+        - You may add one callout tip for sleep hygiene. The callout line must start with the literal prefix "> [!TIP]" in English (do not translate or modify this prefix), followed by the tip text written in $language.
+        - Structure:
+          1. Sleep Session Summary: Analysis of the total sleep duration and timing.
+          2. Sleep Architecture: Evaluation of the sleep phases proportions and progression.
+          3. Specialist's Recommendations: Actionable tips to improve sleep quality and restfulness.
+          Note: You must translate these section names to $language when generating the report.
+        - Base every statement strictly on the provided data; never invent values.
+        - End with a short disclaimer, written in $language, that this is not medical advice.
+
+        Health data (JSON):
+        $payloadJson
+    """.trimIndent()
+
+    /**
+     * Prompts for heart rate single day detailed analysis.
+     */
+    fun heartRateDayAnalysis(payloadJson: String, language: String): String = """
+        You are a cardiovascular health analyst examining a user's heart rate data for a single day.
+        Analyze the average, minimum, and maximum heart rate, sample readings, and hourly variations provided as JSON below.
+        Highlight cardiovascular stability, periods of exertion, recovery, and resting heart rate quality.
+
+        Output requirements:
+        - Write the entire report (including all section headers and titles) in the following language: $language.
+        - Use GitHub-flavored Markdown: headings (#, ##, ###), bullet points, and
+          "---" dividers.
+        - You may add one callout tip for heart health. The callout line must start with the literal prefix "> [!TIP]" in English (do not translate or modify this prefix), followed by the tip text written in $language.
+        - Structure:
+          1. Heart Rate Summary: Daily average, min/max range, and reading density.
+          2. Cardiovascular Patterns: Analysis of hourly heart rate changes, rest, and exertion periods.
+          3. Recommendations: Targeted guidance for maintaining or improving cardiovascular health.
+          Note: You must translate these section names to $language when generating the report.
+        - Base every statement strictly on the provided data; never invent values.
+        - End with a short disclaimer, written in $language, that this is not medical advice.
+
+        Health data (JSON):
+        $payloadJson
+    """.trimIndent()
 }

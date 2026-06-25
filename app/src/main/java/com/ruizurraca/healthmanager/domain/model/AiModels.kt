@@ -9,6 +9,8 @@ data class AiAnalysisRequest(
     val metrics: AiMetrics,
     val category: String? = null,
     val activityId: String? = null,
+    val date: String? = null,
+    val sessionId: String? = null,
     val language: String? = null
 )
 
@@ -31,7 +33,14 @@ data class AiMetrics(
 @Serializable
 data class AiStepRecord(
     val date: String,
-    val totalCount: Long
+    val totalCount: Long,
+    val hourly: List<AiHourlySteps>? = null
+)
+
+@Serializable
+data class AiHourlySteps(
+    val hour: Int,
+    val count: Long
 )
 
 @Serializable
@@ -45,12 +54,31 @@ data class AiHeartRateSummaryRecord(
     val date: String,
     val avgBpm: Int,
     val maxBpm: Int,
-    val minBpm: Int
+    val minBpm: Int,
+    val hourly: List<AiHourlyHeartRate>? = null
+)
+
+@Serializable
+data class AiHourlyHeartRate(
+    val hour: Int,
+    val avgBpm: Int,
+    val minBpm: Int,
+    val maxBpm: Int,
+    val count: Int
 )
 
 @Serializable
 data class AiSleepRecord(
     val date: String,
+    val durationMinutes: Long,
+    val stages: List<AiSleepStage> = emptyList()
+)
+
+@Serializable
+data class AiSleepStage(
+    val type: String,
+    val startTimeIso: String,
+    val endTimeIso: String,
     val durationMinutes: Long
 )
 

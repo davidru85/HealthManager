@@ -15,6 +15,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,10 +49,11 @@ import java.util.Locale
 @Composable
 fun SleepDayScreen(
     viewModel: SleepDayViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onConsultAi: (String) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
-    SleepDayContent(state = state, onBack = onBack)
+    SleepDayContent(state = state, onBack = onBack, onConsultAi = onConsultAi)
 }
 
 /**
@@ -61,7 +64,8 @@ fun SleepDayScreen(
 @Composable
 fun SleepDayContent(
     state: SleepDayState,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onConsultAi: (String) -> Unit = {}
 ) {
     val zone = ZoneId.systemDefault()
     val datePattern = stringResource(R.string.date_header_format)
@@ -79,6 +83,18 @@ fun SleepDayContent(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
             )
+        },
+        floatingActionButton = {
+            if (state.session != null) {
+                ExtendedFloatingActionButton(
+                    onClick = { onConsultAi(state.session.id) },
+                    containerColor = AiPrimary,
+                    contentColor = Color.White,
+                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.button_consult_ai)) },
+                    text = { Text(stringResource(R.string.button_consult_ai)) },
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                )
+            }
         },
         containerColor = SurfacePrimary
     ) { innerPadding ->

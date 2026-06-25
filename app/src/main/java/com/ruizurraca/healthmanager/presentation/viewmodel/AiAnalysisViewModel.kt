@@ -28,6 +28,8 @@ class AiAnalysisViewModel @Inject constructor(
 
     val category: String? = savedStateHandle["category"]
     val activityId: String? = savedStateHandle["activityId"]
+    val date: String? = savedStateHandle["date"]
+    val sessionId: String? = savedStateHandle["sessionId"]
 
     private val _uiState = MutableStateFlow<AiAnalysisUiState>(AiAnalysisUiState.CheckingAvailability)
     val uiState: StateFlow<AiAnalysisUiState> = _uiState
@@ -69,6 +71,8 @@ class AiAnalysisViewModel @Inject constructor(
                 userId = "test_user_id",
                 category = category,
                 activityId = activityId,
+                date = date,
+                sessionId = sessionId,
                 aiChoice = choice
             )
             result.fold(

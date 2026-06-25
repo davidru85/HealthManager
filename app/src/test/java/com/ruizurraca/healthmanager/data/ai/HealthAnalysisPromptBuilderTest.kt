@@ -69,4 +69,58 @@ class HealthAnalysisPromptBuilderTest {
         assertTrue(prompt.contains("Workout Summary"))
         assertTrue(prompt.contains("user_42"))
     }
+
+    @Test
+    fun buildSelectsSleepDayPromptWhenSessionIdSet() {
+        val request = AiAnalysisRequest(
+            userId = "user_42",
+            syncRange = AiSyncRange("2026-05-10T00:00:00Z", "2026-05-10T08:00:00Z"),
+            metrics = AiMetrics(),
+            category = "sleep",
+            sessionId = "sleep_session_123",
+            language = "Spanish (Spain)"
+        )
+
+        val prompt = builder.build(request)
+
+        assertTrue(prompt.contains("Spanish (Spain)"))
+        assertTrue(prompt.contains("Sleep Session Summary"))
+        assertTrue(prompt.contains("Sleep Architecture"))
+    }
+
+    @Test
+    fun buildSelectsStepDayPromptWhenDateAndStepsCategorySet() {
+        val request = AiAnalysisRequest(
+            userId = "user_42",
+            syncRange = AiSyncRange("2026-05-10T00:00:00Z", "2026-05-11T00:00:00Z"),
+            metrics = AiMetrics(),
+            category = "steps",
+            date = "2026-05-10",
+            language = "English (United States)"
+        )
+
+        val prompt = builder.build(request)
+
+        assertTrue(prompt.contains("English (United States)"))
+        assertTrue(prompt.contains("Daily Summary"))
+        assertTrue(prompt.contains("Hourly Activity Pattern"))
+    }
+
+    @Test
+    fun buildSelectsHeartRateDayPromptWhenDateAndHeartRateCategorySet() {
+        val request = AiAnalysisRequest(
+            userId = "user_42",
+            syncRange = AiSyncRange("2026-05-10T00:00:00Z", "2026-05-11T00:00:00Z"),
+            metrics = AiMetrics(),
+            category = "heart_rate",
+            date = "2026-05-10",
+            language = "Spanish (Spain)"
+        )
+
+        val prompt = builder.build(request)
+
+        assertTrue(prompt.contains("Spanish (Spain)"))
+        assertTrue(prompt.contains("Heart Rate Summary"))
+        assertTrue(prompt.contains("Cardiovascular Patterns"))
+    }
 }

@@ -43,9 +43,16 @@ fun AiAnalysisScreen(
         }
     }
 
+    val titleRes = when {
+        viewModel.activityId != null || viewModel.sessionId != null -> R.string.analysis_session_title
+        viewModel.date != null -> R.string.analysis_daily_title
+        viewModel.category != null -> R.string.analysis_trend_title
+        else -> R.string.analysis_general_title
+    }
+
     AiAnalysisContent(
         uiState = uiState,
-        isGeneralAnalysis = viewModel.category == null,
+        title = stringResource(titleRes),
         onBack = onBack,
         onRetry = { viewModel.retryAnalysis() },
         onSelectLocal = { viewModel.runAnalysis(AiChoice.LOCAL) },
@@ -58,7 +65,7 @@ fun AiAnalysisScreen(
 @Composable
 fun AiAnalysisContent(
     uiState: AiAnalysisUiState,
-    isGeneralAnalysis: Boolean,
+    title: String,
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onSelectLocal: () -> Unit,
@@ -71,7 +78,7 @@ fun AiAnalysisContent(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (!isGeneralAnalysis) stringResource(R.string.analysis_trend_title) else stringResource(R.string.analysis_general_title),
+                        text = title,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
@@ -467,7 +474,7 @@ private fun AiAnalysisContentSuccessPreview() {
                 markdownReport = sample
             )
         ),
-        isGeneralAnalysis = true,
+        title = "Reporte de Salud General",
         onBack = {},
         onRetry = {},
         onSelectLocal = {},
@@ -481,7 +488,7 @@ private fun AiAnalysisContentSuccessPreview() {
 private fun AiAnalysisContentLoadingPreview() {
     AiAnalysisContent(
         uiState = AiAnalysisUiState.Loading,
-        isGeneralAnalysis = true,
+        title = "Reporte de Salud General",
         onBack = {},
         onRetry = {},
         onSelectLocal = {},
@@ -495,7 +502,7 @@ private fun AiAnalysisContentLoadingPreview() {
 private fun AiAnalysisContentErrorPreview() {
     AiAnalysisContent(
         uiState = AiAnalysisUiState.Error("Fallo de red: sin conexión a internet"),
-        isGeneralAnalysis = true,
+        title = "Reporte de Salud General",
         onBack = {},
         onRetry = {},
         onSelectLocal = {},

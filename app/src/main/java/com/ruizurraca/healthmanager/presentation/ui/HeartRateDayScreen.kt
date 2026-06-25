@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,10 +44,11 @@ import java.util.Locale
 @Composable
 fun HeartRateDayScreen(
     viewModel: HeartRateDayViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onConsultAi: (String) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
-    HeartRateDayContent(date = viewModel.date, state = state, onBack = onBack)
+    HeartRateDayContent(date = viewModel.date, state = state, onBack = onBack, onConsultAi = onConsultAi)
 }
 
 /**
@@ -57,7 +60,8 @@ fun HeartRateDayScreen(
 fun HeartRateDayContent(
     date: LocalDate,
     state: HeartRateDayState,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onConsultAi: (String) -> Unit = {}
 ) {
     val datePattern = stringResource(R.string.date_header_format)
     val dateLabel = date.format(
@@ -77,6 +81,18 @@ fun HeartRateDayContent(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
             )
+        },
+        floatingActionButton = {
+            if (state.sampleCount > 0) {
+                ExtendedFloatingActionButton(
+                    onClick = { onConsultAi(date.toString()) },
+                    containerColor = AiPrimary,
+                    contentColor = Color.White,
+                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.button_consult_ai)) },
+                    text = { Text(stringResource(R.string.button_consult_ai)) },
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                )
+            }
         },
         containerColor = SurfacePrimary
     ) { innerPadding ->
