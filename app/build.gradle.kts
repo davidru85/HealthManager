@@ -31,7 +31,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ruizurraca.healthmanager.debug"
+        applicationId = "com.ruizurraca.healthmanager"
         minSdk = 33
         targetSdk = 36
         versionCode = 1
@@ -50,6 +50,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+        }
+        debug {
+            applicationIdSuffix = ".debug"
         }
     }
     compileOptions {
