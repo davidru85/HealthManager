@@ -69,4 +69,4 @@ overrides only the icon background (amber/orange) via
 
 - `connectedAndroidTest` needs a device/emulator; it won't run in a plain JVM CI step.
 - Room `exportSchema = false` + `fallbackToDestructiveMigration` — see the migration warning in
-  [persistence.md](persistence.md). The checked-in `app/schemas` artifact is stale.
+  [persistence.md](persistence.md). Room schema exporting is disabled; there is no `app/schemas` directory checked in.

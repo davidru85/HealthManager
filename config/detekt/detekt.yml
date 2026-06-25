@@ -25,6 +25,12 @@ style:
     active: false
   MaxLineLength:
     active: false
+  UnusedPrivateMember:
+    active: true
+    ignoreAnnotated:
+      - 'Preview'
+
+
 
 exceptions:
   active: true

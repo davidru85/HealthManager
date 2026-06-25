@@ -8,7 +8,7 @@ An Android application built with Kotlin, Jetpack Compose, and clean architectur
 
 The project is structured in two progressive phases:
 1. **Phase 1 — Core Health Integration:** Integrates with Health Connect to request permissions, read health data across 6 categories, and persist the records locally in a Room database with progressive sync synchronization using WorkManager.
-2. **Phase 2 — AI-Powered Insights:** Adds a provider-agnostic AI analysis contract (`AiAnalysisProvider`) and a dummy mock adapter returning detailed, markdown-rendered progress analysis reports with simulated latency.
+2. **Phase 2 — AI-Powered Insights:** Adds a provider-agnostic AI analysis contract (`AiAnalysisProvider`) and routes requests through a fallback chain: on-device Gemini Nano (via Google AICore) → remote Gemini (via Ktor/OkHttp) → OpenRouter fallback. It also displays visual detail charts for health metrics and renders markdown analysis reports.
 
 ---
 
@@ -23,10 +23,11 @@ The project is structured in two progressive phases:
   * *Token Recovery:* Time-based recovery flow if changes tokens expire.
 * **SDK Availability Handling:** Detects SDK availability and prompts users to update or install Health Connect from the Google Play Store if needed.
 
-### Phase 2: AI Health Analysis
-* **Structured Payload Compilation:** Gathers and serializes local Room data from the last 30 days into a structured JSON request schema.
+### Phase 2: AI Health Analysis & Visualization
+* **Structured Payload Compilation:** Gathers and serializes local Room data (dashboard = last 90 days, category = all history) into a structured JSON request schema.
 * **Markdown Renderer:** Renders detailed Markdown reports natively in Jetpack Compose, supporting headings, dividers, and bullet points.
-* **Mock Provider Integration:** Includes a mock provider simulating 1.5s network delay and returning customized health reports.
+* **Visual Charts:** Renders custom Compose canvas charts for steps hourly, heart rate hourly, sleep duration bar, sleep phase, and weight evolution trends.
+* **Fallback AI Routing:** Seamless fallback chain beginning with on-device Gemini Nano, falling back to remote Gemini (gemini-2.5-flash), and falling back finally to OpenRouter (google/gemma-4-31b-it:free) when API keys are configured in `local.properties`.
 
 ---
 
@@ -50,9 +51,9 @@ The codebase enforces a strict separation of concerns:
 └─────────────────────────────────────────────────────────┘
 ```
 
-* **Domain Layer:** Pure Kotlin modules containing sealed data models (`HealthRecord`), sync metadata (`SyncMetadata`), repository interfaces (`HealthRepository`, `SyncMetadataRepository`), and Use Cases (`SyncHealthDataUseCase`, `GetHealthDataUseCase`, `RequestAiAnalysisUseCase`).
-* **Data Layer:** Bridges the domain layer with infrastructure. Contains Room entities, DAOs, converters, repository implementations (`HealthRepositoryImpl`, `SyncMetadataRepositoryImpl`, `DummyAiAnalysisRepositoryImpl`), and WorkManager Workers.
-* **Presentation Layer:** Jetpack Compose screens (`DashboardScreen`, `DetailScreen`, `PermissionsScreen`, `AiAnalysisScreen`) powered by Hilt-injected ViewModels (`DashboardViewModel`, `DetailViewModel`, `AiAnalysisViewModel`).
+* **Domain Layer:** Pure Kotlin modules containing sealed data models (`HealthRecord`), sync metadata (`SyncMetadata`), repository interfaces (`HealthRepository`, `SyncMetadataRepository`, `AiAnalysisProvider`), and Use Cases (`SyncHealthDataUseCase`, `GetHealthDataUseCase`, `RequestAiAnalysisUseCase`).
+* **Data Layer:** Bridges the domain layer with infrastructure. Contains Room entities, DAOs, converters, repository implementations (`HealthRepositoryImpl`, `SyncMetadataRepositoryImpl`), and AI provider implementations (`RoutingAiAnalysisProvider`, `AiCoreAnalysisProvider`, `GeminiRemoteAiAnalysisProvider`, `OpenRouterRemoteAiAnalysisProvider`).
+* **Presentation Layer:** Jetpack Compose screens (`DashboardScreen`, `DetailScreen`, `PermissionsScreen`, `AiAnalysisScreen`, etc.) powered by Hilt-injected ViewModels (`DashboardViewModel`, `DetailViewModel`, `AiAnalysisViewModel`, `StepDayViewModel`, `SleepDayViewModel`, `HeartRateDayViewModel`).
 
 ### Hilt Dependency Injection Configuration
 * [DatabaseModule](file:///Users/davidruizurraca/Projects/HealthManager/app/src/main/java/com/ruizurraca/healthmanager/di/DatabaseModule.kt): Provides singleton `AppDatabase` and individual DAOs.
@@ -124,5 +125,4 @@ Agent-specific conventions and gotchas live in [AGENTS.md](AGENTS.md).
 
 ## Current Limitations & Future Work
 * **Background Reading:** Background sync is implemented, but subject to Play Store restriction approval. Manual foreground refresh serves as a fallback.
-* **API Keys:** Currently using a Dummy AI provider. Production adapters will require API keys configured in `local.properties` and proxied through a secure backend server.
-* **Planned Chart Support:** Future iterations will introduce graphical charts for tracking category metrics over time.
+* **Production Key Protection:** Currently, API keys for remote providers are configured in `local.properties` for development/local execution. A production release must proxy AI calls through a secure backend server rather than embedding client-side keys.

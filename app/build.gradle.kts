@@ -13,15 +13,15 @@ plugins {
 // Remote AI API keys, kept out of VCS: read from local.properties first, then fall back
 // to an environment variable (useful for CI). Empty when unset — the app simply reports
 // that remote provider as not configured and the router skips it.
-val localProperties: Properties = Properties().apply {
-    val localFile = rootProject.file("local.properties")
-    if (localFile.exists()) {
-        localFile.inputStream().use { load(it) }
+val localProperties: Properties =
+    Properties().apply {
+        val localFile = rootProject.file("local.properties")
+        if (localFile.exists()) {
+            localFile.inputStream().use { load(it) }
+        }
     }
-}
 
-fun secret(name: String): String =
-    localProperties.getProperty(name) ?: System.getenv(name) ?: ""
+fun secret(name: String): String = localProperties.getProperty(name) ?: System.getenv(name) ?: ""
 
 val geminiApiKey: String = secret("GEMINI_API_KEY")
 val openRouterApiKey: String = secret("OPENROUTER_API_KEY")

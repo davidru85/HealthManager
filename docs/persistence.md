@@ -69,9 +69,7 @@ conversion.
 - `DatabaseModule` builds it with **`.fallbackToDestructiveMigration()`** — so a version bump
   **wipes and recreates the database**, silently dropping all cached health data.
 - There are **no `Migration` objects** defined.
-- The checked-in schema JSON under [app/schemas/](../app/schemas/) is **stale**: it documents a class
-  named `…data.local.HealthDatabase` at version 1, which does **not** match the current
-  `…data.database.AppDatabase` at version 2. Do not trust it as the current schema.
+- Room schema exporting is disabled; there is no `app/schemas/` directory checked in.
 
 **Rules when changing the schema (entities, columns, converters):**
 1. Bump `AppDatabase.version`.
@@ -79,9 +77,8 @@ conversion.
    Health Connect, destructive may be acceptable — but it forces a full re-import (up to 2 years) and
    resets all `sync_metadata`. Prefer a real `Migration` if the user would otherwise lose
    not-re-syncable state.
-3. If you want schema verification/migration tests, set `exportSchema = true`, fix the
-   `room.schemaLocation` wiring, and regenerate — but reconcile the stale `app/schemas` artifact
-   first so it reflects `AppDatabase`.
+3. If you want schema verification/migration tests, set `exportSchema = true`, wire up the
+   `room.schemaLocation` directory in `app/build.gradle.kts`, and generate new schema files.
 4. Don't change entity field names/types casually — each is a schema change with the above
    consequences.
 
