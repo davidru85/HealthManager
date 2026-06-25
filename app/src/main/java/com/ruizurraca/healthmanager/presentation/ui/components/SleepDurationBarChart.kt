@@ -28,12 +28,13 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
+import com.ruizurraca.healthmanager.ui.theme.*
 
-private val BarColor = Color(0xFF8B5CF6)
-private val BarColorTop = Color(0xFFA78BFA)
+private val BarColor = AccentSleep
+private val BarColorTop = Color(0xFF818CF8)
 private val EmptyBarColor = Color(0xFF334155)
 private val AxisColor = Color(0xFF334155)
-private val LabelColor = Color(0xFF94A3B8)
+private val LabelColor = OnSurfaceVariant
 
 private val dayFormatter: DateTimeFormatter
     get() = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
@@ -84,14 +85,14 @@ fun SleepDurationBarChart(
 
                 val barWidth = slot * 0.55f
                 val valuePaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#E2E8F0")
+                    color = android.graphics.Color.parseColor("#FFFFFF")
                     textSize = 24f
                     textAlign = android.graphics.Paint.Align.CENTER
                     isAntiAlias = true
                     isFakeBoldText = true
                 }
                 val dayPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#94A3B8")
+                    color = android.graphics.Color.parseColor("#A0A0A8")
                     textSize = 22f
                     textAlign = android.graphics.Paint.Align.CENTER
                     isAntiAlias = true
@@ -180,7 +181,7 @@ private fun Stat(label: String, value: String) {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
 @Composable
 private fun SleepDurationBarChartPreview() {
     val start = java.time.LocalDate.of(2026, 5, 26)

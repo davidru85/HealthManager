@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -73,40 +74,40 @@ fun StepDayContent(
                         Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A))
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
             )
         },
-        containerColor = Color(0xFF0F172A)
+        containerColor = SurfacePrimary
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(Dimens.spacingLarge)
         ) {
-            Text(dateLabel, color = Color(0xFF94A3B8), fontSize = 14.sp)
-            Spacer(modifier = Modifier.height(4.dp))
+            Text(dateLabel, color = OnSurfaceVariant, fontSize = 14.sp)
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 stringResource(R.string.steps_count, state.totalSteps),
                 color = Color.White,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(16.dp)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(
                         stringResource(R.string.chart_hourly_steps_title),
                         color = Color.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                     StepsHourlyChart(
                         hourly = state.hourly,
                         cumulative = state.cumulative,
@@ -116,11 +117,11 @@ fun StepDayContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLarge)
             ) {
                 StatCard(
                     label = stringResource(R.string.stat_peak_hour),
@@ -142,24 +143,24 @@ fun StepDayContent(
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(label, color = Color(0xFF94A3B8), fontSize = 12.sp)
-            Spacer(modifier = Modifier.height(4.dp))
+        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
+            Text(label, color = OnSurfaceVariant, fontSize = 12.sp)
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A, widthDp = 200)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B, widthDp = 200)
 @Composable
 private fun StatCardPreview() {
-    StatCard(label = "Hora pico", value = "18:00 - 19:00", modifier = Modifier.padding(16.dp))
+    StatCard(label = "Hora pico", value = "18:00 - 19:00", modifier = Modifier.padding(Dimens.spacingLarge))
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun StepDayContentPreview() {
     StepDayContent(

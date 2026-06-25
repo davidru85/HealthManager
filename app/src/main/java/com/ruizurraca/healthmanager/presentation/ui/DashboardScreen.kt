@@ -8,7 +8,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
 
@@ -74,21 +75,21 @@ fun DashboardContent(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0F172A)
+                    containerColor = SurfacePrimary
                 )
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onNavigateToAnalysis,
-                containerColor = Color(0xFF6366F1), // Indigo
+                containerColor = AiPrimary,
                 contentColor = Color.White,
-                icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.dashboard_ai_analysis_button)) },
+                icon = { Icon(Icons.Default.Stars, contentDescription = stringResource(R.string.dashboard_ai_analysis_button)) },
                 text = { Text(stringResource(R.string.dashboard_ai_analysis_button)) },
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             )
         },
-        containerColor = Color(0xFF0F172A) // Dark Slate
+        containerColor = SurfacePrimary
     ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = isSyncing,
@@ -100,20 +101,19 @@ fun DashboardContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(16.dp)
+                    .padding(Dimens.spacingLarge)
             ) {
                 Text(
                     text = stringResource(R.string.dashboard_today_health_title),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = Color.White,
-                    modifier = Modifier.padding(bottom = 16.dp)
+                    modifier = Modifier.padding(bottom = Dimens.spacingLarge)
                 )
 
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLarge),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingLarge),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     item {
@@ -121,7 +121,7 @@ fun DashboardContent(
                             title = stringResource(R.string.category_steps),
                             value = stringResource(R.string.steps_count, uiState.stepsToday),
                             subtitle = stringResource(R.string.steps_subtitle),
-                            gradientColors = listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)), // Blue
+                            backgroundColor = AccentSteps,
                             onClick = { onNavigateToDetail("steps") }
                         )
                     }
@@ -130,7 +130,7 @@ fun DashboardContent(
                             title = stringResource(R.string.category_weight),
                             value = if (uiState.latestWeight != null) stringResource(R.string.format_weight, uiState.latestWeight) else stringResource(R.string.no_data_placeholder),
                             subtitle = stringResource(R.string.weight_subtitle),
-                            gradientColors = listOf(Color(0xFF10B981), Color(0xFF047857)), // Emerald
+                            backgroundColor = AccentWeight,
                             onClick = { onNavigateToDetail("weight") }
                         )
                     }
@@ -139,7 +139,7 @@ fun DashboardContent(
                             title = stringResource(R.string.category_sleep),
                             value = formatMinutesToHours(uiState.avgSleepMinutes),
                             subtitle = stringResource(R.string.sleep_subtitle),
-                            gradientColors = listOf(Color(0xFF8B5CF6), Color(0xFF6D28D9)), // Purple
+                            backgroundColor = AccentSleep,
                             onClick = { onNavigateToDetail("sleep") }
                         )
                     }
@@ -148,7 +148,7 @@ fun DashboardContent(
                             title = stringResource(R.string.category_heart_rate_detail),
                             value = if (uiState.avgHeartRate > 0) stringResource(R.string.bpm_format, uiState.avgHeartRate) else stringResource(R.string.no_data_placeholder),
                             subtitle = stringResource(R.string.heart_rate_subtitle),
-                            gradientColors = listOf(Color(0xFFEF4444), Color(0xFFB91C1C)), // Red
+                            backgroundColor = AccentHeartRate,
                             onClick = { onNavigateToDetail("heart_rate") }
                         )
                     }
@@ -157,7 +157,7 @@ fun DashboardContent(
                             title = stringResource(R.string.category_calories),
                             value = stringResource(R.string.kcal_format, uiState.activeCaloriesToday),
                             subtitle = stringResource(R.string.calories_subtitle, uiState.basalCaloriesToday),
-                            gradientColors = listOf(Color(0xFFF59E0B), Color(0xFFB45309)), // Amber
+                            backgroundColor = AccentCalories,
                             onClick = { onNavigateToDetail("calories") }
                         )
                     }
@@ -166,7 +166,7 @@ fun DashboardContent(
                             title = stringResource(R.string.category_exercises),
                             value = "${uiState.exerciseCount}",
                             subtitle = stringResource(R.string.exercises_subtitle),
-                            gradientColors = listOf(Color(0xFFEC4899), Color(0xFFBE185D)), // Pink
+                            backgroundColor = AccentExercise,
                             onClick = { onNavigateToDetail("activity") }
                         )
                     }
@@ -181,7 +181,7 @@ fun CategoryCard(
     title: String,
     value: String,
     subtitle: String,
-    gradientColors: List<Color>,
+    backgroundColor: Color,
     onClick: () -> Unit
 ) {
     Card(
@@ -189,37 +189,35 @@ fun CategoryCard(
             .fillMaxWidth()
             .height(160.dp)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+        colors = CardDefaults.cardColors(containerColor = backgroundColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.linearGradient(gradientColors))
-                .padding(16.dp)
+                .padding(Dimens.spacingLarge)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = title,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.9f)
+                    text = title.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.8f)
                 )
                 
                 Column {
                     Text(
                         text = value,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.displayLarge,
                         color = Color.White
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(
                         text = subtitle,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.7f)
                     )
                 }
@@ -240,19 +238,19 @@ private fun formatMinutesToHours(minutes: Long): String {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A, widthDp = 200)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B, widthDp = 200)
 @Composable
 private fun CategoryCardPreview() {
     CategoryCard(
         title = "Peso",
         value = "78.4 kg",
         subtitle = "Último registro",
-        gradientColors = listOf(Color(0xFF10B981), Color(0xFF047857)),
+        backgroundColor = AccentWeight,
         onClick = {}
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun DashboardContentPreview() {
     DashboardContent(
@@ -272,7 +270,7 @@ private fun DashboardContentPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun DashboardContentEmptyPreview() {
     DashboardContent(
@@ -284,7 +282,7 @@ private fun DashboardContentEmptyPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun DashboardContentSyncingPreview() {
     DashboardContent(

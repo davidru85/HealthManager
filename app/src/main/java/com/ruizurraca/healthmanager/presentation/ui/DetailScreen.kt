@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,6 +46,7 @@ import java.util.Locale
 
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,27 +122,27 @@ fun DetailContent(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0F172A)
+                    containerColor = SurfacePrimary
                 )
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onNavigateToAnalysis(category) },
-                containerColor = Color(0xFF6366F1), // Indigo
+                containerColor = AiPrimary,
                 contentColor = Color.White,
-                icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.content_desc_category_analysis)) },
+                icon = { Icon(Icons.Default.Stars, contentDescription = stringResource(R.string.content_desc_category_analysis)) },
                 text = { Text(stringResource(R.string.dashboard_ai_analysis_button)) },
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             )
         },
-        containerColor = Color(0xFF0F172A)
+        containerColor = SurfacePrimary
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = Dimens.spacingLarge)
         ) {
             // Show sync status / warnings
             syncMetadata?.let { meta ->
@@ -150,21 +152,21 @@ fun DetailContent(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = Dimens.spacingMedium),
                         colors = CardDefaults.cardColors(containerColor = Color(0xFF78350F)), // Dark Amber
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(Dimens.cornerRadiusLarge)
                     ) {
                         Row(
-                            modifier = Modifier.padding(12.dp),
+                            modifier = Modifier.padding(Dimens.spacingMediumLarge),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Info,
                                 contentDescription = stringResource(R.string.content_desc_history_limit_notice),
                                 tint = Color(0xFFFBBF24),
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(Dimens.spacingHuge)
                             )
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(Dimens.spacingMediumLarge))
                             Text(
                                 text = stringResource(R.string.history_limit_notice),
                                 color = Color(0xFFFDE68A),
@@ -180,9 +182,9 @@ fun DetailContent(
                 LinearProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    color = Color(0xFF6366F1),
-                    trackColor = Color(0xFF334155)
+                        .padding(vertical = Dimens.spacingMedium),
+                    color = AiPrimary,
+                    trackColor = SurfaceContainer
                 )
             }
 
@@ -193,7 +195,7 @@ fun DetailContent(
                 ) {
                     Text(
                         stringResource(R.string.no_records_local),
-                        color = Color(0xFF64748B),
+                        color = OnSurfaceVariant,
                         fontSize = 16.sp
                     )
                 }
@@ -233,8 +235,8 @@ fun DetailContent(
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(vertical = Dimens.spacingMediumLarge),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingMediumLarge)
                 ) {
                     when {
                         isSteps -> {
@@ -250,17 +252,17 @@ fun DetailContent(
                                 item(key = "sleep_chart") {
                                     Card(
                                         modifier = Modifier.fillMaxWidth(),
-                                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                                        shape = RoundedCornerShape(16.dp)
+                                        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                                        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
                                     ) {
-                                        Column(modifier = Modifier.padding(16.dp)) {
+                                        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                                             Text(
                                                 stringResource(R.string.chart_sleep_duration_title),
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF8B5CF6),
+                                                color = AccentSleep,
                                                 fontSize = 14.sp
                                             )
-                                            Spacer(modifier = Modifier.height(12.dp))
+                                            Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                                             SleepDurationBarChart(days = sleepDurations)
                                         }
                                     }
@@ -286,17 +288,17 @@ fun DetailContent(
                                 item(key = "weight_chart") {
                                     Card(
                                         modifier = Modifier.fillMaxWidth(),
-                                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                                        shape = RoundedCornerShape(16.dp)
+                                        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                                        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
                                     ) {
-                                        Column(modifier = Modifier.padding(16.dp)) {
+                                        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                                             Text(
                                                 stringResource(R.string.chart_weight_evolution_title),
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF10B981),
+                                                color = AccentWeight,
                                                 fontSize = 14.sp
                                             )
-                                            Spacer(modifier = Modifier.height(12.dp))
+                                            Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                                             WeightEvolutionChart(series = weightSeries)
                                         }
                                     }
@@ -339,23 +341,23 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Dimens.spacingLarge),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(label, fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6), fontSize = 14.sp)
-                Spacer(modifier = Modifier.height(4.dp))
+                Text(label, fontWeight = FontWeight.Bold, color = AccentSteps, fontSize = 14.sp)
+                Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                 Text(stringResource(R.string.steps_count, summary.totalSteps), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
                 Text(
                     summary.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                    color = Color(0xFF94A3B8),
+                    color = OnSurfaceVariant,
                     fontSize = 12.sp
                 )
             }
@@ -381,35 +383,35 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Dimens.spacingLarge),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(label, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), fontSize = 14.sp)
-                Spacer(modifier = Modifier.height(4.dp))
+                Text(label, fontWeight = FontWeight.Bold, color = AccentHeartRate, fontSize = 14.sp)
+                Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                 Text(
                     if (summary.hasData) stringResource(R.string.bpm_format, summary.avgBpm) else stringResource(R.string.bpm_empty),
                     color = Color.White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
                 if (summary.hasData) {
                     Text(
                         stringResource(R.string.bpm_range_format, summary.minBpm, summary.maxBpm),
-                        color = Color(0xFF94A3B8),
+                        color = OnSurfaceVariant,
                         fontSize = 12.sp
                     )
                 } else {
                     Text(
                         stringResource(R.string.chart_hr_no_readings),
-                        color = Color(0xFF94A3B8),
+                        color = OnSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
@@ -429,86 +431,86 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Dimens.spacingLarge),
             verticalAlignment = Alignment.CenterVertically
         ) {
           Column(modifier = Modifier.weight(1f)) {
             when (record) {
                 is HealthRecord.Steps -> {
-                    Text(stringResource(R.string.category_steps), fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6), fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(stringResource(R.string.category_steps), fontWeight = FontWeight.Bold, color = AccentSteps, fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(stringResource(R.string.steps_count, record.count), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(
                         "${formatTime(record.startTime)} - ${formatTime(record.endTime)} (${formatDate(record.startTime)})",
-                        color = Color(0xFF94A3B8),
+                        color = OnSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
                 is HealthRecord.Weight -> {
-                    Text(stringResource(R.string.weight_corporal), fontWeight = FontWeight.Bold, color = Color(0xFF10B981), fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(stringResource(R.string.weight_corporal), fontWeight = FontWeight.Bold, color = AccentWeight, fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(stringResource(R.string.format_weight, record.weightKg), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(formatDateTime(record.time), color = Color(0xFF94A3B8), fontSize = 12.sp)
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                    Text(formatDateTime(record.time), color = OnSurfaceVariant, fontSize = 12.sp)
                 }
                 is HealthRecord.Sleep -> {
-                    Text(stringResource(R.string.sleep_session), fontWeight = FontWeight.Bold, color = Color(0xFF8B5CF6), fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(stringResource(R.string.sleep_session), fontWeight = FontWeight.Bold, color = AccentSleep, fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(formatSleepDuration(record.durationMinutes), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(
                         "${formatDateTime(record.startTime)} a ${formatDateTime(record.endTime)}",
-                        color = Color(0xFF94A3B8),
+                        color = OnSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
                 is HealthRecord.HeartRate -> {
-                    Text(stringResource(R.string.category_heart_rate_detail), fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(stringResource(R.string.category_heart_rate_detail), fontWeight = FontWeight.Bold, color = AccentHeartRate, fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(stringResource(R.string.bpm_avg_format, record.avgBpm), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
                     Text(stringResource(R.string.bpm_range_stat_format, record.minBpm, record.maxBpm), color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(
                         "${formatDateTime(record.startTime)} (${stringResource(R.string.stat_readings_format, record.samples.size)})",
-                        color = Color(0xFF94A3B8),
+                        color = OnSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
                 is HealthRecord.Calories -> {
-                    val color = if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) Color(0xFFF59E0B) else Color(0xFF64748B)
+                    val color = if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) AccentCalories else OnSurfaceVariant
                     Text(
                         if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) stringResource(R.string.calories_active) else stringResource(R.string.calories_basal),
                         fontWeight = FontWeight.Bold,
                         color = color,
                         fontSize = 14.sp
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(stringResource(R.string.kcal_format, record.calories.toInt()), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(formatDateTime(record.startTime), color = Color(0xFF94A3B8), fontSize = 12.sp)
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                    Text(formatDateTime(record.startTime), color = OnSurfaceVariant, fontSize = 12.sp)
                 }
                 is HealthRecord.ExerciseActivity -> {
-                    Text(stringResource(R.string.activity_recorded), fontWeight = FontWeight.Bold, color = Color(0xFFEC4899), fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(stringResource(R.string.activity_recorded), fontWeight = FontWeight.Bold, color = AccentExercise, fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(record.exerciseType, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                     record.title?.let {
                         Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
                     }
                     record.notes?.let {
-                        Text(it, color = Color(0xFF94A3B8), fontSize = 13.sp)
+                        Text(it, color = OnSurfaceVariant, fontSize = 13.sp)
                     }
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(
                         "${formatDateTime(record.startTime)} - ${formatDateTime(record.endTime)}",
-                        color = Color(0xFF94A3B8),
+                        color = OnSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
@@ -518,7 +520,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
               Icon(
                   imageVector = Icons.Default.ChevronRight,
                   contentDescription = stringResource(R.string.content_desc_view_detail),
-                  tint = Color(0xFF64748B)
+                  tint = OnSurfaceVariant
               )
           }
         }
@@ -570,7 +572,7 @@ private fun formatSleepDuration(minutes: Long): String {
 
 private val previewInstant: Instant = Instant.parse("2026-05-10T08:30:00Z")
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun RecordItemStepsPreview() {
     RecordItem(
@@ -578,13 +580,13 @@ private fun RecordItemStepsPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun RecordItemWeightPreview() {
     RecordItem(HealthRecord.Weight("w1", previewInstant, "pkg", previewInstant, 78.4))
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun RecordItemSleepPreview() {
     RecordItem(
@@ -593,7 +595,7 @@ private fun RecordItemSleepPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun RecordItemHeartRatePreview() {
     RecordItem(
@@ -601,7 +603,7 @@ private fun RecordItemHeartRatePreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun RecordItemCaloriesPreview() {
     RecordItem(
@@ -609,7 +611,7 @@ private fun RecordItemCaloriesPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun RecordItemExercisePreview() {
     RecordItem(
@@ -617,7 +619,7 @@ private fun RecordItemExercisePreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun DailyStepsItemPreview() {
     DailyStepsItem(
@@ -626,7 +628,7 @@ private fun DailyStepsItemPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun DailyHeartRateItemPreview() {
     DailyHeartRateItem(
@@ -635,7 +637,7 @@ private fun DailyHeartRateItemPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun DailyHeartRateItemEmptyPreview() {
     DailyHeartRateItem(
@@ -644,13 +646,113 @@ private fun DailyHeartRateItemEmptyPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun DetailContentStepsPreview() {
     DetailContent(
         category = "steps",
         records = listOf(
             HealthRecord.Steps("s1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 4200)
+        ),
+        isSyncing = false,
+        syncMetadata = null,
+        onBack = {},
+        onSyncCategory = {},
+        onNavigateToAnalysis = {},
+        onNavigateToStepDay = {},
+        onNavigateToSleepDay = {},
+        onNavigateToHeartRateDay = {},
+        onNavigateToActivityDetail = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@Composable
+private fun DetailContentWeightPreview() {
+    DetailContent(
+        category = "weight",
+        records = listOf(
+            HealthRecord.Weight("w1", previewInstant, "pkg", previewInstant, 78.4)
+        ),
+        isSyncing = false,
+        syncMetadata = null,
+        onBack = {},
+        onSyncCategory = {},
+        onNavigateToAnalysis = {},
+        onNavigateToStepDay = {},
+        onNavigateToSleepDay = {},
+        onNavigateToHeartRateDay = {},
+        onNavigateToActivityDetail = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@Composable
+private fun DetailContentSleepPreview() {
+    DetailContent(
+        category = "sleep",
+        records = listOf(
+            HealthRecord.Sleep("sl1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(27000), 450)
+        ),
+        isSyncing = false,
+        syncMetadata = null,
+        onBack = {},
+        onSyncCategory = {},
+        onNavigateToAnalysis = {},
+        onNavigateToStepDay = {},
+        onNavigateToSleepDay = {},
+        onNavigateToHeartRateDay = {},
+        onNavigateToActivityDetail = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@Composable
+private fun DetailContentHeartRatePreview() {
+    DetailContent(
+        category = "heart_rate",
+        records = listOf(
+            HealthRecord.HeartRate("h1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(600), 58, 142, 72, emptyList())
+        ),
+        isSyncing = false,
+        syncMetadata = null,
+        onBack = {},
+        onSyncCategory = {},
+        onNavigateToAnalysis = {},
+        onNavigateToStepDay = {},
+        onNavigateToSleepDay = {},
+        onNavigateToHeartRateDay = {},
+        onNavigateToActivityDetail = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@Composable
+private fun DetailContentCaloriesPreview() {
+    DetailContent(
+        category = "calories",
+        records = listOf(
+            HealthRecord.Calories("c1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 320.0, HealthRecord.Calories.CalorieType.ACTIVE)
+        ),
+        isSyncing = false,
+        syncMetadata = null,
+        onBack = {},
+        onSyncCategory = {},
+        onNavigateToAnalysis = {},
+        onNavigateToStepDay = {},
+        onNavigateToSleepDay = {},
+        onNavigateToHeartRateDay = {},
+        onNavigateToActivityDetail = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@Composable
+private fun DetailContentExercisePreview() {
+    DetailContent(
+        category = "activity",
+        records = listOf(
+            HealthRecord.ExerciseActivity("e1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), "Carrera", "Carrera matutina", "Ritmo suave")
         ),
         isSyncing = false,
         syncMetadata = null,

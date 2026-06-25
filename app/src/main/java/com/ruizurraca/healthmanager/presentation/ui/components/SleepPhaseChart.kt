@@ -30,16 +30,17 @@ import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.HealthRecord.SleepStageType
 import com.ruizurraca.healthmanager.domain.analytics.SleepPhaseSlice
+import com.ruizurraca.healthmanager.ui.theme.*
 import kotlin.math.max
 
 fun sleepStageColor(type: SleepStageType): Color = when (type) {
-    SleepStageType.AWAKE -> Color(0xFFF87171)      // Red
-    SleepStageType.REM -> Color(0xFF38BDF8)        // Sky
-    SleepStageType.LIGHT -> Color(0xFF818CF8)      // Indigo light
-    SleepStageType.DEEP -> Color(0xFF6D28D9)       // Deep purple
-    SleepStageType.SLEEPING -> Color(0xFF8B5CF6)   // Purple
-    SleepStageType.OUT_OF_BED -> Color(0xFF64748B) // Slate
-    SleepStageType.UNKNOWN -> Color(0xFF475569)    // Grey slate
+    SleepStageType.AWAKE -> Color(0xFFEEF2FF)      // Near-white indigo
+    SleepStageType.REM -> Color(0xFF818CF8)        // Light indigo
+    SleepStageType.LIGHT -> Color(0xFF6366F1)      // Indigo (AccentSleep)
+    SleepStageType.DEEP -> Color(0xFF4F46E5)       // Medium-dark indigo
+    SleepStageType.SLEEPING -> Color(0xFF3730A3)   // Dark indigo
+    SleepStageType.OUT_OF_BED -> Color(0xFF312E81) // Deepest indigo
+    SleepStageType.UNKNOWN -> Color(0xFF1E1B4B)    // Near black/purple
 }
 
 fun sleepStageLabelRes(type: SleepStageType): Int = when (type) {
@@ -170,7 +171,7 @@ fun SleepPhaseLegendRow(slice: SleepPhaseSlice) {
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             "${(slice.fraction * 100).toInt()}%",
-            color = Color(0xFF94A3B8),
+            color = OnSurfaceVariant,
             fontSize = 14.sp,
             modifier = Modifier.width(44.dp)
         )
@@ -204,19 +205,19 @@ private fun previewStages(): List<HealthRecord.SleepStage> {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
 @Composable
 private fun SleepProportionBarPreview() {
     SleepProportionBar(slices = previewSlices, modifier = Modifier.padding(16.dp))
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
 @Composable
 private fun SleepHypnogramPreview() {
     SleepHypnogram(stages = previewStages(), modifier = Modifier.padding(16.dp))
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
 @Composable
 private fun SleepPhaseLegendRowPreview() {
     Column(modifier = Modifier.padding(16.dp)) {

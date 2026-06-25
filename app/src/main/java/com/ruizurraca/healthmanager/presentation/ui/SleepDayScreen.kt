@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -76,10 +77,10 @@ fun SleepDayContent(
                         Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A))
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
             )
         },
-        containerColor = Color(0xFF0F172A)
+        containerColor = SurfacePrimary
     ) { innerPadding ->
         val session = state.session
         if (session == null) {
@@ -87,7 +88,7 @@ fun SleepDayContent(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text(stringResource(R.string.session_not_found), color = Color(0xFF64748B), fontSize = 16.sp)
+                Text(stringResource(R.string.session_not_found), color = OnSurfaceVariant, fontSize = 16.sp)
             }
             return@Scaffold
         }
@@ -96,39 +97,40 @@ fun SleepDayContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(Dimens.spacingLarge)
                 .verticalScroll(rememberScrollState())
         ) {
             val dateLabel = session.startTime.atZone(zone).toLocalDate()
                 .format(dateFormatter).replaceFirstChar { it.uppercase() }
-            Text(dateLabel, color = Color(0xFF94A3B8), fontSize = 14.sp)
-            Spacer(modifier = Modifier.height(4.dp))
+            Text(dateLabel, color = OnSurfaceVariant, fontSize = 14.sp)
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 formatDuration(session.durationMinutes),
                 color = Color.White,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
             Text(
                 "${session.startTime.atZone(zone).format(timeFormatter)} - " +
                     session.endTime.atZone(zone).format(timeFormatter),
-                color = Color(0xFF94A3B8),
+                color = OnSurfaceVariant,
                 fontSize = 14.sp
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
 
             if (state.slices.isEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                    shape = RoundedCornerShape(16.dp)
+                    colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+                    elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
                 ) {
                     Text(
                         stringResource(R.string.session_no_phases),
-                        color = Color(0xFF94A3B8),
+                        color = OnSurfaceVariant,
                         fontSize = 14.sp,
-                        modifier = Modifier.padding(16.dp)
+                        modifier = Modifier.padding(Dimens.spacingLarge)
                     )
                 }
                 return@Column
@@ -136,30 +138,32 @@ fun SleepDayContent(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(16.dp)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+                elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(stringResource(R.string.chart_phases_proportion_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                     SleepProportionBar(slices = state.slices)
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
                     Text(stringResource(R.string.chart_phases_progression_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingMedium))
                     SleepHypnogram(stages = session.stages)
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(16.dp)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+                elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(stringResource(R.string.label_breakdown), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingMedium))
                     state.slices.forEach { slice ->
                         SleepPhaseLegendRow(slice)
                     }
@@ -208,13 +212,13 @@ private fun previewSleepState(): SleepDayState {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun SleepDayContentPreview() {
     SleepDayContent(state = previewSleepState(), onBack = {})
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun SleepDayContentEmptyPreview() {
     SleepDayContent(state = SleepDayState(session = null), onBack = {})

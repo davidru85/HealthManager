@@ -27,17 +27,18 @@ import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
 
-private val LineColor = Color(0xFF10B981)
+private val LineColor = AccentWeight
 private val PointColor = Color(0xFF34D399)
-private val AreaTop = Color(0x4010B981)
-private val AreaBottom = Color(0x0010B981)
+private val AreaTop = AccentWeight.copy(alpha = 0.25f)
+private val AreaBottom = AccentWeight.copy(alpha = 0f)
 private val GridColor = Color(0xFF334155)
-private val LabelColor = Color(0xFF94A3B8)
+private val LabelColor = OnSurfaceVariant
 
 private val monthFormatter: DateTimeFormatter
     get() = DateTimeFormatter.ofPattern("MMM", Locale.getDefault())
@@ -95,7 +96,7 @@ fun WeightEvolutionChart(
 
                 // Horizontal grid lines + Y labels at min / mid / max.
                 val textPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#94A3B8")
+                    color = android.graphics.Color.parseColor("#A0A0A8")
                     textSize = 22f
                     isAntiAlias = true
                 }
@@ -220,7 +221,7 @@ private fun Stat(label: String, value: String) {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
 @Composable
 private fun WeightEvolutionChartPreview() {
     val start = java.time.LocalDate.of(2025, 7, 1)

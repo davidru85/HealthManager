@@ -28,14 +28,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 import kotlin.math.max
 
-private val BarColor = Color(0xFF3B82F6)
-private val BarColorTop = Color(0xFF60A5FA)
+private val BarColor = AccentSteps
+private val BarColorTop = Color(0xFF5C8DFF)
 private val CumulativeColor = Color(0xFFFBBF24)
-private val AsymptoteColor = Color(0xFFF87171)
+private val AsymptoteColor = Color(0xFFEF4444)
 private val AxisColor = Color(0xFF334155)
-private val LabelColor = Color(0xFF94A3B8)
+private val LabelColor = OnSurfaceVariant
 
 /**
  * 24-hour time-series chart of step activity for a single day.
@@ -145,7 +146,7 @@ fun StepsHourlyChart(
 
                 // Hour axis labels at 0 / 6 / 12 / 18 / 24.
                 val textPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#94A3B8")
+                    color = android.graphics.Color.parseColor("#A0A0A8")
                     textSize = 22f
                     textAlign = android.graphics.Paint.Align.CENTER
                     isAntiAlias = true
@@ -193,7 +194,7 @@ private fun LegendDot(color: Color, label: String) {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
 @Composable
 private fun StepsHourlyChartPreview() {
     val hourly = LongArray(24)

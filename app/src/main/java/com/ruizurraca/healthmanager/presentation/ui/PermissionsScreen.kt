@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -86,29 +87,22 @@ fun PermissionsContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF1E1B4B), // Dark Indigo
-                        Color(0xFF0F172A)  // Dark Slate
-                    )
-                )
-            ),
+            .background(SurfacePrimary),
         contentAlignment = Alignment.Center
     ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
-            shape = RoundedCornerShape(24.dp),
+                .padding(Dimens.spacingHuge),
+            shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
             colors = CardDefaults.cardColors(
-                containerColor = Color(0xFF1E293B).copy(alpha = 0.9f)
+                containerColor = SurfaceContainer
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
         ) {
             Column(
                 modifier = Modifier
-                    .padding(32.dp),
+                    .padding(Dimens.spacingGiant),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -120,27 +114,27 @@ fun PermissionsContent(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingLarge))
 
                 Text(
                     text = stringResource(R.string.permissions_description),
                     fontSize = 15.sp,
-                    color = Color(0xFF94A3B8),
+                    color = OnSurfaceVariant,
                     textAlign = TextAlign.Center,
                     lineHeight = 22.sp
                 )
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingGiant))
 
                 when {
                     isAvailable -> {
                         Button(
                             onClick = onConnect,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF6366F1), // Indigo
+                                containerColor = AiPrimary,
                                 contentColor = Color.White
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp)
@@ -155,14 +149,14 @@ fun PermissionsContent(
                             tint = Color(0xFFF59E0B),
                             modifier = Modifier.size(48.dp)
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Text(
                             text = stringResource(R.string.permissions_update_required_title),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Button(
                             onClick = onUpdate,
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B)),
@@ -178,7 +172,7 @@ fun PermissionsContent(
                             tint = Color(0xFFEF4444),
                             modifier = Modifier.size(48.dp)
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Text(
                             text = stringResource(R.string.permissions_not_supported_title),
                             color = Color(0xFFEF4444),
@@ -192,15 +186,21 @@ fun PermissionsContent(
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun PermissionsContentAvailablePreview() {
     PermissionsContent(isAvailable = true, isUpdateRequired = false, onConnect = {}, onUpdate = {})
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun PermissionsContentUpdatePreview() {
     PermissionsContent(isAvailable = false, isUpdateRequired = true, onConnect = {}, onUpdate = {})
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@Composable
+private fun PermissionsContentNotSupportedPreview() {
+    PermissionsContent(isAvailable = false, isUpdateRequired = false, onConnect = {}, onUpdate = {})
 }
 

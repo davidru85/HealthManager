@@ -29,14 +29,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.HourlyHeartRate
+import com.ruizurraca.healthmanager.ui.theme.*
 import kotlin.math.ceil
 import kotlin.math.floor
 
-private val LineColor = Color(0xFFEF4444)
+private val LineColor = AccentHeartRate
 private val PointColor = Color(0xFFF87171)
-private val RangeColor = Color(0x33EF4444)
+private val RangeColor = AccentHeartRate.copy(alpha = 0.2f)
 private val AxisColor = Color(0xFF334155)
-private val LabelColor = Color(0xFF94A3B8)
+private val LabelColor = OnSurfaceVariant
 
 /**
  * 24-hour time-series chart of heart rate for a single day.
@@ -93,7 +94,7 @@ fun HeartRateHourlyChart(
 
                 // Horizontal grid lines + Y labels at min / mid / max.
                 val yTextPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#94A3B8")
+                    color = android.graphics.Color.parseColor("#A0A0A8")
                     textSize = 22f
                     textAlign = android.graphics.Paint.Align.RIGHT
                     isAntiAlias = true
@@ -146,7 +147,7 @@ fun HeartRateHourlyChart(
 
                 // Hour axis labels at 0 / 6 / 12 / 18 / 24.
                 val xTextPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#94A3B8")
+                    color = android.graphics.Color.parseColor("#A0A0A8")
                     textSize = 22f
                     textAlign = android.graphics.Paint.Align.CENTER
                     isAntiAlias = true
@@ -187,7 +188,7 @@ private fun LegendDot(color: Color, label: String) {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
 @Composable
 private fun HeartRateHourlyChartPreview() {
     val sample = listOf(
@@ -204,7 +205,7 @@ private fun HeartRateHourlyChartPreview() {
     HeartRateHourlyChart(hourly = sample, modifier = Modifier.padding(16.dp))
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1E293B)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
 @Composable
 private fun HeartRateHourlyChartEmptyPreview() {
     HeartRateHourlyChart(hourly = emptyList(), modifier = Modifier.padding(16.dp))

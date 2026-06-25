@@ -1,98 +1,48 @@
-# Design & Architecture
+# Design & Architecture: Health Manager
 
-Health Manager follows **Clean Architecture** in a **single Gradle module** (`:app`). The layers are
-expressed as packages under `app/src/main/java/com/ruizurraca/healthmanager/`, not as separate
-modules. Boundaries are enforced by convention and by Detekt rather than by the build graph, so
-agents must police the dependency direction manually.
+Health Manager is an AI-powered health tracking application that integrates with Health Connect to provide a unified view of wellness data. The application follows **Clean Architecture** principles within a single Gradle module.
 
-## Dependency rule
+## 1. Visual Identity: Obsidian Vitality
 
+The "Obsidian Vitality" design system is characterized by a high-contrast, data-centric aesthetic designed for clarity and professional utility.
+
+### Color Palette
+- **Primary Surface:** Deep Navy (`#13131b`) base for a focused, immersive experience.
+- **Metric-Specific Accents:**
+  - **Steps (Pasos):** Blue (`#2f65eb`)
+  - **Weight (Peso):** Emerald Green
+  - **Sleep (Sueño):** Deep Purple/Indigo
+  - **Heart Rate (Frecuencia Cardíaca):** Alert Red
+  - **Calories (Calorías):** Burnt Orange
+  - **Exercise (Ejercicios):** Magenta/Pink
+- **Typography:** **Hanken Grotesk** is used throughout for its modern, geometric clarity, ideal for dense data visualization.
+
+### UI Patterns
+- **Metric Cards:** Rounded containers (`ROUND_EIGHT`) with a "Big Number" hierarchy. Each card uses a category-specific background color with white text for maximum readability.
+- **Data Visualization:** Charts use high-contrast lines and fills (e.g., coral for heart rate ranges, blue for step bars) against dark backgrounds.
+- **AI Integration:** AI features are highlighted with a signature Star icon and consistent blue-to-purple gradient accents or solid primary buttons.
+
+## 2. Technical Architecture
+
+The app uses a **single Gradle module** (`:app`) with layers enforced by package boundaries and convention.
+
+### Dependency Rule
 ```
-┌─────────────────────────────────────────────┐
-│ presentation/   (Compose, ViewModels, UI)    │ ──┐
-└─────────────────────────────────────────────┘   │ depends on
-┌─────────────────────────────────────────────┐   ▼
-│ domain/   (models, use cases, interfaces)    │ ◀── pure Kotlin, no Android/framework
-└─────────────────────────────────────────────┘   ▲
-┌─────────────────────────────────────────────┐   │ implements
-│ data/   (Room, Health Connect, Ktor, AICore) │ ──┘
-└─────────────────────────────────────────────┘
-```
-
-- **`domain` is the center and depends on nothing else in the app.** It must not import
-  `androidx.*` framework types, Room, Ktor, Health Connect, or AICore. The only allowed "infra" leak
-  is `kotlinx.coroutines.flow.Flow` and `kotlinx.serialization` annotations (used on DTOs).
-- **`data` implements `domain` interfaces** and depends on `domain` + frameworks.
-- **`presentation` depends on `domain`** (and a small amount of `data` for things like
-  `HealthConnectDataSource` permission checks — see the note below).
-- **Nothing depends on `presentation`.**
-
-### Known, intentional boundary nuance
-
-ViewModels inject the **use cases** (`domain/usecase`) for business logic, but a couple also inject
-[`HealthConnectDataSource`](../app/src/main/java/com/ruizurraca/healthmanager/data/health/HealthConnectDataSource.kt)
-directly to check SDK availability and permission grants (e.g.
-[DashboardViewModel](../app/src/main/java/com/ruizurraca/healthmanager/presentation/viewmodel/DashboardViewModel.kt)).
-This is a deliberate pragmatic shortcut for the permission/SDK-status gate, which is a
-platform concern with no domain abstraction. Do not expand this pattern to general data access —
-route data through use cases.
-
-## Package layout
-
-All code lives under `app/src/main/java/com/ruizurraca/healthmanager/`:
-
-```
-HealthManagerApplication.kt   # @HiltAndroidApp; WorkManager Configuration.Provider; schedules sync on startup
-MainActivity.kt               # edge-to-edge; permission gate; Compose NavHost
-
-data/
-  ai/         # On-device + remote AI providers, routing orchestrator, prompt building, configs
-  database/   # Room: AppDatabase, entities, DAOs, Converters (JSON), Mappers (entity↔domain)
-  health/     # HealthConnectDataSource — wraps HealthConnectClient (availability + permissions)
-  repository/ # HealthRepositoryImpl, SyncMetadataRepositoryImpl
-  sync/       # SyncWorker (HiltWorker) + SyncScheduler (WorkManager scheduling)
-
-domain/
-  analytics/  # pure-Kotlin per-category analytics (Steps/Sleep/HeartRate/Weight)
-  model/      # HealthRecord (sealed), AiModels (request/response DTOs), SyncMetadata, SyncChangesResult
-  repository/ # interfaces: HealthRepository, SyncMetadataRepository, AiAnalysisProvider, Local/RemoteAiProvider
-  usecase/    # GetHealthDataUseCase, SyncHealthDataUseCase, RequestAiAnalysisUseCase
-
-presentation/
-  navigation/ # Screen (sealed route definitions)
-  ui/         # Compose screens + ui/components/ (charts)
-  viewmodel/  # one @HiltViewModel per screen, each exposing a StateFlow<UiState>
-
-di/           # AppModule, DatabaseModule, HealthModule, NetworkModule (Hilt)
-ui/theme/     # Material3 Color / Theme / Type
+presentation/ (Compose, ViewModels, UI) ──▶ domain/ (Models, Use Cases, Interfaces)
+data/ (Room, Health Connect, Ktor, AI) ◀── domain/ (Pure Kotlin, no Android types)
 ```
 
-## Data flow at runtime
+- **Domain:** The core logic. Pure Kotlin. Depends on nothing.
+- **Data:** Implements domain interfaces. Handles Room, Health Connect, and AI orchestration.
+- **Presentation:** Compose UI and ViewModels. Depends on Domain for business logic and Data for SDK/Permission status checks.
 
-1. **App start** — [HealthManagerApplication](../app/src/main/java/com/ruizurraca/healthmanager/HealthManagerApplication.kt)
-   (`@HiltAndroidApp`) provides the WorkManager `Configuration` (Hilt worker factory) and schedules
-   the periodic sync via [SyncScheduler](../app/src/main/java/com/ruizurraca/healthmanager/data/sync/SyncScheduler.kt).
-2. **Permission gate** — [MainActivity](../app/src/main/java/com/ruizurraca/healthmanager/MainActivity.kt)
-   checks SDK status + permissions and routes to the permission screen or the dashboard NavHost.
-3. **Sync** — [SyncWorker](../app/src/main/java/com/ruizurraca/healthmanager/data/sync/SyncWorker.kt)
-   runs [SyncHealthDataUseCase](../app/src/main/java/com/ruizurraca/healthmanager/domain/usecase/SyncHealthDataUseCase.kt)
-   per category, which calls [HealthRepositoryImpl](../app/src/main/java/com/ruizurraca/healthmanager/data/repository/HealthRepositoryImpl.kt)
-   to read Health Connect and write Room. See [health-connect-sync.md](health-connect-sync.md).
-4. **Display** — ViewModels collect Room-backed `Flow`s via
-   [GetHealthDataUseCase](../app/src/main/java/com/ruizurraca/healthmanager/domain/usecase/GetHealthDataUseCase.kt)
-   and project them into `StateFlow<UiState>`. See [presentation.md](presentation.md).
-5. **Analyze** — a FAB triggers
-   [RequestAiAnalysisUseCase](../app/src/main/java/com/ruizurraca/healthmanager/domain/usecase/RequestAiAnalysisUseCase.kt),
-   which compiles a serializable payload and hands it to the routed AI provider. See
-   [ai-analysis.md](ai-analysis.md).
+### Package Layout
+- `data/`: AI providers, Room database, Health Connect source, and Repository implementations.
+- `domain/`: Analytics logic, HealthRecord models, and Use Cases.
+- `presentation/`: Navigation, Compose screens, and ViewModels.
 
-## Where to put new code (decision guide)
-
-- A new **business rule / calculation / orchestration** → `domain/usecase` or `domain/analytics`
-  (pure Kotlin, unit-tested first).
-- A new **data source / framework integration / interface implementation** → `data/…`, binding it in
-  the matching `di/*Module.kt`.
-- A new **screen / UI state / navigation route** → `presentation/…` + a route in
-  [Screen.kt](../app/src/main/java/com/ruizurraca/healthmanager/presentation/navigation/Screen.kt).
-- A new **interface/contract or domain type** → `domain/repository` or `domain/model`.
-- **Never** create a new Gradle module — this is a single-module project by design.
+## 3. Data Flow
+1. **Permission Gate:** `MainActivity` checks Health Connect SDK status before routing.
+2. **Sync:** `SyncWorker` periodically pulls data from Health Connect into the local Room database.
+3. **Display:** ViewModels expose Room-backed `Flow`s from Use Cases to the UI.
+4. **AI Analysis:** The `Análisis de IA` FAB triggers a specialized use case that processes local health data through the AI routing layer to generate insights.

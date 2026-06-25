@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,8 +46,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val ActivityPink = Color(0xFFEC4899)
-
 @Composable
 fun ActivityDetailScreen(
     viewModel: ActivityDetailViewModel,
@@ -84,22 +83,22 @@ fun ActivityDetailContent(
                         Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A))
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
             )
         },
         floatingActionButton = {
             if (state.activity != null) {
                 ExtendedFloatingActionButton(
                     onClick = onConsultAi,
-                    containerColor = Color(0xFF6366F1), // Indigo
+                    containerColor = AiPrimary,
                     contentColor = Color.White,
                     icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.button_consult_ai)) },
                     text = { Text(stringResource(R.string.button_consult_ai)) },
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
                 )
             }
         },
-        containerColor = Color(0xFF0F172A)
+        containerColor = SurfacePrimary
     ) { innerPadding ->
         val activity = state.activity
         if (activity == null) {
@@ -107,7 +106,7 @@ fun ActivityDetailContent(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text(stringResource(R.string.activity_not_found), color = Color(0xFF64748B), fontSize = 16.sp)
+                Text(stringResource(R.string.activity_not_found), color = OnSurfaceVariant, fontSize = 16.sp)
             }
             return@Scaffold
         }
@@ -116,13 +115,13 @@ fun ActivityDetailContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(Dimens.spacingLarge)
                 .verticalScroll(rememberScrollState())
         ) {
             val dateLabel = activity.startTime.atZone(zone).toLocalDate()
                 .format(dateFormatter).replaceFirstChar { it.uppercase() }
-            Text(dateLabel, color = Color(0xFF94A3B8), fontSize = 14.sp)
-            Spacer(modifier = Modifier.height(4.dp))
+            Text(dateLabel, color = OnSurfaceVariant, fontSize = 14.sp)
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 activity.exerciseType,
                 color = Color.White,
@@ -130,27 +129,27 @@ fun ActivityDetailContent(
                 fontWeight = FontWeight.Black
             )
             activity.title?.let {
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(it, color = ActivityPink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
+                Text(it, color = AccentExercise, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
             Text(
                 "${activity.startTime.atZone(zone).format(timeFormatter)} - " +
                     activity.endTime.atZone(zone).format(timeFormatter),
-                color = Color(0xFF94A3B8),
+                color = OnSurfaceVariant,
                 fontSize = 14.sp
             )
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
 
             // Core metrics — always present.
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(16.dp)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(stringResource(R.string.label_summary), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                     DetailRow(stringResource(R.string.label_type), activity.exerciseType)
                     DetailRow(stringResource(R.string.label_duration), formatActivityDuration(state.durationMinutes))
                     DetailRow(stringResource(R.string.label_start), activity.startTime.atZone(zone).format(timeFormatter))
@@ -160,15 +159,15 @@ fun ActivityDetailContent(
 
             // Optional fields — only shown when present.
             if (activity.title != null || activity.notes != null) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                    shape = RoundedCornerShape(16.dp)
+                    colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                         Text(stringResource(R.string.label_details), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                         activity.title?.let { DetailRow(stringResource(R.string.label_title), it) }
                         activity.notes?.let { DetailRow(stringResource(R.string.label_notes), it) }
                     }
@@ -176,15 +175,15 @@ fun ActivityDetailContent(
             }
 
             // Provenance — always available.
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(16.dp)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(stringResource(R.string.label_origin), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                     DetailRow(stringResource(R.string.label_source), activity.packageName)
                 }
             }
@@ -197,12 +196,12 @@ private fun DetailRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = Dimens.spacingSmall),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top
     ) {
-        Text(label, color = Color(0xFF94A3B8), fontSize = 14.sp)
-        Spacer(modifier = Modifier.width(12.dp))
+        Text(label, color = OnSurfaceVariant, fontSize = 14.sp)
+        Spacer(modifier = Modifier.width(Dimens.spacingMediumLarge))
         Text(
             value,
             color = Color.White,
@@ -242,7 +241,7 @@ private fun previewActivityState(title: String?, notes: String?) = ActivityDetai
     durationMinutes = 90
 )
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun ActivityDetailContentFullPreview() {
     ActivityDetailContent(
@@ -251,7 +250,7 @@ private fun ActivityDetailContentFullPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun ActivityDetailContentMinimalPreview() {
     ActivityDetailContent(
@@ -260,7 +259,7 @@ private fun ActivityDetailContentMinimalPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun ActivityDetailContentEmptyPreview() {
     ActivityDetailContent(state = ActivityDetailState(activity = null), onBack = {})

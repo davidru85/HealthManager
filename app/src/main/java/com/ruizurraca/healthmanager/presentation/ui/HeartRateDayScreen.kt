@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -74,19 +75,19 @@ fun HeartRateDayContent(
                         Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A))
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
             )
         },
-        containerColor = Color(0xFF0F172A)
+        containerColor = SurfacePrimary
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(Dimens.spacingLarge)
         ) {
-            Text(dateLabel, color = Color(0xFF94A3B8), fontSize = 14.sp)
-            Spacer(modifier = Modifier.height(4.dp))
+            Text(dateLabel, color = OnSurfaceVariant, fontSize = 14.sp)
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 if (state.sampleCount > 0) stringResource(R.string.bpm_format, state.avgBpm) else stringResource(R.string.bpm_empty),
                 color = Color.White,
@@ -94,28 +95,28 @@ fun HeartRateDayContent(
                 fontWeight = FontWeight.Black
             )
             if (state.sampleCount > 0) {
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
                 Text(
                     stringResource(R.string.stat_avg_today),
-                    color = Color(0xFF94A3B8),
+                    color = OnSurfaceVariant,
                     fontSize = 14.sp
                 )
             }
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                shape = RoundedCornerShape(16.dp)
+                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(
                         stringResource(R.string.chart_hourly_hr_title),
                         color = Color.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                     HeartRateHourlyChart(
                         hourly = state.hourly,
                         modifier = Modifier.fillMaxWidth()
@@ -123,11 +124,11 @@ fun HeartRateDayContent(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLarge)
             ) {
                 StatCardHr(
                     label = stringResource(R.string.stat_minimum),
@@ -154,12 +155,12 @@ fun HeartRateDayContent(
 private fun StatCardHr(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(label, color = Color(0xFF94A3B8), fontSize = 12.sp)
-            Spacer(modifier = Modifier.height(4.dp))
+        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
+            Text(label, color = OnSurfaceVariant, fontSize = 12.sp)
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -181,13 +182,13 @@ private fun previewHeartRateState(): HeartRateDayState = HeartRateDayState(
     peakHour = 18
 )
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun HeartRateDayContentPreview() {
     HeartRateDayContent(date = LocalDate.of(2026, 5, 10), state = previewHeartRateState(), onBack = {})
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun HeartRateDayContentEmptyPreview() {
     HeartRateDayContent(date = LocalDate.of(2026, 5, 10), state = HeartRateDayState(), onBack = {})

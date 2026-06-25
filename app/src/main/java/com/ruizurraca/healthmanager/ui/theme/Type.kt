@@ -4,31 +4,60 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.googlefonts.Font
+import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.R
 
-// Set of Material typography styles to start with
+val provider = GoogleFont.Provider(
+    providerAuthority = "com.google.android.gms.fonts",
+    providerPackage = "com.google.android.gms",
+    certificates = R.array.com_google_android_gms_fonts_certs
+)
+
+val HankenGroteskFont = GoogleFont("Hanken Grotesk")
+
+val HankenGroteskFontFamily = FontFamily(
+    Font(googleFont = HankenGroteskFont, fontProvider = provider, weight = FontWeight.Normal),
+    Font(googleFont = HankenGroteskFont, fontProvider = provider, weight = FontWeight.Medium),
+    Font(googleFont = HankenGroteskFont, fontProvider = provider, weight = FontWeight.SemiBold),
+    Font(googleFont = HankenGroteskFont, fontProvider = provider, weight = FontWeight.Bold),
+    Font(googleFont = HankenGroteskFont, fontProvider = provider, weight = FontWeight.Black)
+)
+
+val defaultTypography = Typography()
+
 val Typography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp
+    ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = HankenGroteskFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
+        fontSize = 16.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = HankenGroteskFontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
+        fontSize = 12.sp
+    ),
+    // Map other styles to maintain Hanken Grotesk font throughout the app
+    displayMedium = defaultTypography.displayMedium.copy(fontFamily = HankenGroteskFontFamily),
+    displaySmall = defaultTypography.displaySmall.copy(fontFamily = HankenGroteskFontFamily),
+    headlineLarge = defaultTypography.headlineLarge.copy(fontFamily = HankenGroteskFontFamily),
+    headlineSmall = defaultTypography.headlineSmall.copy(fontFamily = HankenGroteskFontFamily),
+    titleLarge = defaultTypography.titleLarge.copy(fontFamily = HankenGroteskFontFamily, fontWeight = FontWeight.Bold),
+    titleMedium = defaultTypography.titleMedium.copy(fontFamily = HankenGroteskFontFamily),
+    titleSmall = defaultTypography.titleSmall.copy(fontFamily = HankenGroteskFontFamily),
+    bodyMedium = defaultTypography.bodyMedium.copy(fontFamily = HankenGroteskFontFamily),
+    bodySmall = defaultTypography.bodySmall.copy(fontFamily = HankenGroteskFontFamily),
+    labelLarge = defaultTypography.labelLarge.copy(fontFamily = HankenGroteskFontFamily),
+    labelMedium = defaultTypography.labelMedium.copy(fontFamily = HankenGroteskFontFamily)
 )

@@ -27,6 +27,7 @@ import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
+import com.ruizurraca.healthmanager.ui.theme.*
 
 @Composable
 fun AiAnalysisScreen(
@@ -85,11 +86,11 @@ fun AiAnalysisContent(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0F172A)
+                    containerColor = SurfacePrimary
                 )
             )
         },
-        containerColor = Color(0xFF0F172A)
+        containerColor = SurfacePrimary
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -104,13 +105,13 @@ fun AiAnalysisContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         CircularProgressIndicator(
-                            color = Color(0xFF6366F1), // Indigo
+                            color = AiPrimary,
                             strokeWidth = 4.dp
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Text(
                             text = stringResource(R.string.checking_ai_availability),
-                            color = Color(0xFF94A3B8),
+                            color = OnSurfaceVariant,
                             fontSize = 16.sp
                         )
                     }
@@ -129,13 +130,13 @@ fun AiAnalysisContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         CircularProgressIndicator(
-                            color = Color(0xFF6366F1), // Indigo
+                            color = AiPrimary,
                             strokeWidth = 4.dp
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Text(
                             text = stringResource(R.string.generating_ai_analysis),
-                            color = Color(0xFF94A3B8),
+                            color = OnSurfaceVariant,
                             fontSize = 16.sp
                         )
                     }
@@ -144,17 +145,17 @@ fun AiAnalysisContent(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(24.dp),
+                            .padding(Dimens.spacingHuge),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
                             imageVector = Icons.Default.Warning,
                             contentDescription = stringResource(R.string.content_desc_error),
-                            tint = Color(0xFFEF4444),
+                            tint = AccentHeartRate,
                             modifier = Modifier.size(64.dp)
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Text(
                             text = stringResource(R.string.ai_analysis_error_title),
                             color = Color.White,
@@ -162,17 +163,18 @@ fun AiAnalysisContent(
                             fontSize = 18.sp,
                             textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
                         Text(
                             text = state.message,
-                            color = Color(0xFFEF4444),
+                            color = AccentHeartRate,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingHuge))
                         Button(
                             onClick = onRetry,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1))
+                            colors = ButtonDefaults.buttonColors(containerColor = AiPrimary),
+                            shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
                         ) {
                             Text(stringResource(R.string.button_retry))
                         }
@@ -183,10 +185,10 @@ fun AiAnalysisContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(16.dp)
+                            .padding(Dimens.spacingLarge)
                     ) {
                         MarkdownText(state.response.markdownReport)
-                        Spacer(modifier = Modifier.height(32.dp))
+                        Spacer(modifier = Modifier.height(Dimens.spacingGiant))
                     }
                 }
             }
@@ -212,26 +214,26 @@ fun ProviderSelectionDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingMediumLarge)) {
                 Text(
                     text = stringResource(R.string.dialog_select_provider_desc),
                     fontSize = 14.sp,
-                    color = Color(0xFF94A3B8)
+                    color = OnSurfaceVariant
                 )
 
                 Button(
                     onClick = onSelectLocal,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF312E81), // Dark Indigo
+                        containerColor = AiPrimary.copy(alpha = 0.15f),
                         contentColor = Color.White
                     ),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF6366F1))
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+                    border = BorderStroke(1.dp, AiPrimary)
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(vertical = 4.dp)
+                        modifier = Modifier.padding(vertical = Dimens.spacingSmall)
                     ) {
                         Text(
                             text = stringResource(R.string.dialog_provider_local_title),
@@ -241,7 +243,7 @@ fun ProviderSelectionDialog(
                         Text(
                             text = stringResource(R.string.dialog_provider_local_desc),
                             fontSize = 12.sp,
-                            color = Color(0xFFC7D2FE)
+                            color = AiPrimary
                         )
                     }
                 }
@@ -250,15 +252,15 @@ fun ProviderSelectionDialog(
                     onClick = onSelectRemote,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF1E293B), // Slate 800
+                        containerColor = SurfacePrimary,
                         contentColor = Color.White
                     ),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF475569))
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+                    border = BorderStroke(1.dp, OnSurfaceVariant.copy(alpha = 0.3f))
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(vertical = 4.dp)
+                        modifier = Modifier.padding(vertical = Dimens.spacingSmall)
                     ) {
                         Text(
                             text = stringResource(R.string.dialog_provider_remote_title),
@@ -268,7 +270,7 @@ fun ProviderSelectionDialog(
                         Text(
                             text = stringResource(R.string.dialog_provider_remote_desc),
                             fontSize = 12.sp,
-                            color = Color(0xFF94A3B8)
+                            color = OnSurfaceVariant
                         )
                     }
                 }
@@ -278,13 +280,13 @@ fun ProviderSelectionDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     text = stringResource(R.string.button_cancel),
-                    color = Color(0xFF94A3B8),
+                    color = OnSurfaceVariant,
                     fontWeight = FontWeight.SemiBold
                 )
             }
         },
-        containerColor = Color(0xFF0F172A), // Slate 900
-        shape = RoundedCornerShape(24.dp)
+        containerColor = SurfaceContainer,
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
     )
 }
 
@@ -293,7 +295,7 @@ fun MarkdownText(markdown: String) {
     val lines = markdown.split("\n")
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMedium)
     ) {
         var inTipBlock = false
         val tipLines = mutableListOf<String>()
@@ -325,7 +327,7 @@ fun MarkdownText(markdown: String) {
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
                         color = Color.White,
-                        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
+                        modifier = Modifier.padding(top = Dimens.spacingLarge, bottom = Dimens.spacingSmall)
                     )
                 }
                 trimmed.startsWith("## ") -> {
@@ -333,8 +335,8 @@ fun MarkdownText(markdown: String) {
                         text = trimmed.removePrefix("## ").trim(),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF818CF8), // Indigo 400
-                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
+                        color = AiPrimary,
+                        modifier = Modifier.padding(top = Dimens.spacingMediumLarge, bottom = Dimens.spacingSmall)
                     )
                 }
                 trimmed.startsWith("### ") -> {
@@ -342,8 +344,8 @@ fun MarkdownText(markdown: String) {
                         text = trimmed.removePrefix("### ").trim(),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFC084FC), // Purple 400
-                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp)
+                        color = AccentSleep,
+                        modifier = Modifier.padding(top = Dimens.spacingMedium, bottom = Dimens.spacingExtraSmall)
                     )
                 }
                 trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
@@ -351,13 +353,13 @@ fun MarkdownText(markdown: String) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 8.dp, top = 2.dp, bottom = 2.dp),
+                            .padding(start = Dimens.spacingMedium, top = Dimens.spacingExtraSmall, bottom = Dimens.spacingExtraSmall),
                         verticalAlignment = Alignment.Top
                     ) {
-                        Text("• ", color = Color(0xFF818CF8), fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("• ", color = AiPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text(
                             text = raw,
-                            color = Color(0xFFE2E8F0),
+                            color = Color.White,
                             fontSize = 14.sp,
                             lineHeight = 20.sp
                         )
@@ -365,15 +367,15 @@ fun MarkdownText(markdown: String) {
                 }
                 trimmed.startsWith("---") -> {
                     HorizontalDivider(
-                        color = Color(0xFF334155),
+                        color = OnSurfaceVariant.copy(alpha = 0.2f),
                         thickness = 1.dp,
-                        modifier = Modifier.padding(vertical = 12.dp)
+                        modifier = Modifier.padding(vertical = Dimens.spacingMediumLarge)
                     )
                 }
                 trimmed.isNotEmpty() -> {
                     Text(
                         text = trimmed,
-                        color = Color(0xFFE2E8F0),
+                        color = Color.White,
                         fontSize = 14.sp,
                         lineHeight = 22.sp
                     )
@@ -393,32 +395,32 @@ fun TipBlock(text: String) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1B4B)), // Dark Indigo
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, Color(0xFF4338CA))
+            .padding(vertical = Dimens.spacingMedium),
+        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+        border = BorderStroke(1.dp, AiPrimary)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(Dimens.spacingLarge)
         ) {
             Text(
                 text = stringResource(R.string.ai_tip_title),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF818CF8)
+                color = AiPrimary
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 text = text,
                 fontSize = 14.sp,
-                color = Color(0xFFE2E8F0),
+                color = Color.White,
                 lineHeight = 20.sp
             )
         }
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun MarkdownTextPreview() {
     val sample = """
@@ -431,20 +433,20 @@ private fun MarkdownTextPreview() {
         > [!TIP]
         > Intenta acostarte 30 minutos antes para mejorar el sueño profundo.
     """.trimIndent()
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
         MarkdownText(sample)
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun TipBlockPreview() {
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
         TipBlock("Mantén un horario de sueño regular para estabilizar tu ritmo circadiano.")
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun AiAnalysisContentSuccessPreview() {
     val sample = """
@@ -474,11 +476,25 @@ private fun AiAnalysisContentSuccessPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
 @Composable
 private fun AiAnalysisContentLoadingPreview() {
     AiAnalysisContent(
         uiState = AiAnalysisUiState.Loading,
+        isGeneralAnalysis = true,
+        onBack = {},
+        onRetry = {},
+        onSelectLocal = {},
+        onSelectRemote = {},
+        snackbarHostState = SnackbarHostState()
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@Composable
+private fun AiAnalysisContentErrorPreview() {
+    AiAnalysisContent(
+        uiState = AiAnalysisUiState.Error("Fallo de red: sin conexión a internet"),
         isGeneralAnalysis = true,
         onBack = {},
         onRetry = {},
