@@ -31,19 +31,34 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.presentation.ui.components.StepsHourlyChart
+import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StepDayScreen(
     viewModel: StepDayViewModel,
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    StepDayContent(
+        date = viewModel.date,
+        state = state,
+        onBack = onBack
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StepDayContent(
+    date: LocalDate,
+    state: StepDayState,
+    onBack: () -> Unit
+) {
     val datePattern = stringResource(R.string.date_header_format)
-    val dateLabel = viewModel.date.format(
+    val dateLabel = date.format(
         DateTimeFormatter.ofPattern(datePattern, Locale.getDefault())
     ).replaceFirstChar { it.uppercase() }
 
@@ -143,3 +158,27 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 private fun StatCardPreview() {
     StatCard(label = "Hora pico", value = "18:00 - 19:00", modifier = Modifier.padding(16.dp))
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun StepDayContentPreview() {
+    StepDayContent(
+        date = LocalDate.of(2026, 5, 10),
+        state = StepDayState(
+            hourly = LongArray(24).apply {
+                this[8] = 450
+                this[12] = 1200
+                this[18] = 2300
+            },
+            cumulative = LongArray(24).apply {
+                this[8] = 450
+                this[12] = 1650
+                this[18] = 3950
+            },
+            totalSteps = 3950,
+            peakHour = 18
+        ),
+        onBack = {}
+    )
+}
+

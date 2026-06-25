@@ -61,12 +61,42 @@ fun DetailScreen(
     val isSyncing by viewModel.isSyncing.collectAsState()
     val syncMetadata by viewModel.syncMetadata.collectAsState()
 
+    DetailContent(
+        category = viewModel.category,
+        records = records,
+        isSyncing = isSyncing,
+        syncMetadata = syncMetadata,
+        onBack = onBack,
+        onSyncCategory = { viewModel.syncCategory() },
+        onNavigateToAnalysis = onNavigateToAnalysis,
+        onNavigateToStepDay = onNavigateToStepDay,
+        onNavigateToSleepDay = onNavigateToSleepDay,
+        onNavigateToHeartRateDay = onNavigateToHeartRateDay,
+        onNavigateToActivityDetail = onNavigateToActivityDetail
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DetailContent(
+    category: String,
+    records: List<HealthRecord>,
+    isSyncing: Boolean,
+    syncMetadata: SyncMetadata?,
+    onBack: () -> Unit,
+    onSyncCategory: () -> Unit,
+    onNavigateToAnalysis: (String) -> Unit,
+    onNavigateToStepDay: (Long) -> Unit,
+    onNavigateToSleepDay: (String) -> Unit,
+    onNavigateToHeartRateDay: (Long) -> Unit,
+    onNavigateToActivityDetail: (String) -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = getCategoryTitle(viewModel.category),
+                        text = getCategoryTitle(category),
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
@@ -81,7 +111,7 @@ fun DetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.syncCategory() }) {
+                    IconButton(onClick = onSyncCategory) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = stringResource(R.string.content_desc_sync_category),
@@ -96,7 +126,7 @@ fun DetailScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { onNavigateToAnalysis(viewModel.category) },
+                onClick = { onNavigateToAnalysis(category) },
                 containerColor = Color(0xFF6366F1), // Indigo
                 contentColor = Color.White,
                 icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.content_desc_category_analysis)) },
@@ -168,11 +198,11 @@ fun DetailScreen(
                     )
                 }
             } else {
-                val isSteps = viewModel.category.equals("steps", ignoreCase = true)
-                val isSleep = viewModel.category.equals("sleep", ignoreCase = true)
-                val isWeight = viewModel.category.equals("weight", ignoreCase = true)
-                val isHeartRate = viewModel.category.equals("heart_rate", ignoreCase = true)
-                val isActivity = viewModel.category.equals("activity", ignoreCase = true)
+                val isSteps = category.equals("steps", ignoreCase = true)
+                val isSleep = category.equals("sleep", ignoreCase = true)
+                val isWeight = category.equals("weight", ignoreCase = true)
+                val isHeartRate = category.equals("heart_rate", ignoreCase = true)
+                val isActivity = category.equals("activity", ignoreCase = true)
                 val stepSummaries = remember(records, isSteps) {
                     if (isSteps) {
                         StepsAnalytics.groupByDay(records.filterIsInstance<HealthRecord.Steps>())
@@ -613,3 +643,24 @@ private fun DailyHeartRateItemEmptyPreview() {
         onClick = {}
     )
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun DetailContentStepsPreview() {
+    DetailContent(
+        category = "steps",
+        records = listOf(
+            HealthRecord.Steps("s1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 4200)
+        ),
+        isSyncing = false,
+        syncMetadata = null,
+        onBack = {},
+        onSyncCategory = {},
+        onNavigateToAnalysis = {},
+        onNavigateToStepDay = {},
+        onNavigateToSleepDay = {},
+        onNavigateToHeartRateDay = {},
+        onNavigateToActivityDetail = {}
+    )
+}
+

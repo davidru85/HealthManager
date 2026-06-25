@@ -28,7 +28,6 @@ import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AiAnalysisScreen(
     viewModel: AiAnalysisViewModel,
@@ -43,13 +42,35 @@ fun AiAnalysisScreen(
         }
     }
 
+    AiAnalysisContent(
+        uiState = uiState,
+        isGeneralAnalysis = viewModel.category == null,
+        onBack = onBack,
+        onRetry = { viewModel.retryAnalysis() },
+        onSelectLocal = { viewModel.runAnalysis(AiChoice.LOCAL) },
+        onSelectRemote = { viewModel.runAnalysis(AiChoice.REMOTE) },
+        snackbarHostState = snackbarHostState
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AiAnalysisContent(
+    uiState: AiAnalysisUiState,
+    isGeneralAnalysis: Boolean,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    onSelectLocal: () -> Unit,
+    onSelectRemote: () -> Unit,
+    snackbarHostState: SnackbarHostState
+) {
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = if (viewModel.category != null) stringResource(R.string.analysis_trend_title) else stringResource(R.string.analysis_general_title),
+                        text = if (!isGeneralAnalysis) stringResource(R.string.analysis_trend_title) else stringResource(R.string.analysis_general_title),
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
@@ -96,8 +117,8 @@ fun AiAnalysisScreen(
                 }
                 is AiAnalysisUiState.ShowProviderSelection -> {
                     ProviderSelectionDialog(
-                        onSelectLocal = { viewModel.runAnalysis(AiChoice.LOCAL) },
-                        onSelectRemote = { viewModel.runAnalysis(AiChoice.REMOTE) },
+                        onSelectLocal = onSelectLocal,
+                        onSelectRemote = onSelectRemote,
                         onDismiss = onBack
                     )
                 }
@@ -150,7 +171,7 @@ fun AiAnalysisScreen(
                         )
                         Spacer(modifier = Modifier.height(24.dp))
                         Button(
-                            onClick = { viewModel.retryAnalysis() },
+                            onClick = onRetry,
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1))
                         ) {
                             Text(stringResource(R.string.button_retry))
@@ -172,6 +193,7 @@ fun AiAnalysisScreen(
         }
     }
 }
+
 
 @Composable
 fun ProviderSelectionDialog(
@@ -421,3 +443,48 @@ private fun TipBlockPreview() {
         TipBlock("Mantén un horario de sueño regular para estabilizar tu ritmo circadiano.")
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun AiAnalysisContentSuccessPreview() {
+    val sample = """
+        # Reporte de Salud
+        ## Resumen
+        Tu actividad ha sido **constante** esta semana.
+        - Pasos promedio: 8.500
+        - Sueño promedio: 7h 20m
+        ---
+        > [!TIP]
+        > Intenta acostarte 30 minutos antes para mejorar el sueño profundo.
+    """.trimIndent()
+    AiAnalysisContent(
+        uiState = AiAnalysisUiState.Success(
+            response = com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse(
+                reportId = "r1",
+                timestampIso = "2026-06-25T15:30:00Z",
+                markdownReport = sample
+            )
+        ),
+        isGeneralAnalysis = true,
+        onBack = {},
+        onRetry = {},
+        onSelectLocal = {},
+        onSelectRemote = {},
+        snackbarHostState = SnackbarHostState()
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun AiAnalysisContentLoadingPreview() {
+    AiAnalysisContent(
+        uiState = AiAnalysisUiState.Loading,
+        isGeneralAnalysis = true,
+        onBack = {},
+        onRetry = {},
+        onSelectLocal = {},
+        onSelectRemote = {},
+        snackbarHostState = SnackbarHostState()
+    )
+}
+
