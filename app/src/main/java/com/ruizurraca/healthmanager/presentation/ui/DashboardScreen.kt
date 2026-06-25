@@ -22,9 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel,
@@ -34,6 +34,24 @@ fun DashboardScreen(
     val uiState by viewModel.dashboardState.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
 
+    DashboardContent(
+        uiState = uiState,
+        isSyncing = isSyncing,
+        onSyncClick = { viewModel.syncAllData() },
+        onNavigateToDetail = onNavigateToDetail,
+        onNavigateToAnalysis = onNavigateToAnalysis
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DashboardContent(
+    uiState: DashboardUiState,
+    isSyncing: Boolean,
+    onSyncClick: () -> Unit,
+    onNavigateToDetail: (String) -> Unit,
+    onNavigateToAnalysis: () -> Unit
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -45,7 +63,7 @@ fun DashboardScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.syncAllData() }) {
+                    IconButton(onClick = onSyncClick) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Sync all data",
@@ -72,7 +90,7 @@ fun DashboardScreen(
     ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = isSyncing,
-            onRefresh = { viewModel.syncAllData() },
+            onRefresh = onSyncClick,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -224,5 +242,58 @@ private fun CategoryCardPreview() {
         subtitle = "Último registro",
         gradientColors = listOf(Color(0xFF10B981), Color(0xFF047857)),
         onClick = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun DashboardContentPreview() {
+    DashboardContent(
+        uiState = DashboardUiState(
+            stepsToday = 8420,
+            latestWeight = 78.4,
+            avgSleepMinutes = 450, // 7h 30m
+            avgHeartRate = 72,
+            activeCaloriesToday = 450,
+            basalCaloriesToday = 1800,
+            exerciseCount = 2
+        ),
+        isSyncing = false,
+        onSyncClick = {},
+        onNavigateToDetail = {},
+        onNavigateToAnalysis = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun DashboardContentEmptyPreview() {
+    DashboardContent(
+        uiState = DashboardUiState(),
+        isSyncing = false,
+        onSyncClick = {},
+        onNavigateToDetail = {},
+        onNavigateToAnalysis = {}
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A)
+@Composable
+private fun DashboardContentSyncingPreview() {
+    DashboardContent(
+        uiState = DashboardUiState(
+            stepsToday = 4200,
+            latestWeight = 78.4,
+            avgSleepMinutes = 420,
+            avgHeartRate = 68,
+            activeCaloriesToday = 200,
+            basalCaloriesToday = 1500,
+            exerciseCount = 1,
+            isSyncing = true
+        ),
+        isSyncing = true,
+        onSyncClick = {},
+        onNavigateToDetail = {},
+        onNavigateToAnalysis = {}
     )
 }
