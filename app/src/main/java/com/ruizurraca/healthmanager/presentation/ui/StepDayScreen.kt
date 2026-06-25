@@ -1,5 +1,7 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,19 +42,20 @@ fun StepDayScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    val datePattern = stringResource(R.string.date_header_format)
     val dateLabel = viewModel.date.format(
-        DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("es", "ES"))
+        DateTimeFormatter.ofPattern(datePattern, Locale.getDefault())
     ).replaceFirstChar { it.uppercase() }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Detalle de Pasos", fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(stringResource(R.string.step_day_title), fontWeight = FontWeight.Bold, color = Color.White)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A))
@@ -69,7 +72,7 @@ fun StepDayScreen(
             Text(dateLabel, color = Color(0xFF94A3B8), fontSize = 14.sp)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "${state.totalSteps} pasos",
+                stringResource(R.string.steps_count, state.totalSteps),
                 color = Color.White,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black
@@ -83,7 +86,7 @@ fun StepDayScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        "Distribución por hora (24h)",
+                        stringResource(R.string.chart_hourly_steps_title),
                         color = Color.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
@@ -105,19 +108,20 @@ fun StepDayScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 StatCard(
-                    label = "Hora pico",
-                    value = state.peakHour?.let { "${it}:00 - ${it + 1}:00" } ?: "--",
+                    label = stringResource(R.string.stat_peak_hour),
+                    value = state.peakHour?.let { "${it}:00 - ${it + 1}:00" } ?: stringResource(R.string.no_data_placeholder),
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    label = "Pico de pasos",
-                    value = state.peakHour?.let { "${state.hourly[it]}" } ?: "--",
+                    label = stringResource(R.string.stat_peak_steps),
+                    value = state.peakHour?.let { "${state.hourly[it]}" } ?: stringResource(R.string.no_data_placeholder),
                     modifier = Modifier.weight(1f)
                 )
             }
         }
     }
 }
+
 
 @Composable
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {

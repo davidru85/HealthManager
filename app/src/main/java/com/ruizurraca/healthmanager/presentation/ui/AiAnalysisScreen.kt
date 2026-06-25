@@ -22,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
@@ -47,7 +49,7 @@ fun AiAnalysisScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (viewModel.category != null) "Análisis de Tendencia" else "Reporte de Salud General",
+                        text = if (viewModel.category != null) stringResource(R.string.analysis_trend_title) else stringResource(R.string.analysis_general_title),
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
@@ -56,7 +58,7 @@ fun AiAnalysisScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.content_desc_back),
                             tint = Color.White
                         )
                     }
@@ -86,7 +88,7 @@ fun AiAnalysisScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Comprobando disponibilidad de IA...",
+                            text = stringResource(R.string.checking_ai_availability),
                             color = Color(0xFF94A3B8),
                             fontSize = 16.sp
                         )
@@ -111,7 +113,7 @@ fun AiAnalysisScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "IA generando análisis de salud...",
+                            text = stringResource(R.string.generating_ai_analysis),
                             color = Color(0xFF94A3B8),
                             fontSize = 16.sp
                         )
@@ -127,13 +129,13 @@ fun AiAnalysisScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Warning,
-                            contentDescription = "Error",
+                            contentDescription = stringResource(R.string.content_desc_error),
                             tint = Color(0xFFEF4444),
                             modifier = Modifier.size(64.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Ocurrió un error al generar el análisis:",
+                            text = stringResource(R.string.ai_analysis_error_title),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
@@ -151,7 +153,7 @@ fun AiAnalysisScreen(
                             onClick = { viewModel.retryAnalysis() },
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1))
                         ) {
-                            Text("Reintentar")
+                            Text(stringResource(R.string.button_retry))
                         }
                     }
                 }
@@ -181,7 +183,7 @@ fun ProviderSelectionDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Seleccionar Proveedor de IA",
+                text = stringResource(R.string.dialog_select_provider_title),
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
                 color = Color.White
@@ -190,7 +192,7 @@ fun ProviderSelectionDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Elige cómo deseas procesar y analizar tus datos de salud:",
+                    text = stringResource(R.string.dialog_select_provider_desc),
                     fontSize = 14.sp,
                     color = Color(0xFF94A3B8)
                 )
@@ -210,12 +212,12 @@ fun ProviderSelectionDialog(
                         modifier = Modifier.padding(vertical = 4.dp)
                     ) {
                         Text(
-                            text = "IA Local (En el dispositivo)",
+                            text = stringResource(R.string.dialog_provider_local_title),
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )
                         Text(
-                            text = "Máxima privacidad, sin uso de red",
+                            text = stringResource(R.string.dialog_provider_local_desc),
                             fontSize = 12.sp,
                             color = Color(0xFFC7D2FE)
                         )
@@ -237,12 +239,12 @@ fun ProviderSelectionDialog(
                         modifier = Modifier.padding(vertical = 4.dp)
                     ) {
                         Text(
-                            text = "IA Remota (Nube)",
+                            text = stringResource(R.string.dialog_provider_remote_title),
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )
                         Text(
-                            text = "Análisis avanzado, requiere internet",
+                            text = stringResource(R.string.dialog_provider_remote_desc),
                             fontSize = 12.sp,
                             color = Color(0xFF94A3B8)
                         )
@@ -253,7 +255,7 @@ fun ProviderSelectionDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(
-                    text = "Cancelar",
+                    text = stringResource(R.string.button_cancel),
                     color = Color(0xFF94A3B8),
                     fontWeight = FontWeight.SemiBold
                 )
@@ -378,7 +380,7 @@ fun TipBlock(text: String) {
             modifier = Modifier.padding(16.dp)
         ) {
             Text(
-                text = "CONSEJO DE IA 💡",
+                text = stringResource(R.string.ai_tip_title),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF818CF8)

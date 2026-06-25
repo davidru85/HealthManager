@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.HourlyHeartRate
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -56,7 +58,7 @@ fun HeartRateHourlyChart(
         ) {
             if (hourly.isEmpty()) {
                 Box(modifier = Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
-                    Text("Sin lecturas este día", color = LabelColor, fontSize = 13.sp)
+                    Text(stringResource(R.string.chart_hr_no_readings), color = LabelColor, fontSize = 13.sp)
                 }
                 return@Box
             }
@@ -165,8 +167,8 @@ fun HeartRateHourlyChart(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            LegendDot(LineColor, "Promedio por hora")
-            LegendDot(PointColor.copy(alpha = 0.5f), "Rango mín–máx")
+            LegendDot(LineColor, stringResource(R.string.chart_hr_avg))
+            LegendDot(PointColor.copy(alpha = 0.5f), stringResource(R.string.chart_hr_range))
         }
     }
 }

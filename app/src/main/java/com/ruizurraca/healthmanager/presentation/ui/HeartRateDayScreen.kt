@@ -1,5 +1,7 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,19 +58,20 @@ fun HeartRateDayContent(
     state: HeartRateDayState,
     onBack: () -> Unit
 ) {
+    val datePattern = stringResource(R.string.date_header_format)
     val dateLabel = date.format(
-        DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("es", "ES"))
+        DateTimeFormatter.ofPattern(datePattern, Locale.getDefault())
     ).replaceFirstChar { it.uppercase() }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Detalle de Ritmo Cardíaco", fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(stringResource(R.string.heart_rate_day_title), fontWeight = FontWeight.Bold, color = Color.White)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A))
@@ -85,7 +88,7 @@ fun HeartRateDayContent(
             Text(dateLabel, color = Color(0xFF94A3B8), fontSize = 14.sp)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                if (state.sampleCount > 0) "${state.avgBpm} lpm" else "-- lpm",
+                if (state.sampleCount > 0) stringResource(R.string.bpm_format, state.avgBpm) else stringResource(R.string.bpm_empty),
                 color = Color.White,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black
@@ -93,7 +96,7 @@ fun HeartRateDayContent(
             if (state.sampleCount > 0) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    "Promedio del día",
+                    stringResource(R.string.stat_avg_today),
                     color = Color(0xFF94A3B8),
                     fontSize = 14.sp
                 )
@@ -107,7 +110,7 @@ fun HeartRateDayContent(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        "Pulsaciones por hora (24h)",
+                        stringResource(R.string.chart_hourly_hr_title),
                         color = Color.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
@@ -127,17 +130,17 @@ fun HeartRateDayContent(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 StatCardHr(
-                    label = "Mínimo",
-                    value = if (state.sampleCount > 0) "${state.minBpm} lpm" else "--",
+                    label = stringResource(R.string.stat_minimum),
+                    value = if (state.sampleCount > 0) stringResource(R.string.bpm_format, state.minBpm) else stringResource(R.string.no_data_placeholder),
                     modifier = Modifier.weight(1f)
                 )
                 StatCardHr(
-                    label = "Máximo",
-                    value = if (state.sampleCount > 0) "${state.maxBpm} lpm" else "--",
+                    label = stringResource(R.string.stat_maximum),
+                    value = if (state.sampleCount > 0) stringResource(R.string.bpm_format, state.maxBpm) else stringResource(R.string.no_data_placeholder),
                     modifier = Modifier.weight(1f)
                 )
                 StatCardHr(
-                    label = "Lecturas",
+                    label = stringResource(R.string.stat_readings),
                     value = "${state.sampleCount}",
                     modifier = Modifier.weight(1f)
                 )
@@ -145,6 +148,7 @@ fun HeartRateDayContent(
         }
     }
 }
+
 
 @Composable
 private fun StatCardHr(label: String, value: String, modifier: Modifier = Modifier) {

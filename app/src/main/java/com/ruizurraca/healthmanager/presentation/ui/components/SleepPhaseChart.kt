@@ -25,6 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.HealthRecord.SleepStageType
 import com.ruizurraca.healthmanager.domain.analytics.SleepPhaseSlice
@@ -40,14 +42,14 @@ fun sleepStageColor(type: SleepStageType): Color = when (type) {
     SleepStageType.UNKNOWN -> Color(0xFF475569)    // Grey slate
 }
 
-fun sleepStageLabel(type: SleepStageType): String = when (type) {
-    SleepStageType.AWAKE -> "Despierto"
-    SleepStageType.REM -> "REM"
-    SleepStageType.LIGHT -> "Ligero"
-    SleepStageType.DEEP -> "Profundo"
-    SleepStageType.SLEEPING -> "Dormido"
-    SleepStageType.OUT_OF_BED -> "Fuera de cama"
-    SleepStageType.UNKNOWN -> "Sin clasificar"
+fun sleepStageLabelRes(type: SleepStageType): Int = when (type) {
+    SleepStageType.AWAKE -> R.string.sleep_stage_awake
+    SleepStageType.REM -> R.string.sleep_stage_rem
+    SleepStageType.LIGHT -> R.string.sleep_stage_light
+    SleepStageType.DEEP -> R.string.sleep_stage_deep
+    SleepStageType.SLEEPING -> R.string.sleep_stage_sleeping
+    SleepStageType.OUT_OF_BED -> R.string.sleep_stage_out_of_bed
+    SleepStageType.UNKNOWN -> R.string.sleep_stage_unknown
 }
 
 /**
@@ -131,6 +133,16 @@ fun SleepHypnogram(
 
 @Composable
 fun SleepPhaseLegendRow(slice: SleepPhaseSlice) {
+    val durationText = run {
+        val h = slice.minutes / 60
+        val m = slice.minutes % 60
+        if (h > 0) {
+            stringResource(R.string.format_duration_hours_minutes, h, m)
+        } else {
+            stringResource(R.string.format_duration_minutes, m)
+        }
+    }
+
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -143,14 +155,14 @@ fun SleepPhaseLegendRow(slice: SleepPhaseSlice) {
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            sleepStageLabel(slice.type),
+            stringResource(sleepStageLabelRes(slice.type)),
             color = Color.White,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
         Text(
-            formatStageDuration(slice.minutes),
+            durationText,
             color = Color.White,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold
@@ -163,12 +175,6 @@ fun SleepPhaseLegendRow(slice: SleepPhaseSlice) {
             modifier = Modifier.width(44.dp)
         )
     }
-}
-
-private fun formatStageDuration(minutes: Long): String {
-    val h = minutes / 60
-    val m = minutes % 60
-    return if (h > 0) "${h}h ${m}m" else "${m}m"
 }
 
 private val previewSlices = listOf(

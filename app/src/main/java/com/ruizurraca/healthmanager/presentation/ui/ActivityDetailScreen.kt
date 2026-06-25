@@ -1,5 +1,7 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,16 +71,17 @@ fun ActivityDetailContent(
     onConsultAi: () -> Unit = {}
 ) {
     val zone = ZoneId.systemDefault()
-    val dateFormatter = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("es", "ES"))
+    val datePattern = stringResource(R.string.date_header_format)
+    val dateFormatter = DateTimeFormatter.ofPattern(datePattern, Locale.getDefault())
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detalle de Actividad", fontWeight = FontWeight.Bold, color = Color.White) },
+                title = { Text(stringResource(R.string.activity_detail_title), fontWeight = FontWeight.Bold, color = Color.White) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A))
@@ -90,8 +93,8 @@ fun ActivityDetailContent(
                     onClick = onConsultAi,
                     containerColor = Color(0xFF6366F1), // Indigo
                     contentColor = Color.White,
-                    icon = { Icon(Icons.Default.Star, contentDescription = "Consulta a la IA") },
-                    text = { Text("Consulta a la IA") },
+                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.button_consult_ai)) },
+                    text = { Text(stringResource(R.string.button_consult_ai)) },
                     shape = RoundedCornerShape(16.dp)
                 )
             }
@@ -104,7 +107,7 @@ fun ActivityDetailContent(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Actividad no encontrada.", color = Color(0xFF64748B), fontSize = 16.sp)
+                Text(stringResource(R.string.activity_not_found), color = Color(0xFF64748B), fontSize = 16.sp)
             }
             return@Scaffold
         }
@@ -146,12 +149,12 @@ fun ActivityDetailContent(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Resumen", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.label_summary), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
-                    DetailRow("Tipo", activity.exerciseType)
-                    DetailRow("Duración", formatActivityDuration(state.durationMinutes))
-                    DetailRow("Inicio", activity.startTime.atZone(zone).format(timeFormatter))
-                    DetailRow("Fin", activity.endTime.atZone(zone).format(timeFormatter))
+                    DetailRow(stringResource(R.string.label_type), activity.exerciseType)
+                    DetailRow(stringResource(R.string.label_duration), formatActivityDuration(state.durationMinutes))
+                    DetailRow(stringResource(R.string.label_start), activity.startTime.atZone(zone).format(timeFormatter))
+                    DetailRow(stringResource(R.string.label_end), activity.endTime.atZone(zone).format(timeFormatter))
                 }
             }
 
@@ -164,10 +167,10 @@ fun ActivityDetailContent(
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Detalles", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.label_details), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(12.dp))
-                        activity.title?.let { DetailRow("Título", it) }
-                        activity.notes?.let { DetailRow("Notas", it) }
+                        activity.title?.let { DetailRow(stringResource(R.string.label_title), it) }
+                        activity.notes?.let { DetailRow(stringResource(R.string.label_notes), it) }
                     }
                 }
             }
@@ -180,9 +183,9 @@ fun ActivityDetailContent(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Origen", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.label_origin), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(12.dp))
-                    DetailRow("Fuente", activity.packageName)
+                    DetailRow(stringResource(R.string.label_source), activity.packageName)
                 }
             }
         }
@@ -210,11 +213,17 @@ private fun DetailRow(label: String, value: String) {
     }
 }
 
+@Composable
 private fun formatActivityDuration(minutes: Long): String {
     val h = minutes / 60
     val m = minutes % 60
-    return if (h > 0) "${h}h ${m}m" else "${m}m"
+    return if (h > 0) {
+        stringResource(R.string.format_duration_hours_minutes, h, m)
+    } else {
+        stringResource(R.string.format_duration_minutes, m)
+    }
 }
+
 
 private val previewStart: Instant = Instant.parse("2026-05-10T08:00:00Z")
 private val previewEnd: Instant = Instant.parse("2026-05-10T09:30:00Z")

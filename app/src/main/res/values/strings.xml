@@ -1,3 +1,147 @@
 <resources>
     <string name="app_name">Health Manager</string>
+
+    <!-- General / Navigation -->
+    <string name="content_desc_back">Back</string>
+    <string name="content_desc_sync_all">Sync all data</string>
+    <string name="content_desc_sync_category">Sync category</string>
+    <string name="content_desc_category_analysis">Category analysis</string>
+    <string name="content_desc_view_detail">View detail</string>
+    <string name="content_desc_view_hourly_detail">View hourly detail</string>
+    <string name="no_data_placeholder">--</string>
+    <string name="content_desc_error">Error</string>
+
+    <!-- Category Labels -->
+    <string name="category_steps">Steps</string>
+    <string name="category_weight">Weight</string>
+    <string name="category_sleep">Sleep</string>
+    <string name="category_heart_rate">Heart Rate</string>
+    <string name="category_heart_rate_detail">Heart Rate</string>
+    <string name="category_calories">Calories</string>
+    <string name="category_exercises">Exercises</string>
+
+    <!-- Dashboard Screen -->
+    <string name="dashboard_ai_analysis_button">AI Analysis</string>
+    <string name="dashboard_today_health_title">My Health Today</string>
+    <string name="steps_subtitle">Steps today</string>
+    <string name="weight_subtitle">Latest record</string>
+    <string name="sleep_subtitle">Average</string>
+    <string name="heart_rate_subtitle">Average bpm</string>
+    <string name="calories_subtitle">Active (%1$d basal)</string>
+    <string name="exercises_subtitle">Recorded sessions</string>
+
+    <!-- Permissions Screen -->
+    <string name="permissions_description">Connect with Health Connect to import and analyze your activity, sleep and health data.</string>
+    <string name="permissions_connect_button">Connect and Grant Permissions</string>
+    <string name="permissions_update_required_title">Health Connect requires an update</string>
+    <string name="permissions_install_update_button">Install/Update in Play Store</string>
+    <string name="permissions_not_supported_title">Health Connect is not compatible with this device.</string>
+    <string name="content_desc_update_required">Update required</string>
+    <string name="content_desc_not_supported">Not supported</string>
+
+    <!-- Detail Screen -->
+    <string name="history_limit_notice">Showing last 30 days. Grant Full History permissions to sync wider ranges.</string>
+    <string name="content_desc_history_limit_notice">History limit notice</string>
+    <string name="no_records_local">No records saved locally.</string>
+    <string name="chart_sleep_duration_title">Duration (last 7 days)</string>
+    <string name="chart_weight_evolution_title">Evolution (last year)</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="weight_corporal">Body Weight</string>
+    <string name="sleep_session">Sleep Session</string>
+    <string name="calories_active">Active Calories</string>
+    <string name="calories_basal">Basal Calories (BMR)</string>
+    <string name="activity_recorded">Recorded Activity</string>
+    <string name="label_source">Source</string>
+
+    <!-- Step Day Screen -->
+    <string name="step_day_title">Steps Detail</string>
+    <string name="steps_count">%1$d steps</string>
+    <string name="chart_hourly_steps_title">Hourly distribution (24h)</string>
+    <string name="stat_peak_hour">Peak hour</string>
+    <string name="stat_peak_steps">Peak steps</string>
+
+    <!-- Heart Rate Day Screen -->
+    <string name="heart_rate_day_title">Heart Rate Detail</string>
+    <string name="bpm_format">%1$d bpm</string>
+    <string name="bpm_empty">-- bpm</string>
+    <string name="bpm_range_format">Min: %1$d | Max: %2$d bpm</string>
+    <string name="bpm_range_stat_format">Min: %1$d bpm | Max: %2$d bpm</string>
+    <string name="stat_avg_today">Daily average</string>
+    <string name="chart_hourly_hr_title">Beats per hour (24h)</string>
+    <string name="stat_minimum">Minimum</string>
+    <string name="stat_maximum">Maximum</string>
+    <string name="stat_readings">Readings</string>
+    <string name="stat_readings_format">%1$d readings</string>
+    <string name="bpm_avg_format">Average: %1$d bpm</string>
+
+    <!-- Sleep Day Screen -->
+    <string name="sleep_day_title">Sleep Phases</string>
+    <string name="session_not_found">Sleep session not found.</string>
+    <string name="session_no_phases">This session does not include sleep phase data.</string>
+    <string name="chart_phases_proportion_title">Phases proportion</string>
+    <string name="chart_phases_progression_title">Nightly progression</string>
+    <string name="label_breakdown">Breakdown</string>
+
+    <!-- Sleep Stage Labels -->
+    <string name="sleep_stage_awake">Awake</string>
+    <string name="sleep_stage_rem">REM</string>
+    <string name="sleep_stage_light">Light</string>
+    <string name="sleep_stage_deep">Deep</string>
+    <string name="sleep_stage_sleeping">Sleeping</string>
+    <string name="sleep_stage_out_of_bed">Out of bed</string>
+    <string name="sleep_stage_unknown">Unclassified</string>
+
+    <!-- Activity Detail Screen -->
+    <string name="activity_detail_title">Activity Detail</string>
+    <string name="activity_not_found">Activity not found.</string>
+    <string name="button_consult_ai">Consult AI</string>
+    <string name="label_summary">Summary</string>
+    <string name="label_type">Type</string>
+    <string name="label_duration">Duration</string>
+    <string name="label_start">Start</string>
+    <string name="label_end">End</string>
+    <string name="label_details">Details</string>
+    <string name="label_title">Title</string>
+    <string name="label_notes">Notes</string>
+    <string name="label_origin">Origin</string>
+
+    <!-- AI Analysis Screen -->
+    <string name="analysis_trend_title">Trend Analysis</string>
+    <string name="analysis_general_title">General Health Report</string>
+    <string name="checking_ai_availability">Checking AI availability...</string>
+    <string name="generating_ai_analysis">AI generating health analysis...</string>
+    <string name="ai_analysis_error_title">An error occurred while generating analysis:</string>
+    <string name="button_retry">Retry</string>
+    <string name="dialog_select_provider_title">Select AI Provider</string>
+    <string name="dialog_select_provider_desc">Choose how you want to process and analyze your health data:</string>
+    <string name="dialog_provider_local_title">Local AI (On-device)</string>
+    <string name="dialog_provider_local_desc">Maximum privacy, no network usage</string>
+    <string name="dialog_provider_remote_title">Remote AI (Cloud)</string>
+    <string name="dialog_provider_remote_desc">Advanced analysis, internet required</string>
+    <string name="button_cancel">Cancel</string>
+    <string name="ai_tip_title">AI TIP 💡</string>
+
+    <!-- Charts -->
+    <string name="chart_weight_actual">Actual</string>
+    <string name="chart_weight_min">Min</string>
+    <string name="chart_weight_max">Max</string>
+    <string name="chart_weight_change">Change</string>
+    <string name="chart_sleep_avg">Average</string>
+    <string name="chart_sleep_best">Best</string>
+    <string name="chart_steps_hourly">Steps per hour</string>
+    <string name="chart_steps_cumulative">Cumulative</string>
+    <string name="chart_steps_total">Total (%1$d)</string>
+    <string name="chart_hr_no_readings">No readings today</string>
+    <string name="chart_hr_avg">Hourly average</string>
+    <string name="chart_hr_range">Min–max range</string>
+
+    <!-- Formats -->
+    <string name="format_weight">%1$.1f kg</string>
+    <string name="format_weight_change">%1$s%2$.1f kg</string>
+    <string name="format_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="format_duration_minutes">%1$dm</string>
+    <string name="format_hours_value">%1$.1fh</string>
+    <string name="kcal_format">%1$d kcal</string>
+    <string name="date_header_format">EEEE, MMMM d</string>
 </resources>

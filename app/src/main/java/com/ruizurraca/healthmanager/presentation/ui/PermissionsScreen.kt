@@ -1,5 +1,7 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -111,7 +113,7 @@ fun PermissionsContent(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Health Manager",
+                    text = stringResource(R.string.app_name),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -121,7 +123,7 @@ fun PermissionsContent(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Conecta con Health Connect para importar y analizar tus datos de actividad, sueño y salud.",
+                    text = stringResource(R.string.permissions_description),
                     fontSize = 15.sp,
                     color = Color(0xFF94A3B8),
                     textAlign = TextAlign.Center,
@@ -143,19 +145,19 @@ fun PermissionsContent(
                                 .fillMaxWidth()
                                 .height(52.dp)
                         ) {
-                            Text("Conectar y Otorgar Permisos", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                            Text(stringResource(R.string.permissions_connect_button), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                         }
                     }
                     isUpdateRequired -> {
                         Icon(
                             imageVector = Icons.Default.Warning,
-                            contentDescription = "Update required",
+                            contentDescription = stringResource(R.string.content_desc_update_required),
                             tint = Color(0xFFF59E0B),
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Health Connect requiere actualización",
+                            text = stringResource(R.string.permissions_update_required_title),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
@@ -166,19 +168,19 @@ fun PermissionsContent(
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Instalar/Actualizar en Play Store")
+                            Text(stringResource(R.string.permissions_install_update_button))
                         }
                     }
                     else -> {
                         Icon(
                             imageVector = Icons.Default.Info,
-                            contentDescription = "Not supported",
+                            contentDescription = stringResource(R.string.content_desc_not_supported),
                             tint = Color(0xFFEF4444),
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Health Connect no es compatible con este dispositivo.",
+                            text = stringResource(R.string.permissions_not_supported_title),
                             color = Color(0xFFEF4444),
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
@@ -201,3 +203,4 @@ private fun PermissionsContentAvailablePreview() {
 private fun PermissionsContentUpdatePreview() {
     PermissionsContent(isAvailable = false, isUpdateRequired = true, onConnect = {}, onUpdate = {})
 }
+

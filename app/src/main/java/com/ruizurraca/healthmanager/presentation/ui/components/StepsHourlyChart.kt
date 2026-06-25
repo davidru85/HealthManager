@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import kotlin.math.max
 
 private val BarColor = Color(0xFF3B82F6)
@@ -165,9 +167,9 @@ fun StepsHourlyChart(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            LegendDot(BarColor, "Pasos por hora")
-            LegendDot(CumulativeColor, "Acumulado")
-            LegendDot(AsymptoteColor, "Total ($totalSteps)")
+            LegendDot(BarColor, stringResource(R.string.chart_steps_hourly))
+            LegendDot(CumulativeColor, stringResource(R.string.chart_steps_cumulative))
+            LegendDot(AsymptoteColor, stringResource(R.string.chart_steps_total, totalSteps))
         }
     }
 }

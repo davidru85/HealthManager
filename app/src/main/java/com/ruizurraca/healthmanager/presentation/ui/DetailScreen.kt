@@ -43,6 +43,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
@@ -72,7 +75,7 @@ fun DetailScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.content_desc_back),
                             tint = Color.White
                         )
                     }
@@ -81,7 +84,7 @@ fun DetailScreen(
                     IconButton(onClick = { viewModel.syncCategory() }) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "Sync category",
+                            contentDescription = stringResource(R.string.content_desc_sync_category),
                             tint = Color.White
                         )
                     }
@@ -96,8 +99,8 @@ fun DetailScreen(
                 onClick = { onNavigateToAnalysis(viewModel.category) },
                 containerColor = Color(0xFF6366F1), // Indigo
                 contentColor = Color.White,
-                icon = { Icon(Icons.Default.Star, contentDescription = "Category Analysis") },
-                text = { Text("Tendencias de IA") },
+                icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.content_desc_category_analysis)) },
+                text = { Text(stringResource(R.string.dashboard_ai_analysis_button)) },
                 shape = RoundedCornerShape(16.dp)
             )
         },
@@ -127,13 +130,13 @@ fun DetailScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Info,
-                                contentDescription = "History Limit Notice",
+                                contentDescription = stringResource(R.string.content_desc_history_limit_notice),
                                 tint = Color(0xFFFBBF24),
                                 modifier = Modifier.size(24.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                text = "Mostrando últimos 30 días. Concede permisos de Historial completo para sincronizar rangos más amplios.",
+                                text = stringResource(R.string.history_limit_notice),
                                 color = Color(0xFFFDE68A),
                                 fontSize = 13.sp,
                                 lineHeight = 18.sp
@@ -159,7 +162,7 @@ fun DetailScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "No hay registros guardados localmente.",
+                        stringResource(R.string.no_records_local),
                         color = Color(0xFF64748B),
                         fontSize = 16.sp
                     )
@@ -222,7 +225,7 @@ fun DetailScreen(
                                     ) {
                                         Column(modifier = Modifier.padding(16.dp)) {
                                             Text(
-                                                "Duración (últimos 7 días)",
+                                                stringResource(R.string.chart_sleep_duration_title),
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color(0xFF8B5CF6),
                                                 fontSize = 14.sp
@@ -258,7 +261,7 @@ fun DetailScreen(
                                     ) {
                                         Column(modifier = Modifier.padding(16.dp)) {
                                             Text(
-                                                "Evolución (último año)",
+                                                stringResource(R.string.chart_weight_evolution_title),
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color(0xFF10B981),
                                                 fontSize = 14.sp
@@ -297,9 +300,9 @@ fun DetailScreen(
 fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
     val today = LocalDate.now()
     val label = when (summary.date) {
-        today -> "Hoy"
-        today.minusDays(1) -> "Ayer"
-        else -> summary.date.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale("es", "ES")))
+        today -> stringResource(R.string.today)
+        today.minusDays(1) -> stringResource(R.string.yesterday)
+        else -> summary.date.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale.getDefault()))
             .replaceFirstChar { it.uppercase() }
     }
     Card(
@@ -318,7 +321,7 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(label, fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6), fontSize = 14.sp)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("${summary.totalSteps} pasos", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                Text(stringResource(R.string.steps_count, summary.totalSteps), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     summary.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
@@ -328,7 +331,7 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
             }
             Icon(
                 imageVector = Icons.Default.ChevronRight,
-                contentDescription = "Ver detalle por hora",
+                contentDescription = stringResource(R.string.content_desc_view_hourly_detail),
                 tint = Color(0xFF64748B)
             )
         }
@@ -339,9 +342,9 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
 fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
     val today = LocalDate.now()
     val label = when (summary.date) {
-        today -> "Hoy"
-        today.minusDays(1) -> "Ayer"
-        else -> summary.date.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale("es", "ES")))
+        today -> stringResource(R.string.today)
+        today.minusDays(1) -> stringResource(R.string.yesterday)
+        else -> summary.date.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale.getDefault()))
             .replaceFirstChar { it.uppercase() }
     }
     Card(
@@ -361,7 +364,7 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
                 Text(label, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), fontSize = 14.sp)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    if (summary.hasData) "${summary.avgBpm} lpm" else "-- lpm",
+                    if (summary.hasData) stringResource(R.string.bpm_format, summary.avgBpm) else stringResource(R.string.bpm_empty),
                     color = Color.White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black
@@ -369,13 +372,13 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(2.dp))
                 if (summary.hasData) {
                     Text(
-                        "Mín: ${summary.minBpm} | Máx: ${summary.maxBpm} lpm",
+                        stringResource(R.string.bpm_range_format, summary.minBpm, summary.maxBpm),
                         color = Color(0xFF94A3B8),
                         fontSize = 12.sp
                     )
                 } else {
                     Text(
-                        "Sin lecturas",
+                        stringResource(R.string.chart_hr_no_readings),
                         color = Color(0xFF94A3B8),
                         fontSize = 12.sp
                     )
@@ -383,7 +386,7 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
             }
             Icon(
                 imageVector = Icons.Default.ChevronRight,
-                contentDescription = "Ver detalle por hora",
+                contentDescription = stringResource(R.string.content_desc_view_hourly_detail),
                 tint = Color(0xFF64748B)
             )
         }
@@ -408,9 +411,9 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
           Column(modifier = Modifier.weight(1f)) {
             when (record) {
                 is HealthRecord.Steps -> {
-                    Text("Pasos", fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6), fontSize = 14.sp)
+                    Text(stringResource(R.string.category_steps), fontWeight = FontWeight.Bold, color = Color(0xFF3B82F6), fontSize = 14.sp)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("${record.count} pasos", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.steps_count, record.count), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         "${formatTime(record.startTime)} - ${formatTime(record.endTime)} (${formatDate(record.startTime)})",
@@ -419,14 +422,14 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                     )
                 }
                 is HealthRecord.Weight -> {
-                    Text("Peso Corporal", fontWeight = FontWeight.Bold, color = Color(0xFF10B981), fontSize = 14.sp)
+                    Text(stringResource(R.string.weight_corporal), fontWeight = FontWeight.Bold, color = Color(0xFF10B981), fontSize = 14.sp)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("${record.weightKg} kg", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.format_weight, record.weightKg), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(formatDateTime(record.time), color = Color(0xFF94A3B8), fontSize = 12.sp)
                 }
                 is HealthRecord.Sleep -> {
-                    Text("Sesión de Sueño", fontWeight = FontWeight.Bold, color = Color(0xFF8B5CF6), fontSize = 14.sp)
+                    Text(stringResource(R.string.sleep_session), fontWeight = FontWeight.Bold, color = Color(0xFF8B5CF6), fontSize = 14.sp)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(formatSleepDuration(record.durationMinutes), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                     Spacer(modifier = Modifier.height(4.dp))
@@ -437,14 +440,14 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                     )
                 }
                 is HealthRecord.HeartRate -> {
-                    Text("Frecuencia Cardíaca", fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), fontSize = 14.sp)
+                    Text(stringResource(R.string.category_heart_rate_detail), fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), fontSize = 14.sp)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("Promedio: ${record.avgBpm} lpm", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.bpm_avg_format, record.avgBpm), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                     Spacer(modifier = Modifier.height(2.dp))
-                    Text("Mín: ${record.minBpm} lpm | Máx: ${record.maxBpm} lpm", color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+                    Text(stringResource(R.string.bpm_range_stat_format, record.minBpm, record.maxBpm), color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        "${formatDateTime(record.startTime)} (${record.samples.size} lecturas)",
+                        "${formatDateTime(record.startTime)} (${stringResource(R.string.stat_readings_format, record.samples.size)})",
                         color = Color(0xFF94A3B8),
                         fontSize = 12.sp
                     )
@@ -452,18 +455,18 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                 is HealthRecord.Calories -> {
                     val color = if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) Color(0xFFF59E0B) else Color(0xFF64748B)
                     Text(
-                        if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) "Calorías Activas" else "Calorías Basales (BMR)",
+                        if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) stringResource(R.string.calories_active) else stringResource(R.string.calories_basal),
                         fontWeight = FontWeight.Bold,
                         color = color,
                         fontSize = 14.sp
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("${record.calories.toInt()} kcal", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.kcal_format, record.calories.toInt()), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(formatDateTime(record.startTime), color = Color(0xFF94A3B8), fontSize = 12.sp)
                 }
                 is HealthRecord.ExerciseActivity -> {
-                    Text("Actividad Registrada", fontWeight = FontWeight.Bold, color = Color(0xFFEC4899), fontSize = 14.sp)
+                    Text(stringResource(R.string.activity_recorded), fontWeight = FontWeight.Bold, color = Color(0xFFEC4899), fontSize = 14.sp)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(record.exerciseType, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                     record.title?.let {
@@ -484,7 +487,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
           if (onClick != null) {
               Icon(
                   imageVector = Icons.Default.ChevronRight,
-                  contentDescription = "Ver detalle",
+                  contentDescription = stringResource(R.string.content_desc_view_detail),
                   tint = Color(0xFF64748B)
               )
           }
@@ -492,14 +495,15 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
     }
 }
 
+@Composable
 private fun getCategoryTitle(category: String): String {
     return when (category.lowercase()) {
-        "steps" -> "Pasos"
-        "weight" -> "Peso"
-        "sleep" -> "Sueño"
-        "heart_rate" -> "Ritmo Cardíaco"
-        "calories" -> "Calorías"
-        "activity" -> "Ejercicios"
+        "steps" -> stringResource(R.string.category_steps)
+        "weight" -> stringResource(R.string.category_weight)
+        "sleep" -> stringResource(R.string.category_sleep)
+        "heart_rate" -> stringResource(R.string.category_heart_rate)
+        "calories" -> stringResource(R.string.category_calories)
+        "activity" -> stringResource(R.string.category_exercises)
         else -> category
     }
 }
@@ -522,11 +526,17 @@ private fun formatDateTime(instant: Instant): String {
     return localDateTime.format(formatter)
 }
 
+@Composable
 private fun formatSleepDuration(minutes: Long): String {
     val h = minutes / 60
     val m = minutes % 60
-    return if (h > 0) "${h}h ${m}m" else "${m}m"
+    return if (h > 0) {
+        stringResource(R.string.format_duration_hours_minutes, h, m)
+    } else {
+        stringResource(R.string.format_duration_minutes, m)
+    }
 }
+
 
 private val previewInstant: Instant = Instant.parse("2026-05-10T08:30:00Z")
 

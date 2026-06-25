@@ -1,5 +1,7 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -61,16 +63,17 @@ fun SleepDayContent(
     onBack: () -> Unit
 ) {
     val zone = ZoneId.systemDefault()
-    val dateFormatter = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale("es", "ES"))
+    val datePattern = stringResource(R.string.date_header_format)
+    val dateFormatter = DateTimeFormatter.ofPattern(datePattern, Locale.getDefault())
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Fases del Sueño", fontWeight = FontWeight.Bold, color = Color.White) },
+                title = { Text(stringResource(R.string.sleep_day_title), fontWeight = FontWeight.Bold, color = Color.White) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF0F172A))
@@ -84,7 +87,7 @@ fun SleepDayContent(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Sesión de sueño no encontrada.", color = Color(0xFF64748B), fontSize = 16.sp)
+                Text(stringResource(R.string.session_not_found), color = Color(0xFF64748B), fontSize = 16.sp)
             }
             return@Scaffold
         }
@@ -122,7 +125,7 @@ fun SleepDayContent(
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
-                        "Esta sesión no incluye datos de fases de sueño.",
+                        stringResource(R.string.session_no_phases),
                         color = Color(0xFF94A3B8),
                         fontSize = 14.sp,
                         modifier = Modifier.padding(16.dp)
@@ -137,11 +140,11 @@ fun SleepDayContent(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Proporción de fases", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.chart_phases_proportion_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(14.dp))
                     SleepProportionBar(slices = state.slices)
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text("Progresión nocturna", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.chart_phases_progression_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(10.dp))
                     SleepHypnogram(stages = session.stages)
                 }
@@ -155,7 +158,7 @@ fun SleepDayContent(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Desglose", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.label_breakdown), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(8.dp))
                     state.slices.forEach { slice ->
                         SleepPhaseLegendRow(slice)
@@ -166,11 +169,17 @@ fun SleepDayContent(
     }
 }
 
+@Composable
 private fun formatDuration(minutes: Long): String {
     val h = minutes / 60
     val m = minutes % 60
-    return if (h > 0) "${h}h ${m}m" else "${m}m"
+    return if (h > 0) {
+        stringResource(R.string.format_duration_hours_minutes, h, m)
+    } else {
+        stringResource(R.string.format_duration_minutes, m)
+    }
 }
+
 
 private fun previewSleepState(): SleepDayState {
     val base = java.time.Instant.parse("2026-05-10T23:00:00Z")

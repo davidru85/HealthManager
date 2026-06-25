@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
 
@@ -57,7 +59,7 @@ fun DashboardContent(
             TopAppBar(
                 title = {
                     Text(
-                        "Health Manager",
+                        stringResource(R.string.app_name),
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
@@ -66,7 +68,7 @@ fun DashboardContent(
                     IconButton(onClick = onSyncClick) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "Sync all data",
+                            contentDescription = stringResource(R.string.content_desc_sync_all),
                             tint = Color.White
                         )
                     }
@@ -81,8 +83,8 @@ fun DashboardContent(
                 onClick = onNavigateToAnalysis,
                 containerColor = Color(0xFF6366F1), // Indigo
                 contentColor = Color.White,
-                icon = { Icon(Icons.Default.Star, contentDescription = "AI Analysis") },
-                text = { Text("Análisis de IA") },
+                icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.dashboard_ai_analysis_button)) },
+                text = { Text(stringResource(R.string.dashboard_ai_analysis_button)) },
                 shape = RoundedCornerShape(16.dp)
             )
         },
@@ -101,7 +103,7 @@ fun DashboardContent(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = "Mi Salud Hoy",
+                    text = stringResource(R.string.dashboard_today_health_title),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -116,54 +118,54 @@ fun DashboardContent(
                 ) {
                     item {
                         CategoryCard(
-                            title = "Pasos",
-                            value = "${uiState.stepsToday}",
-                            subtitle = "Pasos hoy",
+                            title = stringResource(R.string.category_steps),
+                            value = stringResource(R.string.steps_count, uiState.stepsToday),
+                            subtitle = stringResource(R.string.steps_subtitle),
                             gradientColors = listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)), // Blue
                             onClick = { onNavigateToDetail("steps") }
                         )
                     }
                     item {
                         CategoryCard(
-                            title = "Peso",
-                            value = if (uiState.latestWeight != null) "${uiState.latestWeight} kg" else "--",
-                            subtitle = "Último registro",
+                            title = stringResource(R.string.category_weight),
+                            value = if (uiState.latestWeight != null) stringResource(R.string.format_weight, uiState.latestWeight) else stringResource(R.string.no_data_placeholder),
+                            subtitle = stringResource(R.string.weight_subtitle),
                             gradientColors = listOf(Color(0xFF10B981), Color(0xFF047857)), // Emerald
                             onClick = { onNavigateToDetail("weight") }
                         )
                     }
                     item {
                         CategoryCard(
-                            title = "Sueño",
+                            title = stringResource(R.string.category_sleep),
                             value = formatMinutesToHours(uiState.avgSleepMinutes),
-                            subtitle = "Promedio",
+                            subtitle = stringResource(R.string.sleep_subtitle),
                             gradientColors = listOf(Color(0xFF8B5CF6), Color(0xFF6D28D9)), // Purple
                             onClick = { onNavigateToDetail("sleep") }
                         )
                     }
                     item {
                         CategoryCard(
-                            title = "Frecuencia Cardíaca",
-                            value = if (uiState.avgHeartRate > 0) "${uiState.avgHeartRate} lpm" else "--",
-                            subtitle = "Promedio lpm",
+                            title = stringResource(R.string.category_heart_rate_detail),
+                            value = if (uiState.avgHeartRate > 0) stringResource(R.string.bpm_format, uiState.avgHeartRate) else stringResource(R.string.no_data_placeholder),
+                            subtitle = stringResource(R.string.heart_rate_subtitle),
                             gradientColors = listOf(Color(0xFFEF4444), Color(0xFFB91C1C)), // Red
                             onClick = { onNavigateToDetail("heart_rate") }
                         )
                     }
                     item {
                         CategoryCard(
-                            title = "Calorías",
-                            value = "${uiState.activeCaloriesToday} kcal",
-                            subtitle = "Activas (${uiState.basalCaloriesToday} basal)",
+                            title = stringResource(R.string.category_calories),
+                            value = stringResource(R.string.kcal_format, uiState.activeCaloriesToday),
+                            subtitle = stringResource(R.string.calories_subtitle, uiState.basalCaloriesToday),
                             gradientColors = listOf(Color(0xFFF59E0B), Color(0xFFB45309)), // Amber
                             onClick = { onNavigateToDetail("calories") }
                         )
                     }
                     item {
                         CategoryCard(
-                            title = "Ejercicios",
+                            title = stringResource(R.string.category_exercises),
                             value = "${uiState.exerciseCount}",
-                            subtitle = "Sesiones registradas",
+                            subtitle = stringResource(R.string.exercises_subtitle),
                             gradientColors = listOf(Color(0xFFEC4899), Color(0xFFBE185D)), // Pink
                             onClick = { onNavigateToDetail("activity") }
                         )
@@ -226,11 +228,16 @@ fun CategoryCard(
     }
 }
 
+@Composable
 private fun formatMinutesToHours(minutes: Long): String {
-    if (minutes <= 0) return "--"
+    if (minutes <= 0) return stringResource(R.string.no_data_placeholder)
     val h = minutes / 60
     val m = minutes % 60
-    return if (h > 0) "${h}h ${m}m" else "${m}m"
+    return if (h > 0) {
+        stringResource(R.string.format_duration_hours_minutes, h, m)
+    } else {
+        stringResource(R.string.format_duration_minutes, m)
+    }
 }
 
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF0F172A, widthDp = 200)
@@ -297,3 +304,4 @@ private fun DashboardContentSyncingPreview() {
         onNavigateToAnalysis = {}
     )
 }
+

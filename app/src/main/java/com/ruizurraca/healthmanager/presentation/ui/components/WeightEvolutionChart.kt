@@ -25,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.ceil
@@ -37,7 +39,9 @@ private val AreaBottom = Color(0x0010B981)
 private val GridColor = Color(0xFF334155)
 private val LabelColor = Color(0xFF94A3B8)
 
-private val monthFormatter = DateTimeFormatter.ofPattern("MMM", Locale("es", "ES"))
+private val monthFormatter: DateTimeFormatter
+    get() = DateTimeFormatter.ofPattern("MMM", Locale.getDefault())
+
 
 /**
  * Line chart of body-weight evolution across the last year.
@@ -196,12 +200,12 @@ fun WeightEvolutionChart(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            series.latestKg?.let { Stat("Actual", String.format(Locale.US, "%.1f kg", it)) }
-            Stat("Mín", String.format(Locale.US, "%.1f kg", series.minKg))
-            Stat("Máx", String.format(Locale.US, "%.1f kg", series.maxKg))
+            series.latestKg?.let { Stat(stringResource(R.string.chart_weight_actual), stringResource(R.string.format_weight, it)) }
+            Stat(stringResource(R.string.chart_weight_min), stringResource(R.string.format_weight, series.minKg))
+            Stat(stringResource(R.string.chart_weight_max), stringResource(R.string.format_weight, series.maxKg))
             series.changeKg?.let {
                 val sign = if (it > 0) "+" else ""
-                Stat("Cambio", "$sign${String.format(Locale.US, "%.1f kg", it)}")
+                Stat(stringResource(R.string.chart_weight_change), stringResource(R.string.format_weight_change, sign, it))
             }
         }
     }

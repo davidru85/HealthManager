@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.DailySleepDuration
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -33,7 +35,8 @@ private val EmptyBarColor = Color(0xFF334155)
 private val AxisColor = Color(0xFF334155)
 private val LabelColor = Color(0xFF94A3B8)
 
-private val dayFormatter = DateTimeFormatter.ofPattern("EEE", Locale("es", "ES"))
+private val dayFormatter: DateTimeFormatter
+    get() = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
 
 /**
  * Bar chart of total sleep duration over the last 7 days, one bar per day (oldest
@@ -52,6 +55,8 @@ fun SleepDurationBarChart(
     val avgMinutes = days.filter { it.hasData }
         .map { it.totalMinutes }
         .let { if (it.isEmpty()) 0L else it.average().roundToInt().toLong() }
+
+    val hoursFormat = stringResource(R.string.format_hours_value)
 
     Column(modifier = modifier) {
         Box(
@@ -112,8 +117,9 @@ fun SleepDurationBarChart(
                         )
                         // Hours value above the bar (e.g. "7.5h").
                         val hours = day.totalMinutes / 60f
+                        val formattedHours = String.format(Locale.getDefault(), hoursFormat, hours)
                         drawContext.canvas.nativeCanvas.drawText(
-                            String.format(Locale.US, "%.1fh", hours),
+                            formattedHours,
                             centerX,
                             baseY - barH - 8f,
                             valuePaint
@@ -147,17 +153,22 @@ fun SleepDurationBarChart(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Stat("Promedio", formatHm(avgMinutes))
-            Stat("Mejor", formatHm(days.maxOf { it.totalMinutes }))
+            Stat(stringResource(R.string.chart_sleep_avg), formatDuration(avgMinutes))
+            Stat(stringResource(R.string.chart_sleep_best), formatDuration(days.maxOf { it.totalMinutes }))
         }
     }
 }
 
-private fun formatHm(minutes: Long): String {
-    if (minutes <= 0) return "--"
+@Composable
+private fun formatDuration(minutes: Long): String {
+    if (minutes <= 0) return stringResource(R.string.no_data_placeholder)
     val h = minutes / 60
     val m = minutes % 60
-    return if (h > 0) "${h}h ${m}m" else "${m}m"
+    return if (h > 0) {
+        stringResource(R.string.format_duration_hours_minutes, h, m)
+    } else {
+        stringResource(R.string.format_duration_minutes, m)
+    }
 }
 
 @Composable

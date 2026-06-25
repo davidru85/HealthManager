@@ -1,0 +1,147 @@
+<resources>
+    <string name="app_name">Health Manager</string>
+
+    <!-- General / Navigation -->
+    <string name="content_desc_back">Atrás</string>
+    <string name="content_desc_sync_all">Sincronizar todos los datos</string>
+    <string name="content_desc_sync_category">Sincronizar categoría</string>
+    <string name="content_desc_category_analysis">Análisis de categoría</string>
+    <string name="content_desc_view_detail">Ver detalle</string>
+    <string name="content_desc_view_hourly_detail">Ver detalle por hora</string>
+    <string name="no_data_placeholder">--</string>
+    <string name="content_desc_error">Error</string>
+
+    <!-- Category Labels -->
+    <string name="category_steps">Pasos</string>
+    <string name="category_weight">Peso</string>
+    <string name="category_sleep">Sueño</string>
+    <string name="category_heart_rate">Ritmo Cardíaco</string>
+    <string name="category_heart_rate_detail">Frecuencia Cardíaca</string>
+    <string name="category_calories">Calorías</string>
+    <string name="category_exercises">Ejercicios</string>
+
+    <!-- Dashboard Screen -->
+    <string name="dashboard_ai_analysis_button">Análisis de IA</string>
+    <string name="dashboard_today_health_title">Mi Salud Hoy</string>
+    <string name="steps_subtitle">Pasos hoy</string>
+    <string name="weight_subtitle">Último registro</string>
+    <string name="sleep_subtitle">Promedio</string>
+    <string name="heart_rate_subtitle">Promedio lpm</string>
+    <string name="calories_subtitle">Activas (%1$d basal)</string>
+    <string name="exercises_subtitle">Sesiones registradas</string>
+
+    <!-- Permissions Screen -->
+    <string name="permissions_description">Conecta con Health Connect para importar y analizar tus datos de actividad, sueño y salud.</string>
+    <string name="permissions_connect_button">Conectar y Otorgar Permisos</string>
+    <string name="permissions_update_required_title">Health Connect requiere actualización</string>
+    <string name="permissions_install_update_button">Instalar/Actualizar en Play Store</string>
+    <string name="permissions_not_supported_title">Health Connect no es compatible con este dispositivo.</string>
+    <string name="content_desc_update_required">Actualización requerida</string>
+    <string name="content_desc_not_supported">No compatible</string>
+
+    <!-- Detail Screen -->
+    <string name="history_limit_notice">Mostrando últimos 30 días. Concede permisos de Historial completo para sincronizar rangos más amplios.</string>
+    <string name="content_desc_history_limit_notice">Aviso de límite de historial</string>
+    <string name="no_records_local">No hay registros guardados localmente.</string>
+    <string name="chart_sleep_duration_title">Duración (últimos 7 días)</string>
+    <string name="chart_weight_evolution_title">Evolución (último año)</string>
+    <string name="today">Hoy</string>
+    <string name="yesterday">Ayer</string>
+    <string name="weight_corporal">Peso Corporal</string>
+    <string name="sleep_session">Sesión de Sueño</string>
+    <string name="calories_active">Calorías Activas</string>
+    <string name="calories_basal">Calorías Basales (BMR)</string>
+    <string name="activity_recorded">Actividad Registrada</string>
+    <string name="label_source">Fuente</string>
+
+    <!-- Step Day Screen -->
+    <string name="step_day_title">Detalle de Pasos</string>
+    <string name="steps_count">%1$d pasos</string>
+    <string name="chart_hourly_steps_title">Distribución por hora (24h)</string>
+    <string name="stat_peak_hour">Hora pico</string>
+    <string name="stat_peak_steps">Pico de pasos</string>
+
+    <!-- Heart Rate Day Screen -->
+    <string name="heart_rate_day_title">Detalle de Ritmo Cardíaco</string>
+    <string name="bpm_format">%1$d lpm</string>
+    <string name="bpm_empty">-- lpm</string>
+    <string name="bpm_range_format">Mín: %1$d | Máx: %2$d lpm</string>
+    <string name="bpm_range_stat_format">Mín: %1$d lpm | Máx: %2$d lpm</string>
+    <string name="stat_avg_today">Promedio del día</string>
+    <string name="chart_hourly_hr_title">Pulsaciones por hora (24h)</string>
+    <string name="stat_minimum">Mínimo</string>
+    <string name="stat_maximum">Máximo</string>
+    <string name="stat_readings">Lecturas</string>
+    <string name="stat_readings_format">%1$d lecturas</string>
+    <string name="bpm_avg_format">Promedio: %1$d lpm</string>
+
+    <!-- Sleep Day Screen -->
+    <string name="sleep_day_title">Fases del Sueño</string>
+    <string name="session_not_found">Sesión de sueño no encontrada.</string>
+    <string name="session_no_phases">Esta sesión no incluye datos de fases de sueño.</string>
+    <string name="chart_phases_proportion_title">Proporción de fases</string>
+    <string name="chart_phases_progression_title">Progresión nocturna</string>
+    <string name="label_breakdown">Desglose</string>
+
+    <!-- Sleep Stage Labels -->
+    <string name="sleep_stage_awake">Despierto</string>
+    <string name="sleep_stage_rem">REM</string>
+    <string name="sleep_stage_light">Ligero</string>
+    <string name="sleep_stage_deep">Profundo</string>
+    <string name="sleep_stage_sleeping">Dormido</string>
+    <string name="sleep_stage_out_of_bed">Fuera de cama</string>
+    <string name="sleep_stage_unknown">Sin clasificar</string>
+
+    <!-- Activity Detail Screen -->
+    <string name="activity_detail_title">Detalle de Actividad</string>
+    <string name="activity_not_found">Actividad no encontrada.</string>
+    <string name="button_consult_ai">Consulta a la IA</string>
+    <string name="label_summary">Resumen</string>
+    <string name="label_type">Tipo</string>
+    <string name="label_duration">Duración</string>
+    <string name="label_start">Inicio</string>
+    <string name="label_end">Fin</string>
+    <string name="label_details">Detalles</string>
+    <string name="label_title">Título</string>
+    <string name="label_notes">Notas</string>
+    <string name="label_origin">Origen</string>
+
+    <!-- AI Analysis Screen -->
+    <string name="analysis_trend_title">Análisis de Tendencia</string>
+    <string name="analysis_general_title">Reporte de Salud General</string>
+    <string name="checking_ai_availability">Comprobando disponibilidad de IA...</string>
+    <string name="generating_ai_analysis">IA generando análisis de salud...</string>
+    <string name="ai_analysis_error_title">Ocurrió un error al generar el análisis:</string>
+    <string name="button_retry">Reintentar</string>
+    <string name="dialog_select_provider_title">Seleccionar Proveedor de IA</string>
+    <string name="dialog_select_provider_desc">Elige cómo deseas procesar y analizar tus datos de salud:</string>
+    <string name="dialog_provider_local_title">IA Local (En el dispositivo)</string>
+    <string name="dialog_provider_local_desc">Máxima privacidad, sin uso de red</string>
+    <string name="dialog_provider_remote_title">IA Remota (Nube)</string>
+    <string name="dialog_provider_remote_desc">Análisis avanzado, requiere internet</string>
+    <string name="button_cancel">Cancelar</string>
+    <string name="ai_tip_title">CONSEJO DE IA 💡</string>
+
+    <!-- Charts -->
+    <string name="chart_weight_actual">Actual</string>
+    <string name="chart_weight_min">Mín</string>
+    <string name="chart_weight_max">Máx</string>
+    <string name="chart_weight_change">Cambio</string>
+    <string name="chart_sleep_avg">Promedio</string>
+    <string name="chart_sleep_best">Mejor</string>
+    <string name="chart_steps_hourly">Pasos por hora</string>
+    <string name="chart_steps_cumulative">Acumulado</string>
+    <string name="chart_steps_total">Total (%1$d)</string>
+    <string name="chart_hr_no_readings">Sin lecturas este día</string>
+    <string name="chart_hr_avg">Promedio por hora</string>
+    <string name="chart_hr_range">Rango mín–máx</string>
+
+    <!-- Formats -->
+    <string name="format_weight">%1$.1f kg</string>
+    <string name="format_weight_change">%1$s%2$.1f kg</string>
+    <string name="format_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="format_duration_minutes">%1$dm</string>
+    <string name="format_hours_value">%1$.1fh</string>
+    <string name="kcal_format">%1$d kcal</string>
+    <string name="date_header_format">EEEE, d \'de\' MMMM</string>
+</resources>
