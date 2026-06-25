@@ -102,6 +102,26 @@ Verify code formatting and architectural constraints:
 
 ---
 
+## Developer Documentation
+
+In-depth developer & AI-agent documentation lives in [docs/](docs/) (index:
+[docs/index.md](docs/index.md)):
+
+* [docs/DESIGN.md](docs/DESIGN.md) — design & architecture: layering, dependency rules, package layout.
+* [docs/domain-model.md](docs/domain-model.md) — sealed `HealthRecord`, AI DTOs, sync metadata, use cases, analytics.
+* [docs/health-connect-sync.md](docs/health-connect-sync.md) — sync state machine (initial/incremental/recovery), change tokens, WorkManager.
+* [docs/persistence.md](docs/persistence.md) — Room hybrid schema, DAOs, JSON converters, migration notes.
+* [docs/ai-analysis.md](docs/ai-analysis.md) — provider-agnostic AI routing, prompts, payload schema, API-key handling.
+* [docs/presentation.md](docs/presentation.md) — Compose screens, navigation, ViewModel/`StateFlow` pattern, charts.
+* [docs/dependency-injection.md](docs/dependency-injection.md) — Hilt modules, qualifiers, WorkManager DI.
+* [docs/testing.md](docs/testing.md) — TDD workflow, test layout, MockK / Ktor mock / Room testing.
+* [docs/build-and-tooling.md](docs/build-and-tooling.md) — Gradle, version catalog, Detekt/ktlint, secrets.
+* [docs/recipes.md](docs/recipes.md) — extension how-tos (new category, AI provider, screen, metric).
+
+Agent-specific conventions and gotchas live in [AGENTS.md](AGENTS.md).
+
+---
+
 ## Current Limitations & Future Work
 * **Background Reading:** Background sync is implemented, but subject to Play Store restriction approval. Manual foreground refresh serves as a fallback.
 * **API Keys:** Currently using a Dummy AI provider. Production adapters will require API keys configured in `local.properties` and proxied through a secure backend server.

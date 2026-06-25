@@ -16,6 +16,24 @@ Health Manager is a native **Android** app (Kotlin + Jetpack Compose) that:
 
 The app follows **Clean Architecture** (presentation → domain ← data) with **Hilt** DI.
 
+## Detailed documentation (`docs/`)
+
+This file is the quick briefing. For deeper, per-subsystem guidance (with source links, rationale,
+and rules), see the [`docs/`](docs/) suite — start at [docs/index.md](docs/index.md):
+
+- [docs/DESIGN.md](docs/DESIGN.md) — design & architecture: layering, dependency rules, where code goes.
+- [docs/domain-model.md](docs/domain-model.md) — `HealthRecord`, AI DTOs, `SyncMetadata`, use cases, analytics.
+- [docs/health-connect-sync.md](docs/health-connect-sync.md) — sync state machine, change tokens, WorkManager.
+- [docs/persistence.md](docs/persistence.md) — Room schema, DAOs, converters, **migration gotchas**.
+- [docs/ai-analysis.md](docs/ai-analysis.md) — AI routing, providers, prompts, payload, API-key rules.
+- [docs/presentation.md](docs/presentation.md) — Compose screens, navigation routes, ViewModel pattern.
+- [docs/dependency-injection.md](docs/dependency-injection.md) — Hilt modules, qualifiers, WorkManager DI.
+- [docs/testing.md](docs/testing.md) — TDD strategy, test layout, MockK / Ktor mock / Room testing.
+- [docs/build-and-tooling.md](docs/build-and-tooling.md) — Gradle, version catalog, Detekt/ktlint, secrets.
+- [docs/recipes.md](docs/recipes.md) — step-by-step: add a category, AI provider, screen, or metric.
+
+Keep these in sync with the code; if a doc and the code disagree, trust the code and fix the doc.
+
 ## Tech stack & key versions
 
 Source of truth is [gradle/libs.versions.toml](gradle/libs.versions.toml) — read it before
