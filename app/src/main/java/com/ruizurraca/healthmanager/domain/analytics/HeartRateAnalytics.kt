@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.domain.analytics
 
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -110,6 +111,22 @@ object HeartRateAnalytics {
                 )
             }
     }
+
+    /**
+     * Every heart-rate sample falling within the [start]..[end] window (both
+     * inclusive), ordered chronologically. Used to plot the heart-rate trace of a
+     * single exercise activity, whose samples may be spread across several
+     * [HealthRecord.HeartRate] records.
+     */
+    fun samplesInRange(
+        records: List<HealthRecord.HeartRate>,
+        start: Instant,
+        end: Instant
+    ): List<HealthRecord.HeartRateSample> =
+        records
+            .flatMap { it.samples }
+            .filter { !it.time.isBefore(start) && !it.time.isAfter(end) }
+            .sortedBy { it.time }
 
     private fun summaryOf(date: LocalDate, bpms: List<Int>): DailyHeartRateSummary =
         DailyHeartRateSummary(

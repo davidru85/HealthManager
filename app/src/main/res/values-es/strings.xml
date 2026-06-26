@@ -137,6 +137,12 @@
     <string name="chart_hr_no_readings">Sin lecturas este día</string>
     <string name="chart_hr_avg">Promedio por hora</string>
     <string name="chart_hr_range">Rango mín–máx</string>
+    <string name="chart_hr_no_activity_readings">Sin lecturas de frecuencia cardíaca para esta actividad</string>
+    <string name="chart_hr_min">Mín</string>
+    <string name="chart_hr_avg_short">Prom</string>
+    <string name="chart_hr_max">Máx</string>
+    <string name="label_heart_rate">Frecuencia cardíaca</string>
+    <string name="format_bpm">%1$d ppm</string>
 
     <!-- Formats -->
     <string name="format_weight">%1$.1f kg</string>

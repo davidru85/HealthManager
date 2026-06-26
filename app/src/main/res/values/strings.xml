@@ -137,6 +137,12 @@
     <string name="chart_hr_no_readings">No readings today</string>
     <string name="chart_hr_avg">Hourly average</string>
     <string name="chart_hr_range">Min–max range</string>
+    <string name="chart_hr_no_activity_readings">No heart rate readings for this activity</string>
+    <string name="chart_hr_min">Min</string>
+    <string name="chart_hr_avg_short">Avg</string>
+    <string name="chart_hr_max">Max</string>
+    <string name="label_heart_rate">Heart rate</string>
+    <string name="format_bpm">%1$d bpm</string>
 
     <!-- Formats -->
     <string name="format_weight">%1$.1f kg</string>

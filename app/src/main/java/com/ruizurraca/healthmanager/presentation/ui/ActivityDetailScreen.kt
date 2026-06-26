@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.presentation.ui.components.ActivityHeartRateChart
 import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailState
 import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailViewModel
 import java.time.Instant
@@ -157,6 +158,27 @@ fun ActivityDetailContent(
                 }
             }
 
+            // Heart-rate trace — shown when readings overlap the activity window.
+            if (state.heartRateSamples.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                ) {
+                    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
+                        Text(stringResource(R.string.label_heart_rate), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                        ActivityHeartRateChart(
+                            samples = state.heartRateSamples,
+                            start = activity.startTime,
+                            end = activity.endTime,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+
             // Optional fields — only shown when present.
             if (activity.title != null || activity.notes != null) {
                 Spacer(modifier = Modifier.height(Dimens.spacingLarge))
@@ -238,7 +260,13 @@ private fun previewActivityState(title: String?, notes: String?) = ActivityDetai
         title = title,
         notes = notes
     ),
-    durationMinutes = 90
+    durationMinutes = 90,
+    heartRateSamples = (0..90 step 3).map { min ->
+        HealthRecord.HeartRateSample(
+            time = previewStart.plusSeconds(min * 60L),
+            bpm = 110 + (min * 2) % 55
+        )
+    }
 )
 
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
