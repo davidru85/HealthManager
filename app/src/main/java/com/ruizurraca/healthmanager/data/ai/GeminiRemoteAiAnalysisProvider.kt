@@ -58,7 +58,12 @@ class GeminiRemoteAiAnalysisProvider @Inject constructor(
                     contents = listOf(GeminiContent(parts = listOf(GeminiPart(text = prompt)))),
                     generationConfig = GeminiGenerationConfig(
                         temperature = TEMPERATURE,
-                        maxOutputTokens = MAX_OUTPUT_TOKENS
+                        maxOutputTokens = MAX_OUTPUT_TOKENS,
+                        // gemini-2.5-flash enables "thinking" by default and counts those
+                        // tokens against maxOutputTokens. Without this, thinking eats the
+                        // budget and the visible report is truncated (finishReason=MAX_TOKENS).
+                        // Disable thinking for this structured report task.
+                        thinkingConfig = GeminiThinkingConfig(thinkingBudget = 0)
                     )
                 )
             )
@@ -94,7 +99,7 @@ class GeminiRemoteAiAnalysisProvider @Inject constructor(
 
     private companion object {
         const val TEMPERATURE = 0.2
-        const val MAX_OUTPUT_TOKENS = 2048
+        const val MAX_OUTPUT_TOKENS = 4096
         val jsonParser = Json { ignoreUnknownKeys = true }
     }
 }
@@ -128,7 +133,13 @@ private data class GeminiPart(
 @Serializable
 private data class GeminiGenerationConfig(
     val temperature: Double,
-    val maxOutputTokens: Int
+    val maxOutputTokens: Int,
+    val thinkingConfig: GeminiThinkingConfig? = null
+)
+
+@Serializable
+private data class GeminiThinkingConfig(
+    val thinkingBudget: Int
 )
 
 @Serializable
