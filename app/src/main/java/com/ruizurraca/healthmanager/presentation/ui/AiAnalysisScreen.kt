@@ -38,6 +38,7 @@ import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
+import com.ruizurraca.healthmanager.presentation.viewmodel.AiProviderInfo
 import com.ruizurraca.healthmanager.ui.theme.*
 
 @Composable
@@ -66,8 +67,7 @@ fun AiAnalysisScreen(
         title = stringResource(titleRes),
         onBack = onBack,
         onRetry = { viewModel.retryAnalysis() },
-        onSelectLocal = { viewModel.runAnalysis(AiChoice.LOCAL) },
-        onSelectRemote = { viewModel.runAnalysis(AiChoice.REMOTE) },
+        onSelectProvider = { choice -> viewModel.runAnalysis(choice) },
         snackbarHostState = snackbarHostState
     )
 }
@@ -79,8 +79,7 @@ fun AiAnalysisContent(
     title: String,
     onBack: () -> Unit,
     onRetry: () -> Unit,
-    onSelectLocal: () -> Unit,
-    onSelectRemote: () -> Unit,
+    onSelectProvider: (AiChoice) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     Scaffold(
@@ -136,8 +135,8 @@ fun AiAnalysisContent(
                 }
                 is AiAnalysisUiState.ShowProviderSelection -> {
                     ProviderSelectionDialog(
-                        onSelectLocal = onSelectLocal,
-                        onSelectRemote = onSelectRemote,
+                        providers = state.providers,
+                        onSelectProvider = onSelectProvider,
                         onDismiss = onBack
                     )
                 }
@@ -217,8 +216,8 @@ fun AiAnalysisContent(
 
 @Composable
 fun ProviderSelectionDialog(
-    onSelectLocal: () -> Unit,
-    onSelectRemote: () -> Unit,
+    providers: List<AiProviderInfo>,
+    onSelectProvider: (AiChoice) -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -239,57 +238,37 @@ fun ProviderSelectionDialog(
                     color = OnSurfaceVariant
                 )
 
-                Button(
-                    onClick = onSelectLocal,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AiPrimary.copy(alpha = 0.15f),
-                        contentColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-                    border = BorderStroke(1.dp, AiPrimary)
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(vertical = Dimens.spacingSmall)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.dialog_provider_local_title),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                        Text(
-                            text = stringResource(R.string.dialog_provider_local_desc),
-                            fontSize = 12.sp,
-                            color = AiPrimary
-                        )
-                    }
-                }
+                providers.forEach { provider ->
+                    val isLocal = provider.isLocal
+                    val containerColor = if (isLocal) AiPrimary.copy(alpha = 0.15f) else SurfacePrimary
+                    val borderColor = if (isLocal) AiPrimary else OnSurfaceVariant.copy(alpha = 0.3f)
+                    val descRes = if (isLocal) R.string.dialog_provider_local_desc else R.string.dialog_provider_remote_desc
 
-                Button(
-                    onClick = onSelectRemote,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = SurfacePrimary,
-                        contentColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-                    border = BorderStroke(1.dp, OnSurfaceVariant.copy(alpha = 0.3f))
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(vertical = Dimens.spacingSmall)
+                    Button(
+                        onClick = { onSelectProvider(provider.choice) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = containerColor,
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+                        border = BorderStroke(1.dp, borderColor)
                     ) {
-                        Text(
-                            text = stringResource(R.string.dialog_provider_remote_title),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
-                        Text(
-                            text = stringResource(R.string.dialog_provider_remote_desc),
-                            fontSize = 12.sp,
-                            color = OnSurfaceVariant
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(vertical = Dimens.spacingSmall)
+                        ) {
+                            Text(
+                                text = provider.displayName,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
+                            Text(
+                                text = stringResource(descRes),
+                                fontSize = 12.sp,
+                                color = if (isLocal) AiPrimary else OnSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -770,8 +749,7 @@ private fun AiAnalysisContentSuccessPreview() {
         title = "Reporte de Salud General",
         onBack = {},
         onRetry = {},
-        onSelectLocal = {},
-        onSelectRemote = {},
+        onSelectProvider = {},
         snackbarHostState = SnackbarHostState()
     )
 }
@@ -784,8 +762,7 @@ private fun AiAnalysisContentLoadingPreview() {
         title = "Reporte de Salud General",
         onBack = {},
         onRetry = {},
-        onSelectLocal = {},
-        onSelectRemote = {},
+        onSelectProvider = {},
         snackbarHostState = SnackbarHostState()
     )
 }
@@ -798,8 +775,7 @@ private fun AiAnalysisContentErrorPreview() {
         title = "Reporte de Salud General",
         onBack = {},
         onRetry = {},
-        onSelectLocal = {},
-        onSelectRemote = {},
+        onSelectProvider = {},
         snackbarHostState = SnackbarHostState()
     )
 }

@@ -27,8 +27,9 @@ class RoutingAiAnalysisProviderTest {
         every { displayName } returns "Local AI"
     }
     private val remoteProvider: RemoteAiProvider = mockk(relaxed = true) {
-        every { id } returns "remote"
+        every { id } returns "gemini_remote_ai_provider"
         every { displayName } returns "Remote AI"
+        coEvery { isAvailable() } returns true
     }
 
     private val router = RoutingAiAnalysisProvider(localProvider, listOf(remoteProvider))
@@ -56,6 +57,7 @@ class RoutingAiAnalysisProviderTest {
         val remoteResponse = response("remote")
         coEvery { localProvider.isAvailable() } returns true
         coEvery { localProvider.analyzeHealthData(request) } throws RuntimeException("on-device failure")
+        coEvery { remoteProvider.isAvailable() } returns true
         coEvery { remoteProvider.analyzeHealthData(request) } returns remoteResponse
 
         val result = router.analyzeHealthData(request)
@@ -68,6 +70,7 @@ class RoutingAiAnalysisProviderTest {
     fun analyzeUsesRemoteProviderWhenLocalNotAvailable() = runBlocking {
         val remoteResponse = response("remote")
         coEvery { localProvider.isAvailable() } returns false
+        coEvery { remoteProvider.isAvailable() } returns true
         coEvery { remoteProvider.analyzeHealthData(request) } returns remoteResponse
 
         val result = router.analyzeHealthData(request)
@@ -79,8 +82,14 @@ class RoutingAiAnalysisProviderTest {
 
     @Test
     fun analyzeTriesNextRemoteWhenEarlierRemoteFails() = runBlocking {
-        val primary: RemoteAiProvider = mockk(relaxed = true)
-        val secondary: RemoteAiProvider = mockk(relaxed = true)
+        val primary: RemoteAiProvider = mockk(relaxed = true) {
+            every { id } returns "primary"
+            coEvery { isAvailable() } returns true
+        }
+        val secondary: RemoteAiProvider = mockk(relaxed = true) {
+            every { id } returns "secondary"
+            coEvery { isAvailable() } returns true
+        }
         val secondaryResponse = response("secondary")
         coEvery { localProvider.isAvailable() } returns false
         coEvery { primary.analyzeHealthData(request) } throws RuntimeException("primary down")
@@ -96,8 +105,14 @@ class RoutingAiAnalysisProviderTest {
 
     @Test
     fun analyzeStopsAtFirstSuccessfulRemote() = runBlocking {
-        val primary: RemoteAiProvider = mockk(relaxed = true)
-        val secondary: RemoteAiProvider = mockk(relaxed = true)
+        val primary: RemoteAiProvider = mockk(relaxed = true) {
+            every { id } returns "primary"
+            coEvery { isAvailable() } returns true
+        }
+        val secondary: RemoteAiProvider = mockk(relaxed = true) {
+            every { id } returns "secondary"
+            coEvery { isAvailable() } returns true
+        }
         val primaryResponse = response("primary")
         coEvery { localProvider.isAvailable() } returns false
         coEvery { primary.analyzeHealthData(request) } returns primaryResponse
@@ -111,8 +126,14 @@ class RoutingAiAnalysisProviderTest {
 
     @Test
     fun analyzeThrowsWhenLocalUnavailableAndAllRemotesFail() {
-        val primary: RemoteAiProvider = mockk(relaxed = true)
-        val secondary: RemoteAiProvider = mockk(relaxed = true)
+        val primary: RemoteAiProvider = mockk(relaxed = true) {
+            every { id } returns "primary"
+            coEvery { isAvailable() } returns true
+        }
+        val secondary: RemoteAiProvider = mockk(relaxed = true) {
+            every { id } returns "secondary"
+            coEvery { isAvailable() } returns true
+        }
         coEvery { localProvider.isAvailable() } returns false
         coEvery { primary.analyzeHealthData(request) } throws RuntimeException("primary down")
         coEvery { secondary.analyzeHealthData(request) } throws RuntimeException("secondary down")
@@ -160,6 +181,7 @@ class RoutingAiAnalysisProviderTest {
         val remoteResponse = response("remote")
         coEvery { localProvider.isAvailable() } returns true
         coEvery { localProvider.analyzeHealthData(request) } throws RuntimeException("local failure")
+        coEvery { remoteProvider.isAvailable() } returns true
         coEvery { remoteProvider.analyzeHealthData(request) } returns remoteResponse
 
         val emittedEvents = mutableListOf<AiRoutingEvent>()
@@ -180,10 +202,10 @@ class RoutingAiAnalysisProviderTest {
         assertEquals("local failure", (emittedEvents[1] as AiRoutingEvent.Failure).errorMessage)
         // Remote Attempt
         assertTrue(emittedEvents[2] is AiRoutingEvent.Attempt)
-        assertEquals("remote", (emittedEvents[2] as AiRoutingEvent.Attempt).providerId)
+        assertEquals("gemini_remote_ai_provider", (emittedEvents[2] as AiRoutingEvent.Attempt).providerId)
         // Remote Success
         assertTrue(emittedEvents[3] is AiRoutingEvent.Success)
-        assertEquals("remote", (emittedEvents[3] as AiRoutingEvent.Success).providerId)
+        assertEquals("gemini_remote_ai_provider", (emittedEvents[3] as AiRoutingEvent.Success).providerId)
     }
 
     @Test
@@ -215,7 +237,7 @@ class RoutingAiAnalysisProviderTest {
         coEvery { localProvider.isAvailable() } returns true
         coEvery { remoteProvider.analyzeHealthData(request, any()) } returns remoteResponse
 
-        val result = router.analyzeHealthData(request, AiChoice.REMOTE)
+        val result = router.analyzeHealthData(request, AiChoice.GEMINI_REMOTE)
 
         assertEquals(remoteResponse, result)
         coVerify(exactly = 0) { localProvider.analyzeHealthData(any(), any()) }

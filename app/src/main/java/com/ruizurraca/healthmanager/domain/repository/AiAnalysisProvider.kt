@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.emptyFlow
 
 enum class AiChoice {
     LOCAL,
-    REMOTE
+    GEMINI_REMOTE,
+    CHATGPT_REMOTE,
+    OPENROUTER_REMOTE
 }
 
 sealed interface AiRoutingEvent {
@@ -20,6 +22,8 @@ interface AiAnalysisProvider {
     val id: String
     val displayName: String
     val events: Flow<AiRoutingEvent> get() = emptyFlow()
+
+    suspend fun isAvailable(): Boolean
 
     suspend fun analyzeHealthData(
         request: AiAnalysisRequest,

@@ -37,6 +37,8 @@ class ChatGptRemoteAiAnalysisProvider @Inject constructor(
     override val id: String = "chatgpt_remote_ai_provider"
     override val displayName: String = "ChatGPT"
 
+    override suspend fun isAvailable(): Boolean = config.isConfigured
+
     override suspend fun analyzeHealthData(
         request: AiAnalysisRequest,
         aiChoice: AiChoice?

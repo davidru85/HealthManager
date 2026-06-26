@@ -11,5 +11,5 @@ package com.ruizurraca.healthmanager.domain.repository
 interface LocalAiProvider : AiAnalysisProvider {
 
     /** Whether on-device inference can be attempted on the current device. */
-    suspend fun isAvailable(): Boolean
+    override suspend fun isAvailable(): Boolean
 }

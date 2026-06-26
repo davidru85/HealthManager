@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
 import com.ruizurraca.healthmanager.domain.repository.AiChoice
 import com.ruizurraca.healthmanager.domain.repository.AiRoutingEvent
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
+import com.ruizurraca.healthmanager.domain.repository.RemoteAiProvider
 import com.ruizurraca.healthmanager.domain.usecase.RequestAiAnalysisUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,7 @@ class AiAnalysisViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val requestAiAnalysisUseCase: RequestAiAnalysisUseCase,
     private val localAiProvider: LocalAiProvider,
+    private val remoteProviders: List<@JvmSuppressWildcards RemoteAiProvider>,
     private val aiAnalysisProvider: AiAnalysisProvider
 ) : ViewModel() {
 
@@ -55,10 +57,44 @@ class AiAnalysisViewModel @Inject constructor(
 
     private fun checkAvailabilityAndInitialize() {
         viewModelScope.launch {
+            val available = mutableListOf<AiProviderInfo>()
             if (localAiProvider.isAvailable()) {
-                _uiState.value = AiAnalysisUiState.ShowProviderSelection
+                available.add(
+                    AiProviderInfo(
+                        id = localAiProvider.id,
+                        displayName = localAiProvider.displayName,
+                        isLocal = true,
+                        choice = AiChoice.LOCAL
+                    )
+                )
+            }
+            remoteProviders.forEach { remote ->
+                if (remote.isAvailable()) {
+                    val choice = when (remote.id) {
+                        "gemini_remote_ai_provider" -> AiChoice.GEMINI_REMOTE
+                        "chatgpt_remote_ai_provider" -> AiChoice.CHATGPT_REMOTE
+                        "openrouter_remote_ai_provider" -> AiChoice.OPENROUTER_REMOTE
+                        else -> null
+                    }
+                    if (choice != null) {
+                        available.add(
+                            AiProviderInfo(
+                                id = remote.id,
+                                displayName = remote.displayName,
+                                isLocal = false,
+                                choice = choice
+                            )
+                        )
+                    }
+                }
+            }
+
+            if (available.isEmpty()) {
+                _uiState.value = AiAnalysisUiState.Error("No AI providers are available or configured.")
+            } else if (available.size == 1) {
+                runAnalysis(available.first().choice)
             } else {
-                runAnalysis(AiChoice.REMOTE)
+                _uiState.value = AiAnalysisUiState.ShowProviderSelection(available)
             }
         }
     }
@@ -87,14 +123,25 @@ class AiAnalysisViewModel @Inject constructor(
     }
 
     fun retryAnalysis() {
-        val choice = lastSelectedChoice ?: AiChoice.REMOTE
-        runAnalysis(choice)
+        val choice = lastSelectedChoice
+        if (choice != null) {
+            runAnalysis(choice)
+        } else {
+            checkAvailabilityAndInitialize()
+        }
     }
 }
 
+data class AiProviderInfo(
+    val id: String,
+    val displayName: String,
+    val isLocal: Boolean,
+    val choice: AiChoice
+)
+
 sealed interface AiAnalysisUiState {
     object CheckingAvailability : AiAnalysisUiState
-    object ShowProviderSelection : AiAnalysisUiState
+    data class ShowProviderSelection(val providers: List<AiProviderInfo>) : AiAnalysisUiState
     object Loading : AiAnalysisUiState
     data class Success(val response: AiAnalysisResponse) : AiAnalysisUiState
     data class Error(val message: String) : AiAnalysisUiState

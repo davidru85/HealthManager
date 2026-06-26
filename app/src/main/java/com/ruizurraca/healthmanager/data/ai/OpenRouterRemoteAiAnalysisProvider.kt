@@ -39,6 +39,8 @@ class OpenRouterRemoteAiAnalysisProvider @Inject constructor(
     override val id: String = "openrouter_remote_ai_provider"
     override val displayName: String = "OpenRouter"
 
+    override suspend fun isAvailable(): Boolean = config.isConfigured
+
     override suspend fun analyzeHealthData(
         request: AiAnalysisRequest,
         aiChoice: AiChoice?
