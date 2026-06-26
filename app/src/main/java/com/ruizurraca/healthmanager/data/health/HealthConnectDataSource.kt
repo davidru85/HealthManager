@@ -50,9 +50,31 @@ class HealthConnectDataSource @Inject constructor(
         val granted = client.permissionController.getGrantedPermissions()
         // Background and history permissions can sometimes be denied while typical reads are accepted,
         // so we check if the core read permissions are all granted.
-        val corePermissions = requiredPermissions.filter { 
-            !it.contains("BACKGROUND") && !it.contains("HISTORY") 
+        val corePermissions = requiredPermissions.filter {
+            !it.contains("BACKGROUND") && !it.contains("HISTORY")
         }.toSet()
         return granted.containsAll(corePermissions)
+    }
+
+    /**
+     * True only when `READ_HEALTH_DATA_HISTORY` is actually granted. Used to decide whether an
+     * initial sync may request the 2-year range or must fall back to the 30-day HC limit.
+     * Returns `false` when the SDK is unavailable or the permission is missing.
+     */
+    suspend fun hasHistoryPermission(): Boolean =
+        getClient()?.permissionController?.getGrantedPermissions()
+            ?.contains(HISTORY_PERMISSION) == true
+
+    /**
+     * True only when `READ_HEALTH_DATA_IN_BACKGROUND` is actually granted. Without it the periodic
+     * [SyncWorker] cannot read unattended; callers should fall back to a foreground refresh.
+     */
+    suspend fun hasBackgroundReadPermission(): Boolean =
+        getClient()?.permissionController?.getGrantedPermissions()
+            ?.contains(BACKGROUND_PERMISSION) == true
+
+    private companion object {
+        private const val HISTORY_PERMISSION = "android.permission.health.READ_HEALTH_DATA_HISTORY"
+        private const val BACKGROUND_PERMISSION = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
     }
 }

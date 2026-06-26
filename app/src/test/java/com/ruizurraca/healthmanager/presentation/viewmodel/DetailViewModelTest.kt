@@ -1,9 +1,11 @@
 package com.ruizurraca.healthmanager.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
+import com.ruizurraca.healthmanager.data.health.HealthConnectDataSource
 import com.ruizurraca.healthmanager.domain.repository.SyncMetadataRepository
 import com.ruizurraca.healthmanager.domain.usecase.GetHealthDataUseCase
 import com.ruizurraca.healthmanager.domain.usecase.SyncHealthDataUseCase
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -26,6 +28,7 @@ class DetailViewModelTest {
     private val getHealthDataUseCase: GetHealthDataUseCase = mockk(relaxed = true)
     private val syncHealthDataUseCase: SyncHealthDataUseCase = mockk(relaxed = true)
     private val syncMetadataRepository: SyncMetadataRepository = mockk(relaxed = true)
+    private val healthConnectDataSource: HealthConnectDataSource = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -33,6 +36,7 @@ class DetailViewModelTest {
         every { syncMetadataRepository.getSyncMetadataFlow(any()) } returns flowOf(null)
         every { getHealthDataUseCase.getSteps() } returns flowOf(emptyList())
         every { getHealthDataUseCase.getWeight() } returns flowOf(emptyList())
+        coEvery { healthConnectDataSource.hasHistoryPermission() } returns true
     }
 
     @After
@@ -44,13 +48,14 @@ class DetailViewModelTest {
         SavedStateHandle(mapOf("category" to category)),
         getHealthDataUseCase,
         syncHealthDataUseCase,
-        syncMetadataRepository
+        syncMetadataRepository,
+        healthConnectDataSource
     )
 
     @Test
     fun missingCategoryThrows() {
         assertThrows(IllegalArgumentException::class.java) {
-            DetailViewModel(SavedStateHandle(), getHealthDataUseCase, syncHealthDataUseCase, syncMetadataRepository)
+            DetailViewModel(SavedStateHandle(), getHealthDataUseCase, syncHealthDataUseCase, syncMetadataRepository, healthConnectDataSource)
         }
     }
 

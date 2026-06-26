@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.presentation.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ruizurraca.healthmanager.data.health.HealthConnectDataSource
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
 import com.ruizurraca.healthmanager.domain.repository.SyncMetadataRepository
@@ -22,7 +23,8 @@ class DetailViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val getHealthDataUseCase: GetHealthDataUseCase,
     private val syncHealthDataUseCase: SyncHealthDataUseCase,
-    private val syncMetadataRepository: SyncMetadataRepository
+    private val syncMetadataRepository: SyncMetadataRepository,
+    private val healthConnectDataSource: HealthConnectDataSource
 ) : ViewModel() {
 
     val category: String = savedStateHandle["category"] ?: throw IllegalArgumentException("Category required")
@@ -50,7 +52,8 @@ class DetailViewModel @Inject constructor(
     fun syncCategory() {
         viewModelScope.launch {
             _isSyncing.value = true
-            syncHealthDataUseCase.syncCategory(category, hasHistoryPermission = true)
+            val hasHistoryPermission = healthConnectDataSource.hasHistoryPermission()
+            syncHealthDataUseCase.syncCategory(category, hasHistoryPermission = hasHistoryPermission)
             _isSyncing.value = false
         }
     }

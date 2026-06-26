@@ -82,9 +82,10 @@ class DashboardViewModel @Inject constructor(
     fun syncAllData() {
         viewModelScope.launch {
             _isSyncing.value = true
+            val hasHistoryPermission = healthConnectDataSource.hasHistoryPermission()
             val categories = listOf("steps", "weight", "sleep", "heart_rate", "calories", "activity")
             categories.forEach { category ->
-                syncHealthDataUseCase.syncCategory(category, hasHistoryPermission = true)
+                syncHealthDataUseCase.syncCategory(category, hasHistoryPermission = hasHistoryPermission)
             }
             _isSyncing.value = false
         }

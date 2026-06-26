@@ -105,11 +105,14 @@ Triggered when a token is missing/invalid/expired (HC drops tokens older than ~3
   `@HiltWorker` `CoroutineWorker`: it syncs all six categories **concurrently** (`async`/`awaitAll`)
   on `Dispatchers.IO`; returns `Result.retry()` if any category failed, else `Result.success()`.
 
-> **Gotcha — `hasHistoryPermission = true` is hardcoded** in both `SyncWorker` and
-> `DashboardViewModel.syncAllData()`. So an initial sync always *attempts* the 2-year range. If the
-> history permission is not actually granted, Health Connect itself caps the result at 30 days — the
-> flag does not gate the request. If you need correct UI messaging about the available range, thread
-> the real grant state through instead of assuming `true`.
+> **Gotcha — history range is now gated by the real grant state.** `SyncWorker.doWork()`
+> resolves `READ_HEALTH_DATA_IN_BACKGROUND` first and no-ops the worker if it isn't granted
+> (background reads aren't allowed unattended — fall back to the foreground refresh path). It
+> then resolves `READ_HEALTH_DATA_HISTORY` via `HealthConnectDataSource.hasHistoryPermission()`
+> and threads that boolean into `syncCategory(...)`. The same lookup is done in
+> `DashboardViewModel.syncAllData()` and `DetailViewModel.syncCategory()`. So an initial sync
+> only requests the 2-year range when the history permission is actually granted; otherwise it
+> uses the 30-day range (and HC would have capped it anyway).
 
 ## Rules when changing sync
 
