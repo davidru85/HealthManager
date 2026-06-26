@@ -216,6 +216,6 @@ class RequestAiAnalysisUseCase @Inject constructor(
     }
 
     private fun getLocalDateString(instant: Instant): String {
-        return LocalDate.ofInstant(instant, ZoneOffset.UTC).toString()
+        return instant.atZone(ZoneOffset.UTC).toLocalDate().toString()
     }
 }

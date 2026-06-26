@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModelTest {
@@ -53,6 +53,8 @@ class DashboardViewModelTest {
         )
         
         testDispatcher.scheduler.runCurrent()
-        assertFalse(viewModel.hasPermissions.value)
+        // After the permission check resolves with no client, status is a definite false
+        // (not the initial null "still checking" state).
+        assertEquals(false, viewModel.hasPermissions.value)
     }
 }

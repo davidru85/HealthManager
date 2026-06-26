@@ -55,6 +55,9 @@ class ActivityDetailViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         every { getHealthDataUseCase.getExercise() } returns flowOf(listOf(full, minimal))
+        // state combines exercise + heart rate; without a real emission here the relaxed
+        // mock returns a Flow that never emits, so combine never produces and collectors hang.
+        every { getHealthDataUseCase.getHeartRate() } returns flowOf(emptyList())
     }
 
     @After
