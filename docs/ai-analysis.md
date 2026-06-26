@@ -6,8 +6,8 @@ through an ordered chain of **remote** providers; the first success wins.
 
 Files in [data/ai/](../app/src/main/java/com/ruizurraca/healthmanager/data/ai/):
 `RoutingAiAnalysisProvider`, `AiCoreAnalysisProvider` (on-device), `GeminiRemoteAiAnalysisProvider`,
-`OpenRouterRemoteAiAnalysisProvider`, `HealthAnalysisPromptBuilder`, `AiPrompts`, `AiProviderConfig`,
-`AiProviderQualifiers`. Contracts live in
+`ChatGptRemoteAiAnalysisProvider`, `OpenRouterRemoteAiAnalysisProvider`, `HealthAnalysisPromptBuilder`,
+`AiPrompts`, `AiProviderConfig`, `AiProviderQualifiers`. Contracts live in
 [domain/repository](../app/src/main/java/com/ruizurraca/healthmanager/domain/repository/)
 (`AiAnalysisProvider`, `LocalAiProvider`, `RemoteAiProvider`).
 
@@ -21,7 +21,7 @@ UI FAB ─▶ AiAnalysisViewModel ─▶ RequestAiAnalysisUseCase
             │                         │ HealthAnalysisPromptBuilder + AiPrompts → localized prompt
             │                         ▼
             │      ┌─ LocalAiProvider (AiCore / Gemini Nano)  ── on-device first
-            │      └─ remoteProviders: [Gemini, OpenRouter]  ── ordered fallback chain
+            │      └─ remoteProviders: [Gemini, ChatGPT, OpenRouter]  ── ordered fallback chain
             ▼
    collects AiRoutingEvent (Attempt/Success/Failure) for live UI status
 ```
@@ -63,7 +63,8 @@ the router and all call sites are untouched. See [recipes.md](recipes.md).
 - **On-device** — [AiCoreAnalysisProvider](../app/src/main/java/com/ruizurraca/healthmanager/data/ai/AiCoreAnalysisProvider.kt)
   uses Google AICore (Gemini Nano). `isAvailable()` gates whether it's tried. Bound as
   `LocalAiProvider` in `AppModule`.
-- **Remote** — [GeminiRemoteAiAnalysisProvider](../app/src/main/java/com/ruizurraca/healthmanager/data/ai/GeminiRemoteAiAnalysisProvider.kt)
+- **Remote** — [GeminiRemoteAiAnalysisProvider](../app/src/main/java/com/ruizurraca/healthmanager/data/ai/GeminiRemoteAiAnalysisProvider.kt),
+  [ChatGptRemoteAiAnalysisProvider](../app/src/main/java/com/ruizurraca/healthmanager/data/ai/ChatGptRemoteAiAnalysisProvider.kt),
   and [OpenRouterRemoteAiAnalysisProvider](../app/src/main/java/com/ruizurraca/healthmanager/data/ai/OpenRouterRemoteAiAnalysisProvider.kt)
   make Ktor HTTP calls. OpenRouter sends a `models` fallback list (`FALLBACK_MODELS`) so one
   throttled free model doesn't fail the whole call.
@@ -71,7 +72,7 @@ the router and all call sites are untouched. See [recipes.md](recipes.md).
 Each remote provider takes an [AiProviderConfig](../app/src/main/java/com/ruizurraca/healthmanager/data/ai/AiProviderConfig.kt)
 (`baseUrl`, `model`, `apiKey`) supplied via qualified `@Provides` in
 [NetworkModule](../app/src/main/java/com/ruizurraca/healthmanager/di/NetworkModule.kt) (qualifiers
-`@GeminiConfig` / `@OpenRouterConfig` from
+`@GeminiConfig` / `@ChatGptConfig` / `@OpenRouterConfig` from
 [AiProviderQualifiers](../app/src/main/java/com/ruizurraca/healthmanager/data/ai/AiProviderQualifiers.kt)).
 `config.isConfigured` is false when the key is blank, so an unconfigured provider **no-ops / skips**
 rather than crashing.
@@ -82,7 +83,7 @@ Current model choices (see comments in `NetworkModule`): Gemini uses `gemini-2.5
 
 ## API keys — security rules
 
-- Keys come from `local.properties` (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`) or the same-named env
+- Keys come from `local.properties` (`GEMINI_API_KEY`, `CHATGPT_API_KEY`, `OPENROUTER_API_KEY`) or the same-named env
   vars, read in [app/build.gradle.kts](../app/build.gradle.kts) and exposed as `BuildConfig` fields.
 - **Never hardcode a key, never commit one, never log a key value.** `local.properties` is gitignored.
 - A blank key ⇒ that provider reports unconfigured and is skipped by the router.

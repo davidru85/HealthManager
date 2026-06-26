@@ -27,7 +27,7 @@ The project is structured in two progressive phases:
 * **Structured Payload Compilation:** Gathers and serializes local Room data (dashboard = last 90 days, category = all history) into a structured JSON request schema.
 * **Markdown Renderer:** Renders detailed Markdown reports natively in Jetpack Compose, supporting headings, dividers, and bullet points.
 * **Visual Charts:** Renders custom Compose canvas charts for steps hourly, heart rate hourly, sleep duration bar, sleep phase, and weight evolution trends.
-* **Fallback AI Routing:** Seamless fallback chain beginning with on-device Gemini Nano, falling back to remote Gemini (gemini-2.5-flash), and falling back finally to OpenRouter (google/gemma-4-31b-it:free) when API keys are configured in `local.properties`.
+* **Fallback AI Routing:** Seamless fallback chain beginning with on-device Gemini Nano, falling back to remote Gemini (gemini-2.5-flash), falling back to ChatGPT (gpt-4o-mini), and falling back finally to OpenRouter (google/gemma-4-31b-it:free) when API keys are configured in `local.properties`.
 
 ---
 
@@ -52,7 +52,7 @@ The codebase enforces a strict separation of concerns:
 ```
 
 * **Domain Layer:** Pure Kotlin modules containing sealed data models (`HealthRecord`), sync metadata (`SyncMetadata`), repository interfaces (`HealthRepository`, `SyncMetadataRepository`, `AiAnalysisProvider`), and Use Cases (`SyncHealthDataUseCase`, `GetHealthDataUseCase`, `RequestAiAnalysisUseCase`).
-* **Data Layer:** Bridges the domain layer with infrastructure. Contains Room entities, DAOs, converters, repository implementations (`HealthRepositoryImpl`, `SyncMetadataRepositoryImpl`), and AI provider implementations (`RoutingAiAnalysisProvider`, `AiCoreAnalysisProvider`, `GeminiRemoteAiAnalysisProvider`, `OpenRouterRemoteAiAnalysisProvider`).
+* **Data Layer:** Bridges the domain layer with infrastructure. Contains Room entities, DAOs, converters, repository implementations (`HealthRepositoryImpl`, `SyncMetadataRepositoryImpl`), and AI provider implementations (`RoutingAiAnalysisProvider`, `AiCoreAnalysisProvider`, `GeminiRemoteAiAnalysisProvider`, `ChatGptRemoteAiAnalysisProvider`, `OpenRouterRemoteAiAnalysisProvider`).
 * **Presentation Layer:** Jetpack Compose screens (`DashboardScreen`, `DetailScreen`, `PermissionsScreen`, `AiAnalysisScreen`, etc.) powered by Hilt-injected ViewModels (`DashboardViewModel`, `DetailViewModel`, `AiAnalysisViewModel`, `StepDayViewModel`, `SleepDayViewModel`, `HeartRateDayViewModel`).
 
 ### Hilt Dependency Injection Configuration

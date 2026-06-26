@@ -25,6 +25,7 @@ fun secret(name: String): String = localProperties.getProperty(name) ?: System.g
 
 val geminiApiKey: String = secret("GEMINI_API_KEY")
 val openRouterApiKey: String = secret("OPENROUTER_API_KEY")
+val chatGptApiKey: String = secret("CHATGPT_API_KEY")
 
 android {
     namespace = "com.ruizurraca.healthmanager"
@@ -41,6 +42,7 @@ android {
 
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
         buildConfigField("String", "OPENROUTER_API_KEY", "\"$openRouterApiKey\"")
+        buildConfigField("String", "CHATGPT_API_KEY", "\"$chatGptApiKey\"")
     }
 
     buildTypes {

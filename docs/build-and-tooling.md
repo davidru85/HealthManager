@@ -32,7 +32,7 @@ An `android` CLI skill is available for SDK/emulator/deploy orchestration.
 
 ## Secrets / API keys
 
-[app/build.gradle.kts](../app/build.gradle.kts) reads `GEMINI_API_KEY` / `OPENROUTER_API_KEY` from
+[app/build.gradle.kts](../app/build.gradle.kts) reads `GEMINI_API_KEY` / `CHATGPT_API_KEY` / `OPENROUTER_API_KEY` from
 `local.properties` first, then the same-named env var (CI), and exposes them as `BuildConfig` String
 fields (empty when unset). `buildConfig = true` is enabled. Empty key ⇒ that AI provider is skipped.
 **Never commit keys or print their values.** See [ai-analysis.md](ai-analysis.md).
@@ -41,6 +41,7 @@ fields (empty when unset). `buildConfig = true` is enabled. Empty key ⇒ that A
 
 ```properties
 GEMINI_API_KEY=your_key_here
+CHATGPT_API_KEY=your_key_here
 OPENROUTER_API_KEY=your_key_here
 ```
 

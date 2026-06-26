@@ -4,6 +4,7 @@ import com.ruizurraca.healthmanager.BuildConfig
 import com.ruizurraca.healthmanager.data.ai.AiProviderConfig
 import com.ruizurraca.healthmanager.data.ai.GeminiConfig
 import com.ruizurraca.healthmanager.data.ai.OpenRouterConfig
+import com.ruizurraca.healthmanager.data.ai.ChatGptConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -66,5 +67,16 @@ object NetworkModule {
         baseUrl = "https://openrouter.ai/api/v1/chat/completions",
         model = "google/gemma-4-31b-it:free",
         apiKey = BuildConfig.OPENROUTER_API_KEY
+    )
+
+    // Remote provider #3: ChatGPT (OpenAI). Key from CHATGPT_API_KEY.
+    // Uses the standard OpenAI completions endpoint and gpt-4o-mini as the default model.
+    @Provides
+    @Singleton
+    @ChatGptConfig
+    fun provideChatGptConfig(): AiProviderConfig = AiProviderConfig(
+        baseUrl = "https://api.openai.com/v1/chat/completions",
+        model = "gpt-4o-mini",
+        apiKey = BuildConfig.CHATGPT_API_KEY
     )
 }

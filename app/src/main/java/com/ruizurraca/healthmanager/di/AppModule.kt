@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.di
 import com.ruizurraca.healthmanager.data.ai.AiCoreAnalysisProvider
 import com.ruizurraca.healthmanager.data.ai.GeminiRemoteAiAnalysisProvider
 import com.ruizurraca.healthmanager.data.ai.OpenRouterRemoteAiAnalysisProvider
+import com.ruizurraca.healthmanager.data.ai.ChatGptRemoteAiAnalysisProvider
 import com.ruizurraca.healthmanager.data.ai.RoutingAiAnalysisProvider
 import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
@@ -37,14 +38,15 @@ abstract class AppModule {
          * Remote providers in fallback order: [RoutingAiAnalysisProvider] tries each in
          * turn until one succeeds. Order is the priority:
          *   1. Google Gemini (free tier)
-         *   2. OpenRouter (OpenAI-compatible, free models available)
-         *   3. (undecided) — append here when chosen; the router is unaffected.
+         *   2. ChatGPT (standard OpenAI API, reliable but typically paid)
+         *   3. OpenRouter (OpenAI-compatible, free models available)
          */
         @Provides
         @Singleton
         fun provideRemoteAiProviders(
             gemini: GeminiRemoteAiAnalysisProvider,
+            chatGpt: ChatGptRemoteAiAnalysisProvider,
             openRouter: OpenRouterRemoteAiAnalysisProvider
-        ): List<RemoteAiProvider> = listOf(gemini, openRouter)
+        ): List<RemoteAiProvider> = listOf(gemini, chatGpt, openRouter)
     }
 }

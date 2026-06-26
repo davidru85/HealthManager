@@ -15,3 +15,7 @@ annotation class GeminiConfig
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class OpenRouterConfig
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ChatGptConfig

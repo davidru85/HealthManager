@@ -12,7 +12,7 @@ Health Manager is a native **Android** app (Kotlin + Jetpack Compose) that:
    dedicated, charted screens.
 3. Generates **AI analysis reports** (Markdown) over the cached data using a
    provider-agnostic, fallback-routed AI layer (on-device Gemini Nano → remote Gemini →
-   OpenRouter). Prompts are i18n-aware: the report is produced in the device language.
+   ChatGPT → OpenRouter). Prompts are i18n-aware: the report is produced in the device language.
 
 The app follows **Clean Architecture** (presentation → domain ← data) with **Hilt** DI.
 
@@ -71,7 +71,7 @@ All code lives under `app/src/main/java/com/ruizurraca/healthmanager/`:
 HealthManagerApplication.kt   # @HiltAndroidApp; WorkManager Configuration.Provider; schedules sync
 MainActivity.kt               # edge-to-edge; permission gate; Compose NavHost
 data/
-  ai/        # AiCoreAnalysisProvider (on-device), Gemini/OpenRouter remote providers,
+  ai/        # AiCoreAnalysisProvider (on-device), Gemini/ChatGPT/OpenRouter remote providers,
              # RoutingAiAnalysisProvider (fallback orchestrator), AiPrompts, HealthAnalysisPromptBuilder
   database/  # AppDatabase (Room), entities, DAOs, Converters (JSON TypeConverters), Mappers
   health/    # HealthConnectDataSource — wraps HealthConnectClient, availability & permissions
@@ -108,8 +108,8 @@ ui/theme/    # Material3 Color/Theme/Type
 
 ## Conventions & gotchas
 
-- **AI API keys** are read from `local.properties` (or env vars `GEMINI_API_KEY` /
-  `OPENROUTER_API_KEY`) and exposed as `BuildConfig` fields. Never hardcode or commit keys;
+- **AI API keys** are read from `local.properties` (or env vars `GEMINI_API_KEY`,
+  `CHATGPT_API_KEY`, or `OPENROUTER_API_KEY`) and exposed as `BuildConfig` fields. Never hardcode or commit keys;
   providers no-op when their key is unconfigured. Do not log key values.
 - **Single module** — there is no multi-module split; put new code in the matching
   `data/domain/presentation/di` package, not a new Gradle module.
