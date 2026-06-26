@@ -5,8 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -30,6 +37,7 @@ import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.HealthManagerTheme
+import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -49,13 +57,29 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val hasPermissions by dashboardViewModel.hasPermissions.collectAsState()
 
-                // Decide startDestination reactively based on permissions check
-                val startDestination = if (hasPermissions) Screen.Dashboard.route else Screen.Permissions.route
+                // While the Health Connect permission check is still running (null),
+                // show a lightweight loading screen instead of defaulting to the
+                // Permissions screen. This prevents the app from briefly bouncing
+                // through Permissions on every launch before landing on the Dashboard.
+                val permissions = hasPermissions
+                if (permissions == null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(SurfacePrimary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = Color.White)
+                    }
+                } else {
+                    // startDestination is now evaluated once, with a known value.
+                    val startDestination =
+                        if (permissions) Screen.Dashboard.route else Screen.Permissions.route
 
-                NavHost(
-                    navController = navController,
-                    startDestination = startDestination
-                ) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = startDestination
+                    ) {
                     composable(Screen.Permissions.route) {
                         PermissionsScreen(
                             healthConnectDataSource = healthConnectDataSource,
@@ -185,6 +209,7 @@ class MainActivity : ComponentActivity() {
                             viewModel = analysisViewModel,
                             onBack = { navController.popBackStack() }
                         )
+                    }
                     }
                 }
             }

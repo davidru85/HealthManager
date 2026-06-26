@@ -27,8 +27,9 @@ class DashboardViewModel @Inject constructor(
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing
 
-    private val _hasPermissions = MutableStateFlow(false)
-    val hasPermissions: StateFlow<Boolean> = _hasPermissions
+    // null = permission status not yet determined (Health Connect still being queried)
+    private val _hasPermissions = MutableStateFlow<Boolean?>(null)
+    val hasPermissions: StateFlow<Boolean?> = _hasPermissions
 
     init {
         checkPermissions()
