@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.data.logging
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.ruizurraca.healthmanager.domain.repository.CrashReporter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -10,7 +11,7 @@ import javax.inject.Singleton
  * testing or mocking of crash diagnostics.
  */
 @Singleton
-class CrashLogger @Inject constructor() {
+class CrashLogger @Inject constructor() : CrashReporter {
 
     private val crashlytics: FirebaseCrashlytics
         get() = FirebaseCrashlytics.getInstance()
@@ -18,14 +19,14 @@ class CrashLogger @Inject constructor() {
     /**
      * Set a unique hashed user identifier for tracking specific session bugs securely.
      */
-    fun setUserId(hashedUserId: String) {
+    override fun setUserId(hashedUserId: String) {
         crashlytics.setUserId(hashedUserId)
     }
 
     /**
      * Update dynamic state flags before potential application crash events.
      */
-    fun updateSystemState(
+    override fun updateSystemState(
         healthConnectAvailable: Boolean,
         hasHistoryPermission: Boolean,
         localCacheCount: Int,
@@ -42,14 +43,14 @@ class CrashLogger @Inject constructor() {
     /**
      * Record navigation path or critical execution milestones as breadcrumbs.
      */
-    fun logBreadcrumb(message: String) {
+    override fun logBreadcrumb(message: String) {
         crashlytics.log("[Breadcrumb] $message")
     }
 
     /**
      * Track caught exceptions, such as AI API connection timeouts or sync errors.
      */
-    fun logNonFatal(throwable: Throwable, contextMessage: String? = null) {
+    override fun logNonFatal(throwable: Throwable, contextMessage: String?) {
         contextMessage?.let { crashlytics.log(it) }
         crashlytics.recordException(throwable)
     }

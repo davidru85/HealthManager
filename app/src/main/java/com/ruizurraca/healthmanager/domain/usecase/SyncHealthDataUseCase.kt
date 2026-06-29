@@ -8,10 +8,12 @@ import com.ruizurraca.healthmanager.domain.repository.SyncMetadataRepository
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
+import com.ruizurraca.healthmanager.domain.repository.CrashReporter
 
 class SyncHealthDataUseCase @Inject constructor(
     private val healthRepository: HealthRepository,
-    private val syncMetadataRepository: SyncMetadataRepository
+    private val syncMetadataRepository: SyncMetadataRepository,
+    private val crashReporter: CrashReporter
 ) {
     suspend fun syncCategory(category: String, hasHistoryPermission: Boolean): Result<Unit> {
         return runCatching {
@@ -66,6 +68,7 @@ class SyncHealthDataUseCase @Inject constructor(
             // 5. Catch up on any changes that happened during sync
             runIncrementalSync(category, completedMetadata)
         } catch (e: Exception) {
+            crashReporter.logNonFatal(e, "Initial sync failed for category $category")
             val failedMetadata = initialMetadata.copy(
                 lastFullSyncStatus = SyncStatus.FAILED,
                 lastSyncFailureTime = Instant.now(),
@@ -112,6 +115,7 @@ class SyncHealthDataUseCase @Inject constructor(
             if (isTokenExpiredException(e)) {
                 runTokenRecoverySync(category, metadata)
             } else {
+                crashReporter.logNonFatal(e, "Incremental sync failed for category $category")
                 val failedMetadata = metadata.copy(
                     lastSyncFailureTime = Instant.now(),
                     lastSyncFailureReason = e.message ?: "Incremental sync error"
@@ -142,6 +146,7 @@ class SyncHealthDataUseCase @Inject constructor(
             )
             syncMetadataRepository.saveSyncMetadata(recoveredMetadata)
         } catch (e: Exception) {
+            crashReporter.logNonFatal(e, "Recovery sync failed for category $category")
             val failedMetadata = metadata.copy(
                 lastSyncFailureTime = Instant.now(),
                 lastSyncFailureReason = "Recovery Sync Failed: ${e.message}"

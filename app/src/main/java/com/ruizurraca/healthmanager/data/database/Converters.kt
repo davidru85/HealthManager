@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.data.database
 
 import androidx.room.TypeConverter
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -24,7 +25,13 @@ class Converters {
 
     @TypeConverter
     fun toHeartRateSampleList(value: String?): List<HealthRecord.HeartRateSample>? {
-        return value?.let { Json.decodeFromString(it) }
+        if (value.isNullOrEmpty()) return emptyList()
+        return try {
+            Json.decodeFromString(value)
+        } catch (e: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(e)
+            emptyList()
+        }
     }
 
     @TypeConverter
@@ -34,6 +41,12 @@ class Converters {
 
     @TypeConverter
     fun toSleepStageList(value: String?): List<HealthRecord.SleepStage>? {
-        return value?.let { Json.decodeFromString(it) }
+        if (value.isNullOrEmpty()) return emptyList()
+        return try {
+            Json.decodeFromString(value)
+        } catch (e: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(e)
+            emptyList()
+        }
     }
 }

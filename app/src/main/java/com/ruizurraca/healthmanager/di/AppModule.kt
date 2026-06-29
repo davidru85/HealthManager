@@ -8,6 +8,8 @@ import com.ruizurraca.healthmanager.data.ai.RoutingAiAnalysisProvider
 import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
 import com.ruizurraca.healthmanager.domain.repository.RemoteAiProvider
+import com.ruizurraca.healthmanager.data.logging.CrashLogger
+import com.ruizurraca.healthmanager.domain.repository.CrashReporter
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -18,6 +20,12 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class AppModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindCrashReporter(
+        impl: CrashLogger
+    ): CrashReporter
 
     // On-device slot: AICore (Gemini Nano).
     @Binds
