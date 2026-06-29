@@ -31,12 +31,13 @@ val chatGptApiKey: String = secret("CHATGPT_API_KEY")
 
 android {
     namespace = "com.ruizurraca.healthmanager"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.ruizurraca.healthmanager"
         minSdk = 33
-        targetSdk = 36
+        //noinspection EditedTargetSdkVersion
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 

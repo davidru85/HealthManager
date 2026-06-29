@@ -40,7 +40,7 @@ Source of truth is [gradle/libs.versions.toml](gradle/libs.versions.toml) — re
 assuming a version. At time of writing:
 
 - Kotlin 2.2.10, AGP 9.2.1, Java 11, KSP. Gradle via the wrapper (`./gradlew`).
-- `minSdk 33`, `targetSdk 36`, `compileSdk 36`. **Single module: `:app`.**
+- `minSdk 33`, `targetSdk 37`, `compileSdk 37`. **Single module: `:app`.**
 - Namespace / appId: `com.ruizurraca.healthmanager` (debug appId: `…​.debug`).
 - Jetpack Compose (BOM), Material3, Navigation-Compose.
 - Hilt (incl. hilt-work & hilt-navigation-compose), Room (KSP), WorkManager.
