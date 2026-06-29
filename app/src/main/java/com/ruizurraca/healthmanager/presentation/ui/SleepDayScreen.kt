@@ -2,7 +2,11 @@ package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
-import com.ruizurraca.healthmanager.ui.theme.*
+import com.ruizurraca.healthmanager.ui.theme.AiPrimary
+import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
+import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

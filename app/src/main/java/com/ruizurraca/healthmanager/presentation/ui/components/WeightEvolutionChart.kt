@@ -27,7 +27,8 @@ import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
-import com.ruizurraca.healthmanager.ui.theme.*
+import com.ruizurraca.healthmanager.ui.theme.AccentWeight
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.ceil

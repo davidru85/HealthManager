@@ -30,7 +30,7 @@ import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.HealthRecord.SleepStageType
 import com.ruizurraca.healthmanager.domain.analytics.SleepPhaseSlice
-import com.ruizurraca.healthmanager.ui.theme.*
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import kotlin.math.max
 
 fun sleepStageColor(type: SleepStageType): Color = when (type) {

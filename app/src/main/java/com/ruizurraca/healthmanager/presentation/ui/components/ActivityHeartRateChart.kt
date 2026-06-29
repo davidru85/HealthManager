@@ -24,7 +24,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
-import com.ruizurraca.healthmanager.ui.theme.*
+import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId

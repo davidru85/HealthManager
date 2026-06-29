@@ -28,7 +28,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
-import com.ruizurraca.healthmanager.ui.theme.*
+import com.ruizurraca.healthmanager.ui.theme.AccentSleep
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 
 private val BarColor = AccentSleep
 private val BarColorTop = Color(0xFF818CF8)

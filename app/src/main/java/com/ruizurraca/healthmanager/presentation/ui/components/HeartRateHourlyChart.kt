@@ -29,7 +29,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.HourlyHeartRate
-import com.ruizurraca.healthmanager.ui.theme.*
+import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import kotlin.math.ceil
 import kotlin.math.floor
 

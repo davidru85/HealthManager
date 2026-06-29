@@ -1,32 +1,52 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stars
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
-import com.ruizurraca.healthmanager.ui.theme.*
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
+import com.ruizurraca.healthmanager.ui.theme.AccentCalories
+import com.ruizurraca.healthmanager.ui.theme.AccentExercise
+import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
+import com.ruizurraca.healthmanager.ui.theme.AccentSleep
+import com.ruizurraca.healthmanager.ui.theme.AccentSteps
+import com.ruizurraca.healthmanager.ui.theme.AccentWeight
+import com.ruizurraca.healthmanager.ui.theme.AiPrimary
+import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 
 @Composable
 fun DashboardScreen(
@@ -84,7 +104,12 @@ fun DashboardContent(
                 onClick = onNavigateToAnalysis,
                 containerColor = AiPrimary,
                 contentColor = Color.White,
-                icon = { Icon(Icons.Default.Stars, contentDescription = stringResource(R.string.dashboard_ai_analysis_button)) },
+                icon = {
+                    Icon(
+                        Icons.Default.Stars,
+                        contentDescription = stringResource(R.string.dashboard_ai_analysis_button)
+                    )
+                },
                 text = { Text(stringResource(R.string.dashboard_ai_analysis_button)) },
                 shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             )
@@ -128,7 +153,10 @@ fun DashboardContent(
                     item {
                         CategoryCard(
                             title = stringResource(R.string.category_weight),
-                            value = if (uiState.latestWeight != null) stringResource(R.string.format_weight, uiState.latestWeight) else stringResource(R.string.no_data_placeholder),
+                            value = if (uiState.latestWeight != null) stringResource(
+                                R.string.format_weight,
+                                uiState.latestWeight
+                            ) else stringResource(R.string.no_data_placeholder),
                             subtitle = stringResource(R.string.weight_subtitle),
                             backgroundColor = AccentWeight,
                             onClick = { onNavigateToDetail("weight") }
@@ -146,7 +174,10 @@ fun DashboardContent(
                     item {
                         CategoryCard(
                             title = stringResource(R.string.category_heart_rate_detail),
-                            value = if (uiState.avgHeartRate > 0) stringResource(R.string.bpm_format, uiState.avgHeartRate) else stringResource(R.string.no_data_placeholder),
+                            value = if (uiState.avgHeartRate > 0) stringResource(
+                                R.string.bpm_format,
+                                uiState.avgHeartRate
+                            ) else stringResource(R.string.no_data_placeholder),
                             subtitle = stringResource(R.string.heart_rate_subtitle),
                             backgroundColor = AccentHeartRate,
                             onClick = { onNavigateToDetail("heart_rate") }
@@ -155,8 +186,14 @@ fun DashboardContent(
                     item {
                         CategoryCard(
                             title = stringResource(R.string.category_calories),
-                            value = stringResource(R.string.kcal_format, uiState.activeCaloriesToday),
-                            subtitle = stringResource(R.string.calories_subtitle, uiState.basalCaloriesToday),
+                            value = stringResource(
+                                R.string.kcal_format,
+                                uiState.activeCaloriesToday
+                            ),
+                            subtitle = stringResource(
+                                R.string.calories_subtitle,
+                                uiState.basalCaloriesToday
+                            ),
                             backgroundColor = AccentCalories,
                             onClick = { onNavigateToDetail("calories") }
                         )
@@ -207,7 +244,7 @@ fun CategoryCard(
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White.copy(alpha = 0.8f)
                 )
-                
+
                 Column {
                     Text(
                         text = value,
@@ -238,7 +275,11 @@ private fun formatMinutesToHours(minutes: Long): String {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B, widthDp = 200)
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF13131B,
+    widthDp = 200
+)
 @Composable
 private fun CategoryCardPreview() {
     CategoryCard(

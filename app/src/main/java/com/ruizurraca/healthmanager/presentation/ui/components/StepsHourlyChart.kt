@@ -28,7 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
-import com.ruizurraca.healthmanager.ui.theme.*
+import com.ruizurraca.healthmanager.ui.theme.AccentSteps
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import kotlin.math.max
 
 private val BarColor = AccentSteps
