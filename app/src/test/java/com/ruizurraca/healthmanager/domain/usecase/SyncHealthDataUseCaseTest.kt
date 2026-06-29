@@ -5,6 +5,7 @@ import com.ruizurraca.healthmanager.domain.model.SyncChangesResult
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
 import com.ruizurraca.healthmanager.domain.repository.HealthRepository
 import com.ruizurraca.healthmanager.domain.repository.SyncMetadataRepository
+import com.ruizurraca.healthmanager.domain.repository.CrashReporter
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -17,8 +18,9 @@ class SyncHealthDataUseCaseTest {
 
     private val healthRepository: HealthRepository = mockk(relaxed = true)
     private val syncMetadataRepository: SyncMetadataRepository = mockk(relaxed = true)
+    private val crashReporter: CrashReporter = mockk(relaxed = true)
 
-    private val useCase = SyncHealthDataUseCase(healthRepository, syncMetadataRepository)
+    private val useCase = SyncHealthDataUseCase(healthRepository, syncMetadataRepository, crashReporter)
 
     @Test
     fun syncCategoryWhenFullSyncNotCompletedRunsInitialSync() = runBlocking {

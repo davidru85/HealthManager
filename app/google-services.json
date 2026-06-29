@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "123456789012",
-    "project_id": "placeholder-project-id",
-    "storage_bucket": "placeholder-project-id.appspot.com"
+    "project_number": "454772618369",
+    "project_id": "healthmanager-davidruiz",
+    "storage_bucket": "healthmanager-davidruiz.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:123456789012:android:abcdef1234567890",
+        "mobilesdk_app_id": "1:454772618369:android:8ebeacfa5129cf39a0c980",
         "android_client_info": {
           "package_name": "com.ruizurraca.healthmanager"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "placeholder_api_key"
+          "current_key": "AIzaSyCSwdGLvunSukeitKT6xQwMT-Z2o8Ca0PA"
         }
       ],
       "services": {
@@ -26,7 +26,7 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:123456789012:android:abcdef1234567891",
+        "mobilesdk_app_id": "1:454772618369:android:67e1a06409a57a08a0c980",
         "android_client_info": {
           "package_name": "com.ruizurraca.healthmanager.debug"
         }
@@ -34,7 +34,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "placeholder_api_key"
+          "current_key": "AIzaSyCSwdGLvunSukeitKT6xQwMT-Z2o8Ca0PA"
         }
       ],
       "services": {

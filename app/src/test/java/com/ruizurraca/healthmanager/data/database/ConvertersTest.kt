@@ -36,6 +36,6 @@ class ConvertersTest {
     @Test
     fun heartRateSampleListHandlesNull() {
         assertNull(converters.fromHeartRateSampleList(null))
-        assertNull(converters.toHeartRateSampleList(null))
+        assertEquals(emptyList<HealthRecord.HeartRateSample>(), converters.toHeartRateSampleList(null))
     }
 }
