@@ -31,6 +31,7 @@ reports in Markdown** over the cached data through a provider-agnostic, fallback
 | [ai-analysis.md](ai-analysis.md) | AI routing, providers, prompts, payload, API keys | anything under `data/ai/` or the analysis flow |
 | [presentation.md](presentation.md) | Compose screens, navigation, ViewModels, charts | UI, navigation routes, UI state |
 | [dependency-injection.md](dependency-injection.md) | Hilt modules, qualifiers, WorkManager DI | adding a binding or a new injected type |
+| [firebase-crashlytics.md](firebase-crashlytics.md) | Firebase/Crashlytics setup, `CrashReporter`, collection gating | crash reporting, adding a Firebase service |
 | [testing.md](testing.md) | TDD strategy, test layout, MockK, fakes | writing or fixing tests |
 | [build-and-tooling.md](build-and-tooling.md) | Gradle, version catalog, Detekt/ktlint, secrets | build config, dependencies, quality gates |
 | [recipes.md](recipes.md) | Step-by-step extension guides | adding a category, AI provider, screen, or metric |

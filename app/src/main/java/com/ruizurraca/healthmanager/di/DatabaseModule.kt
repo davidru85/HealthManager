@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.di
 import android.content.Context
 import androidx.room.Room
 import com.ruizurraca.healthmanager.data.database.AppDatabase
+import com.ruizurraca.healthmanager.data.database.Converters
 import com.ruizurraca.healthmanager.data.database.StepsDao
 import com.ruizurraca.healthmanager.data.database.WeightDao
 import com.ruizurraca.healthmanager.data.database.SleepDao
@@ -23,12 +24,17 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+        converters: Converters
+    ): AppDatabase {
         return Room.databaseBuilder(
             context,
             AppDatabase::class.java,
             "health_manager_database"
-        ).fallbackToDestructiveMigration().build()
+        ).addTypeConverter(converters)
+            .fallbackToDestructiveMigration()
+            .build()
     }
 
     @Provides
