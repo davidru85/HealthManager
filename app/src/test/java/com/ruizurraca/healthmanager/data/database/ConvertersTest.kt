@@ -1,6 +1,8 @@
 package com.ruizurraca.healthmanager.data.database
 
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.domain.repository.CrashReporter
+import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -8,7 +10,8 @@ import java.time.Instant
 
 class ConvertersTest {
 
-    private val converters = Converters()
+    private val crashReporter: CrashReporter = mockk(relaxed = true)
+    private val converters = Converters(crashReporter)
 
     @Test
     fun timestampRoundTrip() {
