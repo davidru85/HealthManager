@@ -32,6 +32,7 @@ val chatGptApiKey: String = secret("CHATGPT_API_KEY")
 android {
     namespace = "com.ruizurraca.healthmanager"
     compileSdk = 37
+    ndkVersion = "30.0.14904198"
 
     val releaseKeystorePath =
         localProperties.getProperty("RELEASE_KEYSTORE_PATH") ?: System.getenv("RELEASE_KEYSTORE_PATH") ?: ""
