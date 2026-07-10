@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.presentation.ui.components.ActivityHeartRateChart
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepHypnogram
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepPhaseLegendRow
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepProportionBar
@@ -189,6 +190,32 @@ fun SleepDayContent(
                     }
                 }
             }
+
+            if (state.heartRateSamples.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
+                    elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
+                ) {
+                    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
+                        Text(
+                            text = stringResource(R.string.label_heart_rate),
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                        ActivityHeartRateChart(
+                            samples = state.heartRateSamples,
+                            start = session.startTime,
+                            end = session.endTime,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -228,7 +255,13 @@ private fun previewSleepState(): SleepDayState {
     return SleepDayState(
         session = session,
         slices = SleepAnalytics.phaseDurations(stages),
-        totalStageMinutes = total
+        totalStageMinutes = total,
+        heartRateSamples = (0..total.toInt() step 10).map { min ->
+            HealthRecord.HeartRateSample(
+                time = base.plusSeconds(min * 60L),
+                bpm = 55 + (min % 15)
+            )
+        }
     )
 }
 
