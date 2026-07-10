@@ -33,6 +33,27 @@ android {
     namespace = "com.ruizurraca.healthmanager"
     compileSdk = 37
 
+    val releaseKeystorePath =
+        localProperties.getProperty("RELEASE_KEYSTORE_PATH") ?: System.getenv("RELEASE_KEYSTORE_PATH") ?: ""
+    val releaseKeystorePassword =
+        localProperties.getProperty("RELEASE_KEYSTORE_PASSWORD") ?: System.getenv("RELEASE_KEYSTORE_PASSWORD") ?: ""
+    val releaseKeyAlias =
+        localProperties.getProperty("RELEASE_KEY_ALIAS") ?: System.getenv("RELEASE_KEY_ALIAS") ?: ""
+    val releaseKeyPassword =
+        localProperties.getProperty("RELEASE_KEY_PASSWORD") ?: System.getenv("RELEASE_KEY_PASSWORD") ?: ""
+
+    signingConfigs {
+        create("release") {
+            if (releaseKeystorePath.isNotEmpty()) {
+                val keystoreFile = rootProject.file(releaseKeystorePath)
+                storeFile = keystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     defaultConfig {
         applicationId = "com.ruizurraca.healthmanager"
         minSdk = 33
@@ -58,6 +79,10 @@ android {
             configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
                 mappingFileUploadEnabled = true
             }
+            val releaseConfig = signingConfigs.findByName("release")
+            if (releaseConfig != null && releaseConfig.storeFile?.exists() == true) {
+                signingConfig = releaseConfig
+            }
         }
         debug {
             applicationIdSuffix = ".debug"
@@ -79,6 +104,40 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             excludes += "META-INF/LICENSE.md"
             excludes += "META-INF/LICENSE-notice.md"
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        val variantName = variant.name.replaceFirstChar { it.uppercase() }
+        val packageTaskName = "package$variantName"
+
+        tasks.matching { it.name == packageTaskName }.configureEach {
+            doLast {
+                val apkFolder = File(project.layout.buildDirectory.asFile.get(), "outputs/apk/${variant.name}")
+                val originalFile = apkFolder.listFiles()?.find { it.name.endsWith(".apk") }
+                originalFile?.let {
+                    val versionName = variant.outputs.firstOrNull()?.versionName?.orNull ?: "1.0"
+                    val versionCode = variant.outputs.firstOrNull()?.versionCode?.orNull ?: 1
+                    val newName = "health-manager-$versionName-$versionCode.apk"
+                    it.renameTo(File(it.parent, newName))
+                }
+            }
+        }
+
+        val bundleTaskName = "bundle$variantName"
+        tasks.matching { it.name == bundleTaskName }.configureEach {
+            doLast {
+                val bundleFolder = File(project.layout.buildDirectory.asFile.get(), "outputs/bundle/${variant.name}")
+                val originalFile = bundleFolder.listFiles()?.find { it.name.endsWith(".aab") }
+                originalFile?.let {
+                    val versionName = variant.outputs.firstOrNull()?.versionName?.orNull ?: "1.0"
+                    val versionCode = variant.outputs.firstOrNull()?.versionCode?.orNull ?: 1
+                    val newName = "health-manager-$versionName-$versionCode.aab"
+                    it.renameTo(File(it.parent, newName))
+                }
+            }
         }
     }
 }
