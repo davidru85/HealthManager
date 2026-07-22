@@ -18,3 +18,4 @@ local.properties
 .vscode/
 /.idea/misc.xml
 /.idea/planningMode.xml
+.idea/deviceManager.xml
