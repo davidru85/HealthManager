@@ -20,11 +20,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stars
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,15 +31,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -49,19 +44,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.repository.AiChoice
+import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiProviderInfo
@@ -120,26 +116,10 @@ fun AiAnalysisContent(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = title,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.content_desc_back),
-                            tint = Color.White
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SurfacePrimary
-                )
+            EditorialHeader(
+                title = title,
+                subtitle = stringResource(R.string.analysis_report_subtitle),
+                onBackClick = onBack
             )
         },
         containerColor = SurfacePrimary
@@ -168,6 +148,7 @@ fun AiAnalysisContent(
                         )
                     }
                 }
+
                 is AiAnalysisUiState.ShowProviderSelection -> {
                     ProviderSelectionDialog(
                         providers = state.providers,
@@ -175,6 +156,7 @@ fun AiAnalysisContent(
                         onDismiss = onBack
                     )
                 }
+
                 is AiAnalysisUiState.Loading -> {
                     Column(
                         modifier = Modifier.fillMaxSize(),
@@ -193,6 +175,7 @@ fun AiAnalysisContent(
                         )
                     }
                 }
+
                 is AiAnalysisUiState.Error -> {
                     Column(
                         modifier = Modifier
@@ -232,6 +215,7 @@ fun AiAnalysisContent(
                         }
                     }
                 }
+
                 is AiAnalysisUiState.Success -> {
                     Column(
                         modifier = Modifier
@@ -275,9 +259,12 @@ fun ProviderSelectionDialog(
 
                 providers.forEach { provider ->
                     val isLocal = provider.isLocal
-                    val containerColor = if (isLocal) AiPrimary.copy(alpha = 0.15f) else SurfacePrimary
-                    val borderColor = if (isLocal) AiPrimary else OnSurfaceVariant.copy(alpha = 0.3f)
-                    val descRes = if (isLocal) R.string.dialog_provider_local_desc else R.string.dialog_provider_remote_desc
+                    val containerColor =
+                        if (isLocal) AiPrimary.copy(alpha = 0.15f) else SurfacePrimary
+                    val borderColor =
+                        if (isLocal) AiPrimary else OnSurfaceVariant.copy(alpha = 0.3f)
+                    val descRes =
+                        if (isLocal) R.string.dialog_provider_local_desc else R.string.dialog_provider_remote_desc
 
                     Button(
                         onClick = { onSelectProvider(provider.choice) },
@@ -359,11 +346,11 @@ private fun getAlertHeaderPrefix(content: String): String {
 fun parseMarkdown(markdown: String): List<MarkdownBlock> {
     val lines = markdown.split("\n")
     val blocks = mutableListOf<MarkdownBlock>()
-    
+
     var currentListItems: MutableList<String>? = null
     var currentAlertLines: MutableList<String>? = null
     var currentAlertType: AlertType? = null
-    
+
     fun finalizeList() {
         currentListItems?.let {
             if (it.isNotEmpty()) {
@@ -372,22 +359,30 @@ fun parseMarkdown(markdown: String): List<MarkdownBlock> {
             currentListItems = null
         }
     }
-    
+
     fun finalizeAlert() {
         currentAlertLines?.let {
             if (it.isNotEmpty()) {
-                blocks.add(MarkdownBlock.AlertBlock(currentAlertType ?: AlertType.GENERIC, it.joinToString("\n")))
+                blocks.add(
+                    MarkdownBlock.AlertBlock(
+                        currentAlertType ?: AlertType.GENERIC,
+                        it.joinToString("\n")
+                    )
+                )
             }
             currentAlertLines = null
             currentAlertType = null
         }
     }
-    
+
     for (line in lines) {
         val trimmed = line.trim()
         val isQuote = trimmed.startsWith(">")
-        val isListItem = !isQuote && (trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("+ "))
-        
+        val isListItem =
+            !isQuote && (trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith(
+                "+ "
+            ))
+
         if (isQuote) {
             finalizeList()
             var content = trimmed.removePrefix(">").trim()
@@ -420,33 +415,38 @@ fun parseMarkdown(markdown: String): List<MarkdownBlock> {
         } else {
             finalizeList()
             finalizeAlert()
-            
+
             when {
                 trimmed.startsWith("# ") -> {
                     blocks.add(MarkdownBlock.Header(1, trimmed.removePrefix("# ").trim()))
                 }
+
                 trimmed.startsWith("## ") -> {
                     blocks.add(MarkdownBlock.Header(2, trimmed.removePrefix("## ").trim()))
                 }
+
                 trimmed.startsWith("### ") -> {
                     blocks.add(MarkdownBlock.Header(3, trimmed.removePrefix("### ").trim()))
                 }
+
                 trimmed.startsWith("#### ") -> {
                     blocks.add(MarkdownBlock.Header(4, trimmed.removePrefix("#### ").trim()))
                 }
+
                 trimmed == "---" || trimmed == "***" -> {
                     blocks.add(MarkdownBlock.Divider)
                 }
+
                 trimmed.isNotEmpty() -> {
                     blocks.add(MarkdownBlock.Paragraph(trimmed))
                 }
             }
         }
     }
-    
+
     finalizeList()
     finalizeAlert()
-    
+
     return blocks
 }
 
@@ -460,7 +460,12 @@ fun parseMarkdownInline(text: String): AnnotatedString {
                 text.startsWith("***", i) -> {
                     val endIdx = text.indexOf("***", i + 3)
                     if (endIdx != -1) {
-                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)) {
+                        withStyle(
+                            style = SpanStyle(
+                                fontWeight = FontWeight.Bold,
+                                fontStyle = FontStyle.Italic
+                            )
+                        ) {
                             append(text.substring(i + 3, endIdx))
                         }
                         i = endIdx + 3
@@ -469,10 +474,16 @@ fun parseMarkdownInline(text: String): AnnotatedString {
                         i += 3
                     }
                 }
+
                 text.startsWith("___", i) -> {
                     val endIdx = text.indexOf("___", i + 3)
                     if (endIdx != -1) {
-                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic)) {
+                        withStyle(
+                            style = SpanStyle(
+                                fontWeight = FontWeight.Bold,
+                                fontStyle = FontStyle.Italic
+                            )
+                        ) {
                             append(text.substring(i + 3, endIdx))
                         }
                         i = endIdx + 3
@@ -494,6 +505,7 @@ fun parseMarkdownInline(text: String): AnnotatedString {
                         i += 2
                     }
                 }
+
                 text.startsWith("__", i) -> {
                     val endIdx = text.indexOf("__", i + 2)
                     if (endIdx != -1) {
@@ -519,6 +531,7 @@ fun parseMarkdownInline(text: String): AnnotatedString {
                         i += 1
                     }
                 }
+
                 text.startsWith("_", i) -> {
                     val endIdx = text.indexOf("_", i + 1)
                     if (endIdx != -1) {
@@ -550,6 +563,7 @@ fun parseMarkdownInline(text: String): AnnotatedString {
                         i += 1
                     }
                 }
+
                 else -> {
                     append(text[i])
                     i++
@@ -635,7 +649,12 @@ fun MarkdownList(items: List<String>) {
 @Composable
 fun MarkdownAlert(type: AlertType, text: String) {
     val (accentColor, icon, titleText) = when (type) {
-        AlertType.TIP -> Triple(AiPrimary, Icons.Default.Stars, stringResource(R.string.ai_tip_title))
+        AlertType.TIP -> Triple(
+            AiPrimary,
+            Icons.Default.Stars,
+            stringResource(R.string.ai_tip_title)
+        )
+
         AlertType.NOTE -> Triple(AccentSteps, Icons.Default.Info, "NOTE")
         AlertType.IMPORTANT -> Triple(AccentExercise, Icons.Default.Star, "IMPORTANT")
         AlertType.WARNING -> Triple(AccentCalories, Icons.Default.Warning, "WARNING")
@@ -648,7 +667,10 @@ fun MarkdownAlert(type: AlertType, text: String) {
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
             .background(SurfaceContainer, shape = RoundedCornerShape(Dimens.cornerRadiusMedium))
-            .border(BorderStroke(1.dp, accentColor.copy(alpha = 0.3f)), shape = RoundedCornerShape(Dimens.cornerRadiusMedium))
+            .border(
+                BorderStroke(1.dp, accentColor.copy(alpha = 0.3f)),
+                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+            )
     ) {
         Box(
             modifier = Modifier
@@ -656,7 +678,7 @@ fun MarkdownAlert(type: AlertType, text: String) {
                 .fillMaxHeight()
                 .background(accentColor)
         )
-        
+
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -703,6 +725,7 @@ fun MarkdownText(markdown: String) {
                 is MarkdownBlock.Header -> {
                     MarkdownHeader(block.level, block.text)
                 }
+
                 is MarkdownBlock.Paragraph -> {
                     Text(
                         text = parseMarkdownInline(block.text),
@@ -711,12 +734,15 @@ fun MarkdownText(markdown: String) {
                         lineHeight = 22.sp
                     )
                 }
+
                 is MarkdownBlock.ListBlock -> {
                     MarkdownList(block.items)
                 }
+
                 is MarkdownBlock.AlertBlock -> {
                     MarkdownAlert(block.type, block.text)
                 }
+
                 MarkdownBlock.Divider -> {
                     HorizontalDivider(
                         color = OnSurfaceVariant.copy(alpha = 0.2f),

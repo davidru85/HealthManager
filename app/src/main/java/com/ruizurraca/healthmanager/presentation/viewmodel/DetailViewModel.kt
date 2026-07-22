@@ -27,13 +27,15 @@ class DetailViewModel @Inject constructor(
     private val healthConnectDataSource: HealthConnectDataSource
 ) : ViewModel() {
 
-    val category: String = savedStateHandle["category"] ?: throw IllegalArgumentException("Category required")
+    val category: String =
+        savedStateHandle["category"] ?: throw IllegalArgumentException("Category required")
 
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing
 
-    val syncMetadata: StateFlow<SyncMetadata?> = syncMetadataRepository.getSyncMetadataFlow(category)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val syncMetadata: StateFlow<SyncMetadata?> =
+        syncMetadataRepository.getSyncMetadataFlow(category)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val records: StateFlow<List<HealthRecord>> = when (category.lowercase()) {
         "steps" -> getHealthDataUseCase.getSteps()
@@ -53,7 +55,10 @@ class DetailViewModel @Inject constructor(
         viewModelScope.launch {
             _isSyncing.value = true
             val hasHistoryPermission = healthConnectDataSource.hasHistoryPermission()
-            syncHealthDataUseCase.syncCategory(category, hasHistoryPermission = hasHistoryPermission)
+            syncHealthDataUseCase.syncCategory(
+                category,
+                hasHistoryPermission = hasHistoryPermission
+            )
             _isSyncing.value = false
         }
     }

@@ -33,7 +33,8 @@ class AiAnalysisViewModel @Inject constructor(
     val date: String? = savedStateHandle["date"]
     val sessionId: String? = savedStateHandle["sessionId"]
 
-    private val _uiState = MutableStateFlow<AiAnalysisUiState>(AiAnalysisUiState.CheckingAvailability)
+    private val _uiState =
+        MutableStateFlow<AiAnalysisUiState>(AiAnalysisUiState.CheckingAvailability)
     val uiState: StateFlow<AiAnalysisUiState> = _uiState
 
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 64)
@@ -90,7 +91,8 @@ class AiAnalysisViewModel @Inject constructor(
             }
 
             if (available.isEmpty()) {
-                _uiState.value = AiAnalysisUiState.Error("No AI providers are available or configured.")
+                _uiState.value =
+                    AiAnalysisUiState.Error("No AI providers are available or configured.")
             } else if (available.size == 1) {
                 runAnalysis(available.first().choice)
             } else {
@@ -116,7 +118,8 @@ class AiAnalysisViewModel @Inject constructor(
                     _uiState.value = AiAnalysisUiState.Success(response)
                 },
                 onFailure = { error ->
-                    _uiState.value = AiAnalysisUiState.Error(error.message ?: "Failed to generate report")
+                    _uiState.value =
+                        AiAnalysisUiState.Error(error.message ?: "Failed to generate report")
                 }
             )
         }

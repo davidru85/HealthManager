@@ -12,8 +12,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val ObsidianColorScheme = darkColorScheme(
-    primary = AiPrimary,
-    onPrimary = Color.White,
+    primary = ChampagneGold,
+    onPrimary = SurfacePrimary,
+    primaryContainer = SurfaceElevated,
+    onPrimaryContainer = ChampagneGold,
     background = SurfacePrimary,
     onBackground = OnSurface,
     surface = SurfacePrimary,
@@ -21,7 +23,11 @@ private val ObsidianColorScheme = darkColorScheme(
     surfaceVariant = SurfaceContainer,
     onSurfaceVariant = OnSurfaceVariant,
     secondary = AccentSteps,
-    tertiary = AccentSleep
+    onSecondary = SurfacePrimary,
+    tertiary = AccentSleep,
+    onTertiary = SurfacePrimary,
+    outline = HairlineBorder,
+    outlineVariant = GlassBorder
 )
 
 @Suppress("UnusedParameter")

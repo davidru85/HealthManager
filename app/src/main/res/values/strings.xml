@@ -144,7 +144,14 @@
     <string name="label_heart_rate">Heart rate</string>
     <string name="format_bpm">%1$d bpm</string>
 
-    <!-- Formats -->
+    <!-- Formats & Units -->
+    <string name="unit_steps">steps</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_sessions">sessions</string>
+    <string name="category_telemetry_subtitle">Telemetry &amp; Metrics</string>
+    <string name="analysis_report_subtitle">Intelligence Report</string>
     <string name="format_weight">%1$.1f kg</string>
     <string name="format_weight_change">%1$s%2$.1f kg</string>
     <string name="format_duration_hours_minutes">%1$dh %2$dm</string>

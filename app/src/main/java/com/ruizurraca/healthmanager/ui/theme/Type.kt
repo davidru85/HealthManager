@@ -18,6 +18,7 @@ val provider = GoogleFont.Provider(
 )
 
 val HankenGroteskFont = GoogleFont("Hanken Grotesk")
+val PlayfairDisplayFont = GoogleFont("Playfair Display")
 
 val HankenGroteskFontFamily = FontFamily(
     Font(googleFont = HankenGroteskFont, fontProvider = provider, weight = FontWeight.Normal),
@@ -27,41 +28,104 @@ val HankenGroteskFontFamily = FontFamily(
     Font(googleFont = HankenGroteskFont, fontProvider = provider, weight = FontWeight.Black)
 )
 
+val PlayfairDisplayFontFamily = FontFamily(
+    Font(googleFont = PlayfairDisplayFont, fontProvider = provider, weight = FontWeight.Normal),
+    Font(googleFont = PlayfairDisplayFont, fontProvider = provider, weight = FontWeight.Medium),
+    Font(googleFont = PlayfairDisplayFont, fontProvider = provider, weight = FontWeight.SemiBold),
+    Font(googleFont = PlayfairDisplayFont, fontProvider = provider, weight = FontWeight.Bold)
+)
+
+var DisplaySerifFontFamily: FontFamily = PlayfairDisplayFontFamily
+var BodySansFontFamily: FontFamily = HankenGroteskFontFamily
+
 val defaultTypography = Typography()
 
 val Typography = Typography(
     displayLarge = TextStyle(
-        fontFamily = HankenGroteskFontFamily,
+        fontFamily = PlayfairDisplayFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp
+        fontSize = 34.sp,
+        letterSpacing = (-0.5).sp
+    ),
+    displayMedium = TextStyle(
+        fontFamily = PlayfairDisplayFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 28.sp,
+        letterSpacing = (-0.25).sp
+    ),
+    displaySmall = TextStyle(
+        fontFamily = PlayfairDisplayFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 24.sp
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = PlayfairDisplayFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = HankenGroteskFontFamily,
+        fontFamily = PlayfairDisplayFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = PlayfairDisplayFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 18.sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 18.sp,
+        letterSpacing = 0.15.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        letterSpacing = 0.1.sp
+    ),
+    titleSmall = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp
     ),
     bodyLarge = TextStyle(
         fontFamily = HankenGroteskFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp
+        fontSize = 16.sp,
+        letterSpacing = 0.15.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        letterSpacing = 0.25.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        letterSpacing = 0.4.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        letterSpacing = 0.5.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = HankenGroteskFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        letterSpacing = 0.5.sp
     ),
     labelSmall = TextStyle(
         fontFamily = HankenGroteskFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp
-    ),
-    // Map other styles to maintain Hanken Grotesk font throughout the app
-    displayMedium = defaultTypography.displayMedium.copy(fontFamily = HankenGroteskFontFamily),
-    displaySmall = defaultTypography.displaySmall.copy(fontFamily = HankenGroteskFontFamily),
-    headlineLarge = defaultTypography.headlineLarge.copy(fontFamily = HankenGroteskFontFamily),
-    headlineSmall = defaultTypography.headlineSmall.copy(fontFamily = HankenGroteskFontFamily),
-    titleLarge = defaultTypography.titleLarge.copy(fontFamily = HankenGroteskFontFamily, fontWeight = FontWeight.Bold),
-    titleMedium = defaultTypography.titleMedium.copy(fontFamily = HankenGroteskFontFamily),
-    titleSmall = defaultTypography.titleSmall.copy(fontFamily = HankenGroteskFontFamily),
-    bodyMedium = defaultTypography.bodyMedium.copy(fontFamily = HankenGroteskFontFamily),
-    bodySmall = defaultTypography.bodySmall.copy(fontFamily = HankenGroteskFontFamily),
-    labelLarge = defaultTypography.labelLarge.copy(fontFamily = HankenGroteskFontFamily),
-    labelMedium = defaultTypography.labelMedium.copy(fontFamily = HankenGroteskFontFamily)
+        fontWeight = FontWeight.Bold,
+        fontSize = 10.sp,
+        letterSpacing = 1.2.sp
+    )
 )
 
 fun getAppTypography(context: Context): Typography {
@@ -72,39 +136,97 @@ fun getAppTypography(context: Context): Typography {
         false
     }
     
-    val fontFamily = if (isGmsAvailable) HankenGroteskFontFamily else FontFamily.Default
+    val bodyFont = if (isGmsAvailable) HankenGroteskFontFamily else FontFamily.Default
+    val serifFont = if (isGmsAvailable) PlayfairDisplayFontFamily else FontFamily.Serif
+
+    DisplaySerifFontFamily = serifFont
+    BodySansFontFamily = bodyFont
     
     return Typography(
         displayLarge = TextStyle(
-            fontFamily = fontFamily,
+            fontFamily = serifFont,
             fontWeight = FontWeight.Bold,
-            fontSize = 32.sp
+            fontSize = 34.sp,
+            letterSpacing = (-0.5).sp
+        ),
+        displayMedium = TextStyle(
+            fontFamily = serifFont,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 28.sp,
+            letterSpacing = (-0.25).sp
+        ),
+        displaySmall = TextStyle(
+            fontFamily = serifFont,
+            fontWeight = FontWeight.Medium,
+            fontSize = 24.sp
+        ),
+        headlineLarge = TextStyle(
+            fontFamily = serifFont,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp
         ),
         headlineMedium = TextStyle(
-            fontFamily = fontFamily,
+            fontFamily = serifFont,
             fontWeight = FontWeight.SemiBold,
             fontSize = 20.sp
         ),
+        headlineSmall = TextStyle(
+            fontFamily = serifFont,
+            fontWeight = FontWeight.Medium,
+            fontSize = 18.sp
+        ),
+        titleLarge = TextStyle(
+            fontFamily = bodyFont,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            letterSpacing = 0.15.sp
+        ),
+        titleMedium = TextStyle(
+            fontFamily = bodyFont,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp,
+            letterSpacing = 0.1.sp
+        ),
+        titleSmall = TextStyle(
+            fontFamily = bodyFont,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp
+        ),
         bodyLarge = TextStyle(
-            fontFamily = fontFamily,
+            fontFamily = bodyFont,
             fontWeight = FontWeight.Normal,
-            fontSize = 16.sp
+            fontSize = 16.sp,
+            letterSpacing = 0.15.sp
+        ),
+        bodyMedium = TextStyle(
+            fontFamily = bodyFont,
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            letterSpacing = 0.25.sp
+        ),
+        bodySmall = TextStyle(
+            fontFamily = bodyFont,
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.sp,
+            letterSpacing = 0.4.sp
+        ),
+        labelLarge = TextStyle(
+            fontFamily = bodyFont,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            letterSpacing = 0.5.sp
+        ),
+        labelMedium = TextStyle(
+            fontFamily = bodyFont,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            letterSpacing = 0.5.sp
         ),
         labelSmall = TextStyle(
-            fontFamily = fontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp
-        ),
-        displayMedium = defaultTypography.displayMedium.copy(fontFamily = fontFamily),
-        displaySmall = defaultTypography.displaySmall.copy(fontFamily = fontFamily),
-        headlineLarge = defaultTypography.headlineLarge.copy(fontFamily = fontFamily),
-        headlineSmall = defaultTypography.headlineSmall.copy(fontFamily = fontFamily),
-        titleLarge = defaultTypography.titleLarge.copy(fontFamily = fontFamily, fontWeight = FontWeight.Bold),
-        titleMedium = defaultTypography.titleMedium.copy(fontFamily = fontFamily),
-        titleSmall = defaultTypography.titleSmall.copy(fontFamily = fontFamily),
-        bodyMedium = defaultTypography.bodyMedium.copy(fontFamily = fontFamily),
-        bodySmall = defaultTypography.bodySmall.copy(fontFamily = fontFamily),
-        labelLarge = defaultTypography.labelLarge.copy(fontFamily = fontFamily),
-        labelMedium = defaultTypography.labelMedium.copy(fontFamily = fontFamily)
+            fontFamily = bodyFont,
+            fontWeight = FontWeight.Bold,
+            fontSize = 10.sp,
+            letterSpacing = 1.2.sp
+        )
     )
 }

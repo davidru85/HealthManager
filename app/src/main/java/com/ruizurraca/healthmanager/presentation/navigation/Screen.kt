@@ -3,7 +3,7 @@ package com.ruizurraca.healthmanager.presentation.navigation
 sealed class Screen(val route: String) {
     object Permissions : Screen("permissions")
     object Dashboard : Screen("dashboard")
-    
+
     object Detail {
         const val route = "detail/{category}"
         fun createRoute(category: String) = "detail/$category"
@@ -30,7 +30,9 @@ sealed class Screen(val route: String) {
     }
 
     object Analysis {
-        const val route = "analysis?category={category}&activityId={activityId}&date={date}&sessionId={sessionId}"
+        const val route =
+            "analysis?category={category}&activityId={activityId}&date={date}&sessionId={sessionId}"
+
         fun createRoute(
             category: String? = null,
             activityId: String? = null,

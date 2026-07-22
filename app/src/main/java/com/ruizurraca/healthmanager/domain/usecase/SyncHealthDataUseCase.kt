@@ -3,12 +3,12 @@ package com.ruizurraca.healthmanager.domain.usecase
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata.SyncStatus
+import com.ruizurraca.healthmanager.domain.repository.CrashReporter
 import com.ruizurraca.healthmanager.domain.repository.HealthRepository
 import com.ruizurraca.healthmanager.domain.repository.SyncMetadataRepository
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
-import com.ruizurraca.healthmanager.domain.repository.CrashReporter
 
 class SyncHealthDataUseCase @Inject constructor(
     private val healthRepository: HealthRepository,
@@ -18,7 +18,8 @@ class SyncHealthDataUseCase @Inject constructor(
     suspend fun syncCategory(category: String, hasHistoryPermission: Boolean): Result<Unit> {
         return runCatching {
             val metadata = syncMetadataRepository.getSyncMetadata(category)
-            val isFullSyncCompleted = metadata?.lastFullSyncStatus == SyncStatus.COMPLETED && metadata.changesToken != null
+            val isFullSyncCompleted =
+                metadata?.lastFullSyncStatus == SyncStatus.COMPLETED && metadata.changesToken != null
 
             if (!isFullSyncCompleted) {
                 runInitialSync(category, hasHistoryPermission)
@@ -89,7 +90,7 @@ class SyncHealthDataUseCase @Inject constructor(
 
             while (hasMore) {
                 val result = healthRepository.getChanges(category, currentToken)
-                
+
                 // Process changes
                 if (result.upsertedRecords.isNotEmpty()) {
                     persistUpsertedRecords(result.upsertedRecords)
@@ -162,22 +163,27 @@ class SyncHealthDataUseCase @Inject constructor(
                 val records = healthRepository.fetchStepsFromHealthConnect(start, end)
                 healthRepository.insertSteps(records)
             }
+
             "weight" -> {
                 val records = healthRepository.fetchWeightFromHealthConnect(start, end)
                 healthRepository.insertWeight(records)
             }
+
             "sleep" -> {
                 val records = healthRepository.fetchSleepFromHealthConnect(start, end)
                 healthRepository.insertSleep(records)
             }
+
             "heart_rate" -> {
                 val records = healthRepository.fetchHeartRateFromHealthConnect(start, end)
                 healthRepository.insertHeartRate(records)
             }
+
             "calories" -> {
                 val records = healthRepository.fetchCaloriesFromHealthConnect(start, end)
                 healthRepository.insertCalories(records)
             }
+
             "activity" -> {
                 val records = healthRepository.fetchExerciseFromHealthConnect(start, end)
                 healthRepository.insertExercise(records)
@@ -216,8 +222,8 @@ class SyncHealthDataUseCase @Inject constructor(
     private fun isTokenExpiredException(e: Exception): Boolean {
         // Health Connect throws specific exceptions or messages when token is expired/invalid.
         val msg = e.message ?: ""
-        return msg.contains("token", ignoreCase = true) || 
-               msg.contains("expired", ignoreCase = true) || 
-               msg.contains("invalid", ignoreCase = true)
+        return msg.contains("token", ignoreCase = true) ||
+                msg.contains("expired", ignoreCase = true) ||
+                msg.contains("invalid", ignoreCase = true)
     }
 }

@@ -13,19 +13,18 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -35,7 +34,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeHeroCard
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeMetricTile
+import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
+import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardUiState
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
 import com.ruizurraca.healthmanager.ui.theme.AccentCalories
@@ -44,7 +48,7 @@ import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
 import com.ruizurraca.healthmanager.ui.theme.AccentSleep
 import com.ruizurraca.healthmanager.ui.theme.AccentSteps
 import com.ruizurraca.healthmanager.ui.theme.AccentWeight
-import com.ruizurraca.healthmanager.ui.theme.AiPrimary
+import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 
@@ -77,41 +81,18 @@ fun DashboardContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.app_name),
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                },
-                actions = {
-                    IconButton(onClick = onSyncClick) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = stringResource(R.string.content_desc_sync_all),
-                            tint = Color.White
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SurfacePrimary
-                )
+            EditorialHeader(
+                title = stringResource(R.string.app_name),
+                subtitle = stringResource(R.string.dashboard_today_health_title),
+                onSyncClick = onSyncClick,
+                isSyncing = isSyncing
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            ChampagneButton(
+                text = stringResource(R.string.dashboard_ai_analysis_button),
                 onClick = onNavigateToAnalysis,
-                containerColor = AiPrimary,
-                contentColor = Color.White,
-                icon = {
-                    Icon(
-                        Icons.Default.Stars,
-                        contentDescription = stringResource(R.string.dashboard_ai_analysis_button)
-                    )
-                },
-                text = { Text(stringResource(R.string.dashboard_ai_analysis_button)) },
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                icon = Icons.Default.Stars
             )
         },
         containerColor = SurfacePrimary
@@ -126,84 +107,97 @@ fun DashboardContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(Dimens.spacingLarge)
+                    .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingMedium)
             ) {
+                // Hero Feature Card: Daily Movement Overview
+                BespokeHeroCard(
+                    title = stringResource(R.string.category_steps),
+                    subtitle = stringResource(R.string.steps_subtitle),
+                    value = stringResource(R.string.steps_count, uiState.stepsToday),
+                    unit = stringResource(R.string.unit_steps),
+                    accentColor = AccentSteps,
+                    badgeText = stringResource(R.string.dashboard_today_health_title),
+                    onClick = { onNavigateToDetail("steps") }
+                )
+
+                Spacer(modifier = Modifier.height(Dimens.spacingHuge))
+
                 Text(
-                    text = stringResource(R.string.dashboard_today_health_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = Color.White,
-                    modifier = Modifier.padding(bottom = Dimens.spacingLarge)
+                    text = stringResource(R.string.dashboard_today_health_title).uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ChampagneGold,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.8.sp,
+                    modifier = Modifier.padding(bottom = Dimens.spacingMedium)
                 )
 
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLarge),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingLarge),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMediumLarge),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingMediumLarge),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     item {
-                        CategoryCard(
-                            title = stringResource(R.string.category_steps),
-                            value = stringResource(R.string.steps_count, uiState.stepsToday),
-                            subtitle = stringResource(R.string.steps_subtitle),
-                            backgroundColor = AccentSteps,
-                            onClick = { onNavigateToDetail("steps") }
-                        )
-                    }
-                    item {
-                        CategoryCard(
-                            title = stringResource(R.string.category_weight),
-                            value = if (uiState.latestWeight != null) stringResource(
-                                R.string.format_weight,
-                                uiState.latestWeight
-                            ) else stringResource(R.string.no_data_placeholder),
-                            subtitle = stringResource(R.string.weight_subtitle),
-                            backgroundColor = AccentWeight,
-                            onClick = { onNavigateToDetail("weight") }
-                        )
-                    }
-                    item {
-                        CategoryCard(
-                            title = stringResource(R.string.category_sleep),
-                            value = formatMinutesToHours(uiState.avgSleepMinutes),
-                            subtitle = stringResource(R.string.sleep_subtitle),
-                            backgroundColor = AccentSleep,
-                            onClick = { onNavigateToDetail("sleep") }
-                        )
-                    }
-                    item {
-                        CategoryCard(
+                        BespokeMetricTile(
                             title = stringResource(R.string.category_heart_rate_detail),
-                            value = if (uiState.avgHeartRate > 0) stringResource(
-                                R.string.bpm_format,
-                                uiState.avgHeartRate
-                            ) else stringResource(R.string.no_data_placeholder),
+                            value = if (uiState.avgHeartRate > 0) "${uiState.avgHeartRate}" else stringResource(
+                                R.string.no_data_placeholder
+                            ),
+                            unit = if (uiState.avgHeartRate > 0) stringResource(R.string.unit_bpm) else "",
+                            accentColor = AccentHeartRate,
+                            icon = Icons.Default.Favorite,
                             subtitle = stringResource(R.string.heart_rate_subtitle),
-                            backgroundColor = AccentHeartRate,
                             onClick = { onNavigateToDetail("heart_rate") }
                         )
                     }
                     item {
-                        CategoryCard(
+                        BespokeMetricTile(
+                            title = stringResource(R.string.category_sleep),
+                            value = formatMinutesToHours(uiState.avgSleepMinutes),
+                            unit = "",
+                            accentColor = AccentSleep,
+                            icon = Icons.Default.Bedtime,
+                            subtitle = stringResource(R.string.sleep_subtitle),
+                            onClick = { onNavigateToDetail("sleep") }
+                        )
+                    }
+                    item {
+                        BespokeMetricTile(
+                            title = stringResource(R.string.category_weight),
+                            value = if (uiState.latestWeight != null) String.format(
+                                java.util.Locale.getDefault(),
+                                "%.1f",
+                                uiState.latestWeight
+                            ) else stringResource(R.string.no_data_placeholder),
+                            unit = if (uiState.latestWeight != null) stringResource(R.string.unit_kg) else "",
+                            accentColor = AccentWeight,
+                            icon = Icons.Default.MonitorWeight,
+                            subtitle = stringResource(R.string.weight_subtitle),
+                            onClick = { onNavigateToDetail("weight") }
+                        )
+                    }
+                    item {
+                        BespokeMetricTile(
                             title = stringResource(R.string.category_calories),
-                            value = stringResource(
-                                R.string.kcal_format,
-                                uiState.activeCaloriesToday
-                            ),
+                            value = "${uiState.activeCaloriesToday}",
+                            unit = stringResource(R.string.unit_kcal),
+                            accentColor = AccentCalories,
+                            icon = Icons.Default.LocalFireDepartment,
                             subtitle = stringResource(
                                 R.string.calories_subtitle,
                                 uiState.basalCaloriesToday
                             ),
-                            backgroundColor = AccentCalories,
                             onClick = { onNavigateToDetail("calories") }
                         )
                     }
                     item {
-                        CategoryCard(
+                        BespokeMetricTile(
                             title = stringResource(R.string.category_exercises),
                             value = "${uiState.exerciseCount}",
+                            unit = stringResource(R.string.unit_sessions),
+                            accentColor = AccentExercise,
+                            icon = Icons.Default.FitnessCenter,
                             subtitle = stringResource(R.string.exercises_subtitle),
-                            backgroundColor = AccentExercise,
                             onClick = { onNavigateToDetail("activity") }
                         )
                     }

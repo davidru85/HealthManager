@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.Text
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
@@ -55,10 +55,16 @@ fun ActivityHeartRateChart(
     Column(modifier = modifier) {
         if (samples.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxWidth().height(180.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(stringResource(R.string.chart_hr_no_activity_readings), color = LabelColor, fontSize = 13.sp)
+                Text(
+                    stringResource(R.string.chart_hr_no_activity_readings),
+                    color = LabelColor,
+                    fontSize = 13.sp
+                )
             }
             return@Column
         }
@@ -68,14 +74,19 @@ fun ActivityHeartRateChart(
         val dataMin = bpms.min()
         val dataMax = bpms.max()
         val yMin = floor((dataMin - 5).toDouble()).toFloat().coerceAtLeast(0f)
-        val yMax = ceil((dataMax + 5).toDouble()).toFloat().let { if (it > yMin) it else yMin + 10f }
+        val yMax =
+            ceil((dataMax + 5).toDouble()).toFloat().let { if (it > yMin) it else yMin + 10f }
         val ySpan = yMax - yMin
 
         // X axis spans the full activity window so the trace reflects real timing.
         val spanMillis = Duration.between(start, end).toMillis().coerceAtLeast(1L)
 
-        Box(modifier = Modifier.fillMaxWidth().height(180.dp)) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(180.dp)) {
+        Box(modifier = Modifier
+            .fillMaxWidth()
+            .height(180.dp)) {
+            Canvas(modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)) {
                 val leftPad = 48f
                 val rightPad = 8f
                 val topPad = 16f
@@ -88,6 +99,7 @@ fun ActivityHeartRateChart(
                     val frac = Duration.between(start, t).toMillis().toFloat() / spanMillis
                     return leftPad + frac.coerceIn(0f, 1f) * chartW
                 }
+
                 fun yForBpm(bpm: Int): Float = baseY - ((bpm - yMin) / ySpan) * chartH
 
                 // Baseline (x-axis)

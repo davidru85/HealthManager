@@ -23,10 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.HourlyHeartRate
 import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
@@ -59,8 +59,17 @@ fun HeartRateHourlyChart(
                 .height(220.dp)
         ) {
             if (hourly.isEmpty()) {
-                Box(modifier = Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.chart_hr_no_readings), color = LabelColor, fontSize = 13.sp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        stringResource(R.string.chart_hr_no_readings),
+                        color = LabelColor,
+                        fontSize = 13.sp
+                    )
                 }
                 return@Box
             }
@@ -69,10 +78,13 @@ fun HeartRateHourlyChart(
             val dataMin = hourly.minOf { it.minBpm }
             val dataMax = hourly.maxOf { it.maxBpm }
             val yMin = floor((dataMin - 5).toDouble()).toFloat().coerceAtLeast(0f)
-            val yMax = ceil((dataMax + 5).toDouble()).toFloat().let { if (it > yMin) it else yMin + 10f }
+            val yMax =
+                ceil((dataMax + 5).toDouble()).toFloat().let { if (it > yMin) it else yMin + 10f }
             val ySpan = yMax - yMin
 
-            Canvas(modifier = Modifier.fillMaxWidth().height(220.dp)) {
+            Canvas(modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp)) {
                 val leftPad = 48f
                 val rightPad = 8f
                 val topPad = 16f
