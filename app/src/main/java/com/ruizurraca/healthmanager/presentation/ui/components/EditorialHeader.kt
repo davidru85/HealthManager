@@ -34,6 +34,15 @@ import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceElevated
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
+
 /**
  * EditorialHeader replaces standard Android Material TopAppBar with a bespoke, high-contrast header.
  */
@@ -48,14 +57,22 @@ fun EditorialHeader(
     actionIcon: ImageVector? = null,
     onActionClick: (() -> Unit)? = null
 ) {
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val safeTop = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
+    val computedTop = max(statusBarTop, safeTop)
+    val statusBarHeight = if (computedTop > 0.dp) computedTop else 48.dp
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(SurfacePrimary)
-            .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingMediumLarge)
     ) {
+        Spacer(modifier = Modifier.height(statusBarHeight))
+
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingMediumLarge),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {

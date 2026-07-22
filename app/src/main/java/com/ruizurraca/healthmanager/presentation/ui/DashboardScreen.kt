@@ -95,7 +95,8 @@ fun DashboardContent(
                 icon = Icons.Default.Stars
             )
         },
-        containerColor = SurfacePrimary
+        containerColor = SurfacePrimary,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = isSyncing,
