@@ -10,6 +10,7 @@
 .DS_Store
 /build
 /captures
+/design_screenshots
 .externalNativeBuild
 .cxx
 local.properties
