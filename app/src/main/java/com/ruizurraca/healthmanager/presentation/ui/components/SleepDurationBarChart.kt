@@ -18,18 +18,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.DailySleepDuration
+import com.ruizurraca.healthmanager.ui.theme.AccentSleep
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
-import com.ruizurraca.healthmanager.ui.theme.AccentSleep
-import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 
 private val BarColor = AccentSleep
 private val BarColorTop = Color(0xFF818CF8)
@@ -66,7 +66,9 @@ fun SleepDurationBarChart(
                 .fillMaxWidth()
                 .height(180.dp)
         ) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(180.dp)) {
+            Canvas(modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)) {
                 val leftPad = 8f
                 val rightPad = 8f
                 val topPad = 28f
@@ -156,7 +158,10 @@ fun SleepDurationBarChart(
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Stat(stringResource(R.string.chart_sleep_avg), formatDuration(avgMinutes))
-            Stat(stringResource(R.string.chart_sleep_best), formatDuration(days.maxOf { it.totalMinutes }))
+            Stat(
+                stringResource(R.string.chart_sleep_best),
+                formatDuration(days.maxOf { it.totalMinutes })
+            )
         }
     }
 }

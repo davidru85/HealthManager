@@ -1,6 +1,5 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,23 +17,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,11 +34,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.DailyHeartRateSummary
-import com.ruizurraca.healthmanager.domain.analytics.DailySleepDuration
 import com.ruizurraca.healthmanager.domain.analytics.DailyStepsSummary
 import com.ruizurraca.healthmanager.domain.analytics.HeartRateAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.SleepAnalytics
@@ -55,18 +47,11 @@ import com.ruizurraca.healthmanager.domain.analytics.WeightAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
+import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
+import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepDurationBarChart
 import com.ruizurraca.healthmanager.presentation.ui.components.WeightEvolutionChart
 import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-import androidx.compose.ui.res.stringResource
-import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.ui.theme.AccentCalories
 import com.ruizurraca.healthmanager.ui.theme.AccentExercise
 import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
@@ -78,6 +63,12 @@ import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -126,45 +117,19 @@ fun DetailContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = getCategoryTitle(category),
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = stringResource(R.string.content_desc_back),
-                            tint = Color.White
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onSyncCategory) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = stringResource(R.string.content_desc_sync_category),
-                            tint = Color.White
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SurfacePrimary
-                )
+            EditorialHeader(
+                title = getCategoryTitle(category),
+                subtitle = stringResource(R.string.category_telemetry_subtitle),
+                onBackClick = onBack,
+                onSyncClick = onSyncCategory,
+                isSyncing = isSyncing
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            ChampagneButton(
+                text = stringResource(R.string.dashboard_ai_analysis_button),
                 onClick = { onNavigateToAnalysis(category) },
-                containerColor = AiPrimary,
-                contentColor = Color.White,
-                icon = { Icon(Icons.Default.Stars, contentDescription = stringResource(R.string.content_desc_category_analysis)) },
-                text = { Text(stringResource(R.string.dashboard_ai_analysis_button)) },
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                icon = Icons.Default.Stars
             )
         },
         containerColor = SurfacePrimary
@@ -177,8 +142,11 @@ fun DetailContent(
         ) {
             // Show sync status / warnings
             syncMetadata?.let { meta ->
-                val limitDays = java.time.Duration.between(meta.fullSyncStartBoundary ?: Instant.now(), meta.fullSyncEndBoundary ?: Instant.now()).toDays()
-                
+                val limitDays = java.time.Duration.between(
+                    meta.fullSyncStartBoundary ?: Instant.now(),
+                    meta.fullSyncEndBoundary ?: Instant.now()
+                ).toDays()
+
                 if (limitDays <= 31 && meta.lastFullSyncStatus == SyncMetadata.SyncStatus.COMPLETED) {
                     Card(
                         modifier = Modifier
@@ -278,6 +246,7 @@ fun DetailContent(
                                 )
                             }
                         }
+
                         isSleep -> {
                             if (sleepDurations.any { it.hasData }) {
                                 item(key = "sleep_chart") {
@@ -306,6 +275,7 @@ fun DetailContent(
                                 )
                             }
                         }
+
                         isHeartRate -> {
                             items(heartRateSummaries, key = { it.date.toEpochDay() }) { summary ->
                                 DailyHeartRateItem(
@@ -314,6 +284,7 @@ fun DetailContent(
                                 )
                             }
                         }
+
                         isWeight -> {
                             if (!weightSeries.isEmpty) {
                                 item(key = "weight_chart") {
@@ -339,6 +310,7 @@ fun DetailContent(
                                 RecordItem(record)
                             }
                         }
+
                         isActivity -> {
                             items(records, key = { it.id }) { record ->
                                 RecordItem(
@@ -347,6 +319,7 @@ fun DetailContent(
                                 )
                             }
                         }
+
                         else -> {
                             items(records) { record ->
                                 RecordItem(record)
@@ -384,7 +357,12 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(label, fontWeight = FontWeight.Bold, color = AccentSteps, fontSize = 14.sp)
                 Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                Text(stringResource(R.string.steps_count, summary.totalSteps), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                Text(
+                    stringResource(R.string.steps_count, summary.totalSteps),
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Black
+                )
                 Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
                 Text(
                     summary.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
@@ -427,7 +405,10 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
                 Text(label, fontWeight = FontWeight.Bold, color = AccentHeartRate, fontSize = 14.sp)
                 Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                 Text(
-                    if (summary.hasData) stringResource(R.string.bpm_format, summary.avgBpm) else stringResource(R.string.bpm_empty),
+                    if (summary.hasData) stringResource(
+                        R.string.bpm_format,
+                        summary.avgBpm
+                    ) else stringResource(R.string.bpm_empty),
                     color = Color.White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black
@@ -471,89 +452,175 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                 .padding(Dimens.spacingLarge),
             verticalAlignment = Alignment.CenterVertically
         ) {
-          Column(modifier = Modifier.weight(1f)) {
-            when (record) {
-                is HealthRecord.Steps -> {
-                    Text(stringResource(R.string.category_steps), fontWeight = FontWeight.Bold, color = AccentSteps, fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(stringResource(R.string.steps_count, record.count), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(
-                        "${formatTime(record.startTime)} - ${formatTime(record.endTime)} (${formatDate(record.startTime)})",
-                        color = OnSurfaceVariant,
-                        fontSize = 12.sp
-                    )
-                }
-                is HealthRecord.Weight -> {
-                    Text(stringResource(R.string.weight_corporal), fontWeight = FontWeight.Bold, color = AccentWeight, fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(stringResource(R.string.format_weight, record.weightKg), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(formatDateTime(record.time), color = OnSurfaceVariant, fontSize = 12.sp)
-                }
-                is HealthRecord.Sleep -> {
-                    Text(stringResource(R.string.sleep_session), fontWeight = FontWeight.Bold, color = AccentSleep, fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(formatSleepDuration(record.durationMinutes), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(
-                        "${formatDateTime(record.startTime)} a ${formatDateTime(record.endTime)}",
-                        color = OnSurfaceVariant,
-                        fontSize = 12.sp
-                    )
-                }
-                is HealthRecord.HeartRate -> {
-                    Text(stringResource(R.string.category_heart_rate_detail), fontWeight = FontWeight.Bold, color = AccentHeartRate, fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(stringResource(R.string.bpm_avg_format, record.avgBpm), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
-                    Text(stringResource(R.string.bpm_range_stat_format, record.minBpm, record.maxBpm), color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(
-                        "${formatDateTime(record.startTime)} (${stringResource(R.string.stat_readings_format, record.samples.size)})",
-                        color = OnSurfaceVariant,
-                        fontSize = 12.sp
-                    )
-                }
-                is HealthRecord.Calories -> {
-                    val color = if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) AccentCalories else OnSurfaceVariant
-                    Text(
-                        if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) stringResource(R.string.calories_active) else stringResource(R.string.calories_basal),
-                        fontWeight = FontWeight.Bold,
-                        color = color,
-                        fontSize = 14.sp
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(stringResource(R.string.kcal_format, record.calories.toInt()), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(formatDateTime(record.startTime), color = OnSurfaceVariant, fontSize = 12.sp)
-                }
-                is HealthRecord.ExerciseActivity -> {
-                    Text(stringResource(R.string.activity_recorded), fontWeight = FontWeight.Bold, color = AccentExercise, fontSize = 14.sp)
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(record.exerciseType, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    record.title?.let {
-                        Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+            Column(modifier = Modifier.weight(1f)) {
+                when (record) {
+                    is HealthRecord.Steps -> {
+                        Text(
+                            stringResource(R.string.category_steps),
+                            fontWeight = FontWeight.Bold,
+                            color = AccentSteps,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            stringResource(R.string.steps_count, record.count),
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            "${formatTime(record.startTime)} - ${formatTime(record.endTime)} (${
+                                formatDate(
+                                    record.startTime
+                                )
+                            })",
+                            color = OnSurfaceVariant,
+                            fontSize = 12.sp
+                        )
                     }
-                    record.notes?.let {
-                        Text(it, color = OnSurfaceVariant, fontSize = 13.sp)
+
+                    is HealthRecord.Weight -> {
+                        Text(
+                            stringResource(R.string.weight_corporal),
+                            fontWeight = FontWeight.Bold,
+                            color = AccentWeight,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            stringResource(R.string.format_weight, record.weightKg),
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            formatDateTime(record.time),
+                            color = OnSurfaceVariant,
+                            fontSize = 12.sp
+                        )
                     }
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(
-                        "${formatDateTime(record.startTime)} - ${formatDateTime(record.endTime)}",
-                        color = OnSurfaceVariant,
-                        fontSize = 12.sp
-                    )
+
+                    is HealthRecord.Sleep -> {
+                        Text(
+                            stringResource(R.string.sleep_session),
+                            fontWeight = FontWeight.Bold,
+                            color = AccentSleep,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            formatSleepDuration(record.durationMinutes),
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            "${formatDateTime(record.startTime)} a ${formatDateTime(record.endTime)}",
+                            color = OnSurfaceVariant,
+                            fontSize = 12.sp
+                        )
+                    }
+
+                    is HealthRecord.HeartRate -> {
+                        Text(
+                            stringResource(R.string.category_heart_rate_detail),
+                            fontWeight = FontWeight.Bold,
+                            color = AccentHeartRate,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            stringResource(R.string.bpm_avg_format, record.avgBpm),
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
+                        Text(
+                            stringResource(
+                                R.string.bpm_range_stat_format,
+                                record.minBpm,
+                                record.maxBpm
+                            ), color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            "${formatDateTime(record.startTime)} (${
+                                stringResource(
+                                    R.string.stat_readings_format,
+                                    record.samples.size
+                                )
+                            })",
+                            color = OnSurfaceVariant,
+                            fontSize = 12.sp
+                        )
+                    }
+
+                    is HealthRecord.Calories -> {
+                        val color =
+                            if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) AccentCalories else OnSurfaceVariant
+                        Text(
+                            if (record.type == HealthRecord.Calories.CalorieType.ACTIVE) stringResource(
+                                R.string.calories_active
+                            ) else stringResource(R.string.calories_basal),
+                            fontWeight = FontWeight.Bold,
+                            color = color,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            stringResource(R.string.kcal_format, record.calories.toInt()),
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            formatDateTime(record.startTime),
+                            color = OnSurfaceVariant,
+                            fontSize = 12.sp
+                        )
+                    }
+
+                    is HealthRecord.ExerciseActivity -> {
+                        Text(
+                            stringResource(R.string.activity_recorded),
+                            fontWeight = FontWeight.Bold,
+                            color = AccentExercise,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            record.exerciseType,
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        record.title?.let {
+                            Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+                        }
+                        record.notes?.let {
+                            Text(it, color = OnSurfaceVariant, fontSize = 13.sp)
+                        }
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            "${formatDateTime(record.startTime)} - ${formatDateTime(record.endTime)}",
+                            color = OnSurfaceVariant,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
             }
-          }
-          if (onClick != null) {
-              Icon(
-                  imageVector = Icons.Default.ChevronRight,
-                  contentDescription = stringResource(R.string.content_desc_view_detail),
-                  tint = OnSurfaceVariant
-              )
-          }
+            if (onClick != null) {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = stringResource(R.string.content_desc_view_detail),
+                    tint = OnSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -607,7 +674,14 @@ private val previewInstant: Instant = Instant.parse("2026-05-10T08:30:00Z")
 @Composable
 private fun RecordItemStepsPreview() {
     RecordItem(
-        HealthRecord.Steps("s1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 4200)
+        HealthRecord.Steps(
+            "s1",
+            previewInstant,
+            "pkg",
+            previewInstant,
+            previewInstant.plusSeconds(3600),
+            4200
+        )
     )
 }
 
@@ -621,7 +695,14 @@ private fun RecordItemWeightPreview() {
 @Composable
 private fun RecordItemSleepPreview() {
     RecordItem(
-        HealthRecord.Sleep("sl1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(27000), 450),
+        HealthRecord.Sleep(
+            "sl1",
+            previewInstant,
+            "pkg",
+            previewInstant,
+            previewInstant.plusSeconds(27000),
+            450
+        ),
         onClick = {}
     )
 }
@@ -630,7 +711,17 @@ private fun RecordItemSleepPreview() {
 @Composable
 private fun RecordItemHeartRatePreview() {
     RecordItem(
-        HealthRecord.HeartRate("h1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(600), 58, 142, 72, emptyList())
+        HealthRecord.HeartRate(
+            "h1",
+            previewInstant,
+            "pkg",
+            previewInstant,
+            previewInstant.plusSeconds(600),
+            58,
+            142,
+            72,
+            emptyList()
+        )
     )
 }
 
@@ -638,7 +729,15 @@ private fun RecordItemHeartRatePreview() {
 @Composable
 private fun RecordItemCaloriesPreview() {
     RecordItem(
-        HealthRecord.Calories("c1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 320.0, HealthRecord.Calories.CalorieType.ACTIVE)
+        HealthRecord.Calories(
+            "c1",
+            previewInstant,
+            "pkg",
+            previewInstant,
+            previewInstant.plusSeconds(3600),
+            320.0,
+            HealthRecord.Calories.CalorieType.ACTIVE
+        )
     )
 }
 
@@ -646,7 +745,16 @@ private fun RecordItemCaloriesPreview() {
 @Composable
 private fun RecordItemExercisePreview() {
     RecordItem(
-        HealthRecord.ExerciseActivity("e1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), "Carrera", "Carrera matutina", "Ritmo suave")
+        HealthRecord.ExerciseActivity(
+            "e1",
+            previewInstant,
+            "pkg",
+            previewInstant,
+            previewInstant.plusSeconds(3600),
+            "Carrera",
+            "Carrera matutina",
+            "Ritmo suave"
+        )
     )
 }
 
@@ -683,7 +791,14 @@ private fun DetailContentStepsPreview() {
     DetailContent(
         category = "steps",
         records = listOf(
-            HealthRecord.Steps("s1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 4200)
+            HealthRecord.Steps(
+                "s1",
+                previewInstant,
+                "pkg",
+                previewInstant,
+                previewInstant.plusSeconds(3600),
+                4200
+            )
         ),
         isSyncing = false,
         syncMetadata = null,
@@ -723,7 +838,14 @@ private fun DetailContentSleepPreview() {
     DetailContent(
         category = "sleep",
         records = listOf(
-            HealthRecord.Sleep("sl1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(27000), 450)
+            HealthRecord.Sleep(
+                "sl1",
+                previewInstant,
+                "pkg",
+                previewInstant,
+                previewInstant.plusSeconds(27000),
+                450
+            )
         ),
         isSyncing = false,
         syncMetadata = null,
@@ -743,7 +865,17 @@ private fun DetailContentHeartRatePreview() {
     DetailContent(
         category = "heart_rate",
         records = listOf(
-            HealthRecord.HeartRate("h1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(600), 58, 142, 72, emptyList())
+            HealthRecord.HeartRate(
+                "h1",
+                previewInstant,
+                "pkg",
+                previewInstant,
+                previewInstant.plusSeconds(600),
+                58,
+                142,
+                72,
+                emptyList()
+            )
         ),
         isSyncing = false,
         syncMetadata = null,
@@ -763,7 +895,15 @@ private fun DetailContentCaloriesPreview() {
     DetailContent(
         category = "calories",
         records = listOf(
-            HealthRecord.Calories("c1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), 320.0, HealthRecord.Calories.CalorieType.ACTIVE)
+            HealthRecord.Calories(
+                "c1",
+                previewInstant,
+                "pkg",
+                previewInstant,
+                previewInstant.plusSeconds(3600),
+                320.0,
+                HealthRecord.Calories.CalorieType.ACTIVE
+            )
         ),
         isSyncing = false,
         syncMetadata = null,
@@ -783,7 +923,16 @@ private fun DetailContentExercisePreview() {
     DetailContent(
         category = "activity",
         records = listOf(
-            HealthRecord.ExerciseActivity("e1", previewInstant, "pkg", previewInstant, previewInstant.plusSeconds(3600), "Carrera", "Carrera matutina", "Ritmo suave")
+            HealthRecord.ExerciseActivity(
+                "e1",
+                previewInstant,
+                "pkg",
+                previewInstant,
+                previewInstant.plusSeconds(3600),
+                "Carrera",
+                "Carrera matutina",
+                "Ritmo suave"
+            )
         ),
         isSyncing = false,
         syncMetadata = null,

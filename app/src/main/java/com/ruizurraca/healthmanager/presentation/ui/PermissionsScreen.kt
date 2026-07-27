@@ -1,12 +1,5 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
-import androidx.compose.ui.res.stringResource
-import com.ruizurraca.healthmanager.R
-import com.ruizurraca.healthmanager.ui.theme.AiPrimary
-import com.ruizurraca.healthmanager.ui.theme.Dimens
-import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
-import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
-import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,14 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,16 +27,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
+import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.data.health.HealthConnectDataSource
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
+import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
+import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,28 +103,28 @@ fun PermissionsContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfacePrimary),
+            .background(SurfacePrimary)
+            .systemBarsPadding(),
         contentAlignment = Alignment.Center
     ) {
-        Card(
+        BespokeCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(Dimens.spacingHuge),
-            shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-            colors = CardDefaults.cardColors(
-                containerColor = SurfaceContainer
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
+            shape = RoundedCornerShape(Dimens.cornerRadiusLuxury),
+            borderColor = com.ruizurraca.healthmanager.ui.theme.ChampagneGold.copy(alpha = 0.2f),
+            borderWidth = Dimens.borderWidthMedium
         ) {
             Column(
                 modifier = Modifier
-                    .padding(Dimens.spacingGiant),
+                    .padding(Dimens.spacingLarge),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = stringResource(R.string.app_name),
-                    fontSize = 28.sp,
+                    fontFamily = com.ruizurraca.healthmanager.ui.theme.DisplaySerifFontFamily,
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
                     textAlign = TextAlign.Center
@@ -146,20 +144,13 @@ fun PermissionsContent(
 
                 when {
                     isAvailable -> {
-                        Button(
+                        ChampagneButton(
+                            text = stringResource(R.string.permissions_connect_button),
                             onClick = onConnect,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = AiPrimary,
-                                contentColor = Color.White
-                            ),
-                            shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                        ) {
-                            Text(stringResource(R.string.permissions_connect_button), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                        }
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
+
                     isUpdateRequired -> {
                         Icon(
                             imageVector = Icons.Default.Warning,
@@ -183,6 +174,7 @@ fun PermissionsContent(
                             Text(stringResource(R.string.permissions_install_update_button))
                         }
                     }
+
                     else -> {
                         Icon(
                             imageVector = Icons.Default.Info,

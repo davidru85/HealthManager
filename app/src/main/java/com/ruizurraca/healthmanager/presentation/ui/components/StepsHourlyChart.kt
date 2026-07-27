@@ -23,31 +23,25 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
 import com.ruizurraca.healthmanager.ui.theme.AccentSteps
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import kotlin.math.max
 
 private val BarColor = AccentSteps
-private val BarColorTop = Color(0xFF5C8DFF)
-private val CumulativeColor = Color(0xFFFBBF24)
-private val AsymptoteColor = Color(0xFFEF4444)
-private val AxisColor = Color(0xFF334155)
+private val BarColorTop = AccentSteps.copy(alpha = 0.7f)
+private val CumulativeColor = com.ruizurraca.healthmanager.ui.theme.ChampagneGold
+private val AsymptoteColor = AccentHeartRate
+private val AxisColor = com.ruizurraca.healthmanager.ui.theme.HairlineBorder
 private val LabelColor = OnSurfaceVariant
 
 /**
  * 24-hour time-series chart of step activity for a single day.
- *
- * - Bars show the per-hour step count (the distribution / density across the day).
- * - The amber curve is the cumulative accumulation of steps over the 24 hours,
- *   which flattens as activity stops.
- * - The horizontal dashed "asymptote" marks the day's total step count — the
- *   value the cumulative curve approaches and never exceeds.
- * - The vertical dashed line marks the end of the 24-hour time frame.
  */
 @Composable
 fun StepsHourlyChart(
@@ -65,7 +59,9 @@ fun StepsHourlyChart(
                 .fillMaxWidth()
                 .height(220.dp)
         ) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(220.dp)) {
+            Canvas(modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp)) {
                 val leftPad = 8f
                 val rightPad = 8f
                 val topPad = 24f
@@ -80,46 +76,46 @@ fun StepsHourlyChart(
                     color = AxisColor,
                     start = Offset(leftPad, baseY),
                     end = Offset(leftPad + chartW, baseY),
-                    strokeWidth = 2f
+                    strokeWidth = 1.5f
                 )
 
                 // Hourly bars
-                val barWidth = slot * 0.6f
+                val barWidth = slot * 0.65f
                 for (hour in 0 until 24) {
                     val value = hourly[hour]
                     if (value <= 0) continue
                     val barH = (value.toFloat() / maxHourly.toFloat()) * chartH
                     val x = leftPad + hour * slot + (slot - barWidth) / 2f
                     drawRoundRect(
-                        color = BarColor,
+                        color = BarColor.copy(alpha = 0.6f),
                         topLeft = Offset(x, baseY - barH),
                         size = androidx.compose.ui.geometry.Size(barWidth, barH),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f)
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(6f, 6f)
                     )
                     drawRoundRect(
                         color = BarColorTop,
                         topLeft = Offset(x, baseY - barH),
-                        size = androidx.compose.ui.geometry.Size(barWidth, max(2f, barH * 0.12f)),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f)
+                        size = androidx.compose.ui.geometry.Size(barWidth, max(3f, barH * 0.15f)),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(6f, 6f)
                     )
                 }
 
                 // Horizontal asymptote: total steps for the day.
-                val dash = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f)
+                val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 6f), 0f)
                 drawLine(
-                    color = AsymptoteColor,
+                    color = AsymptoteColor.copy(alpha = 0.7f),
                     start = Offset(leftPad, topPad),
                     end = Offset(leftPad + chartW, topPad),
-                    strokeWidth = 2f,
+                    strokeWidth = 1.5f,
                     pathEffect = dash
                 )
 
                 // Vertical asymptote: the end of the 24-hour time frame.
                 drawLine(
-                    color = AsymptoteColor.copy(alpha = 0.6f),
+                    color = AsymptoteColor.copy(alpha = 0.4f),
                     start = Offset(leftPad + chartW, topPad),
                     end = Offset(leftPad + chartW, baseY),
-                    strokeWidth = 2f,
+                    strokeWidth = 1.5f,
                     pathEffect = dash
                 )
 
@@ -141,14 +137,14 @@ fun StepsHourlyChart(
                     drawPath(
                         path = path,
                         color = CumulativeColor,
-                        style = Stroke(width = 4f)
+                        style = Stroke(width = 3.5f)
                     )
                 }
 
                 // Hour axis labels at 0 / 6 / 12 / 18 / 24.
                 val textPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#A0A0A8")
-                    textSize = 22f
+                    color = android.graphics.Color.parseColor("#94A3B8")
+                    textSize = 20f
                     textAlign = android.graphics.Paint.Align.CENTER
                     isAntiAlias = true
                 }
@@ -181,7 +177,7 @@ private fun LegendDot(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .size(12.dp)
+                .size(10.dp)
                 .clip(RoundedCornerShape(3.dp))
                 .background(color)
         )
@@ -189,7 +185,7 @@ private fun LegendDot(color: Color, label: String) {
         androidx.compose.material3.Text(
             text = label,
             color = LabelColor,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.Medium
         )
     }
@@ -203,7 +199,9 @@ private fun StepsHourlyChartPreview() {
         .forEach { (h, v) -> hourly[h] = v }
     val cumulative = LongArray(24)
     var running = 0L
-    for (i in 0 until 24) { running += hourly[i]; cumulative[i] = running }
+    for (i in 0 until 24) {
+        running += hourly[i]; cumulative[i] = running
+    }
     StepsHourlyChart(
         hourly = hourly,
         cumulative = cumulative,

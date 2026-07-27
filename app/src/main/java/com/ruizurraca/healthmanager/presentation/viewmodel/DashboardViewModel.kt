@@ -38,7 +38,8 @@ class DashboardViewModel @Inject constructor(
     fun checkPermissions() {
         viewModelScope.launch {
             val client = healthConnectDataSource.getClient()
-            _hasPermissions.value = client != null && healthConnectDataSource.hasAllPermissions(client)
+            _hasPermissions.value =
+                client != null && healthConnectDataSource.hasAllPermissions(client)
         }
     }
 
@@ -62,14 +63,23 @@ class DashboardViewModel @Inject constructor(
         val syncing = flows[6] as Boolean
 
         val startOfToday = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant()
-        
+
         DashboardUiState(
             stepsToday = s.filter { it.startTime.isAfter(startOfToday) }.sumOf { it.count },
             latestWeight = w.firstOrNull()?.weightKg,
-            avgSleepMinutes = if (sl.isNotEmpty()) sl.map { it.durationMinutes }.average().toLong() else 0L,
+            avgSleepMinutes = if (sl.isNotEmpty()) sl.map { it.durationMinutes }.average()
+                .toLong() else 0L,
             avgHeartRate = if (h.isNotEmpty()) h.map { it.avgBpm }.average().toInt() else 0,
-            activeCaloriesToday = c.filter { it.type == HealthRecord.Calories.CalorieType.ACTIVE && it.startTime.isAfter(startOfToday) }.sumOf { it.calories }.toInt(),
-            basalCaloriesToday = c.filter { it.type == HealthRecord.Calories.CalorieType.BASAL && it.startTime.isAfter(startOfToday) }.sumOf { it.calories }.toInt(),
+            activeCaloriesToday = c.filter {
+                it.type == HealthRecord.Calories.CalorieType.ACTIVE && it.startTime.isAfter(
+                    startOfToday
+                )
+            }.sumOf { it.calories }.toInt(),
+            basalCaloriesToday = c.filter {
+                it.type == HealthRecord.Calories.CalorieType.BASAL && it.startTime.isAfter(
+                    startOfToday
+                )
+            }.sumOf { it.calories }.toInt(),
             exerciseCount = e.size,
             isSyncing = syncing
         )
@@ -83,9 +93,13 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch {
             _isSyncing.value = true
             val hasHistoryPermission = healthConnectDataSource.hasHistoryPermission()
-            val categories = listOf("steps", "weight", "sleep", "heart_rate", "calories", "activity")
+            val categories =
+                listOf("steps", "weight", "sleep", "heart_rate", "calories", "activity")
             categories.forEach { category ->
-                syncHealthDataUseCase.syncCategory(category, hasHistoryPermission = hasHistoryPermission)
+                syncHealthDataUseCase.syncCategory(
+                    category,
+                    hasHistoryPermission = hasHistoryPermission
+                )
             }
             _isSyncing.value = false
         }

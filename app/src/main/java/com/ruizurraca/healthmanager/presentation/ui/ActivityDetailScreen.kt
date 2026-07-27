@@ -1,13 +1,5 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
-import androidx.compose.ui.res.stringResource
-import com.ruizurraca.healthmanager.R
-import com.ruizurraca.healthmanager.ui.theme.AccentExercise
-import com.ruizurraca.healthmanager.ui.theme.AiPrimary
-import com.ruizurraca.healthmanager.ui.theme.Dimens
-import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
-import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
-import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,31 +14,33 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.presentation.ui.components.ActivityHeartRateChart
+import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
+import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailState
 import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailViewModel
+import com.ruizurraca.healthmanager.ui.theme.AccentExercise
+import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
+import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -82,25 +76,19 @@ fun ActivityDetailContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.activity_detail_title), fontWeight = FontWeight.Bold, color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
+            EditorialHeader(
+                title = stringResource(R.string.activity_detail_title),
+                subtitle = state.activity?.startTime?.atZone(zone)?.format(dateFormatter)
+                    ?.replaceFirstChar { it.uppercase() },
+                onBackClick = onBack
             )
         },
         floatingActionButton = {
             if (state.activity != null) {
-                ExtendedFloatingActionButton(
+                ChampagneButton(
+                    text = stringResource(R.string.button_consult_ai),
                     onClick = onConsultAi,
-                    containerColor = AiPrimary,
-                    contentColor = Color.White,
-                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.button_consult_ai)) },
-                    text = { Text(stringResource(R.string.button_consult_ai)) },
-                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                    icon = Icons.Default.Star
                 )
             }
         },
@@ -109,10 +97,16 @@ fun ActivityDetailContent(
         val activity = state.activity
         if (activity == null) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text(stringResource(R.string.activity_not_found), color = OnSurfaceVariant, fontSize = 16.sp)
+                Text(
+                    stringResource(R.string.activity_not_found),
+                    color = OnSurfaceVariant,
+                    fontSize = 16.sp
+                )
             }
             return@Scaffold
         }
@@ -141,7 +135,7 @@ fun ActivityDetailContent(
             Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
             Text(
                 "${activity.startTime.atZone(zone).format(timeFormatter)} - " +
-                    activity.endTime.atZone(zone).format(timeFormatter),
+                        activity.endTime.atZone(zone).format(timeFormatter),
                 color = OnSurfaceVariant,
                 fontSize = 14.sp
             )
@@ -154,12 +148,26 @@ fun ActivityDetailContent(
                 shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             ) {
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(stringResource(R.string.label_summary), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.label_summary),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                     DetailRow(stringResource(R.string.label_type), activity.exerciseType)
-                    DetailRow(stringResource(R.string.label_duration), formatActivityDuration(state.durationMinutes))
-                    DetailRow(stringResource(R.string.label_start), activity.startTime.atZone(zone).format(timeFormatter))
-                    DetailRow(stringResource(R.string.label_end), activity.endTime.atZone(zone).format(timeFormatter))
+                    DetailRow(
+                        stringResource(R.string.label_duration),
+                        formatActivityDuration(state.durationMinutes)
+                    )
+                    DetailRow(
+                        stringResource(R.string.label_start),
+                        activity.startTime.atZone(zone).format(timeFormatter)
+                    )
+                    DetailRow(
+                        stringResource(R.string.label_end),
+                        activity.endTime.atZone(zone).format(timeFormatter)
+                    )
                 }
             }
 
@@ -172,7 +180,12 @@ fun ActivityDetailContent(
                     shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
                 ) {
                     Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                        Text(stringResource(R.string.label_heart_rate), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.label_heart_rate),
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                         ActivityHeartRateChart(
                             samples = state.heartRateSamples,
@@ -193,7 +206,12 @@ fun ActivityDetailContent(
                     shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
                 ) {
                     Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                        Text(stringResource(R.string.label_details), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.label_details),
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                         activity.title?.let { DetailRow(stringResource(R.string.label_title), it) }
                         activity.notes?.let { DetailRow(stringResource(R.string.label_notes), it) }
@@ -209,7 +227,12 @@ fun ActivityDetailContent(
                 shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
             ) {
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(stringResource(R.string.label_origin), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.label_origin),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
                     DetailRow(stringResource(R.string.label_source), activity.packageName)
                 }

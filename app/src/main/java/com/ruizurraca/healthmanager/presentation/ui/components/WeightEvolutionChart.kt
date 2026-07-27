@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -21,12 +20,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
-import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
 import com.ruizurraca.healthmanager.ui.theme.AccentWeight
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import java.time.format.DateTimeFormatter
@@ -80,7 +79,9 @@ fun WeightEvolutionChart(
                 .fillMaxWidth()
                 .height(200.dp)
         ) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+            Canvas(modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)) {
                 val leftPad = 56f
                 val rightPad = 12f
                 val topPad = 16f
@@ -188,7 +189,8 @@ fun WeightEvolutionChart(
                 )
                 if (daySpan > 1) {
                     drawContext.canvas.nativeCanvas.drawText(
-                        points.last().date.format(monthFormatter).replaceFirstChar { it.uppercase() },
+                        points.last().date.format(monthFormatter)
+                            .replaceFirstChar { it.uppercase() },
                         xFor(lastDay),
                         baseY + 22f,
                         xTextPaint
@@ -202,12 +204,26 @@ fun WeightEvolutionChart(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            series.latestKg?.let { Stat(stringResource(R.string.chart_weight_actual), stringResource(R.string.format_weight, it)) }
-            Stat(stringResource(R.string.chart_weight_min), stringResource(R.string.format_weight, series.minKg))
-            Stat(stringResource(R.string.chart_weight_max), stringResource(R.string.format_weight, series.maxKg))
+            series.latestKg?.let {
+                Stat(
+                    stringResource(R.string.chart_weight_actual),
+                    stringResource(R.string.format_weight, it)
+                )
+            }
+            Stat(
+                stringResource(R.string.chart_weight_min),
+                stringResource(R.string.format_weight, series.minKg)
+            )
+            Stat(
+                stringResource(R.string.chart_weight_max),
+                stringResource(R.string.format_weight, series.maxKg)
+            )
             series.changeKg?.let {
                 val sign = if (it > 0) "+" else ""
-                Stat(stringResource(R.string.chart_weight_change), stringResource(R.string.format_weight_change, sign, it))
+                Stat(
+                    stringResource(R.string.chart_weight_change),
+                    stringResource(R.string.format_weight_change, sign, it)
+                )
             }
         }
     }

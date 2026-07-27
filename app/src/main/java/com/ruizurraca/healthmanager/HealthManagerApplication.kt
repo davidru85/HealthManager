@@ -25,10 +25,10 @@ class HealthManagerApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        
+
         // Initialize Firebase
         FirebaseApp.initializeApp(this)
-        
+
         // Only run Crashlytics in production/non-debug builds to prevent development noise
         val isCrashReportingEnabled = !BuildConfig.DEBUG
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(isCrashReportingEnabled)

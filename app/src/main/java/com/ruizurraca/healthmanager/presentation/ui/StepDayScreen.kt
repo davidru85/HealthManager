@@ -1,12 +1,5 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
-import androidx.compose.ui.res.stringResource
-import com.ruizurraca.healthmanager.R
-import com.ruizurraca.healthmanager.ui.theme.AiPrimary
-import com.ruizurraca.healthmanager.ui.theme.Dimens
-import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
-import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
-import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,29 +10,30 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
+import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.ui.components.StepsHourlyChart
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
+import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
+import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -74,26 +68,17 @@ fun StepDayContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(R.string.step_day_title), fontWeight = FontWeight.Bold, color = Color.White)
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
+            EditorialHeader(
+                title = stringResource(R.string.step_day_title),
+                subtitle = dateLabel,
+                onBackClick = onBack
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            ChampagneButton(
+                text = stringResource(R.string.button_consult_ai),
                 onClick = { onConsultAi(date.toString()) },
-                containerColor = AiPrimary,
-                contentColor = Color.White,
-                icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.button_consult_ai)) },
-                text = { Text(stringResource(R.string.button_consult_ai)) },
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                icon = Icons.Default.Star
             )
         },
         containerColor = SurfacePrimary
@@ -144,12 +129,14 @@ fun StepDayContent(
             ) {
                 StatCard(
                     label = stringResource(R.string.stat_peak_hour),
-                    value = state.peakHour?.let { "${it}:00 - ${it + 1}:00" } ?: stringResource(R.string.no_data_placeholder),
+                    value = state.peakHour?.let { "${it}:00 - ${it + 1}:00" }
+                        ?: stringResource(R.string.no_data_placeholder),
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     label = stringResource(R.string.stat_peak_steps),
-                    value = state.peakHour?.let { "${state.hourly[it]}" } ?: stringResource(R.string.no_data_placeholder),
+                    value = state.peakHour?.let { "${state.hourly[it]}" }
+                        ?: stringResource(R.string.no_data_placeholder),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -173,10 +160,18 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B, widthDp = 200)
+@androidx.compose.ui.tooling.preview.Preview(
+    showBackground = true,
+    backgroundColor = 0xFF13131B,
+    widthDp = 200
+)
 @Composable
 private fun StatCardPreview() {
-    StatCard(label = "Hora pico", value = "18:00 - 19:00", modifier = Modifier.padding(Dimens.spacingLarge))
+    StatCard(
+        label = "Hora pico",
+        value = "18:00 - 19:00",
+        modifier = Modifier.padding(Dimens.spacingLarge)
+    )
 }
 
 @androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)

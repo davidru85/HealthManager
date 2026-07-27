@@ -1,12 +1,5 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
-import androidx.compose.ui.res.stringResource
-import com.ruizurraca.healthmanager.R
-import com.ruizurraca.healthmanager.ui.theme.AiPrimary
-import com.ruizurraca.healthmanager.ui.theme.Dimens
-import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
-import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
-import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -18,35 +11,36 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.domain.analytics.SleepAnalytics
+import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.presentation.ui.components.ActivityHeartRateChart
+import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
+import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepHypnogram
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepPhaseLegendRow
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepProportionBar
-import com.ruizurraca.healthmanager.domain.analytics.SleepAnalytics
-import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
+import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
+import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -79,25 +73,19 @@ fun SleepDayContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.sleep_day_title), fontWeight = FontWeight.Bold, color = Color.White) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.content_desc_back), tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePrimary)
+            EditorialHeader(
+                title = stringResource(R.string.sleep_day_title),
+                subtitle = state.session?.startTime?.atZone(zone)?.format(dateFormatter)
+                    ?.replaceFirstChar { it.uppercase() },
+                onBackClick = onBack
             )
         },
         floatingActionButton = {
             if (state.session != null) {
-                ExtendedFloatingActionButton(
+                ChampagneButton(
+                    text = stringResource(R.string.button_consult_ai),
                     onClick = { onConsultAi(state.session.id) },
-                    containerColor = AiPrimary,
-                    contentColor = Color.White,
-                    icon = { Icon(Icons.Default.Star, contentDescription = stringResource(R.string.button_consult_ai)) },
-                    text = { Text(stringResource(R.string.button_consult_ai)) },
-                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                    icon = Icons.Default.Star
                 )
             }
         },
@@ -106,10 +94,16 @@ fun SleepDayContent(
         val session = state.session
         if (session == null) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                Text(stringResource(R.string.session_not_found), color = OnSurfaceVariant, fontSize = 16.sp)
+                Text(
+                    stringResource(R.string.session_not_found),
+                    color = OnSurfaceVariant,
+                    fontSize = 16.sp
+                )
             }
             return@Scaffold
         }
@@ -134,7 +128,7 @@ fun SleepDayContent(
             Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
             Text(
                 "${session.startTime.atZone(zone).format(timeFormatter)} - " +
-                    session.endTime.atZone(zone).format(timeFormatter),
+                        session.endTime.atZone(zone).format(timeFormatter),
                 color = OnSurfaceVariant,
                 fontSize = 14.sp
             )
@@ -164,11 +158,21 @@ fun SleepDayContent(
                 elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
             ) {
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(stringResource(R.string.chart_phases_proportion_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.chart_phases_proportion_title),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                     SleepProportionBar(slices = state.slices)
                     Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
-                    Text(stringResource(R.string.chart_phases_progression_title), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.chart_phases_progression_title),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(Dimens.spacingMedium))
                     SleepHypnogram(stages = session.stages)
                 }
@@ -183,7 +187,12 @@ fun SleepDayContent(
                 elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
             ) {
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(stringResource(R.string.label_breakdown), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.label_breakdown),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(modifier = Modifier.height(Dimens.spacingMedium))
                     state.slices.forEach { slice ->
                         SleepPhaseLegendRow(slice)

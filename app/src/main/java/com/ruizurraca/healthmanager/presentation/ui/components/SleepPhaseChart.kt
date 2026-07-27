@@ -2,7 +2,6 @@ package com.ruizurraca.healthmanager.presentation.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,14 +21,14 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.domain.analytics.SleepPhaseSlice
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.HealthRecord.SleepStageType
-import com.ruizurraca.healthmanager.domain.analytics.SleepPhaseSlice
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import kotlin.math.max
 
@@ -119,8 +118,10 @@ fun SleepHypnogram(
         val barH = laneH * 0.55f
         for (stage in sorted) {
             val lane = laneIndex[stage.type] ?: continue
-            val x0 = ((stage.startTime.toEpochMilli() - rangeStart).toFloat() / totalSpan) * size.width
-            val x1 = ((stage.endTime.toEpochMilli() - rangeStart).toFloat() / totalSpan) * size.width
+            val x0 =
+                ((stage.startTime.toEpochMilli() - rangeStart).toFloat() / totalSpan) * size.width
+            val x1 =
+                ((stage.endTime.toEpochMilli() - rangeStart).toFloat() / totalSpan) * size.width
             val y = lane * laneH + (laneH - barH) / 2f
             drawRoundRect(
                 color = sleepStageColor(stage.type),
@@ -145,7 +146,9 @@ fun SleepPhaseLegendRow(slice: SleepPhaseSlice) {
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
