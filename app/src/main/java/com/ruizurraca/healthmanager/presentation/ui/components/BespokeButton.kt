@@ -15,14 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
-import com.ruizurraca.healthmanager.ui.theme.ChampagneLight
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.GlassBorder
 import com.ruizurraca.healthmanager.ui.theme.HairlineBorder
@@ -34,7 +32,7 @@ import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 
 /**
- * Champagne Primary Button with luxury metallic gradient fill.
+ * Champagne Primary Button — a flat champagne fill.
  */
 @Composable
 fun ChampagneButton(
@@ -45,18 +43,14 @@ fun ChampagneButton(
     enabled: Boolean = true
 ) {
     val shape = RoundedCornerShape(Dimens.cornerRadiusPill)
-    val backgroundBrush = if (enabled) {
-        Brush.horizontalGradient(listOf(ChampagneGold, ChampagneLight))
-    } else {
-        Brush.horizontalGradient(listOf(SurfaceElevated, SurfaceElevated))
-    }
+    val backgroundColor = if (enabled) ChampagneGold else SurfaceElevated
 
     val contentColor = if (enabled) SurfacePrimary else OnSurfaceVariant
 
     Box(
         modifier = modifier
             .clip(shape)
-            .background(brush = backgroundBrush)
+            .background(color = backgroundColor)
             .then(
                 if (enabled) {
                     Modifier.clickable(onClick = onClick)
