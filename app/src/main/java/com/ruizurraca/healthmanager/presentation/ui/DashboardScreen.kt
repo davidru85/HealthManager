@@ -106,9 +106,13 @@ fun DashboardContent(
                 .padding(innerPadding)
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.spacingMedium)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(
+                            horizontal = Dimens.spacingLarge,
+                            vertical = Dimens.spacingMedium
+                        )
             ) {
                 // Hero Feature Card: Daily Movement Overview
                 BespokeHeroCard(
@@ -141,10 +145,13 @@ fun DashboardContent(
                     item {
                         BespokeMetricTile(
                             title = stringResource(R.string.category_heart_rate_detail),
-                            value = if (uiState.avgHeartRate > 0) "${uiState.avgHeartRate}" else stringResource(
-                                R.string.no_data_placeholder
-                            ),
-                            unit = if (uiState.avgHeartRate > 0) stringResource(R.string.unit_bpm) else "",
+                            value =
+                                if (uiState.avgHeartRate > 0) "${uiState.avgHeartRate}"
+                                else stringResource(R.string.no_data_placeholder),
+                            unit =
+                                if (uiState.avgHeartRate > 0)
+                                    stringResource(R.string.unit_bpm)
+                                else "",
                             accentColor = AccentHeartRate,
                             icon = Icons.Default.Favorite,
                             subtitle = stringResource(R.string.heart_rate_subtitle),
@@ -165,12 +172,18 @@ fun DashboardContent(
                     item {
                         BespokeMetricTile(
                             title = stringResource(R.string.category_weight),
-                            value = if (uiState.latestWeight != null) String.format(
-                                java.util.Locale.getDefault(),
-                                "%.1f",
-                                uiState.latestWeight
-                            ) else stringResource(R.string.no_data_placeholder),
-                            unit = if (uiState.latestWeight != null) stringResource(R.string.unit_kg) else "",
+                            value =
+                                if (uiState.latestWeight != null)
+                                    String.format(
+                                        java.util.Locale.getDefault(),
+                                        "%.1f",
+                                        uiState.latestWeight
+                                    )
+                                else stringResource(R.string.no_data_placeholder),
+                            unit =
+                                if (uiState.latestWeight != null)
+                                    stringResource(R.string.unit_kg)
+                                else "",
                             accentColor = AccentWeight,
                             icon = Icons.Default.MonitorWeight,
                             subtitle = stringResource(R.string.weight_subtitle),
@@ -184,10 +197,11 @@ fun DashboardContent(
                             unit = stringResource(R.string.unit_kcal),
                             accentColor = AccentCalories,
                             icon = Icons.Default.LocalFireDepartment,
-                            subtitle = stringResource(
-                                R.string.calories_subtitle,
-                                uiState.basalCaloriesToday
-                            ),
+                            subtitle =
+                                stringResource(
+                                    R.string.calories_subtitle,
+                                    uiState.basalCaloriesToday
+                                ),
                             onClick = { onNavigateToDetail("calories") }
                         )
                     }
@@ -225,11 +239,9 @@ fun CategoryCard(
         colors = CardDefaults.cardColors(containerColor = backgroundColor),
         elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(Dimens.spacingLarge)
-        ) {
+        Box(modifier = Modifier
+            .fillMaxSize()
+            .padding(Dimens.spacingLarge)) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.SpaceBetween
@@ -290,15 +302,16 @@ private fun CategoryCardPreview() {
 @Composable
 private fun DashboardContentPreview() {
     DashboardContent(
-        uiState = DashboardUiState(
-            stepsToday = 8420,
-            latestWeight = 78.4,
-            avgSleepMinutes = 450, // 7h 30m
-            avgHeartRate = 72,
-            activeCaloriesToday = 450,
-            basalCaloriesToday = 1800,
-            exerciseCount = 2
-        ),
+        uiState =
+            DashboardUiState(
+                stepsToday = 8420,
+                latestWeight = 78.4,
+                avgSleepMinutes = 450, // 7h 30m
+                avgHeartRate = 72,
+                activeCaloriesToday = 450,
+                basalCaloriesToday = 1800,
+                exerciseCount = 2
+            ),
         isSyncing = false,
         onSyncClick = {},
         onNavigateToDetail = {},
@@ -322,20 +335,20 @@ private fun DashboardContentEmptyPreview() {
 @Composable
 private fun DashboardContentSyncingPreview() {
     DashboardContent(
-        uiState = DashboardUiState(
-            stepsToday = 4200,
-            latestWeight = 78.4,
-            avgSleepMinutes = 420,
-            avgHeartRate = 68,
-            activeCaloriesToday = 200,
-            basalCaloriesToday = 1500,
-            exerciseCount = 1,
-            isSyncing = true
-        ),
+        uiState =
+            DashboardUiState(
+                stepsToday = 4200,
+                latestWeight = 78.4,
+                avgSleepMinutes = 420,
+                avgHeartRate = 68,
+                activeCaloriesToday = 200,
+                basalCaloriesToday = 1500,
+                exerciseCount = 1,
+                isSyncing = true
+            ),
         isSyncing = true,
         onSyncClick = {},
         onNavigateToDetail = {},
         onNavigateToAnalysis = {}
     )
 }
-
