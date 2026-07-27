@@ -32,9 +32,12 @@ import com.ruizurraca.healthmanager.presentation.ui.components.HeartRateHourlyCh
 import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -103,7 +106,7 @@ fun HeartRateDayContent(
                     R.string.bpm_format,
                     state.avgBpm
                 ) else stringResource(R.string.bpm_empty),
-                color = Color.White,
+                color = OnSurface,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black
             )
@@ -125,7 +128,7 @@ fun HeartRateDayContent(
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(
                         stringResource(R.string.chart_hourly_hr_title),
-                        color = Color.White,
+                        color = OnSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -180,7 +183,7 @@ private fun StatCardHr(label: String, value: String, modifier: Modifier = Modifi
         Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
             Text(label, color = OnSurfaceVariant, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            Text(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = OnSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -201,17 +204,21 @@ private fun previewHeartRateState(): HeartRateDayState = HeartRateDayState(
     peakHour = 18
 )
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun HeartRateDayContentPreview() {
-    HeartRateDayContent(
-        date = LocalDate.of(2026, 5, 10),
-        state = previewHeartRateState(),
-        onBack = {})
+    ThemedPreview {
+        HeartRateDayContent(
+            date = LocalDate.of(2026, 5, 10),
+            state = previewHeartRateState(),
+            onBack = {})
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun HeartRateDayContentEmptyPreview() {
-    HeartRateDayContent(date = LocalDate.of(2026, 5, 10), state = HeartRateDayState(), onBack = {})
+    ThemedPreview {
+        HeartRateDayContent(date = LocalDate.of(2026, 5, 10), state = HeartRateDayState(), onBack = {})
+    }
 }

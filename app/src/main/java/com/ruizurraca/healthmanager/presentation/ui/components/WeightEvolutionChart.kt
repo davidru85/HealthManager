@@ -15,30 +15,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
-import com.ruizurraca.healthmanager.ui.theme.AccentWeight
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.LocalAppColors
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
-
-private val LineColor = AccentWeight
-private val PointColor = Color(0xFF34D399)
-private val AreaTop = AccentWeight.copy(alpha = 0.25f)
-private val AreaBottom = AccentWeight.copy(alpha = 0f)
-private val GridColor = Color(0xFF334155)
-private val LabelColor = OnSurfaceVariant
 
 private val monthFormatter: DateTimeFormatter
     get() = DateTimeFormatter.ofPattern("MMM", Locale.getDefault())
@@ -73,6 +69,15 @@ fun WeightEvolutionChart(
     val lastDay = points.last().date.toEpochDay()
     val daySpan = (lastDay - firstDay).coerceAtLeast(1L)
 
+    // Palette values are read here so the non-composable DrawScope below can capture them.
+    val palette = LocalAppColors.current
+    val lineColor = palette.accentWeight
+    val pointColor = palette.accentWeight
+    val areaTop = palette.accentWeight.copy(alpha = 0.25f)
+    val areaBottom = palette.accentWeight.copy(alpha = 0f)
+    val gridColor = palette.chartGrid
+    val labelArgb = palette.chartLabel.toArgb()
+
     Column(modifier = modifier) {
         Box(
             modifier = Modifier
@@ -98,7 +103,7 @@ fun WeightEvolutionChart(
 
                 // Horizontal grid lines + Y labels at min / mid / max.
                 val textPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#A0A0A8")
+                    color = labelArgb
                     textSize = 22f
                     isAntiAlias = true
                 }
@@ -109,7 +114,7 @@ fun WeightEvolutionChart(
                     val kg = yMin + (yMax - yMin) * frac
                     val y = yFor(kg)
                     drawLine(
-                        color = GridColor,
+                        color = gridColor,
                         start = Offset(leftPad, y),
                         end = Offset(leftPad + chartW, y),
                         strokeWidth = 1f
@@ -143,14 +148,14 @@ fun WeightEvolutionChart(
                 drawPath(
                     path = fillPath,
                     brush = Brush.verticalGradient(
-                        colors = listOf(AreaTop, AreaBottom),
+                        colors = listOf(areaTop, areaBottom),
                         startY = topPad,
                         endY = baseY
                     )
                 )
                 drawPath(
                     path = linePath,
-                    color = LineColor,
+                    color = lineColor,
                     style = Stroke(width = 4f)
                 )
 
@@ -158,7 +163,7 @@ fun WeightEvolutionChart(
                 if (points.size <= 60) {
                     points.forEach { p ->
                         drawCircle(
-                            color = PointColor,
+                            color = pointColor,
                             radius = 4f,
                             center = Offset(xFor(p.date.toEpochDay()), yFor(p.weightKg))
                         )
@@ -169,7 +174,7 @@ fun WeightEvolutionChart(
                 series.latestKg?.let { latest ->
                     val y = yFor(latest)
                     drawLine(
-                        color = LineColor.copy(alpha = 0.4f),
+                        color = lineColor.copy(alpha = 0.4f),
                         start = Offset(leftPad, y),
                         end = Offset(leftPad + chartW, y),
                         strokeWidth = 1.5f,
@@ -232,22 +237,29 @@ fun WeightEvolutionChart(
 @Composable
 private fun Stat(label: String, value: String) {
     Column {
-        Text(text = label, color = LabelColor, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Text(
+            text = label,
+            color = OnSurfaceVariant,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium
+        )
         Spacer(modifier = Modifier.width(2.dp))
-        Text(text = value, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(text = value, color = OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
+@LightDarkPreview
 @Composable
 private fun WeightEvolutionChartPreview() {
-    val start = java.time.LocalDate.of(2025, 7, 1)
-    val sample = listOf(82.4, 82.0, 81.1, 81.6, 80.3, 79.8, 80.1, 79.2, 78.9, 78.4, 78.7, 77.9)
-    val points = sample.mapIndexed { i, kg ->
-        com.ruizurraca.healthmanager.domain.analytics.WeightPoint(start.plusMonths(i.toLong()), kg)
+    ThemedPreview {
+        val start = java.time.LocalDate.of(2025, 7, 1)
+        val sample = listOf(82.4, 82.0, 81.1, 81.6, 80.3, 79.8, 80.1, 79.2, 78.9, 78.4, 78.7, 77.9)
+        val points = sample.mapIndexed { i, kg ->
+            com.ruizurraca.healthmanager.domain.analytics.WeightPoint(start.plusMonths(i.toLong()), kg)
+        }
+        WeightEvolutionChart(
+            series = WeightSeries(points = points, minKg = sample.min(), maxKg = sample.max()),
+            modifier = Modifier.padding(16.dp)
+        )
     }
-    WeightEvolutionChart(
-        series = WeightSeries(points = points, minKg = sample.min(), maxKg = sample.max()),
-        modifier = Modifier.padding(16.dp)
-    )
 }

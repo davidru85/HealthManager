@@ -31,9 +31,12 @@ import com.ruizurraca.healthmanager.presentation.ui.components.StepsHourlyChart
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -93,7 +96,7 @@ fun StepDayContent(
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 stringResource(R.string.steps_count, state.totalSteps),
-                color = Color.White,
+                color = OnSurface,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black
             )
@@ -107,7 +110,7 @@ fun StepDayContent(
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(
                         stringResource(R.string.chart_hourly_steps_title),
-                        color = Color.White,
+                        color = OnSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -155,45 +158,45 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
         Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
             Text(label, color = OnSurfaceVariant, fontSize = 12.sp)
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            Text(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = OnSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(
-    showBackground = true,
-    backgroundColor = 0xFF13131B,
-    widthDp = 200
-)
+@LightDarkPreview
 @Composable
 private fun StatCardPreview() {
-    StatCard(
-        label = "Hora pico",
-        value = "18:00 - 19:00",
-        modifier = Modifier.padding(Dimens.spacingLarge)
-    )
+    ThemedPreview {
+        StatCard(
+            label = "Hora pico",
+            value = "18:00 - 19:00",
+            modifier = Modifier.padding(Dimens.spacingLarge)
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun StepDayContentPreview() {
-    StepDayContent(
-        date = LocalDate.of(2026, 5, 10),
-        state = StepDayState(
-            hourly = LongArray(24).apply {
-                this[8] = 450
-                this[12] = 1200
-                this[18] = 2300
-            },
-            cumulative = LongArray(24).apply {
-                this[8] = 450
-                this[12] = 1650
-                this[18] = 3950
-            },
-            totalSteps = 3950,
-            peakHour = 18
-        ),
-        onBack = {}
-    )
+    ThemedPreview {
+        StepDayContent(
+            date = LocalDate.of(2026, 5, 10),
+            state = StepDayState(
+                hourly = LongArray(24).apply {
+                    this[8] = 450
+                    this[12] = 1200
+                    this[18] = 2300
+                },
+                cumulative = LongArray(24).apply {
+                    this[8] = 450
+                    this[12] = 1650
+                    this[18] = 3950
+                },
+                totalSteps = 3950,
+                peakHour = 18
+            ),
+            onBack = {}
+        )
+    }
 }
 

@@ -38,9 +38,12 @@ import com.ruizurraca.healthmanager.presentation.ui.components.SleepProportionBa
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -121,7 +124,7 @@ fun SleepDayContent(
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 formatDuration(session.durationMinutes),
-                color = Color.White,
+                color = OnSurface,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black
             )
@@ -160,7 +163,7 @@ fun SleepDayContent(
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(
                         stringResource(R.string.chart_phases_proportion_title),
-                        color = Color.White,
+                        color = OnSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -169,7 +172,7 @@ fun SleepDayContent(
                     Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
                     Text(
                         stringResource(R.string.chart_phases_progression_title),
-                        color = Color.White,
+                        color = OnSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -189,7 +192,7 @@ fun SleepDayContent(
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(
                         stringResource(R.string.label_breakdown),
-                        color = Color.White,
+                        color = OnSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -211,7 +214,7 @@ fun SleepDayContent(
                     Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                         Text(
                             text = stringResource(R.string.label_heart_rate),
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -274,14 +277,18 @@ private fun previewSleepState(): SleepDayState {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun SleepDayContentPreview() {
-    SleepDayContent(state = previewSleepState(), onBack = {})
+    ThemedPreview {
+        SleepDayContent(state = previewSleepState(), onBack = {})
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun SleepDayContentEmptyPreview() {
-    SleepDayContent(state = SleepDayState(session = null), onBack = {})
+    ThemedPreview {
+        SleepDayContent(state = SleepDayState(session = null), onBack = {})
+    }
 }

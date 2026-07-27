@@ -13,7 +13,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -36,6 +35,7 @@ import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
+import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.HealthManagerTheme
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import dagger.hilt.android.AndroidEntryPoint
@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
                             .background(SurfacePrimary),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = Color.White)
+                        CircularProgressIndicator(color = ChampagneGold)
                     }
                 } else {
                     // startDestination is now evaluated once, with a known value.

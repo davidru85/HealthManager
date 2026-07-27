@@ -29,17 +29,42 @@ import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.SleepPhaseSlice
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.HealthRecord.SleepStageType
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.LocalAppColors
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import kotlin.math.max
 
-fun sleepStageColor(type: SleepStageType): Color = when (type) {
-    SleepStageType.AWAKE -> Color(0xFFEEF2FF)      // Near-white indigo
-    SleepStageType.REM -> Color(0xFF818CF8)        // Light indigo
-    SleepStageType.LIGHT -> Color(0xFF6366F1)      // Indigo (AccentSleep)
-    SleepStageType.DEEP -> Color(0xFF4F46E5)       // Medium-dark indigo
-    SleepStageType.SLEEPING -> Color(0xFF3730A3)   // Dark indigo
-    SleepStageType.OUT_OF_BED -> Color(0xFF312E81) // Deepest indigo
-    SleepStageType.UNKNOWN -> Color(0xFF1E1B4B)    // Near black/purple
+/**
+ * Indigo ramp for the sleep stages, running from the lightest tone (awake) to the
+ * darkest (unknown/out of bed). [isDark] shifts the whole ramp: the dark theme starts
+ * at a near-white indigo, while the light theme starts several steps darker so the
+ * shallow stages stay visible against an ivory background.
+ *
+ * Not a composable, because the hypnogram draws these inside a DrawScope — pass
+ * `LocalAppColors.current.isDark` from the calling composable.
+ */
+fun sleepStageColor(type: SleepStageType, isDark: Boolean): Color = if (isDark) {
+    when (type) {
+        SleepStageType.AWAKE -> Color(0xFFEEF2FF)      // Near-white indigo
+        SleepStageType.REM -> Color(0xFF818CF8)        // Light indigo
+        SleepStageType.LIGHT -> Color(0xFF6366F1)      // Indigo (AccentSleep)
+        SleepStageType.DEEP -> Color(0xFF4F46E5)       // Medium-dark indigo
+        SleepStageType.SLEEPING -> Color(0xFF3730A3)   // Dark indigo
+        SleepStageType.OUT_OF_BED -> Color(0xFF312E81) // Deepest indigo
+        SleepStageType.UNKNOWN -> Color(0xFF1E1B4B)    // Near black/purple
+    }
+} else {
+    when (type) {
+        SleepStageType.AWAKE -> Color(0xFFC7D2FE)      // Pale indigo, still visible on ivory
+        SleepStageType.REM -> Color(0xFFA5B4FC)        // Light indigo
+        SleepStageType.LIGHT -> Color(0xFF818CF8)      // Indigo
+        SleepStageType.DEEP -> Color(0xFF6366F1)       // Medium indigo
+        SleepStageType.SLEEPING -> Color(0xFF4F46E5)   // Medium-dark indigo
+        SleepStageType.OUT_OF_BED -> Color(0xFF4338CA) // Dark indigo
+        SleepStageType.UNKNOWN -> Color(0xFF3730A3)    // Deepest indigo
+    }
 }
 
 fun sleepStageLabelRes(type: SleepStageType): Int = when (type) {
@@ -61,6 +86,7 @@ fun SleepProportionBar(
     slices: List<SleepPhaseSlice>,
     modifier: Modifier = Modifier
 ) {
+    val isDark = LocalAppColors.current.isDark
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -73,7 +99,7 @@ fun SleepProportionBar(
                     .weight(max(0.0001f, slice.fraction))
                     .fillMaxWidth()
                     .height(28.dp)
-                    .background(sleepStageColor(slice.type))
+                    .background(sleepStageColor(slice.type, isDark))
             )
         }
     }
@@ -108,6 +134,7 @@ fun SleepHypnogram(
     val rangeStart = sorted.first().startTime.toEpochMilli()
     val rangeEnd = sorted.last().endTime.toEpochMilli()
     val totalSpan = max(1L, rangeEnd - rangeStart)
+    val isDark = LocalAppColors.current.isDark
 
     Canvas(
         modifier = modifier
@@ -124,7 +151,7 @@ fun SleepHypnogram(
                 ((stage.endTime.toEpochMilli() - rangeStart).toFloat() / totalSpan) * size.width
             val y = lane * laneH + (laneH - barH) / 2f
             drawRoundRect(
-                color = sleepStageColor(stage.type),
+                color = sleepStageColor(stage.type, isDark),
                 topLeft = Offset(x0, y),
                 size = Size(max(2f, x1 - x0), barH),
                 cornerRadius = CornerRadius(4f, 4f)
@@ -135,6 +162,7 @@ fun SleepHypnogram(
 
 @Composable
 fun SleepPhaseLegendRow(slice: SleepPhaseSlice) {
+    val isDark = LocalAppColors.current.isDark
     val durationText = run {
         val h = slice.minutes / 60
         val m = slice.minutes % 60
@@ -155,19 +183,19 @@ fun SleepPhaseLegendRow(slice: SleepPhaseSlice) {
             modifier = Modifier
                 .size(14.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(sleepStageColor(slice.type))
+                .background(sleepStageColor(slice.type, isDark))
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             stringResource(sleepStageLabelRes(slice.type)),
-            color = Color.White,
+            color = OnSurface,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
         Text(
             durationText,
-            color = Color.White,
+            color = OnSurface,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold
         )
@@ -208,22 +236,28 @@ private fun previewStages(): List<HealthRecord.SleepStage> {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
+@LightDarkPreview
 @Composable
 private fun SleepProportionBarPreview() {
-    SleepProportionBar(slices = previewSlices, modifier = Modifier.padding(16.dp))
+    ThemedPreview {
+        SleepProportionBar(slices = previewSlices, modifier = Modifier.padding(16.dp))
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
+@LightDarkPreview
 @Composable
 private fun SleepHypnogramPreview() {
-    SleepHypnogram(stages = previewStages(), modifier = Modifier.padding(16.dp))
+    ThemedPreview {
+        SleepHypnogram(stages = previewStages(), modifier = Modifier.padding(16.dp))
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
+@LightDarkPreview
 @Composable
 private fun SleepPhaseLegendRowPreview() {
-    Column(modifier = Modifier.padding(16.dp)) {
-        previewSlices.forEach { SleepPhaseLegendRow(it) }
+    ThemedPreview {
+        Column(modifier = Modifier.padding(16.dp)) {
+            previewSlices.forEach { SleepPhaseLegendRow(it) }
+        }
     }
 }

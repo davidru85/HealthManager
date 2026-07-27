@@ -23,22 +23,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.HourlyHeartRate
-import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.LocalAppColors
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import kotlin.math.ceil
 import kotlin.math.floor
-
-private val LineColor = AccentHeartRate
-private val PointColor = Color(0xFFF87171)
-private val RangeColor = AccentHeartRate.copy(alpha = 0.2f)
-private val AxisColor = Color(0xFF334155)
-private val LabelColor = OnSurfaceVariant
 
 /**
  * 24-hour time-series chart of heart rate for a single day.
@@ -52,6 +49,14 @@ fun HeartRateHourlyChart(
     hourly: List<HourlyHeartRate>,
     modifier: Modifier = Modifier
 ) {
+    // Palette values are read here so the non-composable DrawScope below can capture them.
+    val palette = LocalAppColors.current
+    val lineColor = palette.accentHeartRate
+    val pointColor = palette.accentHeartRate
+    val rangeColor = palette.accentHeartRate.copy(alpha = 0.2f)
+    val axisColor = palette.chartAxis
+    val labelArgb = palette.chartLabel.toArgb()
+
     Column(modifier = modifier) {
         Box(
             modifier = Modifier
@@ -67,7 +72,7 @@ fun HeartRateHourlyChart(
                 ) {
                     Text(
                         stringResource(R.string.chart_hr_no_readings),
-                        color = LabelColor,
+                        color = OnSurfaceVariant,
                         fontSize = 13.sp
                     )
                 }
@@ -99,7 +104,7 @@ fun HeartRateHourlyChart(
 
                 // Baseline (x-axis)
                 drawLine(
-                    color = AxisColor,
+                    color = axisColor,
                     start = Offset(leftPad, baseY),
                     end = Offset(leftPad + chartW, baseY),
                     strokeWidth = 2f
@@ -107,7 +112,7 @@ fun HeartRateHourlyChart(
 
                 // Horizontal grid lines + Y labels at min / mid / max.
                 val yTextPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#A0A0A8")
+                    color = labelArgb
                     textSize = 22f
                     textAlign = android.graphics.Paint.Align.RIGHT
                     isAntiAlias = true
@@ -116,7 +121,7 @@ fun HeartRateHourlyChart(
                     val bpm = (yMin + ySpan * frac)
                     val y = baseY - frac * chartH
                     drawLine(
-                        color = AxisColor.copy(alpha = 0.5f),
+                        color = axisColor.copy(alpha = 0.5f),
                         start = Offset(leftPad, y),
                         end = Offset(leftPad + chartW, y),
                         strokeWidth = 1f
@@ -133,7 +138,7 @@ fun HeartRateHourlyChart(
                 for (point in hourly) {
                     val x = xForHour(point.hour)
                     drawLine(
-                        color = RangeColor,
+                        color = rangeColor,
                         start = Offset(x, yForBpm(point.minBpm)),
                         end = Offset(x, yForBpm(point.maxBpm)),
                         strokeWidth = slot * 0.5f
@@ -147,12 +152,12 @@ fun HeartRateHourlyChart(
                     val y = yForBpm(point.avgBpm)
                     if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
-                drawPath(path = path, color = LineColor, style = Stroke(width = 4f))
+                drawPath(path = path, color = lineColor, style = Stroke(width = 4f))
 
                 // Average dots.
                 for (point in hourly) {
                     drawCircle(
-                        color = PointColor,
+                        color = pointColor,
                         radius = 4f,
                         center = Offset(xForHour(point.hour), yForBpm(point.avgBpm))
                     )
@@ -160,7 +165,7 @@ fun HeartRateHourlyChart(
 
                 // Hour axis labels at 0 / 6 / 12 / 18 / 24.
                 val xTextPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#A0A0A8")
+                    color = labelArgb
                     textSize = 22f
                     textAlign = android.graphics.Paint.Align.CENTER
                     isAntiAlias = true
@@ -181,8 +186,8 @@ fun HeartRateHourlyChart(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            LegendDot(LineColor, stringResource(R.string.chart_hr_avg))
-            LegendDot(PointColor.copy(alpha = 0.5f), stringResource(R.string.chart_hr_range))
+            LegendDot(lineColor, stringResource(R.string.chart_hr_avg))
+            LegendDot(pointColor.copy(alpha = 0.5f), stringResource(R.string.chart_hr_range))
         }
     }
 }
@@ -197,29 +202,38 @@ private fun LegendDot(color: Color, label: String) {
                 .background(color)
         )
         Spacer(modifier = Modifier.width(6.dp))
-        Text(text = label, color = LabelColor, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Text(
+            text = label,
+            color = OnSurfaceVariant,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
+@LightDarkPreview
 @Composable
 private fun HeartRateHourlyChartPreview() {
-    val sample = listOf(
-        HourlyHeartRate(0, 58, 52, 64, 12),
-        HourlyHeartRate(1, 55, 50, 60, 10),
-        HourlyHeartRate(6, 62, 55, 70, 14),
-        HourlyHeartRate(8, 78, 65, 95, 20),
-        HourlyHeartRate(12, 84, 70, 110, 22),
-        HourlyHeartRate(15, 92, 74, 128, 18),
-        HourlyHeartRate(18, 105, 80, 140, 24),
-        HourlyHeartRate(21, 72, 64, 88, 16),
-        HourlyHeartRate(23, 61, 54, 70, 11)
-    )
-    HeartRateHourlyChart(hourly = sample, modifier = Modifier.padding(16.dp))
+    ThemedPreview {
+        val sample = listOf(
+            HourlyHeartRate(0, 58, 52, 64, 12),
+            HourlyHeartRate(1, 55, 50, 60, 10),
+            HourlyHeartRate(6, 62, 55, 70, 14),
+            HourlyHeartRate(8, 78, 65, 95, 20),
+            HourlyHeartRate(12, 84, 70, 110, 22),
+            HourlyHeartRate(15, 92, 74, 128, 18),
+            HourlyHeartRate(18, 105, 80, 140, 24),
+            HourlyHeartRate(21, 72, 64, 88, 16),
+            HourlyHeartRate(23, 61, 54, 70, 11)
+        )
+        HeartRateHourlyChart(hourly = sample, modifier = Modifier.padding(16.dp))
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
+@LightDarkPreview
 @Composable
 private fun HeartRateHourlyChartEmptyPreview() {
-    HeartRateHourlyChart(hourly = emptyList(), modifier = Modifier.padding(16.dp))
+    ThemedPreview {
+        HeartRateHourlyChart(hourly = emptyList(), modifier = Modifier.padding(16.dp))
+    }
 }

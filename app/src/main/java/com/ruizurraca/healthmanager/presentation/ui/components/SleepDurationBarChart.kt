@@ -16,26 +16,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.DailySleepDuration
-import com.ruizurraca.healthmanager.ui.theme.AccentSleep
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.LocalAppColors
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
-
-private val BarColor = AccentSleep
-private val BarColorTop = Color(0xFF818CF8)
-private val EmptyBarColor = Color(0xFF334155)
-private val AxisColor = Color(0xFF334155)
-private val LabelColor = OnSurfaceVariant
 
 private val dayFormatter: DateTimeFormatter
     get() = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
@@ -60,6 +57,15 @@ fun SleepDurationBarChart(
 
     val hoursFormat = stringResource(R.string.format_hours_value)
 
+    // Palette values are read here so the non-composable DrawScope below can capture them.
+    val palette = LocalAppColors.current
+    val barColor = palette.accentSleep
+    val barCapColor = palette.accentSleep.copy(alpha = 0.75f)
+    val emptyBarColor = palette.chartEmptyBar
+    val axisColor = palette.chartAxis
+    val valueTextArgb = palette.onSurface.toArgb()
+    val dayTextArgb = palette.chartLabel.toArgb()
+
     Column(modifier = modifier) {
         Box(
             modifier = Modifier
@@ -80,7 +86,7 @@ fun SleepDurationBarChart(
 
                 // Baseline (x-axis)
                 drawLine(
-                    color = AxisColor,
+                    color = axisColor,
                     start = Offset(leftPad, baseY),
                     end = Offset(leftPad + chartW, baseY),
                     strokeWidth = 2f
@@ -88,14 +94,14 @@ fun SleepDurationBarChart(
 
                 val barWidth = slot * 0.55f
                 val valuePaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#FFFFFF")
+                    color = valueTextArgb
                     textSize = 24f
                     textAlign = android.graphics.Paint.Align.CENTER
                     isAntiAlias = true
                     isFakeBoldText = true
                 }
                 val dayPaint = android.graphics.Paint().apply {
-                    color = android.graphics.Color.parseColor("#A0A0A8")
+                    color = dayTextArgb
                     textSize = 22f
                     textAlign = android.graphics.Paint.Align.CENTER
                     isAntiAlias = true
@@ -108,13 +114,13 @@ fun SleepDurationBarChart(
                     if (day.hasData) {
                         val barH = (day.totalMinutes.toFloat() / maxMinutes.toFloat()) * chartH
                         drawRoundRect(
-                            color = BarColor,
+                            color = barColor,
                             topLeft = Offset(left, baseY - barH),
                             size = Size(barWidth, barH),
                             cornerRadius = CornerRadius(6f, 6f)
                         )
                         drawRoundRect(
-                            color = BarColorTop,
+                            color = barCapColor,
                             topLeft = Offset(left, baseY - barH),
                             size = Size(barWidth, max(3f, barH * 0.1f)),
                             cornerRadius = CornerRadius(6f, 6f)
@@ -131,7 +137,7 @@ fun SleepDurationBarChart(
                     } else {
                         // Muted placeholder stub for a day without sleep.
                         drawRoundRect(
-                            color = EmptyBarColor,
+                            color = emptyBarColor,
                             topLeft = Offset(left, baseY - 6f),
                             size = Size(barWidth, 6f),
                             cornerRadius = CornerRadius(3f, 3f)
@@ -181,17 +187,24 @@ private fun formatDuration(minutes: Long): String {
 @Composable
 private fun Stat(label: String, value: String) {
     Column {
-        Text(text = label, color = LabelColor, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Text(
+            text = label,
+            color = OnSurfaceVariant,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium
+        )
         Spacer(modifier = Modifier.width(2.dp))
-        Text(text = value, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(text = value, color = OnSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF1B1B23)
+@LightDarkPreview
 @Composable
 private fun SleepDurationBarChartPreview() {
-    val start = java.time.LocalDate.of(2026, 5, 26)
-    val minutes = listOf(450L, 0L, 410L, 480L, 395L, 510L, 460L)
-    val days = minutes.mapIndexed { i, m -> DailySleepDuration(start.plusDays(i.toLong()), m) }
-    SleepDurationBarChart(days = days, modifier = Modifier.padding(16.dp))
+    ThemedPreview {
+        val start = java.time.LocalDate.of(2026, 5, 26)
+        val minutes = listOf(450L, 0L, 410L, 480L, 395L, 510L, 460L)
+        val days = minutes.mapIndexed { i, m -> DailySleepDuration(start.plusDays(i.toLong()), m) }
+        SleepDurationBarChart(days = days, modifier = Modifier.padding(16.dp))
+    }
 }

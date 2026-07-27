@@ -26,10 +26,12 @@ import com.ruizurraca.healthmanager.ui.theme.ChampagneLight
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.GlassBorder
 import com.ruizurraca.healthmanager.ui.theme.HairlineBorder
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceElevated
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 
 /**
  * Champagne Primary Button with luxury metallic gradient fill.
@@ -193,34 +195,40 @@ fun <T> PillSelector(
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF090A0F)
+@LightDarkPreview
 @Composable
 private fun ChampagneButtonPreview() {
-    ChampagneButton(
-        text = "Análisis IA",
-        onClick = {},
-        modifier = Modifier.padding(16.dp)
-    )
+    ThemedPreview {
+        ChampagneButton(
+            text = "Análisis IA",
+            onClick = {},
+            modifier = Modifier.padding(16.dp)
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF090A0F)
+@LightDarkPreview
 @Composable
 private fun GlassButtonPreview() {
-    GlassButton(
-        text = "Filtrar Rango",
-        onClick = {},
-        modifier = Modifier.padding(16.dp)
-    )
+    ThemedPreview {
+        GlassButton(
+            text = "Filtrar Rango",
+            onClick = {},
+            modifier = Modifier.padding(16.dp)
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF090A0F)
+@LightDarkPreview
 @Composable
 private fun PillSelectorPreview() {
-    PillSelector(
-        options = listOf("7D", "1M", "1Y", "TODO"),
-        selectedOption = "7D",
-        onOptionSelected = {},
-        optionLabel = { it },
-        modifier = Modifier.padding(16.dp)
-    )
+    ThemedPreview {
+        PillSelector(
+            options = listOf("7D", "1M", "1Y", "TODO"),
+            selectedOption = "7D",
+            onOptionSelected = {},
+            optionLabel = { it },
+            modifier = Modifier.padding(16.dp)
+        )
+    }
 }

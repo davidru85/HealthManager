@@ -41,6 +41,11 @@ import com.ruizurraca.healthmanager.data.health.HealthConnectDataSource
 import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.ErrorColor
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
+import com.ruizurraca.healthmanager.ui.theme.Warning
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import kotlinx.coroutines.launch
@@ -126,7 +131,7 @@ fun PermissionsContent(
                     fontFamily = com.ruizurraca.healthmanager.ui.theme.DisplaySerifFontFamily,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = OnSurface,
                     textAlign = TextAlign.Center
                 )
 
@@ -155,20 +160,20 @@ fun PermissionsContent(
                         Icon(
                             imageVector = Icons.Default.Warning,
                             contentDescription = stringResource(R.string.content_desc_update_required),
-                            tint = Color(0xFFF59E0B),
+                            tint = Warning,
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Text(
                             text = stringResource(R.string.permissions_update_required_title),
-                            color = Color.White,
+                            color = OnSurface,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )
                         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Button(
                             onClick = onUpdate,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF59E0B)),
+                            colors = ButtonDefaults.buttonColors(containerColor = Warning),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.permissions_install_update_button))
@@ -179,13 +184,13 @@ fun PermissionsContent(
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = stringResource(R.string.content_desc_not_supported),
-                            tint = Color(0xFFEF4444),
+                            tint = ErrorColor,
                             modifier = Modifier.size(48.dp)
                         )
                         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Text(
                             text = stringResource(R.string.permissions_not_supported_title),
-                            color = Color(0xFFEF4444),
+                            color = ErrorColor,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
@@ -196,21 +201,27 @@ fun PermissionsContent(
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun PermissionsContentAvailablePreview() {
-    PermissionsContent(isAvailable = true, isUpdateRequired = false, onConnect = {}, onUpdate = {})
+    ThemedPreview {
+        PermissionsContent(isAvailable = true, isUpdateRequired = false, onConnect = {}, onUpdate = {})
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun PermissionsContentUpdatePreview() {
-    PermissionsContent(isAvailable = false, isUpdateRequired = true, onConnect = {}, onUpdate = {})
+    ThemedPreview {
+        PermissionsContent(isAvailable = false, isUpdateRequired = true, onConnect = {}, onUpdate = {})
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun PermissionsContentNotSupportedPreview() {
-    PermissionsContent(isAvailable = false, isUpdateRequired = false, onConnect = {}, onUpdate = {})
+    ThemedPreview {
+        PermissionsContent(isAvailable = false, isUpdateRequired = false, onConnect = {}, onUpdate = {})
+    }
 }
 

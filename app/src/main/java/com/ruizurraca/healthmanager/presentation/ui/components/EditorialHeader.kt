@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.DisplaySerifFontFamily
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceElevated
@@ -42,6 +43,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 
 /**
  * EditorialHeader replaces standard Android Material TopAppBar with a bespoke, high-contrast header.
@@ -162,13 +164,15 @@ fun EditorialHeader(
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF090A0F)
+@LightDarkPreview
 @Composable
 private fun EditorialHeaderPreview() {
-    EditorialHeader(
-        title = "Health Manager",
-        subtitle = "Telemetría Diaria",
-        onSyncClick = {},
-        isSyncing = false
-    )
+    ThemedPreview {
+        EditorialHeader(
+            title = "Health Manager",
+            subtitle = "Telemetría Diaria",
+            onSyncClick = {},
+            isSyncing = false
+        )
+    }
 }

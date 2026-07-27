@@ -38,9 +38,12 @@ import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailState
 import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailViewModel
 import com.ruizurraca.healthmanager.ui.theme.AccentExercise
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -124,7 +127,7 @@ fun ActivityDetailContent(
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 activity.exerciseType,
-                color = Color.White,
+                color = OnSurface,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Black
             )
@@ -150,7 +153,7 @@ fun ActivityDetailContent(
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(
                         stringResource(R.string.label_summary),
-                        color = Color.White,
+                        color = OnSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -182,7 +185,7 @@ fun ActivityDetailContent(
                     Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                         Text(
                             stringResource(R.string.label_heart_rate),
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -208,7 +211,7 @@ fun ActivityDetailContent(
                     Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                         Text(
                             stringResource(R.string.label_details),
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -229,7 +232,7 @@ fun ActivityDetailContent(
                 Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
                     Text(
                         stringResource(R.string.label_origin),
-                        color = Color.White,
+                        color = OnSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -254,7 +257,7 @@ private fun DetailRow(label: String, value: String) {
         Spacer(modifier = Modifier.width(Dimens.spacingMediumLarge))
         Text(
             value,
-            color = Color.White,
+            color = OnSurface,
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f, fill = false)
@@ -297,26 +300,32 @@ private fun previewActivityState(title: String?, notes: String?) = ActivityDetai
     }
 )
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun ActivityDetailContentFullPreview() {
-    ActivityDetailContent(
-        state = previewActivityState("Carrera matutina", "Ritmo suave por el parque"),
-        onBack = {}
-    )
+    ThemedPreview {
+        ActivityDetailContent(
+            state = previewActivityState("Carrera matutina", "Ritmo suave por el parque"),
+            onBack = {}
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun ActivityDetailContentMinimalPreview() {
-    ActivityDetailContent(
-        state = previewActivityState(title = null, notes = null),
-        onBack = {}
-    )
+    ThemedPreview {
+        ActivityDetailContent(
+            state = previewActivityState(title = null, notes = null),
+            onBack = {}
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun ActivityDetailContentEmptyPreview() {
-    ActivityDetailContent(state = ActivityDetailState(activity = null), onBack = {})
+    ThemedPreview {
+        ActivityDetailContent(state = ActivityDetailState(activity = null), onBack = {})
+    }
 }

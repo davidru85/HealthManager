@@ -68,9 +68,12 @@ import com.ruizurraca.healthmanager.ui.theme.AccentSleep
 import com.ruizurraca.healthmanager.ui.theme.AccentSteps
 import com.ruizurraca.healthmanager.ui.theme.AiPrimary
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 
 @Composable
 fun AiAnalysisScreen(
@@ -193,7 +196,7 @@ fun AiAnalysisContent(
                         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                         Text(
                             text = stringResource(R.string.ai_analysis_error_title),
-                            color = Color.White,
+                            color = OnSurface,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
                             textAlign = TextAlign.Center
@@ -246,7 +249,7 @@ fun ProviderSelectionDialog(
                 text = stringResource(R.string.dialog_select_provider_title),
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
-                color = Color.White
+                color = OnSurface
             )
         },
         text = {
@@ -271,7 +274,7 @@ fun ProviderSelectionDialog(
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = containerColor,
-                            contentColor = Color.White
+                            contentColor = OnSurface
                         ),
                         shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
                         border = BorderStroke(1.dp, borderColor)
@@ -450,7 +453,11 @@ fun parseMarkdown(markdown: String): List<MarkdownBlock> {
     return blocks
 }
 
+@Composable
 fun parseMarkdownInline(text: String): AnnotatedString {
+    // Read here rather than inside the builder: the styling below needs theme colours.
+    val codeColor = AiPrimary
+    val codeBackground = OnSurface.copy(alpha = 0.08f)
     return buildAnnotatedString {
         var i = 0
         val length = text.length
@@ -551,8 +558,8 @@ fun parseMarkdownInline(text: String): AnnotatedString {
                         withStyle(
                             style = SpanStyle(
                                 fontFamily = FontFamily.Monospace,
-                                color = AiPrimary,
-                                background = Color.White.copy(alpha = 0.1f)
+                                color = codeColor,
+                                background = codeBackground
                             )
                         ) {
                             append(text.substring(i + 1, endIdx))
@@ -588,7 +595,7 @@ fun MarkdownHeader(level: Int, text: String) {
         else -> FontWeight.Bold
     }
     val color = when (level) {
-        1 -> Color.White
+        1 -> OnSurface
         2 -> AiPrimary
         3 -> AccentSleep
         else -> OnSurfaceVariant
@@ -637,7 +644,7 @@ fun MarkdownList(items: List<String>) {
                 )
                 Text(
                     text = parseMarkdownInline(item),
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = OnSurface.copy(alpha = 0.9f),
                     fontSize = 14.sp,
                     lineHeight = 20.sp
                 )
@@ -706,7 +713,7 @@ fun MarkdownAlert(type: AlertType, text: String) {
             Text(
                 text = parseMarkdownInline(text),
                 fontSize = 14.sp,
-                color = Color.White.copy(alpha = 0.9f),
+                color = OnSurface.copy(alpha = 0.9f),
                 lineHeight = 20.sp
             )
         }
@@ -729,7 +736,7 @@ fun MarkdownText(markdown: String) {
                 is MarkdownBlock.Paragraph -> {
                     Text(
                         text = parseMarkdownInline(block.text),
-                        color = Color.White.copy(alpha = 0.9f),
+                        color = OnSurface.copy(alpha = 0.9f),
                         fontSize = 14.sp,
                         lineHeight = 22.sp
                     )
@@ -760,84 +767,94 @@ fun TipBlock(text: String) {
     MarkdownAlert(type = AlertType.TIP, text = text)
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun MarkdownTextPreview() {
-    val sample = """
-        # Reporte de Salud
-        ## Resumen
-        Tu actividad ha sido **constante** esta semana.
-        - Pasos promedio: 8.500
-        - Sueño promedio: 7h 20m
-        ---
-        > [!TIP]
-        > Intenta acostarte 30 minutos antes para mejorar el sueño profundo.
-    """.trimIndent()
-    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-        MarkdownText(sample)
+    ThemedPreview {
+        val sample = """
+            # Reporte de Salud
+            ## Resumen
+            Tu actividad ha sido **constante** esta semana.
+            - Pasos promedio: 8.500
+            - Sueño promedio: 7h 20m
+            ---
+            > [!TIP]
+            > Intenta acostarte 30 minutos antes para mejorar el sueño profundo.
+        """.trimIndent()
+        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
+            MarkdownText(sample)
+        }
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun TipBlockPreview() {
-    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-        TipBlock("Mantén un horario de sueño regular para estabilizar tu ritmo circadiano.")
+    ThemedPreview {
+        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
+            TipBlock("Mantén un horario de sueño regular para estabilizar tu ritmo circadiano.")
+        }
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun AiAnalysisContentSuccessPreview() {
-    val sample = """
-        # Reporte de Salud
-        ## Resumen
-        Tu actividad ha sido **constante** esta semana.
-        - Pasos promedio: 8.500
-        - Sueño promedio: 7h 20m
-        ---
-        > [!TIP]
-        > Intenta acostarte 30 minutos antes para mejorar el sueño profundo.
-    """.trimIndent()
-    AiAnalysisContent(
-        uiState = AiAnalysisUiState.Success(
-            response = com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse(
-                reportId = "r1",
-                timestampIso = "2026-06-25T15:30:00Z",
-                markdownReport = sample
-            )
-        ),
-        title = "Reporte de Salud General",
-        onBack = {},
-        onRetry = {},
-        onSelectProvider = {},
-        snackbarHostState = SnackbarHostState()
-    )
+    ThemedPreview {
+        val sample = """
+            # Reporte de Salud
+            ## Resumen
+            Tu actividad ha sido **constante** esta semana.
+            - Pasos promedio: 8.500
+            - Sueño promedio: 7h 20m
+            ---
+            > [!TIP]
+            > Intenta acostarte 30 minutos antes para mejorar el sueño profundo.
+        """.trimIndent()
+        AiAnalysisContent(
+            uiState = AiAnalysisUiState.Success(
+                response = com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse(
+                    reportId = "r1",
+                    timestampIso = "2026-06-25T15:30:00Z",
+                    markdownReport = sample
+                )
+            ),
+            title = "Reporte de Salud General",
+            onBack = {},
+            onRetry = {},
+            onSelectProvider = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun AiAnalysisContentLoadingPreview() {
-    AiAnalysisContent(
-        uiState = AiAnalysisUiState.Loading,
-        title = "Reporte de Salud General",
-        onBack = {},
-        onRetry = {},
-        onSelectProvider = {},
-        snackbarHostState = SnackbarHostState()
-    )
+    ThemedPreview {
+        AiAnalysisContent(
+            uiState = AiAnalysisUiState.Loading,
+            title = "Reporte de Salud General",
+            onBack = {},
+            onRetry = {},
+            onSelectProvider = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun AiAnalysisContentErrorPreview() {
-    AiAnalysisContent(
-        uiState = AiAnalysisUiState.Error("Fallo de red: sin conexión a internet"),
-        title = "Reporte de Salud General",
-        onBack = {},
-        onRetry = {},
-        onSelectProvider = {},
-        snackbarHostState = SnackbarHostState()
-    )
+    ThemedPreview {
+        AiAnalysisContent(
+            uiState = AiAnalysisUiState.Error("Fallo de red: sin conexión a internet"),
+            title = "Reporte de Salud General",
+            onBack = {},
+            onRetry = {},
+            onSelectProvider = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
 }
 

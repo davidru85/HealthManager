@@ -60,6 +60,13 @@ import com.ruizurraca.healthmanager.ui.theme.AccentSteps
 import com.ruizurraca.healthmanager.ui.theme.AccentWeight
 import com.ruizurraca.healthmanager.ui.theme.AiPrimary
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceDisabled
+import com.ruizurraca.healthmanager.ui.theme.OnWarningContainer
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
+import com.ruizurraca.healthmanager.ui.theme.Warning
+import com.ruizurraca.healthmanager.ui.theme.WarningContainer
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
@@ -152,7 +159,7 @@ fun DetailContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = Dimens.spacingMedium),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF78350F)), // Dark Amber
+                        colors = CardDefaults.cardColors(containerColor = WarningContainer), // Dark Amber
                         shape = RoundedCornerShape(Dimens.cornerRadiusLarge)
                     ) {
                         Row(
@@ -162,13 +169,13 @@ fun DetailContent(
                             Icon(
                                 imageVector = Icons.Default.Info,
                                 contentDescription = stringResource(R.string.content_desc_history_limit_notice),
-                                tint = Color(0xFFFBBF24),
+                                tint = Warning,
                                 modifier = Modifier.size(Dimens.spacingHuge)
                             )
                             Spacer(modifier = Modifier.width(Dimens.spacingMediumLarge))
                             Text(
                                 text = stringResource(R.string.history_limit_notice),
-                                color = Color(0xFFFDE68A),
+                                color = OnWarningContainer,
                                 fontSize = 13.sp,
                                 lineHeight = 18.sp
                             )
@@ -359,7 +366,7 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                 Text(
                     stringResource(R.string.steps_count, summary.totalSteps),
-                    color = Color.White,
+                    color = OnSurface,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black
                 )
@@ -373,7 +380,7 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = stringResource(R.string.content_desc_view_hourly_detail),
-                tint = Color(0xFF64748B)
+                tint = OnSurfaceDisabled
             )
         }
     }
@@ -409,7 +416,7 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
                         R.string.bpm_format,
                         summary.avgBpm
                     ) else stringResource(R.string.bpm_empty),
-                    color = Color.White,
+                    color = OnSurface,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black
                 )
@@ -431,7 +438,7 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = stringResource(R.string.content_desc_view_hourly_detail),
-                tint = Color(0xFF64748B)
+                tint = OnSurfaceDisabled
             )
         }
     }
@@ -464,7 +471,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                         Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                         Text(
                             stringResource(R.string.steps_count, record.count),
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black
                         )
@@ -490,7 +497,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                         Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                         Text(
                             stringResource(R.string.format_weight, record.weightKg),
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black
                         )
@@ -512,7 +519,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                         Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                         Text(
                             formatSleepDuration(record.durationMinutes),
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black
                         )
@@ -534,7 +541,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                         Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                         Text(
                             stringResource(R.string.bpm_avg_format, record.avgBpm),
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black
                         )
@@ -544,7 +551,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                                 R.string.bpm_range_stat_format,
                                 record.minBpm,
                                 record.maxBpm
-                            ), color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp
+                            ), color = OnSurface.copy(alpha = 0.8f), fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                         Text(
@@ -573,7 +580,7 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                         Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                         Text(
                             stringResource(R.string.kcal_format, record.calories.toInt()),
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black
                         )
@@ -595,12 +602,12 @@ fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
                         Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                         Text(
                             record.exerciseType,
-                            color = Color.White,
+                            color = OnSurface,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black
                         )
                         record.title?.let {
-                            Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+                            Text(it, color = OnSurface.copy(alpha = 0.8f), fontSize = 14.sp)
                         }
                         record.notes?.let {
                             Text(it, color = OnSurfaceVariant, fontSize = 13.sp)
@@ -670,127 +677,11 @@ private fun formatSleepDuration(minutes: Long): String {
 
 private val previewInstant: Instant = Instant.parse("2026-05-10T08:30:00Z")
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun RecordItemStepsPreview() {
-    RecordItem(
-        HealthRecord.Steps(
-            "s1",
-            previewInstant,
-            "pkg",
-            previewInstant,
-            previewInstant.plusSeconds(3600),
-            4200
-        )
-    )
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun RecordItemWeightPreview() {
-    RecordItem(HealthRecord.Weight("w1", previewInstant, "pkg", previewInstant, 78.4))
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun RecordItemSleepPreview() {
-    RecordItem(
-        HealthRecord.Sleep(
-            "sl1",
-            previewInstant,
-            "pkg",
-            previewInstant,
-            previewInstant.plusSeconds(27000),
-            450
-        ),
-        onClick = {}
-    )
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun RecordItemHeartRatePreview() {
-    RecordItem(
-        HealthRecord.HeartRate(
-            "h1",
-            previewInstant,
-            "pkg",
-            previewInstant,
-            previewInstant.plusSeconds(600),
-            58,
-            142,
-            72,
-            emptyList()
-        )
-    )
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun RecordItemCaloriesPreview() {
-    RecordItem(
-        HealthRecord.Calories(
-            "c1",
-            previewInstant,
-            "pkg",
-            previewInstant,
-            previewInstant.plusSeconds(3600),
-            320.0,
-            HealthRecord.Calories.CalorieType.ACTIVE
-        )
-    )
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun RecordItemExercisePreview() {
-    RecordItem(
-        HealthRecord.ExerciseActivity(
-            "e1",
-            previewInstant,
-            "pkg",
-            previewInstant,
-            previewInstant.plusSeconds(3600),
-            "Carrera",
-            "Carrera matutina",
-            "Ritmo suave"
-        )
-    )
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun DailyStepsItemPreview() {
-    DailyStepsItem(
-        summary = DailyStepsSummary(LocalDate.of(2026, 5, 10), 9820, emptyList()),
-        onClick = {}
-    )
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun DailyHeartRateItemPreview() {
-    DailyHeartRateItem(
-        summary = DailyHeartRateSummary(LocalDate.of(2026, 5, 10), 74, 52, 140, 103),
-        onClick = {}
-    )
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun DailyHeartRateItemEmptyPreview() {
-    DailyHeartRateItem(
-        summary = DailyHeartRateSummary(LocalDate.now(), 0, 0, 0, 0),
-        onClick = {}
-    )
-}
-
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
-@Composable
-private fun DetailContentStepsPreview() {
-    DetailContent(
-        category = "steps",
-        records = listOf(
+    ThemedPreview {
+        RecordItem(
             HealthRecord.Steps(
                 "s1",
                 previewInstant,
@@ -799,45 +690,23 @@ private fun DetailContentStepsPreview() {
                 previewInstant.plusSeconds(3600),
                 4200
             )
-        ),
-        isSyncing = false,
-        syncMetadata = null,
-        onBack = {},
-        onSyncCategory = {},
-        onNavigateToAnalysis = {},
-        onNavigateToStepDay = {},
-        onNavigateToSleepDay = {},
-        onNavigateToHeartRateDay = {},
-        onNavigateToActivityDetail = {}
-    )
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
-private fun DetailContentWeightPreview() {
-    DetailContent(
-        category = "weight",
-        records = listOf(
-            HealthRecord.Weight("w1", previewInstant, "pkg", previewInstant, 78.4)
-        ),
-        isSyncing = false,
-        syncMetadata = null,
-        onBack = {},
-        onSyncCategory = {},
-        onNavigateToAnalysis = {},
-        onNavigateToStepDay = {},
-        onNavigateToSleepDay = {},
-        onNavigateToHeartRateDay = {},
-        onNavigateToActivityDetail = {}
-    )
+private fun RecordItemWeightPreview() {
+    ThemedPreview {
+        RecordItem(HealthRecord.Weight("w1", previewInstant, "pkg", previewInstant, 78.4))
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
-private fun DetailContentSleepPreview() {
-    DetailContent(
-        category = "sleep",
-        records = listOf(
+private fun RecordItemSleepPreview() {
+    ThemedPreview {
+        RecordItem(
             HealthRecord.Sleep(
                 "sl1",
                 previewInstant,
@@ -845,26 +714,17 @@ private fun DetailContentSleepPreview() {
                 previewInstant,
                 previewInstant.plusSeconds(27000),
                 450
-            )
-        ),
-        isSyncing = false,
-        syncMetadata = null,
-        onBack = {},
-        onSyncCategory = {},
-        onNavigateToAnalysis = {},
-        onNavigateToStepDay = {},
-        onNavigateToSleepDay = {},
-        onNavigateToHeartRateDay = {},
-        onNavigateToActivityDetail = {}
-    )
+            ),
+            onClick = {}
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
-private fun DetailContentHeartRatePreview() {
-    DetailContent(
-        category = "heart_rate",
-        records = listOf(
+private fun RecordItemHeartRatePreview() {
+    ThemedPreview {
+        RecordItem(
             HealthRecord.HeartRate(
                 "h1",
                 previewInstant,
@@ -876,25 +736,15 @@ private fun DetailContentHeartRatePreview() {
                 72,
                 emptyList()
             )
-        ),
-        isSyncing = false,
-        syncMetadata = null,
-        onBack = {},
-        onSyncCategory = {},
-        onNavigateToAnalysis = {},
-        onNavigateToStepDay = {},
-        onNavigateToSleepDay = {},
-        onNavigateToHeartRateDay = {},
-        onNavigateToActivityDetail = {}
-    )
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
-private fun DetailContentCaloriesPreview() {
-    DetailContent(
-        category = "calories",
-        records = listOf(
+private fun RecordItemCaloriesPreview() {
+    ThemedPreview {
+        RecordItem(
             HealthRecord.Calories(
                 "c1",
                 previewInstant,
@@ -904,25 +754,15 @@ private fun DetailContentCaloriesPreview() {
                 320.0,
                 HealthRecord.Calories.CalorieType.ACTIVE
             )
-        ),
-        isSyncing = false,
-        syncMetadata = null,
-        onBack = {},
-        onSyncCategory = {},
-        onNavigateToAnalysis = {},
-        onNavigateToStepDay = {},
-        onNavigateToSleepDay = {},
-        onNavigateToHeartRateDay = {},
-        onNavigateToActivityDetail = {}
-    )
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
-private fun DetailContentExercisePreview() {
-    DetailContent(
-        category = "activity",
-        records = listOf(
+private fun RecordItemExercisePreview() {
+    ThemedPreview {
+        RecordItem(
             HealthRecord.ExerciseActivity(
                 "e1",
                 previewInstant,
@@ -933,16 +773,213 @@ private fun DetailContentExercisePreview() {
                 "Carrera matutina",
                 "Ritmo suave"
             )
-        ),
-        isSyncing = false,
-        syncMetadata = null,
-        onBack = {},
-        onSyncCategory = {},
-        onNavigateToAnalysis = {},
-        onNavigateToStepDay = {},
-        onNavigateToSleepDay = {},
-        onNavigateToHeartRateDay = {},
-        onNavigateToActivityDetail = {}
-    )
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DailyStepsItemPreview() {
+    ThemedPreview {
+        DailyStepsItem(
+            summary = DailyStepsSummary(LocalDate.of(2026, 5, 10), 9820, emptyList()),
+            onClick = {}
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DailyHeartRateItemPreview() {
+    ThemedPreview {
+        DailyHeartRateItem(
+            summary = DailyHeartRateSummary(LocalDate.of(2026, 5, 10), 74, 52, 140, 103),
+            onClick = {}
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DailyHeartRateItemEmptyPreview() {
+    ThemedPreview {
+        DailyHeartRateItem(
+            summary = DailyHeartRateSummary(LocalDate.now(), 0, 0, 0, 0),
+            onClick = {}
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DetailContentStepsPreview() {
+    ThemedPreview {
+        DetailContent(
+            category = "steps",
+            records = listOf(
+                HealthRecord.Steps(
+                    "s1",
+                    previewInstant,
+                    "pkg",
+                    previewInstant,
+                    previewInstant.plusSeconds(3600),
+                    4200
+                )
+            ),
+            isSyncing = false,
+            syncMetadata = null,
+            onBack = {},
+            onSyncCategory = {},
+            onNavigateToAnalysis = {},
+            onNavigateToStepDay = {},
+            onNavigateToSleepDay = {},
+            onNavigateToHeartRateDay = {},
+            onNavigateToActivityDetail = {}
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DetailContentWeightPreview() {
+    ThemedPreview {
+        DetailContent(
+            category = "weight",
+            records = listOf(
+                HealthRecord.Weight("w1", previewInstant, "pkg", previewInstant, 78.4)
+            ),
+            isSyncing = false,
+            syncMetadata = null,
+            onBack = {},
+            onSyncCategory = {},
+            onNavigateToAnalysis = {},
+            onNavigateToStepDay = {},
+            onNavigateToSleepDay = {},
+            onNavigateToHeartRateDay = {},
+            onNavigateToActivityDetail = {}
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DetailContentSleepPreview() {
+    ThemedPreview {
+        DetailContent(
+            category = "sleep",
+            records = listOf(
+                HealthRecord.Sleep(
+                    "sl1",
+                    previewInstant,
+                    "pkg",
+                    previewInstant,
+                    previewInstant.plusSeconds(27000),
+                    450
+                )
+            ),
+            isSyncing = false,
+            syncMetadata = null,
+            onBack = {},
+            onSyncCategory = {},
+            onNavigateToAnalysis = {},
+            onNavigateToStepDay = {},
+            onNavigateToSleepDay = {},
+            onNavigateToHeartRateDay = {},
+            onNavigateToActivityDetail = {}
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DetailContentHeartRatePreview() {
+    ThemedPreview {
+        DetailContent(
+            category = "heart_rate",
+            records = listOf(
+                HealthRecord.HeartRate(
+                    "h1",
+                    previewInstant,
+                    "pkg",
+                    previewInstant,
+                    previewInstant.plusSeconds(600),
+                    58,
+                    142,
+                    72,
+                    emptyList()
+                )
+            ),
+            isSyncing = false,
+            syncMetadata = null,
+            onBack = {},
+            onSyncCategory = {},
+            onNavigateToAnalysis = {},
+            onNavigateToStepDay = {},
+            onNavigateToSleepDay = {},
+            onNavigateToHeartRateDay = {},
+            onNavigateToActivityDetail = {}
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DetailContentCaloriesPreview() {
+    ThemedPreview {
+        DetailContent(
+            category = "calories",
+            records = listOf(
+                HealthRecord.Calories(
+                    "c1",
+                    previewInstant,
+                    "pkg",
+                    previewInstant,
+                    previewInstant.plusSeconds(3600),
+                    320.0,
+                    HealthRecord.Calories.CalorieType.ACTIVE
+                )
+            ),
+            isSyncing = false,
+            syncMetadata = null,
+            onBack = {},
+            onSyncCategory = {},
+            onNavigateToAnalysis = {},
+            onNavigateToStepDay = {},
+            onNavigateToSleepDay = {},
+            onNavigateToHeartRateDay = {},
+            onNavigateToActivityDetail = {}
+        )
+    }
+}
+
+@LightDarkPreview
+@Composable
+private fun DetailContentExercisePreview() {
+    ThemedPreview {
+        DetailContent(
+            category = "activity",
+            records = listOf(
+                HealthRecord.ExerciseActivity(
+                    "e1",
+                    previewInstant,
+                    "pkg",
+                    previewInstant,
+                    previewInstant.plusSeconds(3600),
+                    "Carrera",
+                    "Carrera matutina",
+                    "Ritmo suave"
+                )
+            ),
+            isSyncing = false,
+            syncMetadata = null,
+            onBack = {},
+            onSyncCategory = {},
+            onNavigateToAnalysis = {},
+            onNavigateToStepDay = {},
+            onNavigateToSleepDay = {},
+            onNavigateToHeartRateDay = {},
+            onNavigateToActivityDetail = {}
+        )
+    }
 }
 

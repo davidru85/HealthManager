@@ -37,10 +37,12 @@ import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.DisplaySerifFontFamily
 import com.ruizurraca.healthmanager.ui.theme.HairlineBorder
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfaceElevated
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 
 /**
  * BespokeCard provides a high-end, subtle glass-bordered container for content
@@ -290,43 +292,45 @@ fun BespokeMetricTile(
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF090A0F)
+@LightDarkPreview
 @Composable
 private fun BespokeCardPreview() {
-    BespokeCard(
-        modifier = Modifier.padding(16.dp)
-    ) {
-        Text("Bespoke Card Content", color = OnSurface)
+    ThemedPreview {
+        BespokeCard(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text("Bespoke Card Content", color = OnSurface)
+        }
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF090A0F)
+@LightDarkPreview
 @Composable
 private fun BespokeHeroCardPreview() {
-    BespokeHeroCard(
-        title = "Pasos",
-        subtitle = "Objetivo diario 10,000",
-        value = "8,420",
-        unit = "pasos",
-        badgeText = "Hoy",
-        modifier = Modifier.padding(16.dp)
-    )
+    ThemedPreview {
+        BespokeHeroCard(
+            title = "Pasos",
+            subtitle = "Objetivo diario 10,000",
+            value = "8,420",
+            unit = "pasos",
+            badgeText = "Hoy",
+            modifier = Modifier.padding(16.dp)
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(
-    showBackground = true,
-    backgroundColor = 0xFF090A0F,
-    widthDp = 200
-)
+@LightDarkPreview
 @Composable
 private fun BespokeMetricTilePreview() {
-    BespokeMetricTile(
-        title = "Frecuencia Cardíaca",
-        value = "72",
-        unit = "bpm",
-        accentColor = Color(0xFFF87171),
-        icon = Icons.AutoMirrored.Filled.ArrowForward,
-        subtitle = "Promedio hoy",
-        onClick = {}
-    )
+    ThemedPreview {
+        BespokeMetricTile(
+            title = "Frecuencia Cardíaca",
+            value = "72",
+            unit = "bpm",
+            accentColor = Color(0xFFF87171),
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
+            subtitle = "Promedio hoy",
+            onClick = {}
+        )
+    }
 }

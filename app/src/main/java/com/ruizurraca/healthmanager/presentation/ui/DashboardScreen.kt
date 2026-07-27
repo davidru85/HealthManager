@@ -50,7 +50,9 @@ import com.ruizurraca.healthmanager.ui.theme.AccentSteps
 import com.ruizurraca.healthmanager.ui.theme.AccentWeight
 import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 
 @Composable
 fun DashboardScreen(
@@ -282,73 +284,77 @@ private fun formatMinutesToHours(minutes: Long): String {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(
-    showBackground = true,
-    backgroundColor = 0xFF13131B,
-    widthDp = 200
-)
+@LightDarkPreview
 @Composable
 private fun CategoryCardPreview() {
-    CategoryCard(
-        title = "Peso",
-        value = "78.4 kg",
-        subtitle = "Último registro",
-        backgroundColor = AccentWeight,
-        onClick = {}
-    )
+    ThemedPreview {
+        CategoryCard(
+            title = "Peso",
+            value = "78.4 kg",
+            subtitle = "Último registro",
+            backgroundColor = AccentWeight,
+            onClick = {}
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun DashboardContentPreview() {
-    DashboardContent(
-        uiState =
-            DashboardUiState(
-                stepsToday = 8420,
-                latestWeight = 78.4,
-                avgSleepMinutes = 450, // 7h 30m
-                avgHeartRate = 72,
-                activeCaloriesToday = 450,
-                basalCaloriesToday = 1800,
-                exerciseCount = 2
-            ),
-        isSyncing = false,
-        onSyncClick = {},
-        onNavigateToDetail = {},
-        onNavigateToAnalysis = {}
-    )
+    ThemedPreview {
+        DashboardContent(
+            uiState =
+                DashboardUiState(
+                    stepsToday = 8420,
+                    latestWeight = 78.4,
+                    avgSleepMinutes = 450, // 7h 30m
+                    avgHeartRate = 72,
+                    activeCaloriesToday = 450,
+                    basalCaloriesToday = 1800,
+                    exerciseCount = 2
+                ),
+            isSyncing = false,
+            onSyncClick = {},
+            onNavigateToDetail = {},
+            onNavigateToAnalysis = {}
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun DashboardContentEmptyPreview() {
-    DashboardContent(
-        uiState = DashboardUiState(),
-        isSyncing = false,
-        onSyncClick = {},
-        onNavigateToDetail = {},
-        onNavigateToAnalysis = {}
-    )
+    ThemedPreview {
+        DashboardContent(
+            uiState = DashboardUiState(),
+            isSyncing = false,
+            onSyncClick = {},
+            onNavigateToDetail = {},
+            onNavigateToAnalysis = {}
+        )
+    }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true, backgroundColor = 0xFF13131B)
+@LightDarkPreview
 @Composable
 private fun DashboardContentSyncingPreview() {
-    DashboardContent(
-        uiState =
-            DashboardUiState(
-                stepsToday = 4200,
-                latestWeight = 78.4,
-                avgSleepMinutes = 420,
-                avgHeartRate = 68,
-                activeCaloriesToday = 200,
-                basalCaloriesToday = 1500,
-                exerciseCount = 1,
-                isSyncing = true
-            ),
-        isSyncing = true,
-        onSyncClick = {},
-        onNavigateToDetail = {},
-        onNavigateToAnalysis = {}
-    )
+    ThemedPreview {
+        DashboardContent(
+            uiState =
+                DashboardUiState(
+                    stepsToday = 4200,
+                    latestWeight = 78.4,
+                    avgSleepMinutes = 420,
+                    avgHeartRate = 68,
+                    activeCaloriesToday = 200,
+                    basalCaloriesToday = 1500,
+                    exerciseCount = 1,
+                    isSyncing = true
+                ),
+            isSyncing = true,
+            onSyncClick = {},
+            onNavigateToDetail = {},
+            onNavigateToAnalysis = {}
+        )
+    }
 }
