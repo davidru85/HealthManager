@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -40,6 +41,8 @@ import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.AccentSleep
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.fabEnter
+import com.ruizurraca.healthmanager.ui.theme.fabExit
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
@@ -86,12 +89,21 @@ fun SleepDayContent(
             )
         },
         floatingActionButton = {
-            if (state.session != null) {
-                ChampagneButton(
-                    text = stringResource(R.string.button_consult_ai),
-                    onClick = { onConsultAi(state.session.id) },
-                    icon = Icons.Default.Star
-                )
+            // The button only exists once a session has loaded, so it grows into
+            // place rather than appearing abruptly when the data lands.
+            AnimatedVisibility(
+                visible = state.session != null,
+                enter = fabEnter(),
+                exit = fabExit()
+            ) {
+                val session = state.session
+                if (session != null) {
+                    ChampagneButton(
+                        text = stringResource(R.string.button_consult_ai),
+                        onClick = { onConsultAi(session.id) },
+                        icon = Icons.Default.Star
+                    )
+                }
             }
         },
         containerColor = SurfacePrimary

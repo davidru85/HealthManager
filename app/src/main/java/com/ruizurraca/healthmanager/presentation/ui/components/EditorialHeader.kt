@@ -1,5 +1,12 @@
 package com.ruizurraca.healthmanager.presentation.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,15 +26,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.Motion
 import com.ruizurraca.healthmanager.ui.theme.DisplaySerifFontFamily
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
@@ -124,6 +134,23 @@ fun EditorialHeader(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onSyncClick != null) {
+                    // The refresh glyph spins for as long as a sync is in flight, and
+                    // its tint crosses to champagne on the non-spatial spring.
+                    val transition = rememberInfiniteTransition(label = "syncSpin")
+                    val angle by transition.animateFloat(
+                        initialValue = 0f,
+                        targetValue = 360f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 1100, easing = LinearEasing),
+                            repeatMode = RepeatMode.Restart
+                        ),
+                        label = "syncAngle"
+                    )
+                    val syncTint by animateColorAsState(
+                        targetValue = if (isSyncing) ChampagneGold else OnSurfaceVariant,
+                        animationSpec = Motion.effects(),
+                        label = "syncTint"
+                    )
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -135,8 +162,10 @@ fun EditorialHeader(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Sync",
-                            tint = if (isSyncing) ChampagneGold else OnSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
+                            tint = syncTint,
+                            modifier = Modifier
+                                .size(20.dp)
+                                .graphicsLayer { rotationZ = if (isSyncing) angle else 0f }
                         )
                     }
                 }

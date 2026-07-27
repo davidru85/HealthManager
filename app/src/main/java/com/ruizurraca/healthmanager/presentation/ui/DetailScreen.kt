@@ -249,7 +249,8 @@ fun DetailContent(
                             items(stepSummaries, key = { it.date.toEpochDay() }) { summary ->
                                 DailyStepsItem(
                                     summary = summary,
-                                    onClick = { onNavigateToStepDay(summary.date.toEpochDay()) }
+                                    onClick = { onNavigateToStepDay(summary.date.toEpochDay()) },
+                                    modifier = Modifier.animateItem()
                                 )
                             }
                         }
@@ -272,7 +273,8 @@ fun DetailContent(
                             items(records, key = { it.id }) { record ->
                                 RecordItem(
                                     record = record,
-                                    onClick = { onNavigateToSleepDay(record.id) }
+                                    onClick = { onNavigateToSleepDay(record.id) },
+                                    modifier = Modifier.animateItem()
                                 )
                             }
                         }
@@ -281,7 +283,10 @@ fun DetailContent(
                             items(heartRateSummaries, key = { it.date.toEpochDay() }) { summary ->
                                 DailyHeartRateItem(
                                     summary = summary,
-                                    onClick = { onNavigateToHeartRateDay(summary.date.toEpochDay()) }
+                                    onClick = {
+                                        onNavigateToHeartRateDay(summary.date.toEpochDay())
+                                    },
+                                    modifier = Modifier.animateItem()
                                 )
                             }
                         }
@@ -302,7 +307,7 @@ fun DetailContent(
                                 }
                             }
                             items(records, key = { it.id }) { record ->
-                                RecordItem(record)
+                                RecordItem(record, modifier = Modifier.animateItem())
                             }
                         }
 
@@ -310,7 +315,8 @@ fun DetailContent(
                             items(records, key = { it.id }) { record ->
                                 RecordItem(
                                     record = record,
-                                    onClick = { onNavigateToActivityDetail(record.id) }
+                                    onClick = { onNavigateToActivityDetail(record.id) },
+                                    modifier = Modifier.animateItem()
                                 )
                             }
                         }
@@ -328,7 +334,11 @@ fun DetailContent(
 }
 
 @Composable
-fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
+fun DailyStepsItem(
+    summary: DailyStepsSummary,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val today = LocalDate.now()
     val label = when (summary.date) {
         today -> stringResource(R.string.today)
@@ -337,7 +347,7 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
             .replaceFirstChar { it.uppercase() }
     }
     BespokeCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         borderColor = AccentSteps.copy(alpha = 0.2f),
         onClick = onClick
     ) {
@@ -371,7 +381,11 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
 }
 
 @Composable
-fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
+fun DailyHeartRateItem(
+    summary: DailyHeartRateSummary,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val today = LocalDate.now()
     val label = when (summary.date) {
         today -> stringResource(R.string.today)
@@ -380,7 +394,7 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
             .replaceFirstChar { it.uppercase() }
     }
     BespokeCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         borderColor = AccentHeartRate.copy(alpha = 0.2f),
         onClick = onClick
     ) {
@@ -425,9 +439,13 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
 }
 
 @Composable
-fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
+fun RecordItem(
+    record: HealthRecord,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
     BespokeCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         onClick = onClick
     ) {
         Row(

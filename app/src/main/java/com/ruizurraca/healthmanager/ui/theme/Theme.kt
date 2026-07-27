@@ -76,6 +76,9 @@ fun HealthManagerTheme(
     val context = LocalContext.current
 
     CompositionLocalProvider(LocalAppColors provides appColors) {
+        // Expressive motion is applied through Motion.kt rather than
+        // MaterialExpressiveTheme: MotionScheme is still internal in material3 1.4.0
+        // and only public in the 1.5.0 alphas, which this app does not depend on.
         MaterialTheme(
             colorScheme = colorScheme,
             typography = getAppTypography(context),

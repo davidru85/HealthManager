@@ -1,6 +1,11 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +73,7 @@ import com.ruizurraca.healthmanager.ui.theme.AccentSleep
 import com.ruizurraca.healthmanager.ui.theme.AccentSteps
 import com.ruizurraca.healthmanager.ui.theme.AiPrimary
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.Motion
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
@@ -132,102 +138,114 @@ fun AiAnalysisContent(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (val state = uiState) {
-                is AiAnalysisUiState.CheckingAvailability -> {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        CircularProgressIndicator(
-                            color = AiPrimary,
-                            strokeWidth = 4.dp
-                        )
-                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                        Text(
-                            text = stringResource(R.string.checking_ai_availability),
-                            color = OnSurfaceVariant,
-                            fontSize = 16.sp
-                        )
-                    }
-                }
-
-                is AiAnalysisUiState.ShowProviderSelection -> {
-                    ProviderSelectionDialog(
-                        providers = state.providers,
-                        onSelectProvider = onSelectProvider,
-                        onDismiss = onBack
-                    )
-                }
-
-                is AiAnalysisUiState.Loading -> {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        CircularProgressIndicator(
-                            color = AiPrimary,
-                            strokeWidth = 4.dp
-                        )
-                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                        Text(
-                            text = stringResource(R.string.generating_ai_analysis),
-                            color = OnSurfaceVariant,
-                            fontSize = 16.sp
-                        )
-                    }
-                }
-
-                is AiAnalysisUiState.Error -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(Dimens.spacingHuge),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = stringResource(R.string.content_desc_error),
-                            tint = AccentHeartRate,
-                            modifier = Modifier.size(64.dp)
-                        )
-                        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                        Text(
-                            text = stringResource(R.string.ai_analysis_error_title),
-                            color = OnSurface,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
-                        Text(
-                            text = state.message,
-                            color = AccentHeartRate,
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(Dimens.spacingHuge))
-                        Button(
-                            onClick = onRetry,
-                            colors = ButtonDefaults.buttonColors(containerColor = AiPrimary),
-                            shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+            // The screen moves through checking -> loading -> result; crossing
+            // between them on a spring keeps the change from flashing.
+            AnimatedContent(
+                targetState = uiState,
+                transitionSpec = {
+                    (fadeIn(animationSpec = Motion.effects()) +
+                        scaleIn(animationSpec = Motion.spatial(), initialScale = 0.92f))
+                        .togetherWith(fadeOut(animationSpec = Motion.effects()))
+                },
+                label = "analysisState"
+            ) { state ->
+                when (state) {
+                    is AiAnalysisUiState.CheckingAvailability -> {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(stringResource(R.string.button_retry))
+                            CircularProgressIndicator(
+                                color = AiPrimary,
+                                strokeWidth = 4.dp
+                            )
+                            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                            Text(
+                                text = stringResource(R.string.checking_ai_availability),
+                                color = OnSurfaceVariant,
+                                fontSize = 16.sp
+                            )
                         }
                     }
-                }
 
-                is AiAnalysisUiState.Success -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(Dimens.spacingLarge)
-                    ) {
-                        MarkdownText(state.response.markdownReport)
-                        Spacer(modifier = Modifier.height(Dimens.spacingGiant))
+                    is AiAnalysisUiState.ShowProviderSelection -> {
+                        ProviderSelectionDialog(
+                            providers = state.providers,
+                            onSelectProvider = onSelectProvider,
+                            onDismiss = onBack
+                        )
+                    }
+
+                    is AiAnalysisUiState.Loading -> {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            CircularProgressIndicator(
+                                color = AiPrimary,
+                                strokeWidth = 4.dp
+                            )
+                            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                            Text(
+                                text = stringResource(R.string.generating_ai_analysis),
+                                color = OnSurfaceVariant,
+                                fontSize = 16.sp
+                            )
+                        }
+                    }
+
+                    is AiAnalysisUiState.Error -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(Dimens.spacingHuge),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = stringResource(R.string.content_desc_error),
+                                tint = AccentHeartRate,
+                                modifier = Modifier.size(64.dp)
+                            )
+                            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                            Text(
+                                text = stringResource(R.string.ai_analysis_error_title),
+                                color = OnSurface,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(Dimens.spacingMedium))
+                            Text(
+                                text = state.message,
+                                color = AccentHeartRate,
+                                fontSize = 14.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(Dimens.spacingHuge))
+                            Button(
+                                onClick = onRetry,
+                                colors = ButtonDefaults.buttonColors(containerColor = AiPrimary),
+                                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+                            ) {
+                                Text(stringResource(R.string.button_retry))
+                            }
+                        }
+                    }
+
+                    is AiAnalysisUiState.Success -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(Dimens.spacingLarge)
+                        ) {
+                            MarkdownText(state.response.markdownReport)
+                            Spacer(modifier = Modifier.height(Dimens.spacingGiant))
+                        }
                     }
                 }
             }

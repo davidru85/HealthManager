@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,8 @@ import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
 import com.ruizurraca.healthmanager.ui.theme.Dimens
+import com.ruizurraca.healthmanager.ui.theme.fabEnter
+import com.ruizurraca.healthmanager.ui.theme.fabExit
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
@@ -86,7 +89,13 @@ fun HeartRateDayContent(
             )
         },
         floatingActionButton = {
-            if (state.sampleCount > 0) {
+            // The button only exists once the day has readings, so it grows into
+            // place rather than appearing abruptly when the data lands.
+            AnimatedVisibility(
+                visible = state.sampleCount > 0,
+                enter = fabEnter(),
+                exit = fabExit()
+            ) {
                 ChampagneButton(
                     text = stringResource(R.string.button_consult_ai),
                     onClick = { onConsultAi(date.toString()) },

@@ -38,6 +38,10 @@ import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.HealthManagerTheme
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.backEnter
+import com.ruizurraca.healthmanager.ui.theme.backExit
+import com.ruizurraca.healthmanager.ui.theme.forwardEnter
+import com.ruizurraca.healthmanager.ui.theme.forwardExit
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -78,7 +82,14 @@ class MainActivity : ComponentActivity() {
 
                     NavHost(
                         navController = navController,
-                        startDestination = startDestination
+                        startDestination = startDestination,
+                        // Shared-axis motion on springs: the incoming screen slides in
+                        // from the trailing edge while the outgoing one drifts a shorter
+                        // distance and fades. Popping mirrors it.
+                        enterTransition = { forwardEnter() },
+                        exitTransition = { forwardExit() },
+                        popEnterTransition = { backEnter() },
+                        popExitTransition = { backExit() }
                     ) {
                         composable(Screen.Permissions.route) {
                             PermissionsScreen(
