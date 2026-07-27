@@ -19,8 +19,6 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MonitorWeight
 import androidx.compose.material.icons.filled.Stars
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -225,54 +223,6 @@ fun DashboardContent(
 }
 
 @Composable
-fun CategoryCard(
-    title: String,
-    value: String,
-    subtitle: String,
-    backgroundColor: Color,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(160.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-        colors = CardDefaults.cardColors(containerColor = backgroundColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
-    ) {
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.spacingLarge)) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = title.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.8f)
-                )
-
-                Column {
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.displayLarge,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun formatMinutesToHours(minutes: Long): String {
     if (minutes <= 0) return stringResource(R.string.no_data_placeholder)
     val h = minutes / 60
@@ -284,19 +234,6 @@ private fun formatMinutesToHours(minutes: Long): String {
     }
 }
 
-@LightDarkPreview
-@Composable
-private fun CategoryCardPreview() {
-    ThemedPreview {
-        CategoryCard(
-            title = "Peso",
-            value = "78.4 kg",
-            subtitle = "Último registro",
-            backgroundColor = AccentWeight,
-            onClick = {}
-        )
-    }
-}
 
 @LightDarkPreview
 @Composable

@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,11 +23,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeStatTile
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeHeroCard
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
+import com.ruizurraca.healthmanager.presentation.ui.components.SectionLabel
 import com.ruizurraca.healthmanager.presentation.ui.components.StepsHourlyChart
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
+import com.ruizurraca.healthmanager.ui.theme.AccentSteps
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
@@ -92,36 +95,24 @@ fun StepDayContent(
                 .padding(innerPadding)
                 .padding(Dimens.spacingLarge)
         ) {
-            Text(dateLabel, color = OnSurfaceVariant, fontSize = 14.sp)
-            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            Text(
-                stringResource(R.string.steps_count, state.totalSteps),
-                color = OnSurface,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Black
+            BespokeHeroCard(
+                title = stringResource(R.string.category_steps),
+                subtitle = dateLabel,
+                value = stringResource(R.string.steps_count, state.totalSteps),
+                unit = stringResource(R.string.unit_steps),
+                accentColor = AccentSteps
             )
             Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-            ) {
-                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(
-                        stringResource(R.string.chart_hourly_steps_title),
-                        color = OnSurface,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                    StepsHourlyChart(
-                        hourly = state.hourly,
-                        cumulative = state.cumulative,
-                        totalSteps = state.totalSteps,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+            BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                SectionLabel(stringResource(R.string.chart_hourly_steps_title))
+                Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                StepsHourlyChart(
+                    hourly = state.hourly,
+                    cumulative = state.cumulative,
+                    totalSteps = state.totalSteps,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             Spacer(modifier = Modifier.height(Dimens.spacingLarge))
@@ -150,17 +141,12 @@ fun StepDayContent(
 
 @Composable
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(
+    BespokeStatTile(
+        label = label,
+        value = value,
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-    ) {
-        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-            Text(label, color = OnSurfaceVariant, fontSize = 12.sp)
-            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            Text(value, color = OnSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        }
-    }
+        accentColor = AccentSteps
+    )
 }
 
 @LightDarkPreview

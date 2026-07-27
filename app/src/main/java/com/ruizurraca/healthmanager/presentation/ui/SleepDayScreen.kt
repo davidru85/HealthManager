@@ -12,8 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,14 +27,18 @@ import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.SleepAnalytics
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeHeroCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ActivityHeartRateChart
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
+import com.ruizurraca.healthmanager.presentation.ui.components.SectionLabel
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepHypnogram
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepPhaseLegendRow
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepProportionBar
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
+import com.ruizurraca.healthmanager.ui.theme.AccentSleep
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
@@ -120,30 +122,19 @@ fun SleepDayContent(
         ) {
             val dateLabel = session.startTime.atZone(zone).toLocalDate()
                 .format(dateFormatter).replaceFirstChar { it.uppercase() }
-            Text(dateLabel, color = OnSurfaceVariant, fontSize = 14.sp)
-            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            Text(
-                formatDuration(session.durationMinutes),
-                color = OnSurface,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Black
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
-            Text(
-                "${session.startTime.atZone(zone).format(timeFormatter)} - " +
-                        session.endTime.atZone(zone).format(timeFormatter),
-                color = OnSurfaceVariant,
-                fontSize = 14.sp
+            BespokeHeroCard(
+                title = stringResource(R.string.category_sleep),
+                subtitle = "${session.startTime.atZone(zone).format(timeFormatter)} - " +
+                    session.endTime.atZone(zone).format(timeFormatter),
+                value = formatDuration(session.durationMinutes),
+                unit = "",
+                accentColor = AccentSleep,
+                badgeText = dateLabel
             )
             Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
 
             if (state.slices.isEmpty()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-                    elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
-                ) {
+                BespokeCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         stringResource(R.string.session_no_phases),
                         color = OnSurfaceVariant,
@@ -154,78 +145,37 @@ fun SleepDayContent(
                 return@Column
             }
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-                elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
-            ) {
-                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(
-                        stringResource(R.string.chart_phases_proportion_title),
-                        color = OnSurface,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                    SleepProportionBar(slices = state.slices)
-                    Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
-                    Text(
-                        stringResource(R.string.chart_phases_progression_title),
-                        color = OnSurface,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingMedium))
-                    SleepHypnogram(stages = session.stages)
-                }
+            BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                SectionLabel(stringResource(R.string.chart_phases_proportion_title))
+                Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                SleepProportionBar(slices = state.slices)
+                Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
+                SectionLabel(stringResource(R.string.chart_phases_progression_title))
+                Spacer(modifier = Modifier.height(Dimens.spacingMedium))
+                SleepHypnogram(stages = session.stages)
             }
 
             Spacer(modifier = Modifier.height(Dimens.spacingLarge))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-                elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
-            ) {
-                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(
-                        stringResource(R.string.label_breakdown),
-                        color = OnSurface,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingMedium))
-                    state.slices.forEach { slice ->
-                        SleepPhaseLegendRow(slice)
-                    }
+            BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                SectionLabel(stringResource(R.string.label_breakdown))
+                Spacer(modifier = Modifier.height(Dimens.spacingMedium))
+                state.slices.forEach { slice ->
+                    SleepPhaseLegendRow(slice)
                 }
             }
 
             if (state.heartRateSamples.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium),
-                    elevation = CardDefaults.cardElevation(defaultElevation = Dimens.elevationNone)
-                ) {
-                    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                        Text(
-                            text = stringResource(R.string.label_heart_rate),
-                            color = OnSurface,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
-                        ActivityHeartRateChart(
-                            samples = state.heartRateSamples,
-                            start = session.startTime,
-                            end = session.endTime,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                    SectionLabel(stringResource(R.string.label_heart_rate))
+                    Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                    ActivityHeartRateChart(
+                        samples = state.heartRateSamples,
+                        start = session.startTime,
+                        end = session.endTime,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }

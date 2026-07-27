@@ -15,8 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,8 +30,10 @@ import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.presentation.ui.components.ActivityHeartRateChart
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
+import com.ruizurraca.healthmanager.presentation.ui.components.SectionLabel
 import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailState
 import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailViewModel
 import com.ruizurraca.healthmanager.ui.theme.AccentExercise
@@ -145,100 +145,56 @@ fun ActivityDetailContent(
             Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
 
             // Core metrics — always present.
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-            ) {
-                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(
-                        stringResource(R.string.label_summary),
-                        color = OnSurface,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
-                    DetailRow(stringResource(R.string.label_type), activity.exerciseType)
-                    DetailRow(
-                        stringResource(R.string.label_duration),
-                        formatActivityDuration(state.durationMinutes)
-                    )
-                    DetailRow(
-                        stringResource(R.string.label_start),
-                        activity.startTime.atZone(zone).format(timeFormatter)
-                    )
-                    DetailRow(
-                        stringResource(R.string.label_end),
-                        activity.endTime.atZone(zone).format(timeFormatter)
-                    )
-                }
+            BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                SectionLabel(stringResource(R.string.label_summary))
+                Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                DetailRow(stringResource(R.string.label_type), activity.exerciseType)
+                DetailRow(
+                    stringResource(R.string.label_duration),
+                    formatActivityDuration(state.durationMinutes)
+                )
+                DetailRow(
+                    stringResource(R.string.label_start),
+                    activity.startTime.atZone(zone).format(timeFormatter)
+                )
+                DetailRow(
+                    stringResource(R.string.label_end),
+                    activity.endTime.atZone(zone).format(timeFormatter)
+                )
             }
 
             // Heart-rate trace — shown when readings overlap the activity window.
             if (state.heartRateSamples.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-                ) {
-                    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                        Text(
-                            stringResource(R.string.label_heart_rate),
-                            color = OnSurface,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
-                        ActivityHeartRateChart(
-                            samples = state.heartRateSamples,
-                            start = activity.startTime,
-                            end = activity.endTime,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                    SectionLabel(stringResource(R.string.label_heart_rate))
+                    Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                    ActivityHeartRateChart(
+                        samples = state.heartRateSamples,
+                        start = activity.startTime,
+                        end = activity.endTime,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 
             // Optional fields — only shown when present.
             if (activity.title != null || activity.notes != null) {
                 Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                    shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-                ) {
-                    Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                        Text(
-                            stringResource(R.string.label_details),
-                            color = OnSurface,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
-                        activity.title?.let { DetailRow(stringResource(R.string.label_title), it) }
-                        activity.notes?.let { DetailRow(stringResource(R.string.label_notes), it) }
-                    }
+                BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                    SectionLabel(stringResource(R.string.label_details))
+                    Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                    activity.title?.let { DetailRow(stringResource(R.string.label_title), it) }
+                    activity.notes?.let { DetailRow(stringResource(R.string.label_notes), it) }
                 }
             }
 
             // Provenance — always available.
             Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-            ) {
-                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(
-                        stringResource(R.string.label_origin),
-                        color = OnSurface,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
-                    DetailRow(stringResource(R.string.label_source), activity.packageName)
-                }
+            BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                SectionLabel(stringResource(R.string.label_origin))
+                Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                DetailRow(stringResource(R.string.label_source), activity.packageName)
             }
         }
     }

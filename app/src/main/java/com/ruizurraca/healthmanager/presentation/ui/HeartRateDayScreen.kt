@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,11 +24,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.HourlyHeartRate
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeStatTile
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeHeroCard
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.ui.components.HeartRateHourlyChart
+import com.ruizurraca.healthmanager.presentation.ui.components.SectionLabel
 import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayViewModel
+import com.ruizurraca.healthmanager.ui.theme.AccentHeartRate
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
@@ -99,45 +102,31 @@ fun HeartRateDayContent(
                 .padding(innerPadding)
                 .padding(Dimens.spacingLarge)
         ) {
-            Text(dateLabel, color = OnSurfaceVariant, fontSize = 14.sp)
-            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            Text(
-                if (state.sampleCount > 0) stringResource(
-                    R.string.bpm_format,
-                    state.avgBpm
-                ) else stringResource(R.string.bpm_empty),
-                color = OnSurface,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Black
+            BespokeHeroCard(
+                title = stringResource(R.string.category_heart_rate_detail),
+                subtitle = dateLabel,
+                value = if (state.sampleCount > 0) {
+                    "${state.avgBpm}"
+                } else {
+                    stringResource(R.string.no_data_placeholder)
+                },
+                unit = if (state.sampleCount > 0) stringResource(R.string.unit_bpm) else "",
+                accentColor = AccentHeartRate,
+                badgeText = if (state.sampleCount > 0) {
+                    stringResource(R.string.stat_avg_today)
+                } else {
+                    null
+                }
             )
-            if (state.sampleCount > 0) {
-                Spacer(modifier = Modifier.height(Dimens.spacingExtraSmall))
-                Text(
-                    stringResource(R.string.stat_avg_today),
-                    color = OnSurfaceVariant,
-                    fontSize = 14.sp
-                )
-            }
             Spacer(modifier = Modifier.height(Dimens.spacingExtraLarge))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-            ) {
-                Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                    Text(
-                        stringResource(R.string.chart_hourly_hr_title),
-                        color = OnSurface,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                    HeartRateHourlyChart(
-                        hourly = state.hourly,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+            BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                SectionLabel(stringResource(R.string.chart_hourly_hr_title))
+                Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                HeartRateHourlyChart(
+                    hourly = state.hourly,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             Spacer(modifier = Modifier.height(Dimens.spacingLarge))
@@ -175,17 +164,12 @@ fun HeartRateDayContent(
 
 @Composable
 private fun StatCardHr(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(
+    BespokeStatTile(
+        label = label,
+        value = value,
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-    ) {
-        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-            Text(label, color = OnSurfaceVariant, fontSize = 12.sp)
-            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            Text(value, color = OnSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        }
-    }
+        accentColor = AccentHeartRate
+    )
 }
 
 private fun previewHeartRateState(): HeartRateDayState = HeartRateDayState(

@@ -20,8 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Stars
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -47,6 +45,8 @@ import com.ruizurraca.healthmanager.domain.analytics.WeightAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
+import com.ruizurraca.healthmanager.presentation.ui.components.SectionLabel
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepDurationBarChart
@@ -155,15 +155,15 @@ fun DetailContent(
                 ).toDays()
 
                 if (limitDays <= 31 && meta.lastFullSyncStatus == SyncMetadata.SyncStatus.COMPLETED) {
-                    Card(
+                    BespokeCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = Dimens.spacingMedium),
-                        colors = CardDefaults.cardColors(containerColor = WarningContainer), // Dark Amber
-                        shape = RoundedCornerShape(Dimens.cornerRadiusLarge)
+                        backgroundColor = WarningContainer,
+                        borderColor = Warning.copy(alpha = 0.3f)
                     ) {
                         Row(
-                            modifier = Modifier.padding(Dimens.spacingMediumLarge),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -257,21 +257,15 @@ fun DetailContent(
                         isSleep -> {
                             if (sleepDurations.any { it.hasData }) {
                                 item(key = "sleep_chart") {
-                                    Card(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                                        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-                                    ) {
-                                        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                                            Text(
-                                                stringResource(R.string.chart_sleep_duration_title),
-                                                fontWeight = FontWeight.Bold,
-                                                color = AccentSleep,
-                                                fontSize = 14.sp
-                                            )
-                                            Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
-                                            SleepDurationBarChart(days = sleepDurations)
-                                        }
+                                    BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                                        SectionLabel(
+                                            text = stringResource(
+                                                R.string.chart_sleep_duration_title
+                                            ),
+                                            accentColor = AccentSleep
+                                        )
+                                        Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                                        SleepDurationBarChart(days = sleepDurations)
                                     }
                                 }
                             }
@@ -295,21 +289,15 @@ fun DetailContent(
                         isWeight -> {
                             if (!weightSeries.isEmpty) {
                                 item(key = "weight_chart") {
-                                    Card(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-                                        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
-                                    ) {
-                                        Column(modifier = Modifier.padding(Dimens.spacingLarge)) {
-                                            Text(
-                                                stringResource(R.string.chart_weight_evolution_title),
-                                                fontWeight = FontWeight.Bold,
-                                                color = AccentWeight,
-                                                fontSize = 14.sp
-                                            )
-                                            Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
-                                            WeightEvolutionChart(series = weightSeries)
-                                        }
+                                    BespokeCard(modifier = Modifier.fillMaxWidth()) {
+                                        SectionLabel(
+                                            text = stringResource(
+                                                R.string.chart_weight_evolution_title
+                                            ),
+                                            accentColor = AccentWeight
+                                        )
+                                        Spacer(modifier = Modifier.height(Dimens.spacingMediumLarge))
+                                        WeightEvolutionChart(series = weightSeries)
                                     }
                                 }
                             }
@@ -348,21 +336,17 @@ fun DailyStepsItem(summary: DailyStepsSummary, onClick: () -> Unit) {
         else -> summary.date.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale.getDefault()))
             .replaceFirstChar { it.uppercase() }
     }
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+    BespokeCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = AccentSteps.copy(alpha = 0.2f),
+        onClick = onClick
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingLarge),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(label, fontWeight = FontWeight.Bold, color = AccentSteps, fontSize = 14.sp)
+                SectionLabel(text = label, accentColor = AccentSteps)
                 Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                 Text(
                     stringResource(R.string.steps_count, summary.totalSteps),
@@ -395,21 +379,17 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
         else -> summary.date.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale.getDefault()))
             .replaceFirstChar { it.uppercase() }
     }
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+    BespokeCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = AccentHeartRate.copy(alpha = 0.2f),
+        onClick = onClick
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingLarge),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(label, fontWeight = FontWeight.Bold, color = AccentHeartRate, fontSize = 14.sp)
+                SectionLabel(text = label, accentColor = AccentHeartRate)
                 Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                 Text(
                     if (summary.hasData) stringResource(
@@ -446,17 +426,12 @@ fun DailyHeartRateItem(summary: DailyHeartRateSummary, onClick: () -> Unit) {
 
 @Composable
 fun RecordItem(record: HealthRecord, onClick: (() -> Unit)? = null) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
-        shape = RoundedCornerShape(Dimens.cornerRadiusMedium)
+    BespokeCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingLarge),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
