@@ -471,11 +471,19 @@ fun parseMarkdown(markdown: String): List<MarkdownBlock> {
     return blocks
 }
 
-@Composable
-fun parseMarkdownInline(text: String): AnnotatedString {
-    // Read here rather than inside the builder: the styling below needs theme colours.
-    val codeColor = AiPrimary
-    val codeBackground = OnSurface.copy(alpha = 0.08f)
+/**
+ * Parses inline markdown (bold, italic, code) into an [AnnotatedString].
+ *
+ * Deliberately not a composable: this is pure text processing and is covered by unit
+ * tests. The two colours the code span needs are passed in instead, defaulting to
+ * [Color.Unspecified] so callers that only care about the parsed text — the tests —
+ * can ignore them and inherit whatever style is in force.
+ */
+fun parseMarkdownInline(
+    text: String,
+    codeColor: Color = Color.Unspecified,
+    codeBackground: Color = Color.Unspecified
+): AnnotatedString {
     return buildAnnotatedString {
         var i = 0
         val length = text.length
@@ -632,7 +640,11 @@ fun MarkdownHeader(level: Int, text: String) {
     }
 
     Text(
-        text = parseMarkdownInline(text),
+        text = parseMarkdownInline(
+                text,
+                codeColor = AiPrimary,
+                codeBackground = OnSurface.copy(alpha = 0.08f)
+            ),
         fontSize = fontSize,
         fontWeight = fontWeight,
         color = color,
@@ -661,7 +673,11 @@ fun MarkdownList(items: List<String>) {
                     modifier = Modifier.padding(top = 1.dp)
                 )
                 Text(
-                    text = parseMarkdownInline(item),
+                    text = parseMarkdownInline(
+                item,
+                codeColor = AiPrimary,
+                codeBackground = OnSurface.copy(alpha = 0.08f)
+            ),
                     color = OnSurface.copy(alpha = 0.9f),
                     fontSize = 14.sp,
                     lineHeight = 20.sp
@@ -729,7 +745,11 @@ fun MarkdownAlert(type: AlertType, text: String) {
             }
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
-                text = parseMarkdownInline(text),
+                text = parseMarkdownInline(
+                text,
+                codeColor = AiPrimary,
+                codeBackground = OnSurface.copy(alpha = 0.08f)
+            ),
                 fontSize = 14.sp,
                 color = OnSurface.copy(alpha = 0.9f),
                 lineHeight = 20.sp
@@ -753,7 +773,11 @@ fun MarkdownText(markdown: String) {
 
                 is MarkdownBlock.Paragraph -> {
                     Text(
-                        text = parseMarkdownInline(block.text),
+                        text = parseMarkdownInline(
+                block.text,
+                codeColor = AiPrimary,
+                codeBackground = OnSurface.copy(alpha = 0.08f)
+            ),
                         color = OnSurface.copy(alpha = 0.9f),
                         fontSize = 14.sp,
                         lineHeight = 22.sp

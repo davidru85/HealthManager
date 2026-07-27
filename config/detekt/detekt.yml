@@ -29,6 +29,9 @@ style:
     active: true
     ignoreAnnotated:
       - 'Preview'
+      # Previews are now declared with the app's light/dark multipreview
+      # annotation, which detekt matches by simple name.
+      - 'LightDarkPreview'
 
 
 
