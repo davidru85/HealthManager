@@ -9,7 +9,9 @@ import com.ruizurraca.healthmanager.domain.repository.AiAnalysisProvider
 import com.ruizurraca.healthmanager.domain.repository.LocalAiProvider
 import com.ruizurraca.healthmanager.domain.repository.RemoteAiProvider
 import com.ruizurraca.healthmanager.data.logging.CrashLogger
+import com.ruizurraca.healthmanager.data.logging.LogcatDiagnosticsLogger
 import com.ruizurraca.healthmanager.domain.repository.CrashReporter
+import com.ruizurraca.healthmanager.domain.repository.DiagnosticsLogger
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -26,6 +28,12 @@ abstract class AppModule {
     abstract fun bindCrashReporter(
         impl: CrashLogger
     ): CrashReporter
+
+    @Binds
+    @Singleton
+    abstract fun bindDiagnosticsLogger(
+        impl: LogcatDiagnosticsLogger
+    ): DiagnosticsLogger
 
     // On-device slot: AICore (Gemini Nano).
     @Binds

@@ -13,7 +13,9 @@ interface StepsDao {
     @Query("SELECT * FROM steps_records ORDER BY startTime DESC")
     fun getStepsFlow(): Flow<List<StepsEntity>>
 
-    @Query("SELECT * FROM steps_records WHERE startTime >= :start AND endTime <= :end")
+    // Overlap semantics, not containment: `endTime <= :end` silently dropped any record
+    // straddling the window edge, which is exactly the midnight case every caller cares about.
+    @Query("SELECT * FROM steps_records WHERE endTime > :start AND startTime < :end")
     suspend fun getSteps(start: Instant, end: Instant): List<StepsEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

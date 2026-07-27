@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.data.repository
 
+import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
@@ -8,6 +9,8 @@ import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ChangesTokenRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -18,13 +21,22 @@ import com.ruizurraca.healthmanager.data.database.AppDatabase
 import com.ruizurraca.healthmanager.data.database.toEntity
 import com.ruizurraca.healthmanager.data.database.toDomain
 import com.ruizurraca.healthmanager.data.health.HealthConnectDataSource
+import com.ruizurraca.healthmanager.domain.analytics.AggregationWindows
+import com.ruizurraca.healthmanager.domain.analytics.DateRange
+import com.ruizurraca.healthmanager.domain.model.DailyCalorieTotal
+import com.ruizurraca.healthmanager.domain.model.DailyStepTotal
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.domain.model.HourlyStepTotal
 import com.ruizurraca.healthmanager.domain.model.SyncChangesResult
+import com.ruizurraca.healthmanager.domain.repository.CrashReporter
 import com.ruizurraca.healthmanager.domain.repository.HealthRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.Duration
+import java.time.LocalDate
+import java.time.Period
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.reflect.KClass
@@ -32,7 +44,8 @@ import kotlin.reflect.KClass
 @Singleton
 class HealthRepositoryImpl @Inject constructor(
     private val db: AppDatabase,
-    private val healthConnectDataSource: HealthConnectDataSource
+    private val healthConnectDataSource: HealthConnectDataSource,
+    private val crashReporter: CrashReporter
 ) : HealthRepository {
 
     override fun getStepsRecordsFlow(): Flow<List<HealthRecord.Steps>> =
@@ -107,15 +120,46 @@ class HealthRepositoryImpl @Inject constructor(
         }
     }
 
+    /**
+     * Reads every page of a record type in the window.
+     *
+     * Health Connect caps a single response at [ReadRecordsRequest]'s 1000-record page size
+     * and hands back a continuation token; without following it a two-year initial sync stops
+     * silently at the first page.
+     */
+    private suspend fun <T : Record> HealthConnectClient.readAllRecords(
+        recordType: KClass<T>,
+        start: Instant,
+        end: Instant
+    ): List<T> {
+        val all = mutableListOf<T>()
+        var token: String? = null
+        var pages = 0
+        do {
+            val response = readRecords(
+                ReadRecordsRequest(
+                    recordType = recordType,
+                    timeRangeFilter = TimeRangeFilter.between(start, end),
+                    pageToken = token
+                )
+            )
+            all += response.records
+            token = response.pageToken
+            pages++
+        } while (token != null && pages < MAX_READ_PAGES)
+
+        if (token != null) {
+            crashReporter.logNonFatal(
+                IllegalStateException("readRecords hit the $MAX_READ_PAGES page cap"),
+                "Truncated read of ${recordType.simpleName} between $start and $end"
+            )
+        }
+        return all
+    }
+
     override suspend fun fetchStepsFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Steps> {
         val client = healthConnectDataSource.getClient() ?: return emptyList()
-        val response = client.readRecords(
-            ReadRecordsRequest(
-                recordType = StepsRecord::class,
-                timeRangeFilter = TimeRangeFilter.between(start, end)
-            )
-        )
-        return response.records.map { record ->
+        return client.readAllRecords(StepsRecord::class, start, end).map { record ->
             HealthRecord.Steps(
                 id = record.metadata.id,
                 lastModifiedTime = record.metadata.lastModifiedTime,
@@ -129,13 +173,7 @@ class HealthRepositoryImpl @Inject constructor(
 
     override suspend fun fetchWeightFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Weight> {
         val client = healthConnectDataSource.getClient() ?: return emptyList()
-        val response = client.readRecords(
-            ReadRecordsRequest(
-                recordType = WeightRecord::class,
-                timeRangeFilter = TimeRangeFilter.between(start, end)
-            )
-        )
-        return response.records.map { record ->
+        return client.readAllRecords(WeightRecord::class, start, end).map { record ->
             HealthRecord.Weight(
                 id = record.metadata.id,
                 lastModifiedTime = record.metadata.lastModifiedTime,
@@ -148,13 +186,7 @@ class HealthRepositoryImpl @Inject constructor(
 
     override suspend fun fetchSleepFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Sleep> {
         val client = healthConnectDataSource.getClient() ?: return emptyList()
-        val response = client.readRecords(
-            ReadRecordsRequest(
-                recordType = SleepSessionRecord::class,
-                timeRangeFilter = TimeRangeFilter.between(start, end)
-            )
-        )
-        return response.records.map { record ->
+        return client.readAllRecords(SleepSessionRecord::class, start, end).map { record ->
             HealthRecord.Sleep(
                 id = record.metadata.id,
                 lastModifiedTime = record.metadata.lastModifiedTime,
@@ -169,13 +201,7 @@ class HealthRepositoryImpl @Inject constructor(
 
     override suspend fun fetchHeartRateFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.HeartRate> {
         val client = healthConnectDataSource.getClient() ?: return emptyList()
-        val response = client.readRecords(
-            ReadRecordsRequest(
-                recordType = HeartRateRecord::class,
-                timeRangeFilter = TimeRangeFilter.between(start, end)
-            )
-        )
-        return response.records.map { record ->
+        return client.readAllRecords(HeartRateRecord::class, start, end).map { record ->
             val samples = record.samples.map { sample ->
                 HealthRecord.HeartRateSample(sample.time, sample.beatsPerMinute.toInt())
             }
@@ -198,12 +224,7 @@ class HealthRepositoryImpl @Inject constructor(
 
     override suspend fun fetchCaloriesFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Calories> {
         val client = healthConnectDataSource.getClient() ?: return emptyList()
-        val active = client.readRecords(
-            ReadRecordsRequest(
-                recordType = ActiveCaloriesBurnedRecord::class,
-                timeRangeFilter = TimeRangeFilter.between(start, end)
-            )
-        ).records.map { record ->
+        val active = client.readAllRecords(ActiveCaloriesBurnedRecord::class, start, end).map { record ->
             HealthRecord.Calories(
                 id = record.metadata.id,
                 lastModifiedTime = record.metadata.lastModifiedTime,
@@ -214,12 +235,7 @@ class HealthRepositoryImpl @Inject constructor(
                 type = HealthRecord.Calories.CalorieType.ACTIVE
             )
         }
-        val basal = client.readRecords(
-            ReadRecordsRequest(
-                recordType = BasalMetabolicRateRecord::class,
-                timeRangeFilter = TimeRangeFilter.between(start, end)
-            )
-        ).records.map { record ->
+        val basal = client.readAllRecords(BasalMetabolicRateRecord::class, start, end).map { record ->
             HealthRecord.Calories(
                 id = record.metadata.id,
                 lastModifiedTime = record.metadata.lastModifiedTime,
@@ -235,13 +251,7 @@ class HealthRepositoryImpl @Inject constructor(
 
     override suspend fun fetchExerciseFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.ExerciseActivity> {
         val client = healthConnectDataSource.getClient() ?: return emptyList()
-        val response = client.readRecords(
-            ReadRecordsRequest(
-                recordType = ExerciseSessionRecord::class,
-                timeRangeFilter = TimeRangeFilter.between(start, end)
-            )
-        )
-        return response.records.map { record ->
+        return client.readAllRecords(ExerciseSessionRecord::class, start, end).map { record ->
             HealthRecord.ExerciseActivity(
                 id = record.metadata.id,
                 lastModifiedTime = record.metadata.lastModifiedTime,
@@ -254,6 +264,111 @@ class HealthRepositoryImpl @Inject constructor(
             )
         }
     }
+
+    override suspend fun fetchDailyStepTotalsFromHealthConnect(
+        startDate: LocalDate,
+        endDateExclusive: LocalDate
+    ): List<DailyStepTotal> {
+        val client = healthConnectDataSource.getClient()
+        if (client == null || !startDate.isBefore(endDateExclusive)) return emptyList()
+
+        // Seed every day with zero. Health Connect omits buckets that no record contributed
+        // to, so without this a gap would be indistinguishable from "not synced yet".
+        val totals = linkedMapOf<LocalDate, Long>()
+        AggregationWindows.datesBetween(startDate, endDateExclusive.minusDays(1))
+            .forEach { totals[it] = 0L }
+
+        AggregationWindows.chunk(startDate, endDateExclusive, DAILY_CHUNK_DAYS).forEach { range ->
+            client.aggregateGroupByPeriod(
+                AggregateGroupByPeriodRequest(
+                    metrics = setOf(StepsRecord.COUNT_TOTAL),
+                    timeRangeFilter = localDayRange(range),
+                    timeRangeSlicer = Period.ofDays(1)
+                )
+            ).forEach { bucket ->
+                val date = bucket.startTime.toLocalDate()
+                if (totals.containsKey(date)) {
+                    totals[date] = bucket.result[StepsRecord.COUNT_TOTAL] ?: 0L
+                }
+            }
+        }
+        return totals.map { (date, count) -> DailyStepTotal(date, count) }
+    }
+
+    override suspend fun fetchHourlyStepTotalsFromHealthConnect(date: LocalDate): List<HourlyStepTotal> {
+        val client = healthConnectDataSource.getClient() ?: return emptyList()
+        val zone = ZoneId.systemDefault()
+        val buckets = LongArray(HOURS_PER_DAY)
+
+        client.aggregateGroupByDuration(
+            AggregateGroupByDurationRequest(
+                metrics = setOf(StepsRecord.COUNT_TOTAL),
+                timeRangeFilter = TimeRangeFilter.between(
+                    date.atStartOfDay(zone).toInstant(),
+                    date.plusDays(1).atStartOfDay(zone).toInstant()
+                ),
+                timeRangeSlicer = Duration.ofHours(1)
+            )
+        ).forEach { bucket ->
+            // Never index buckets by position: hours with no data are omitted from the
+            // response. Deriving the hour from the bucket's own start also folds a 25-hour
+            // DST day correctly, where two buckets map onto the same local hour.
+            val hour = bucket.startTime.atZone(zone).hour
+            buckets[hour] += bucket.result[StepsRecord.COUNT_TOTAL] ?: 0L
+        }
+        return buckets.mapIndexed { hour, count -> HourlyStepTotal(date, hour, count) }
+    }
+
+    override suspend fun fetchDailyCalorieTotalsFromHealthConnect(
+        startDate: LocalDate,
+        endDateExclusive: LocalDate
+    ): List<DailyCalorieTotal> {
+        val client = healthConnectDataSource.getClient()
+        if (client == null || !startDate.isBefore(endDateExclusive)) return emptyList()
+
+        val totals = linkedMapOf<LocalDate, DailyCalorieTotal>()
+        AggregationWindows.datesBetween(startDate, endDateExclusive.minusDays(1))
+            .forEach { totals[it] = DailyCalorieTotal(it, 0.0, 0.0) }
+
+        AggregationWindows.chunk(startDate, endDateExclusive, DAILY_CHUNK_DAYS).forEach { range ->
+            client.aggregateGroupByPeriod(
+                AggregateGroupByPeriodRequest(
+                    metrics = setOf(
+                        ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL,
+                        // BASAL_CALORIES_TOTAL integrates the basal metabolic *rate* over the
+                        // bucket. Summing raw BasalMetabolicRateRecord samples instead — as
+                        // the record-based path does — multiplies the day's true figure by
+                        // the number of samples the device wrote.
+                        BasalMetabolicRateRecord.BASAL_CALORIES_TOTAL
+                    ),
+                    timeRangeFilter = localDayRange(range),
+                    timeRangeSlicer = Period.ofDays(1)
+                )
+            ).forEach { bucket ->
+                val date = bucket.startTime.toLocalDate()
+                if (totals.containsKey(date)) {
+                    totals[date] = DailyCalorieTotal(
+                        date = date,
+                        activeKcal = bucket.result[ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL]
+                            ?.inKilocalories ?: 0.0,
+                        basalKcal = bucket.result[BasalMetabolicRateRecord.BASAL_CALORIES_TOTAL]
+                            ?.inKilocalories ?: 0.0
+                    )
+                }
+            }
+        }
+        return totals.values.toList()
+    }
+
+    /**
+     * [AggregateGroupByPeriodRequest] rejects an `Instant`-based filter in its `init` block —
+     * it must be given local wall-clock bounds. That is also what makes `Period.ofDays(1)`
+     * correct across DST, where a local day is 23 or 25 hours long.
+     */
+    private fun localDayRange(range: DateRange): TimeRangeFilter = TimeRangeFilter.between(
+        range.start.atStartOfDay(),
+        range.endInclusive.plusDays(1).atStartOfDay()
+    )
 
     override suspend fun getChangesToken(category: String): String {
         val client = healthConnectDataSource.getClient() ?: throw IllegalStateException("Health Connect Client not available")
@@ -413,5 +528,18 @@ class HealthRepositoryImpl @Inject constructor(
             ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING -> "Strength Training"
             else -> "Exercise"
         }
+    }
+
+    private companion object {
+        /** Backstop against a pathological pagination loop; 500 pages is ~500k records. */
+        const val MAX_READ_PAGES = 500
+
+        /**
+         * Days per aggregation request. A response crosses a Binder transaction in one piece,
+         * so asking for 730 daily buckets at once risks `TransactionTooLargeException`.
+         */
+        const val DAILY_CHUNK_DAYS = 32L
+
+        const val HOURS_PER_DAY = 24
     }
 }

@@ -19,8 +19,14 @@ class SyncHealthDataUseCaseTest {
     private val healthRepository: HealthRepository = mockk(relaxed = true)
     private val syncMetadataRepository: SyncMetadataRepository = mockk(relaxed = true)
     private val crashReporter: CrashReporter = mockk(relaxed = true)
+    private val logStepsDiagnostics: LogStepsDiagnosticsUseCase = mockk(relaxed = true)
 
-    private val useCase = SyncHealthDataUseCase(healthRepository, syncMetadataRepository, crashReporter)
+    private val useCase = SyncHealthDataUseCase(
+        healthRepository,
+        syncMetadataRepository,
+        crashReporter,
+        logStepsDiagnostics
+    )
 
     @Test
     fun syncCategoryWhenFullSyncNotCompletedRunsInitialSync() = runBlocking {

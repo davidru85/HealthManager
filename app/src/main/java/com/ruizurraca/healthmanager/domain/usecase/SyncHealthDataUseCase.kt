@@ -13,7 +13,8 @@ import javax.inject.Inject
 class SyncHealthDataUseCase @Inject constructor(
     private val healthRepository: HealthRepository,
     private val syncMetadataRepository: SyncMetadataRepository,
-    private val crashReporter: CrashReporter
+    private val crashReporter: CrashReporter,
+    private val logStepsDiagnostics: LogStepsDiagnosticsUseCase
 ) {
     suspend fun syncCategory(category: String, hasHistoryPermission: Boolean): Result<Unit> {
         return runCatching {
@@ -25,6 +26,13 @@ class SyncHealthDataUseCase @Inject constructor(
                 runInitialSync(category, hasHistoryPermission)
             } else {
                 runIncrementalSync(category, metadata!!)
+            }
+
+            if (category.equals(STEPS_CATEGORY, ignoreCase = true)) {
+                // Debug-only comparison of Health Connect's de-duplicated totals against the
+                // raw sums. Never allowed to fail the sync it is observing.
+                runCatching { logStepsDiagnostics() }
+                    .onFailure { crashReporter.logNonFatal(it, "Steps diagnostics failed") }
             }
         }
     }
@@ -217,6 +225,11 @@ class SyncHealthDataUseCase @Inject constructor(
         if (heartRates.isNotEmpty()) healthRepository.insertHeartRate(heartRates)
         if (calories.isNotEmpty()) healthRepository.insertCalories(calories)
         if (activities.isNotEmpty()) healthRepository.insertExercise(activities)
+    }
+
+    internal companion object {
+        const val STEPS_CATEGORY = "steps"
+        const val CALORIES_CATEGORY = "calories"
     }
 
     private fun isTokenExpiredException(e: Exception): Boolean {

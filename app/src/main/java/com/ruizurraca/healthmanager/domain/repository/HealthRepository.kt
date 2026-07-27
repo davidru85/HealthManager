@@ -1,9 +1,13 @@
 package com.ruizurraca.healthmanager.domain.repository
 
+import com.ruizurraca.healthmanager.domain.model.DailyCalorieTotal
+import com.ruizurraca.healthmanager.domain.model.DailyStepTotal
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import com.ruizurraca.healthmanager.domain.model.HourlyStepTotal
 import com.ruizurraca.healthmanager.domain.model.SyncChangesResult
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
+import java.time.LocalDate
 
 interface HealthRepository {
     fun getStepsRecordsFlow(): Flow<List<HealthRecord.Steps>>
@@ -35,6 +39,23 @@ interface HealthRepository {
     suspend fun fetchHeartRateFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.HeartRate>
     suspend fun fetchCaloriesFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Calories>
     suspend fun fetchExerciseFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.ExerciseActivity>
+
+    /**
+     * De-duplicated totals straight from Health Connect's aggregation API. Unlike the
+     * `fetch*FromHealthConnect` record readers above, these collapse overlapping records
+     * written by different apps, so they match what Health Connect and Google Health display.
+     */
+    suspend fun fetchDailyStepTotalsFromHealthConnect(
+        startDate: LocalDate,
+        endDateExclusive: LocalDate
+    ): List<DailyStepTotal>
+
+    suspend fun fetchHourlyStepTotalsFromHealthConnect(date: LocalDate): List<HourlyStepTotal>
+
+    suspend fun fetchDailyCalorieTotalsFromHealthConnect(
+        startDate: LocalDate,
+        endDateExclusive: LocalDate
+    ): List<DailyCalorieTotal>
 
     suspend fun getChangesToken(category: String): String
     suspend fun getChanges(category: String, token: String): SyncChangesResult
