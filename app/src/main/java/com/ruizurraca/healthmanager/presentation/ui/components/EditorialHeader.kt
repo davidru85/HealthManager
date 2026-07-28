@@ -14,10 +14,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -34,25 +38,17 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.Dimens
-import com.ruizurraca.healthmanager.ui.theme.Motion
 import com.ruizurraca.healthmanager.ui.theme.DisplaySerifFontFamily
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.Motion
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceElevated
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
-
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.max
 import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 
 /**

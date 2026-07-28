@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.presentation.ui.components
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,11 +41,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
-import com.ruizurraca.healthmanager.ui.theme.Motion
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.DisplaySerifFontFamily
 import com.ruizurraca.healthmanager.ui.theme.HairlineBorder
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.Motion
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
@@ -122,7 +123,7 @@ fun BespokeHeroCard(
     value: String,
     unit: String,
     accentColor: Color = ChampagneGold,
-    modifier: Modifier = Modifier,
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier,
     badgeText: String? = null,
     onClick: (() -> Unit)? = null,
     extraContent: (@Composable ColumnScope.() -> Unit)? = null

@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
@@ -87,12 +86,16 @@ fun ActivityHeartRateChart(
         // X axis spans the full activity window so the trace reflects real timing.
         val spanMillis = Duration.between(start, end).toMillis().coerceAtLeast(1L)
 
-        Box(modifier = Modifier
-            .fillMaxWidth()
-            .height(180.dp)) {
-            Canvas(modifier = Modifier
+        Box(
+            modifier = Modifier
                 .fillMaxWidth()
-                .height(180.dp)) {
+                .height(180.dp)
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+            ) {
                 val leftPad = 48f
                 val rightPad = 8f
                 val topPad = 16f

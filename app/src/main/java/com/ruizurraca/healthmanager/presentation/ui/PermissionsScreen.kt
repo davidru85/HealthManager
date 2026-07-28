@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,13 +26,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import com.ruizurraca.healthmanager.R
@@ -43,11 +42,11 @@ import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.ErrorColor
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
-import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
-import com.ruizurraca.healthmanager.ui.theme.Warning
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
+import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
+import com.ruizurraca.healthmanager.ui.theme.Warning
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,7 +65,7 @@ fun PermissionsScreen(
     // Contract launcher for requesting Health Connect permissions
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = PermissionController.createRequestPermissionResultContract()
-    ) { grantedPermissions ->
+    ) { _ ->
         // Check if core permissions are granted
         val client = healthConnectDataSource.getClient()
         if (client != null) {
@@ -86,7 +85,7 @@ fun PermissionsScreen(
         },
         onUpdate = {
             val intent = Intent(Intent.ACTION_VIEW).apply {
-                data = Uri.parse("market://details?id=com.google.android.apps.healthdata")
+                data = "market://details?id=com.google.android.apps.healthdata".toUri()
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
@@ -205,7 +204,11 @@ fun PermissionsContent(
 @Composable
 private fun PermissionsContentAvailablePreview() {
     ThemedPreview {
-        PermissionsContent(isAvailable = true, isUpdateRequired = false, onConnect = {}, onUpdate = {})
+        PermissionsContent(
+            isAvailable = true,
+            isUpdateRequired = false,
+            onConnect = {},
+            onUpdate = {})
     }
 }
 
@@ -213,7 +216,11 @@ private fun PermissionsContentAvailablePreview() {
 @Composable
 private fun PermissionsContentUpdatePreview() {
     ThemedPreview {
-        PermissionsContent(isAvailable = false, isUpdateRequired = true, onConnect = {}, onUpdate = {})
+        PermissionsContent(
+            isAvailable = false,
+            isUpdateRequired = true,
+            onConnect = {},
+            onUpdate = {})
     }
 }
 
@@ -221,7 +228,11 @@ private fun PermissionsContentUpdatePreview() {
 @Composable
 private fun PermissionsContentNotSupportedPreview() {
     ThemedPreview {
-        PermissionsContent(isAvailable = false, isUpdateRequired = false, onConnect = {}, onUpdate = {})
+        PermissionsContent(
+            isAvailable = false,
+            isUpdateRequired = false,
+            onConnect = {},
+            onUpdate = {})
     }
 }
 

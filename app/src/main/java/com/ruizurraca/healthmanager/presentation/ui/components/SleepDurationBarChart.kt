@@ -72,9 +72,11 @@ fun SleepDurationBarChart(
                 .fillMaxWidth()
                 .height(180.dp)
         ) {
-            Canvas(modifier = Modifier
-                .fillMaxWidth()
-                .height(180.dp)) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+            ) {
                 val leftPad = 8f
                 val rightPad = 8f
                 val topPad = 28f

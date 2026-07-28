@@ -1,11 +1,11 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -73,8 +73,8 @@ import com.ruizurraca.healthmanager.ui.theme.AccentSleep
 import com.ruizurraca.healthmanager.ui.theme.AccentSteps
 import com.ruizurraca.healthmanager.ui.theme.AiPrimary
 import com.ruizurraca.healthmanager.ui.theme.Dimens
-import com.ruizurraca.healthmanager.ui.theme.Motion
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.Motion
 import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
@@ -144,7 +144,7 @@ fun AiAnalysisContent(
                 targetState = uiState,
                 transitionSpec = {
                     (fadeIn(animationSpec = Motion.effects()) +
-                        scaleIn(animationSpec = Motion.spatial(), initialScale = 0.92f))
+                            scaleIn(animationSpec = Motion.spatial(), initialScale = 0.92f))
                         .togetherWith(fadeOut(animationSpec = Motion.effects()))
                 },
                 label = "analysisState"
@@ -641,10 +641,10 @@ fun MarkdownHeader(level: Int, text: String) {
 
     Text(
         text = parseMarkdownInline(
-                text,
-                codeColor = AiPrimary,
-                codeBackground = OnSurface.copy(alpha = 0.08f)
-            ),
+            text,
+            codeColor = AiPrimary,
+            codeBackground = OnSurface.copy(alpha = 0.08f)
+        ),
         fontSize = fontSize,
         fontWeight = fontWeight,
         color = color,
@@ -674,10 +674,10 @@ fun MarkdownList(items: List<String>) {
                 )
                 Text(
                     text = parseMarkdownInline(
-                item,
-                codeColor = AiPrimary,
-                codeBackground = OnSurface.copy(alpha = 0.08f)
-            ),
+                        item,
+                        codeColor = AiPrimary,
+                        codeBackground = OnSurface.copy(alpha = 0.08f)
+                    ),
                     color = OnSurface.copy(alpha = 0.9f),
                     fontSize = 14.sp,
                     lineHeight = 20.sp
@@ -746,10 +746,10 @@ fun MarkdownAlert(type: AlertType, text: String) {
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             Text(
                 text = parseMarkdownInline(
-                text,
-                codeColor = AiPrimary,
-                codeBackground = OnSurface.copy(alpha = 0.08f)
-            ),
+                    text,
+                    codeColor = AiPrimary,
+                    codeBackground = OnSurface.copy(alpha = 0.08f)
+                ),
                 fontSize = 14.sp,
                 color = OnSurface.copy(alpha = 0.9f),
                 lineHeight = 20.sp
@@ -774,10 +774,10 @@ fun MarkdownText(markdown: String) {
                 is MarkdownBlock.Paragraph -> {
                     Text(
                         text = parseMarkdownInline(
-                block.text,
-                codeColor = AiPrimary,
-                codeBackground = OnSurface.copy(alpha = 0.08f)
-            ),
+                            block.text,
+                            codeColor = AiPrimary,
+                            codeBackground = OnSurface.copy(alpha = 0.08f)
+                        ),
                         color = OnSurface.copy(alpha = 0.9f),
                         fontSize = 14.sp,
                         lineHeight = 22.sp

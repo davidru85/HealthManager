@@ -111,8 +111,8 @@
     <string name="analysis_general_title">Reporte de Salud General</string>
     <string name="analysis_daily_title">Reporte de Salud Diario</string>
     <string name="analysis_session_title">Análisis de Sesión</string>
-    <string name="checking_ai_availability">Comprobando disponibilidad de IA...</string>
-    <string name="generating_ai_analysis">IA generando análisis de salud...</string>
+    <string name="checking_ai_availability">Comprobando disponibilidad de IA…</string>
+    <string name="generating_ai_analysis">IA generando análisis de salud…</string>
     <string name="ai_analysis_error_title">Ocurrió un error al generar el análisis:</string>
     <string name="button_retry">Reintentar</string>
     <string name="dialog_select_provider_title">Seleccionar Proveedor de IA</string>
@@ -144,7 +144,14 @@
     <string name="label_heart_rate">Frecuencia cardíaca</string>
     <string name="format_bpm">%1$d ppm</string>
 
-    <!-- Formats -->
+    <!-- Formats & Units -->
+    <string name="unit_steps">pasos</string>
+    <string name="unit_bpm">ppm</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="unit_sessions">sesiones</string>
+    <string name="category_telemetry_subtitle">Telemetría y métricas</string>
+    <string name="analysis_report_subtitle">Informe inteligente</string>
     <string name="format_weight">%1$.1f kg</string>
     <string name="format_weight_change">%1$s%2$.1f kg</string>
     <string name="format_duration_hours_minutes">%1$dh %2$dm</string>

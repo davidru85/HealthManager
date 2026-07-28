@@ -63,9 +63,11 @@ fun StepsHourlyChart(
                 .fillMaxWidth()
                 .height(220.dp)
         ) {
-            Canvas(modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+            ) {
                 val leftPad = 8f
                 val rightPad = 8f
                 val topPad = 24f

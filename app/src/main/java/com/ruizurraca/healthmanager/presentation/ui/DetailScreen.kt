@@ -1,6 +1,6 @@
 package com.ruizurraca.healthmanager.presentation.ui
 
-import androidx.compose.foundation.clickable
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
@@ -31,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -45,10 +43,10 @@ import com.ruizurraca.healthmanager.domain.analytics.WeightAnalytics
 import com.ruizurraca.healthmanager.domain.analytics.WeightSeries
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
 import com.ruizurraca.healthmanager.domain.model.SyncMetadata
-import com.ruizurraca.healthmanager.presentation.ui.components.SectionLabel
 import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
+import com.ruizurraca.healthmanager.presentation.ui.components.SectionLabel
 import com.ruizurraca.healthmanager.presentation.ui.components.SleepDurationBarChart
 import com.ruizurraca.healthmanager.presentation.ui.components.WeightEvolutionChart
 import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
@@ -61,15 +59,15 @@ import com.ruizurraca.healthmanager.ui.theme.AccentWeight
 import com.ruizurraca.healthmanager.ui.theme.AiPrimary
 import com.ruizurraca.healthmanager.ui.theme.Dimens
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
+import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceDisabled
+import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
 import com.ruizurraca.healthmanager.ui.theme.OnWarningContainer
+import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
+import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
 import com.ruizurraca.healthmanager.ui.theme.Warning
 import com.ruizurraca.healthmanager.ui.theme.WarningContainer
-import com.ruizurraca.healthmanager.ui.theme.OnSurface
-import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
-import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
-import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -442,7 +440,7 @@ fun DailyHeartRateItem(
 fun RecordItem(
     record: HealthRecord,
     onClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier
 ) {
     BespokeCard(
         modifier = modifier.fillMaxWidth(),

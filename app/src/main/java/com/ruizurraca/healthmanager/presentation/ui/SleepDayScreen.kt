@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -21,16 +20,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.domain.analytics.SleepAnalytics
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
-import com.ruizurraca.healthmanager.presentation.ui.components.BespokeHeroCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ActivityHeartRateChart
 import com.ruizurraca.healthmanager.presentation.ui.components.BespokeCard
+import com.ruizurraca.healthmanager.presentation.ui.components.BespokeHeroCard
 import com.ruizurraca.healthmanager.presentation.ui.components.ChampagneButton
 import com.ruizurraca.healthmanager.presentation.ui.components.EditorialHeader
 import com.ruizurraca.healthmanager.presentation.ui.components.SectionLabel
@@ -41,14 +38,12 @@ import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayState
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
 import com.ruizurraca.healthmanager.ui.theme.AccentSleep
 import com.ruizurraca.healthmanager.ui.theme.Dimens
-import com.ruizurraca.healthmanager.ui.theme.fabEnter
-import com.ruizurraca.healthmanager.ui.theme.fabExit
 import com.ruizurraca.healthmanager.ui.theme.LightDarkPreview
-import com.ruizurraca.healthmanager.ui.theme.OnSurface
 import com.ruizurraca.healthmanager.ui.theme.OnSurfaceVariant
-import com.ruizurraca.healthmanager.ui.theme.SurfaceContainer
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
 import com.ruizurraca.healthmanager.ui.theme.ThemedPreview
+import com.ruizurraca.healthmanager.ui.theme.fabEnter
+import com.ruizurraca.healthmanager.ui.theme.fabExit
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -137,7 +132,7 @@ fun SleepDayContent(
             BespokeHeroCard(
                 title = stringResource(R.string.category_sleep),
                 subtitle = "${session.startTime.atZone(zone).format(timeFormatter)} - " +
-                    session.endTime.atZone(zone).format(timeFormatter),
+                        session.endTime.atZone(zone).format(timeFormatter),
                 value = formatDuration(session.durationMinutes),
                 unit = "",
                 accentColor = AccentSleep,

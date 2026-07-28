@@ -87,9 +87,11 @@ fun HeartRateHourlyChart(
                 ceil((dataMax + 5).toDouble()).toFloat().let { if (it > yMin) it else yMin + 10f }
             val ySpan = yMax - yMin
 
-            Canvas(modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+            ) {
                 val leftPad = 48f
                 val rightPad = 8f
                 val topPad = 16f

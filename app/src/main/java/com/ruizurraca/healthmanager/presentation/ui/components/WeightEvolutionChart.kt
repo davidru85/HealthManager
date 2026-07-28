@@ -84,9 +84,11 @@ fun WeightEvolutionChart(
                 .fillMaxWidth()
                 .height(200.dp)
         ) {
-            Canvas(modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+            ) {
                 val leftPad = 56f
                 val rightPad = 12f
                 val topPad = 16f
@@ -255,7 +257,10 @@ private fun WeightEvolutionChartPreview() {
         val start = java.time.LocalDate.of(2025, 7, 1)
         val sample = listOf(82.4, 82.0, 81.1, 81.6, 80.3, 79.8, 80.1, 79.2, 78.9, 78.4, 78.7, 77.9)
         val points = sample.mapIndexed { i, kg ->
-            com.ruizurraca.healthmanager.domain.analytics.WeightPoint(start.plusMonths(i.toLong()), kg)
+            com.ruizurraca.healthmanager.domain.analytics.WeightPoint(
+                start.plusMonths(i.toLong()),
+                kg
+            )
         }
         WeightEvolutionChart(
             series = WeightSeries(points = points, minKg = sample.min(), maxKg = sample.max()),
