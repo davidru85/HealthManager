@@ -11,7 +11,9 @@ import com.ruizurraca.healthmanager.domain.usecase.GetHealthDataUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -28,21 +30,26 @@ class SleepDayViewModel @Inject constructor(
     private val sessionId: String = savedStateHandle.get<String>("sessionId")
         ?: throw IllegalArgumentException("sessionId required")
 
-    val state: StateFlow<SleepDayState> = combine(
-        getHealthDataUseCase.getSleep(),
-        getHealthDataUseCase.getHeartRate()
-    ) { sessions, heartRate ->
-        val session = sessions.firstOrNull { it.id == sessionId }
-            ?: return@combine SleepDayState()
-        SleepDayState(
-            session = session,
-            slices = SleepAnalytics.phaseDurations(session.stages),
-            totalStageMinutes = SleepAnalytics.totalStageMinutes(session.stages),
-            heartRateSamples = HeartRateAnalytics.samplesInRange(
-                heartRate, session.startTime, session.endTime
-            )
-        )
-    }
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val state: StateFlow<SleepDayState> = getHealthDataUseCase.getSleep()
+        .map { sessions -> sessions.firstOrNull { it.id == sessionId } }
+        .flatMapLatest { session ->
+            if (session == null) {
+                flowOf(SleepDayState())
+            } else {
+                getHealthDataUseCase.getHeartRate(session.startTime, session.endTime)
+                    .map { heartRate ->
+                        SleepDayState(
+                            session = session,
+                            slices = SleepAnalytics.phaseDurations(session.stages),
+                            totalStageMinutes = SleepAnalytics.totalStageMinutes(session.stages),
+                            heartRateSamples = HeartRateAnalytics.samplesInRange(
+                                heartRate, session.startTime, session.endTime
+                            )
+                        )
+                    }
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SleepDayState())
 }
 

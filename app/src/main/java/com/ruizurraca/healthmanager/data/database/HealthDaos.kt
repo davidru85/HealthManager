@@ -61,7 +61,10 @@ interface HeartRateDao {
     fun getHeartRateFlow(): Flow<List<HeartRateEntity>>
 
     @Query("SELECT * FROM heart_rate_records WHERE startTime >= :start AND endTime <= :end")
-    suspend fun getHeartRate(start: Instant, end: Instant): List<HeartRateEntity>
+    fun getHeartRate(start: Instant, end: Instant): List<HeartRateEntity>
+
+    @Query("SELECT * FROM heart_rate_records WHERE endTime > :start AND startTime < :end")
+    fun getHeartRateFlow(start: Instant, end: Instant): Flow<List<HeartRateEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHeartRate(records: List<HeartRateEntity>)

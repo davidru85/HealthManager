@@ -28,6 +28,11 @@ class SyncHealthDataUseCase @Inject constructor(
                 runIncrementalSync(category, metadata!!)
             }
 
+            // Sync Heart Rate telemetry for sessions if needed
+            if (category.equals("sleep", ignoreCase = true) || category.equals("activity", ignoreCase = true)) {
+                syncCategory("heart_rate", hasHistoryPermission)
+            }
+
             if (category.equals(STEPS_CATEGORY, ignoreCase = true)) {
                 // Debug-only comparison of Health Connect's de-duplicated totals against the
                 // raw sums. Never allowed to fail the sync it is observing.

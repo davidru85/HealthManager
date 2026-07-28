@@ -60,6 +60,9 @@ class HealthRepositoryImpl @Inject constructor(
     override fun getHeartRateRecordsFlow(): Flow<List<HealthRecord.HeartRate>> =
         db.heartRateDao().getHeartRateFlow().map { list -> list.map { it.toDomain() } }
 
+    override fun getHeartRateRecordsFlow(start: Instant, end: Instant): Flow<List<HealthRecord.HeartRate>> =
+        db.heartRateDao().getHeartRateFlow(start, end).map { list -> list.map { it.toDomain() } }
+
     override fun getCaloriesRecordsFlow(): Flow<List<HealthRecord.Calories>> =
         db.caloriesDao().getCaloriesFlow().map { list -> list.map { it.toDomain() } }
 

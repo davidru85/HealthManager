@@ -55,11 +55,18 @@ object HeartRateAnalytics {
         today: LocalDate = LocalDate.now(zone),
         includeToday: Boolean = true
     ): List<DailyHeartRateSummary> {
-        val byDate = records
-            .flatMap { it.samples }
-            .groupBy { it.time.atZone(zone).toLocalDate() }
-            .mapValues { (date, samples) -> summaryOf(date, samples.map { it.bpm }) }
-            .toMutableMap()
+        val samplesByDate = mutableMapOf<LocalDate, MutableList<Int>>()
+
+        for (record in records) {
+            for (sample in record.samples) {
+                val date = sample.time.atZone(zone).toLocalDate()
+                samplesByDate.getOrPut(date) { mutableListOf() }.add(sample.bpm)
+            }
+        }
+
+        val byDate = samplesByDate.mapValues { (date, bpms) ->
+            summaryOf(date, bpms)
+        }.toMutableMap()
 
         if (includeToday && !byDate.containsKey(today)) {
             byDate[today] = DailyHeartRateSummary(today, 0, 0, 0, 0)
@@ -124,6 +131,7 @@ object HeartRateAnalytics {
         end: Instant
     ): List<HealthRecord.HeartRateSample> =
         records
+            .filter { it.endTime.isAfter(start) && it.startTime.isBefore(end) }
             .flatMap { it.samples }
             .filter { !it.time.isBefore(start) && !it.time.isAfter(end) }
             .sortedBy { it.time }

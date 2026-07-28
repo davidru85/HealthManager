@@ -9,7 +9,9 @@ import com.ruizurraca.healthmanager.domain.usecase.GetHealthDataUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.Duration
 import javax.inject.Inject
@@ -28,20 +30,28 @@ class ActivityDetailViewModel @Inject constructor(
     private val activityId: String = savedStateHandle.get<String>("activityId")
         ?: throw IllegalArgumentException("activityId required")
 
-    val state: StateFlow<ActivityDetailState> = combine(
-        getHealthDataUseCase.getExercise(),
-        getHealthDataUseCase.getHeartRate()
-    ) { activities, heartRate ->
-        val activity = activities.firstOrNull { it.id == activityId }
-            ?: return@combine ActivityDetailState()
-        ActivityDetailState(
-            activity = activity,
-            durationMinutes = Duration.between(activity.startTime, activity.endTime).toMinutes(),
-            heartRateSamples = HeartRateAnalytics.samplesInRange(
-                heartRate, activity.startTime, activity.endTime
-            )
-        )
-    }
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val state: StateFlow<ActivityDetailState> = getHealthDataUseCase.getExercise()
+        .map { activities -> activities.firstOrNull { it.id == activityId } }
+        .flatMapLatest { activity ->
+            if (activity == null) {
+                flowOf(ActivityDetailState())
+            } else {
+                getHealthDataUseCase.getHeartRate(activity.startTime, activity.endTime)
+                    .map { heartRate ->
+                        ActivityDetailState(
+                            activity = activity,
+                            durationMinutes = Duration.between(
+                                activity.startTime,
+                                activity.endTime
+                            ).toMinutes(),
+                            heartRateSamples = HeartRateAnalytics.samplesInRange(
+                                heartRate, activity.startTime, activity.endTime
+                            )
+                        )
+                    }
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ActivityDetailState())
 }
 

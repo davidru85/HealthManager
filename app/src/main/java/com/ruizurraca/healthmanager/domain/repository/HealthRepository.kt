@@ -14,6 +14,7 @@ interface HealthRepository {
     fun getWeightRecordsFlow(): Flow<List<HealthRecord.Weight>>
     fun getSleepRecordsFlow(): Flow<List<HealthRecord.Sleep>>
     fun getHeartRateRecordsFlow(): Flow<List<HealthRecord.HeartRate>>
+    fun getHeartRateRecordsFlow(start: Instant, end: Instant): Flow<List<HealthRecord.HeartRate>>
     fun getCaloriesRecordsFlow(): Flow<List<HealthRecord.Calories>>
     fun getExerciseRecordsFlow(): Flow<List<HealthRecord.ExerciseActivity>>
 
