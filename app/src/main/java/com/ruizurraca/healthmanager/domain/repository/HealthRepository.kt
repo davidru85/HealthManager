@@ -38,6 +38,16 @@ interface HealthRepository {
     suspend fun fetchWeightFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Weight>
     suspend fun fetchSleepFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Sleep>
     suspend fun fetchHeartRateFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.HeartRate>
+    suspend fun syncHeartRateRecords(start: Instant, end: Instant)
+
+    /**
+     * De-duplicated totals straight from Health Connect's aggregation API.
+     */
+    suspend fun fetchDailyHeartRateSummariesFromHealthConnect(
+        startDate: LocalDate,
+        endDateExclusive: LocalDate
+    ): List<com.ruizurraca.healthmanager.domain.analytics.DailyHeartRateSummary>
+
     suspend fun fetchCaloriesFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Calories>
     suspend fun fetchExerciseFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.ExerciseActivity>
 

@@ -55,24 +55,39 @@ object HeartRateAnalytics {
         today: LocalDate = LocalDate.now(zone),
         includeToday: Boolean = true
     ): List<DailyHeartRateSummary> {
-        val samplesByDate = mutableMapOf<LocalDate, MutableList<Int>>()
+        val summariesByDate = mutableMapOf<LocalDate, DailyHeartRateSummary>()
 
-        for (record in records) {
-            for (sample in record.samples) {
-                val date = sample.time.atZone(zone).toLocalDate()
-                samplesByDate.getOrPut(date) { mutableListOf() }.add(sample.bpm)
+        records.forEach { record ->
+            val date = record.startTime.atZone(zone).toLocalDate()
+            val current = summariesByDate[date]
+            if (current == null) {
+                summariesByDate[date] = DailyHeartRateSummary(
+                    date = date,
+                    avgBpm = record.avgBpm,
+                    minBpm = record.minBpm,
+                    maxBpm = record.maxBpm,
+                    sampleCount = record.samples.size
+                )
+            } else {
+                val newCount = current.sampleCount + record.samples.size
+                if (newCount > 0) {
+                    val newAvg = ((current.avgBpm * current.sampleCount) + (record.avgBpm * record.samples.size)) / newCount
+                    summariesByDate[date] = DailyHeartRateSummary(
+                        date = date,
+                        avgBpm = newAvg,
+                        minBpm = minOf(current.minBpm, record.minBpm),
+                        maxBpm = maxOf(current.maxBpm, record.maxBpm),
+                        sampleCount = newCount
+                    )
+                }
             }
         }
 
-        val byDate = samplesByDate.mapValues { (date, bpms) ->
-            summaryOf(date, bpms)
-        }.toMutableMap()
-
-        if (includeToday && !byDate.containsKey(today)) {
-            byDate[today] = DailyHeartRateSummary(today, 0, 0, 0, 0)
+        if (includeToday && !summariesByDate.containsKey(today)) {
+            summariesByDate[today] = DailyHeartRateSummary(today, 0, 0, 0, 0)
         }
 
-        return byDate.values.sortedByDescending { it.date }
+        return summariesByDate.values.sortedByDescending { it.date }
     }
 
     /**

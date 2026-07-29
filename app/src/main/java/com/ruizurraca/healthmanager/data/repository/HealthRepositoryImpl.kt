@@ -124,18 +124,15 @@ class HealthRepositoryImpl @Inject constructor(
     }
 
     /**
-     * Reads every page of a record type in the window.
-     *
-     * Health Connect caps a single response at [ReadRecordsRequest]'s 1000-record page size
-     * and hands back a continuation token; without following it a two-year initial sync stops
-     * silently at the first page.
+     * Reads every page of a record type in the window and processes them via [onPageRead].
+     * This avoids accumulating all records in memory for large datasets.
      */
-    private suspend fun <T : Record> HealthConnectClient.readAllRecords(
+    private suspend fun <T : Record> HealthConnectClient.readRecordsPaged(
         recordType: KClass<T>,
         start: Instant,
-        end: Instant
-    ): List<T> {
-        val all = mutableListOf<T>()
+        end: Instant,
+        onPageRead: suspend (List<T>) -> Unit
+    ) {
         var token: String? = null
         var pages = 0
         do {
@@ -146,7 +143,9 @@ class HealthRepositoryImpl @Inject constructor(
                     pageToken = token
                 )
             )
-            all += response.records
+            if (response.records.isNotEmpty()) {
+                onPageRead(response.records)
+            }
             token = response.pageToken
             pages++
         } while (token != null && pages < MAX_READ_PAGES)
@@ -157,6 +156,15 @@ class HealthRepositoryImpl @Inject constructor(
                 "Truncated read of ${recordType.simpleName} between $start and $end"
             )
         }
+    }
+
+    private suspend fun <T : Record> HealthConnectClient.readAllRecords(
+        recordType: KClass<T>,
+        start: Instant,
+        end: Instant
+    ): List<T> {
+        val all = mutableListOf<T>()
+        readRecordsPaged(recordType, start, end) { all += it }
         return all
     }
 
@@ -204,25 +212,96 @@ class HealthRepositoryImpl @Inject constructor(
 
     override suspend fun fetchHeartRateFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.HeartRate> {
         val client = healthConnectDataSource.getClient() ?: return emptyList()
-        return client.readAllRecords(HeartRateRecord::class, start, end).map { record ->
-            val samples = record.samples.map { sample ->
-                HealthRecord.HeartRateSample(sample.time, sample.beatsPerMinute.toInt())
+        val all = mutableListOf<HealthRecord.HeartRate>()
+        client.readRecordsPaged(HeartRateRecord::class, start, end) { records ->
+            val mapped = records.map { record ->
+                val samples = record.samples.map { sample ->
+                    HealthRecord.HeartRateSample(sample.time, sample.beatsPerMinute.toInt())
+                }
+                val avg = if (samples.isNotEmpty()) samples.map { it.bpm }.average().toInt() else 0
+                val max = if (samples.isNotEmpty()) samples.maxOf { it.bpm } else 0
+                val min = if (samples.isNotEmpty()) samples.minOf { it.bpm } else 0
+                HealthRecord.HeartRate(
+                    id = record.metadata.id,
+                    lastModifiedTime = record.metadata.lastModifiedTime,
+                    packageName = record.metadata.dataOrigin.packageName ?: "",
+                    startTime = record.startTime,
+                    endTime = record.endTime,
+                    minBpm = min,
+                    maxBpm = max,
+                    avgBpm = avg,
+                    samples = samples
+                )
             }
-            val avg = if (samples.isNotEmpty()) samples.map { it.bpm }.average().toInt() else 0
-            val max = if (samples.isNotEmpty()) samples.maxOf { it.bpm } else 0
-            val min = if (samples.isNotEmpty()) samples.minOf { it.bpm } else 0
-            HealthRecord.HeartRate(
-                id = record.metadata.id,
-                lastModifiedTime = record.metadata.lastModifiedTime,
-                packageName = record.metadata.dataOrigin.packageName ?: "",
-                startTime = record.startTime,
-                endTime = record.endTime,
-                minBpm = min,
-                maxBpm = max,
-                avgBpm = avg,
-                samples = samples
-            )
+            all += mapped
         }
+        return all
+    }
+
+    override suspend fun syncHeartRateRecords(start: Instant, end: Instant) {
+        val client = healthConnectDataSource.getClient() ?: return
+        client.readRecordsPaged(HeartRateRecord::class, start, end) { records ->
+            val mapped = records.map { record ->
+                val samples = record.samples.map { sample ->
+                    HealthRecord.HeartRateSample(sample.time, sample.beatsPerMinute.toInt())
+                }
+                val avg = if (samples.isNotEmpty()) samples.map { it.bpm }.average().toInt() else 0
+                val max = if (samples.isNotEmpty()) samples.maxOf { it.bpm } else 0
+                val min = if (samples.isNotEmpty()) samples.minOf { it.bpm } else 0
+                HealthRecord.HeartRate(
+                    id = record.metadata.id,
+                    lastModifiedTime = record.metadata.lastModifiedTime,
+                    packageName = record.metadata.dataOrigin.packageName ?: "",
+                    startTime = record.startTime,
+                    endTime = record.endTime,
+                    minBpm = min,
+                    maxBpm = max,
+                    avgBpm = avg,
+                    samples = samples
+                )
+            }
+            insertHeartRate(mapped)
+        }
+    }
+
+    override suspend fun fetchDailyHeartRateSummariesFromHealthConnect(
+        startDate: LocalDate,
+        endDateExclusive: LocalDate
+    ): List<com.ruizurraca.healthmanager.domain.analytics.DailyHeartRateSummary> {
+        val client = healthConnectDataSource.getClient()
+        if (client == null || !startDate.isBefore(endDateExclusive)) return emptyList()
+
+        val summaries = mutableListOf<com.ruizurraca.healthmanager.domain.analytics.DailyHeartRateSummary>()
+
+        AggregationWindows.chunk(startDate, endDateExclusive, DAILY_CHUNK_DAYS).forEach { range ->
+            client.aggregateGroupByPeriod(
+                AggregateGroupByPeriodRequest(
+                    metrics = setOf(
+                        HeartRateRecord.BPM_AVG,
+                        HeartRateRecord.BPM_MAX,
+                        HeartRateRecord.BPM_MIN,
+                        HeartRateRecord.MEASUREMENTS_COUNT
+                    ),
+                    timeRangeFilter = localDayRange(range),
+                    timeRangeSlicer = Period.ofDays(1)
+                )
+            ).forEach { bucket ->
+                val date = bucket.startTime.toLocalDate()
+                val avg = bucket.result[HeartRateRecord.BPM_AVG]
+                if (avg != null) {
+                    summaries.add(
+                        com.ruizurraca.healthmanager.domain.analytics.DailyHeartRateSummary(
+                            date = date,
+                            avgBpm = avg.toInt(),
+                            minBpm = bucket.result[HeartRateRecord.BPM_MIN]?.toInt() ?: 0,
+                            maxBpm = bucket.result[HeartRateRecord.BPM_MAX]?.toInt() ?: 0,
+                            sampleCount = bucket.result[HeartRateRecord.MEASUREMENTS_COUNT]?.toInt() ?: 0
+                        )
+                    )
+                }
+            }
+        }
+        return summaries
     }
 
     override suspend fun fetchCaloriesFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Calories> {

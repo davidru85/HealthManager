@@ -6,6 +6,9 @@ import com.ruizurraca.healthmanager.domain.model.SyncMetadata.SyncStatus
 import com.ruizurraca.healthmanager.domain.repository.CrashReporter
 import com.ruizurraca.healthmanager.domain.repository.HealthRepository
 import com.ruizurraca.healthmanager.domain.repository.SyncMetadataRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
@@ -68,8 +71,12 @@ class SyncHealthDataUseCase @Inject constructor(
             // 2. Fetch baseline changes token BEFORE querying data (baseline marker)
             val baselineToken = healthRepository.getChangesToken(category)
 
-            // 3. Fetch and insert raw records
-            fetchAndPersistRecords(category, start, now)
+            // 3. Fetch and insert raw records with chunked strategy for high-volume data
+            if (category.equals("heart_rate", ignoreCase = true)) {
+                syncHeartRateInChunks(start, now)
+            } else {
+                fetchAndPersistRecords(category, start, now)
+            }
 
             // 4. Mark full sync completed
             val completedMetadata = initialMetadata.copy(
@@ -170,6 +177,32 @@ class SyncHealthDataUseCase @Inject constructor(
         }
     }
 
+    private suspend fun syncHeartRateInChunks(start: Instant, end: Instant) = coroutineScope {
+        // 1. Prioritize recent data (last 30 days) for immediate user value
+        val thirtyDaysAgo = end.minus(30, ChronoUnit.DAYS)
+        val recentStart = if (start.isAfter(thirtyDaysAgo)) start else thirtyDaysAgo
+
+        healthRepository.syncHeartRateRecords(recentStart, end)
+
+        // 2. If we have more history to fetch, do it in parallel chunks of 30 days
+        if (start.isBefore(recentStart)) {
+            val chunks = mutableListOf<Pair<Instant, Instant>>()
+            var currentEnd = recentStart
+            while (currentEnd.isAfter(start)) {
+                val currentStart = currentEnd.minus(30, ChronoUnit.DAYS).let { 
+                    if (it.isBefore(start)) start else it 
+                }
+                chunks.add(currentStart to currentEnd)
+                currentEnd = currentStart
+            }
+
+            // Execute historical chunks in parallel to speed up the initial catch-up
+            chunks.map { (cStart, cEnd) ->
+                async { healthRepository.syncHeartRateRecords(cStart, cEnd) }
+            }.awaitAll()
+        }
+    }
+
     private suspend fun fetchAndPersistRecords(category: String, start: Instant, end: Instant) {
         when (category.lowercase()) {
             "steps" -> {
@@ -188,8 +221,7 @@ class SyncHealthDataUseCase @Inject constructor(
             }
 
             "heart_rate" -> {
-                val records = healthRepository.fetchHeartRateFromHealthConnect(start, end)
-                healthRepository.insertHeartRate(records)
+                healthRepository.syncHeartRateRecords(start, end)
             }
 
             "calories" -> {
