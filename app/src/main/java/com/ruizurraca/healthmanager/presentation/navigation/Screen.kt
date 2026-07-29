@@ -29,6 +29,11 @@ sealed class Screen(val route: String) {
         fun createRoute(activityId: String) = "activity_detail/$activityId"
     }
 
+    object WeightDetail {
+        const val route = "weight_detail/{recordId}"
+        fun createRoute(recordId: String) = "weight_detail/$recordId"
+    }
+
     object Analysis {
         const val route =
             "analysis?category={category}&activityId={activityId}&date={date}&sessionId={sessionId}"

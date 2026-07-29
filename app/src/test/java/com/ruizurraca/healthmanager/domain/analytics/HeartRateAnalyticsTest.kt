@@ -142,6 +142,131 @@ class HeartRateAnalyticsTest {
     }
 
     @Test
+    fun windowSummaryAggregatesSamplesAndTracksExtremeInstants() {
+        val records = listOf(
+            heartRate(
+                "a",
+                sample("2026-05-10T23:00:00Z", 70),
+                sample("2026-05-10T23:30:00Z", 60),
+                sample("2026-05-11T02:00:00Z", 50),
+                sample("2026-05-11T06:00:00Z", 64)
+            )
+        )
+
+        val summary = HeartRateAnalytics.windowSummary(
+            records,
+            Instant.parse("2026-05-10T23:00:00Z"),
+            Instant.parse("2026-05-11T07:00:00Z")
+        )!!
+
+        assertEquals(61, summary.avgBpm) // (70 + 60 + 50 + 64) / 4 = 61
+        assertEquals(50, summary.minBpm)
+        assertEquals(70, summary.maxBpm)
+        assertEquals(Instant.parse("2026-05-11T02:00:00Z"), summary.minBpmTime)
+        assertEquals(Instant.parse("2026-05-10T23:00:00Z"), summary.maxBpmTime)
+        assertEquals(4, summary.sampleCount)
+    }
+
+    @Test
+    fun windowSummaryIgnoresSamplesOutsideTheWindow() {
+        val records = listOf(
+            heartRate(
+                "a",
+                sample("2026-05-10T07:00:00Z", 55),
+                sample("2026-05-10T08:30:00Z", 130),
+                sample("2026-05-10T10:00:00Z", 58)
+            )
+        )
+
+        val summary = HeartRateAnalytics.windowSummary(
+            records,
+            Instant.parse("2026-05-10T08:00:00Z"),
+            Instant.parse("2026-05-10T09:00:00Z")
+        )!!
+
+        assertEquals(1, summary.sampleCount)
+        assertEquals(130, summary.avgBpm)
+    }
+
+    @Test
+    fun windowSummarySplitsTheWindowIntoChronologicalSegments() {
+        val records = listOf(
+            heartRate(
+                "a",
+                sample("2026-05-10T08:05:00Z", 100),
+                sample("2026-05-10T08:10:00Z", 120),
+                sample("2026-05-10T08:50:00Z", 160)
+            )
+        )
+
+        // A 1h window with 4 segments -> 15 minute slices; slices 1 and 2 hold no readings.
+        val summary = HeartRateAnalytics.windowSummary(
+            records,
+            Instant.parse("2026-05-10T08:00:00Z"),
+            Instant.parse("2026-05-10T09:00:00Z"),
+            maxSegments = 4
+        )!!
+
+        assertEquals(2, summary.segments.size)
+        val first = summary.segments.first()
+        assertEquals(Instant.parse("2026-05-10T08:00:00Z"), first.startTime)
+        assertEquals(Instant.parse("2026-05-10T08:15:00Z"), first.endTime)
+        assertEquals(110, first.avgBpm) // (100 + 120) / 2
+        assertEquals(100, first.minBpm)
+        assertEquals(120, first.maxBpm)
+        assertEquals(2, first.count)
+
+        val last = summary.segments.last()
+        assertEquals(Instant.parse("2026-05-10T08:45:00Z"), last.startTime)
+        assertEquals(Instant.parse("2026-05-10T09:00:00Z"), last.endTime)
+        assertEquals(160, last.avgBpm)
+        assertEquals(1, last.count)
+    }
+
+    @Test
+    fun windowSummaryKeepsASampleOnTheClosingEdgeInsideTheLastSegment() {
+        // The sample sits exactly on the window end, which would otherwise fall into a
+        // segment past the last one.
+        val records = listOf(
+            heartRate(
+                "a",
+                sample("2026-05-10T08:50:00Z", 80),
+                sample("2026-05-10T09:00:00Z", 90)
+            )
+        )
+
+        val summary = HeartRateAnalytics.windowSummary(
+            records,
+            Instant.parse("2026-05-10T08:00:00Z"),
+            Instant.parse("2026-05-10T09:00:00Z"),
+            maxSegments = 4
+        )!!
+
+        assertEquals(2, summary.sampleCount)
+        assertEquals(1, summary.segments.size)
+        val last = summary.segments.first()
+        assertEquals(Instant.parse("2026-05-10T08:45:00Z"), last.startTime)
+        assertEquals(Instant.parse("2026-05-10T09:00:00Z"), last.endTime)
+        assertEquals(2, last.count)
+        assertEquals(90, last.maxBpm)
+    }
+
+    @Test
+    fun windowSummaryReturnsNullWhenTheWindowHasNoReadings() {
+        val records = listOf(
+            heartRate("a", sample("2026-05-10T08:00:00Z", 65))
+        )
+
+        assertNull(
+            HeartRateAnalytics.windowSummary(
+                records,
+                Instant.parse("2026-05-11T08:00:00Z"),
+                Instant.parse("2026-05-11T09:00:00Z")
+            )
+        )
+    }
+
+    @Test
     fun daySummaryReturnsNullWhenNoSamplesOnThatDay() {
         val records = listOf(
             heartRate("a", sample("2026-05-10T08:00:00Z", 65))

@@ -28,6 +28,7 @@ import com.ruizurraca.healthmanager.presentation.ui.HeartRateDayScreen
 import com.ruizurraca.healthmanager.presentation.ui.PermissionsScreen
 import com.ruizurraca.healthmanager.presentation.ui.SleepDayScreen
 import com.ruizurraca.healthmanager.presentation.ui.StepDayScreen
+import com.ruizurraca.healthmanager.presentation.ui.WeightDetailScreen
 import com.ruizurraca.healthmanager.presentation.viewmodel.ActivityDetailViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.AiAnalysisViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.DashboardViewModel
@@ -35,6 +36,7 @@ import com.ruizurraca.healthmanager.presentation.viewmodel.DetailViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.SleepDayViewModel
 import com.ruizurraca.healthmanager.presentation.viewmodel.StepDayViewModel
+import com.ruizurraca.healthmanager.presentation.viewmodel.WeightDetailViewModel
 import com.ruizurraca.healthmanager.ui.theme.ChampagneGold
 import com.ruizurraca.healthmanager.ui.theme.HealthManagerTheme
 import com.ruizurraca.healthmanager.ui.theme.SurfacePrimary
@@ -141,6 +143,11 @@ class MainActivity : ComponentActivity() {
                                             activityId
                                         )
                                     )
+                                },
+                                onNavigateToWeightDetail = { recordId ->
+                                    navController.navigate(
+                                        Screen.WeightDetail.createRoute(recordId)
+                                    )
                                 }
                             )
                         }
@@ -216,6 +223,17 @@ class MainActivity : ComponentActivity() {
                                         )
                                     )
                                 }
+                            )
+                        }
+
+                        composable(
+                            route = Screen.WeightDetail.route,
+                            arguments = listOf(navArgument("recordId") { defaultValue = "" })
+                        ) {
+                            val weightDetailViewModel = hiltViewModel<WeightDetailViewModel>()
+                            WeightDetailScreen(
+                                viewModel = weightDetailViewModel,
+                                onBack = { navController.popBackStack() }
                             )
                         }
 

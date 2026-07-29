@@ -1,9 +1,11 @@
 package com.ruizurraca.healthmanager.domain.analytics
 
 import com.ruizurraca.healthmanager.domain.model.HealthRecord
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /**
@@ -31,6 +33,36 @@ data class HourlyHeartRate(
     val minBpm: Int,
     val maxBpm: Int,
     val count: Int
+)
+
+/**
+ * Heart-rate statistics for one slice of an arbitrary time window, so a consumer
+ * can follow how the trace evolved instead of only seeing its aggregate.
+ */
+data class HeartRateWindowSegment(
+    val startTime: Instant,
+    val endTime: Instant,
+    val avgBpm: Int,
+    val minBpm: Int,
+    val maxBpm: Int,
+    val count: Int
+)
+
+/**
+ * Aggregated heart-rate figures for an arbitrary time window — a sleep session or
+ * an exercise activity — together with the instants at which the extremes were
+ * recorded and a coarse [segments] trace of the window.
+ */
+data class HeartRateWindowSummary(
+    val start: Instant,
+    val end: Instant,
+    val avgBpm: Int,
+    val minBpm: Int,
+    val maxBpm: Int,
+    val minBpmTime: Instant,
+    val maxBpmTime: Instant,
+    val sampleCount: Int,
+    val segments: List<HeartRateWindowSegment>
 )
 
 /**
@@ -150,6 +182,69 @@ object HeartRateAnalytics {
             .flatMap { it.samples }
             .filter { !it.time.isBefore(start) && !it.time.isAfter(end) }
             .sortedBy { it.time }
+
+    /**
+     * Aggregates every sample inside [start]..[end] into a single
+     * [HeartRateWindowSummary], or null when the window holds no readings.
+     *
+     * The window is also split into at most [maxSegments] equally long slices (never
+     * shorter than a minute) so the caller can tell a heart rate that fell early and
+     * stayed low from one that stayed elevated. Slices without readings are omitted.
+     */
+    fun windowSummary(
+        records: List<HealthRecord.HeartRate>,
+        start: Instant,
+        end: Instant,
+        maxSegments: Int = 12
+    ): HeartRateWindowSummary? {
+        val samples = samplesInRange(records, start, end)
+        if (samples.isEmpty()) return null
+        val lowest = samples.minBy { it.bpm }
+        val highest = samples.maxBy { it.bpm }
+        return HeartRateWindowSummary(
+            start = start,
+            end = end,
+            avgBpm = samples.map { it.bpm }.average().roundToInt(),
+            minBpm = lowest.bpm,
+            maxBpm = highest.bpm,
+            minBpmTime = lowest.time,
+            maxBpmTime = highest.time,
+            sampleCount = samples.size,
+            segments = segmentsOf(samples, start, end, maxSegments)
+        )
+    }
+
+    private fun segmentsOf(
+        samples: List<HealthRecord.HeartRateSample>,
+        start: Instant,
+        end: Instant,
+        maxSegments: Int
+    ): List<HeartRateWindowSegment> {
+        val windowSeconds = Duration.between(start, end).seconds
+        if (windowSeconds <= 0 || maxSegments <= 0) return emptyList()
+        val segmentSeconds = maxOf(
+            60L,
+            ceil(windowSeconds.toDouble() / maxSegments).toLong()
+        )
+        val lastIndex = ((windowSeconds - 1) / segmentSeconds).coerceAtLeast(0)
+
+        return samples
+            .groupBy { (Duration.between(start, it.time).seconds / segmentSeconds).coerceAtMost(lastIndex) }
+            .toSortedMap()
+            .map { (index, segmentSamples) ->
+                val bpms = segmentSamples.map { it.bpm }
+                val segmentStart = start.plusSeconds(index * segmentSeconds)
+                val segmentEnd = minOf(segmentStart.plusSeconds(segmentSeconds), end)
+                HeartRateWindowSegment(
+                    startTime = segmentStart,
+                    endTime = segmentEnd,
+                    avgBpm = bpms.average().roundToInt(),
+                    minBpm = bpms.min(),
+                    maxBpm = bpms.max(),
+                    count = bpms.size
+                )
+            }
+    }
 
     private fun summaryOf(date: LocalDate, bpms: List<Int>): DailyHeartRateSummary =
         DailyHeartRateSummary(

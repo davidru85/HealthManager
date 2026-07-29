@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.data.repository
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalMetabolicRateRecord
+import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
@@ -54,6 +55,9 @@ class HealthRepositoryImpl @Inject constructor(
     override fun getWeightRecordsFlow(): Flow<List<HealthRecord.Weight>> =
         db.weightDao().getWeightFlow().map { list -> list.map { it.toDomain() } }
 
+    override fun getBodyFatRecordsFlow(): Flow<List<HealthRecord.BodyFat>> =
+        db.bodyFatDao().getBodyFatFlow().map { list -> list.map { it.toDomain() } }
+
     override fun getSleepRecordsFlow(): Flow<List<HealthRecord.Sleep>> =
         db.sleepDao().getSleepFlow().map { list -> list.map { it.toDomain() } }
 
@@ -75,6 +79,9 @@ class HealthRepositoryImpl @Inject constructor(
     override suspend fun getWeightRecords(start: Instant, end: Instant): List<HealthRecord.Weight> =
         db.weightDao().getWeight(start, end).map { it.toDomain() }
 
+    override suspend fun getBodyFatRecords(start: Instant, end: Instant): List<HealthRecord.BodyFat> =
+        db.bodyFatDao().getBodyFat(start, end).map { it.toDomain() }
+
     override suspend fun getSleepRecords(start: Instant, end: Instant): List<HealthRecord.Sleep> =
         db.sleepDao().getSleep(start, end).map { it.toDomain() }
 
@@ -93,6 +100,10 @@ class HealthRepositoryImpl @Inject constructor(
 
     override suspend fun insertWeight(records: List<HealthRecord.Weight>) {
         db.weightDao().insertWeight(records.map { it.toEntity() })
+    }
+
+    override suspend fun insertBodyFat(records: List<HealthRecord.BodyFat>) {
+        db.bodyFatDao().insertBodyFat(records.map { it.toEntity() })
     }
 
     override suspend fun insertSleep(records: List<HealthRecord.Sleep>) {
@@ -116,6 +127,7 @@ class HealthRepositoryImpl @Inject constructor(
             // Delete from all tables
             db.stepsDao().deleteSteps(ids)
             db.weightDao().deleteWeight(ids)
+            db.bodyFatDao().deleteBodyFat(ids)
             db.sleepDao().deleteSleep(ids)
             db.heartRateDao().deleteHeartRate(ids)
             db.caloriesDao().deleteCalories(ids)
@@ -191,6 +203,19 @@ class HealthRepositoryImpl @Inject constructor(
                 packageName = record.metadata.dataOrigin.packageName ?: "",
                 time = record.time,
                 weightKg = record.weight.inKilograms
+            )
+        }
+    }
+
+    override suspend fun fetchBodyFatFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.BodyFat> {
+        val client = healthConnectDataSource.getClient() ?: return emptyList()
+        return client.readAllRecords(BodyFatRecord::class, start, end).map { record ->
+            HealthRecord.BodyFat(
+                id = record.metadata.id,
+                lastModifiedTime = record.metadata.lastModifiedTime,
+                packageName = record.metadata.dataOrigin.packageName ?: "",
+                time = record.time,
+                percentage = record.percentage.value
             )
         }
     }
@@ -490,7 +515,7 @@ class HealthRepositoryImpl @Inject constructor(
     private fun getRecordTypesForCategory(category: String): Set<KClass<out Record>> {
         return when (category.lowercase()) {
             "steps" -> setOf(StepsRecord::class)
-            "weight" -> setOf(WeightRecord::class)
+            "weight" -> setOf(WeightRecord::class, BodyFatRecord::class)
             "sleep" -> setOf(SleepSessionRecord::class)
             "heart_rate" -> setOf(HeartRateRecord::class)
             "calories" -> setOf(ActiveCaloriesBurnedRecord::class, BasalMetabolicRateRecord::class)
@@ -515,6 +540,13 @@ class HealthRepositoryImpl @Inject constructor(
                 packageName = record.metadata.dataOrigin.packageName ?: "",
                 time = record.time,
                 weightKg = record.weight.inKilograms
+            )
+            is BodyFatRecord -> HealthRecord.BodyFat(
+                id = record.metadata.id,
+                lastModifiedTime = record.metadata.lastModifiedTime,
+                packageName = record.metadata.dataOrigin.packageName ?: "",
+                time = record.time,
+                percentage = record.percentage.value
             )
             is SleepSessionRecord -> HealthRecord.Sleep(
                 id = record.metadata.id,

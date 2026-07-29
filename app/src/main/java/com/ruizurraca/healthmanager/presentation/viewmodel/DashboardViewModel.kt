@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import javax.inject.Inject
 
@@ -62,14 +63,27 @@ class DashboardViewModel @Inject constructor(
         val e = flows[5] as List<HealthRecord.ExerciseActivity>
         val syncing = flows[6] as Boolean
 
-        val startOfToday = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant()
+        val zone = ZoneId.systemDefault()
+        val startOfToday = LocalDate.now(zone).atStartOfDay(zone).toInstant()
+
+        val latestSleepSession = sl.firstOrNull()
+        val effectiveSleepMinutes = latestSleepSession?.stages
+            ?.filter {
+                it.type == HealthRecord.SleepStageType.SLEEPING ||
+                        it.type == HealthRecord.SleepStageType.LIGHT ||
+                        it.type == HealthRecord.SleepStageType.DEEP ||
+                        it.type == HealthRecord.SleepStageType.REM
+            }
+            ?.sumOf { it.durationMinutes } ?: 0L
 
         DashboardUiState(
             stepsToday = s.filter { it.startTime.isAfter(startOfToday) }.sumOf { it.count },
             latestWeight = w.firstOrNull()?.weightKg,
-            avgSleepMinutes = if (sl.isNotEmpty()) sl.map { it.durationMinutes }.average()
-                .toLong() else 0L,
-            avgHeartRate = if (h.isNotEmpty()) h.map { it.avgBpm }.average().toInt() else 0,
+            lastSessionSleepMinutes = effectiveSleepMinutes,
+            avgHeartRate = if (h.isNotEmpty()) {
+                val todayHr = h.filter { it.startTime.isAfter(startOfToday) }
+                if (todayHr.isNotEmpty()) todayHr.map { it.avgBpm }.average().toInt() else 0
+            } else 0,
             activeCaloriesToday = c.filter {
                 it.type == HealthRecord.Calories.CalorieType.ACTIVE && it.startTime.isAfter(
                     startOfToday
@@ -109,7 +123,7 @@ class DashboardViewModel @Inject constructor(
 data class DashboardUiState(
     val stepsToday: Long = 0,
     val latestWeight: Double? = null,
-    val avgSleepMinutes: Long = 0,
+    val lastSessionSleepMinutes: Long = 0,
     val avgHeartRate: Int = 0,
     val activeCaloriesToday: Int = 0,
     val basalCaloriesToday: Int = 0,

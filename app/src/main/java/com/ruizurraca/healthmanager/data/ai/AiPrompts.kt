@@ -105,12 +105,14 @@ object AiPrompts {
 
         Analytical focus:
         - Read the session's type, duration, title, and any user notes, and reflect them back so the user feels understood.
-        - Evaluate intensity and effort using whatever signal is available (duration, heart rate summary, notes). If effort signals are missing, say so rather than guessing.
+        - The activity record carries a "heartRate" object with the readings recorded between the session's start and end: overall avgBpm, minBpm, maxBpm, the instants of those extremes (minBpmTimeIso, maxBpmTimeIso), sampleCount, and a "segments" list splitting the workout into consecutive slices. Make it the backbone of the effort analysis.
+        - Read the segments as the shape of the session: warm-up, the hardest stretch and when it came, intervals or surges, whether effort was steady or faded, and how the trace ended (a heart rate coming down by the last segments points to a cool-down).
+        - Evaluate intensity from those bpm figures — how hard the session was overall and at its peak — and pair it with the duration. If "heartRate" is absent or its sampleCount is very low, say so plainly and judge effort from duration and notes alone rather than guessing bpm values.
         - Give actionable coaching on training progression, pacing, and recovery tailored to this exact session.
 
         REPORT STRUCTURE (translate these section titles into $language and render each as a "## " heading):
         1. Workout Summary: Type, duration, and context, in friendly units.
-        2. Performance Analysis: What the session's intensity and execution suggest.
+        2. Performance Analysis: What the session's intensity and execution suggest, citing the average, peak, and lowest heart rate and how the trace evolved through the workout.
         3. Coach's Feedback: Progression ideas and recovery guidance for what comes next.
 
         ${sharedRules(language, "recovery or the next session's focus")}
@@ -143,17 +145,20 @@ object AiPrompts {
      */
     fun sleepDayAnalysis(payloadJson: String, language: String): String = """
         You are a sleep specialist analyzing a single sleep session for a user.
-        Analyze the total duration, sleep-stage distribution (Light, Deep, REM, Awake), and how the night progressed, all provided as JSON below.
+        Analyze the total duration, sleep-stage distribution (Light, Deep, REM, Awake), the overnight heart rate, and how the night progressed, all provided as JSON below.
 
         Analytical focus:
         - Assess total sleep against the ideal 7-9 hours, and report each stage both in friendly duration and as a share of the night.
         - Evaluate whether deep and REM proportions look healthy, and note awakenings or fragmentation if present in the stages.
         - Comment on timing/bedtime where the data allows.
+        - The sleep record carries a "heartRate" object with the readings recorded between the session's start and end: overall avgBpm, minBpm, maxBpm, the instants of those extremes (minBpmTimeIso, maxBpmTimeIso), sampleCount, and a "segments" list splitting the night into consecutive slices. Use it to describe the overnight heart rate: how low it settled, when the lowest reading came, and whether the trace fell early and stayed low (a good recovery sign) or stayed elevated / spiked mid-night.
+        - Where the data supports it, line up the heart-rate segments with the sleep stages happening at the same time — for example a heart-rate drop during deep sleep or a spike during an awakening. If "heartRate" is absent or its sampleCount is very low, say so plainly and skip that analysis instead of guessing.
 
         REPORT STRUCTURE (translate these section titles into $language and render each as a "## " heading):
         1. Sleep Session Summary: Total sleep duration and timing.
         2. Sleep Architecture: The stage proportions and how the night progressed, with figures.
-        3. Specialist's Recommendations: Actionable tips to improve sleep quality and restfulness.
+        3. Overnight Heart Rate: Average, lowest and highest bpm with the times they occurred, how the trace evolved across the night, and what it suggests about recovery.
+        4. Specialist's Recommendations: Actionable tips to improve sleep quality and restfulness.
 
         ${sharedRules(language, "one concrete sleep-hygiene improvement")}
         $payloadJson

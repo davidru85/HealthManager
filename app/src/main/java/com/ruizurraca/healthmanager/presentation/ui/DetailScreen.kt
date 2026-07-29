@@ -84,7 +84,8 @@ fun DetailScreen(
     onNavigateToStepDay: (Long) -> Unit = {},
     onNavigateToSleepDay: (String) -> Unit = {},
     onNavigateToHeartRateDay: (Long) -> Unit = {},
-    onNavigateToActivityDetail: (String) -> Unit = {}
+    onNavigateToActivityDetail: (String) -> Unit = {},
+    onNavigateToWeightDetail: (String) -> Unit = {}
 ) {
     val records by viewModel.records.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
@@ -101,7 +102,8 @@ fun DetailScreen(
         onNavigateToStepDay = onNavigateToStepDay,
         onNavigateToSleepDay = onNavigateToSleepDay,
         onNavigateToHeartRateDay = onNavigateToHeartRateDay,
-        onNavigateToActivityDetail = onNavigateToActivityDetail
+        onNavigateToActivityDetail = onNavigateToActivityDetail,
+        onNavigateToWeightDetail = onNavigateToWeightDetail
     )
 }
 
@@ -118,7 +120,8 @@ fun DetailContent(
     onNavigateToStepDay: (Long) -> Unit,
     onNavigateToSleepDay: (String) -> Unit,
     onNavigateToHeartRateDay: (Long) -> Unit,
-    onNavigateToActivityDetail: (String) -> Unit
+    onNavigateToActivityDetail: (String) -> Unit,
+    onNavigateToWeightDetail: (String) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -305,7 +308,11 @@ fun DetailContent(
                                 }
                             }
                             items(records, key = { it.id }) { record ->
-                                RecordItem(record, modifier = Modifier.animateItem())
+                                RecordItem(
+                                    record = record,
+                                    onClick = { onNavigateToWeightDetail(record.id) },
+                                    modifier = Modifier.animateItem()
+                                )
                             }
                         }
 
@@ -583,6 +590,28 @@ fun RecordItem(
                         )
                     }
 
+                    is HealthRecord.BodyFat -> {
+                        Text(
+                            stringResource(R.string.body_fat_percentage),
+                            fontWeight = FontWeight.Bold,
+                            color = AccentWeight,
+                            fontSize = 14.sp
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            stringResource(R.string.format_percentage, record.percentage),
+                            color = OnSurface,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                        Text(
+                            formatDateTime(record.time),
+                            color = OnSurfaceVariant,
+                            fontSize = 12.sp
+                        )
+                    }
+
                     is HealthRecord.ExerciseActivity -> {
                         Text(
                             stringResource(R.string.activity_recorded),
@@ -825,7 +854,8 @@ private fun DetailContentStepsPreview() {
             onNavigateToStepDay = {},
             onNavigateToSleepDay = {},
             onNavigateToHeartRateDay = {},
-            onNavigateToActivityDetail = {}
+            onNavigateToActivityDetail = {},
+            onNavigateToWeightDetail = {}
         )
     }
 }
@@ -847,7 +877,8 @@ private fun DetailContentWeightPreview() {
             onNavigateToStepDay = {},
             onNavigateToSleepDay = {},
             onNavigateToHeartRateDay = {},
-            onNavigateToActivityDetail = {}
+            onNavigateToActivityDetail = {},
+            onNavigateToWeightDetail = {}
         )
     }
 }
@@ -876,7 +907,8 @@ private fun DetailContentSleepPreview() {
             onNavigateToStepDay = {},
             onNavigateToSleepDay = {},
             onNavigateToHeartRateDay = {},
-            onNavigateToActivityDetail = {}
+            onNavigateToActivityDetail = {},
+            onNavigateToWeightDetail = {}
         )
     }
 }
@@ -908,7 +940,8 @@ private fun DetailContentHeartRatePreview() {
             onNavigateToStepDay = {},
             onNavigateToSleepDay = {},
             onNavigateToHeartRateDay = {},
-            onNavigateToActivityDetail = {}
+            onNavigateToActivityDetail = {},
+            onNavigateToWeightDetail = {}
         )
     }
 }
@@ -938,7 +971,8 @@ private fun DetailContentCaloriesPreview() {
             onNavigateToStepDay = {},
             onNavigateToSleepDay = {},
             onNavigateToHeartRateDay = {},
-            onNavigateToActivityDetail = {}
+            onNavigateToActivityDetail = {},
+            onNavigateToWeightDetail = {}
         )
     }
 }
@@ -969,7 +1003,8 @@ private fun DetailContentExercisePreview() {
             onNavigateToStepDay = {},
             onNavigateToSleepDay = {},
             onNavigateToHeartRateDay = {},
-            onNavigateToActivityDetail = {}
+            onNavigateToActivityDetail = {},
+            onNavigateToWeightDetail = {}
         )
     }
 }

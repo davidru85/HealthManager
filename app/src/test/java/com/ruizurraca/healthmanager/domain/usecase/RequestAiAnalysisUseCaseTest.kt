@@ -12,6 +12,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -26,6 +27,21 @@ class RequestAiAnalysisUseCaseTest {
 
     private val day = Instant.parse("2026-05-15T10:00:00Z")
     private val response = AiAnalysisResponse("report_1", "2026-05-16T00:00:00Z", "# Report")
+
+    private fun heartRateRecord(vararg samples: HealthRecord.HeartRateSample): HealthRecord.HeartRate {
+        val bpms = samples.map { it.bpm }
+        return HealthRecord.HeartRate(
+            id = "hr1",
+            lastModifiedTime = samples.first().time,
+            packageName = "pkg",
+            startTime = samples.first().time,
+            endTime = samples.last().time,
+            minBpm = bpms.min(),
+            maxBpm = bpms.max(),
+            avgBpm = bpms.average().toInt(),
+            samples = samples.toList()
+        )
+    }
 
     @Test
     fun executeWithoutCategoryAggregatesAllMetricsOverThreeMonths() = runTest {
@@ -118,6 +134,103 @@ class RequestAiAnalysisUseCaseTest {
         assertEquals("Paseo", metrics.activities.first().title)
         assertEquals("Tranquilo", metrics.activities.first().notes)
         assertTrue(metrics.steps.isEmpty())
+    }
+
+    @Test
+    fun executeWithActivityIdAttachesTheSessionHeartRateWindow() = runTest {
+        val activityEnd = day.plus(1, ChronoUnit.HOURS)
+        coEvery { healthRepository.getExerciseRecords(any(), any()) } returns listOf(
+            HealthRecord.ExerciseActivity("e1", day, "pkg", day, activityEnd, "Running", null, null)
+        )
+        coEvery { healthRepository.getHeartRateRecords(day, activityEnd) } returns listOf(
+            heartRateRecord(
+                HealthRecord.HeartRateSample(day.plus(5, ChronoUnit.MINUTES), 110),
+                HealthRecord.HeartRateSample(day.plus(30, ChronoUnit.MINUTES), 160),
+                HealthRecord.HeartRateSample(day.plus(55, ChronoUnit.MINUTES), 120)
+            )
+        )
+
+        val slot = slot<AiAnalysisRequest>()
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
+
+        val result = useCase.execute("user_1", category = "activity", activityId = "e1")
+
+        assertTrue(result.isSuccess)
+        val heartRate = slot.captured.metrics.activities.first().heartRate!!
+        assertEquals(130, heartRate.avgBpm) // (110 + 160 + 120) / 3
+        assertEquals(110, heartRate.minBpm)
+        assertEquals(160, heartRate.maxBpm)
+        assertEquals(day.plus(30, ChronoUnit.MINUTES).toString(), heartRate.maxBpmTimeIso)
+        assertEquals(3, heartRate.sampleCount)
+        assertTrue(heartRate.segments.isNotEmpty())
+        assertEquals(day.toString(), heartRate.startIso)
+        assertEquals(activityEnd.toString(), heartRate.endIso)
+    }
+
+    @Test
+    fun executeWithSessionIdAttachesTheOvernightHeartRateWindow() = runTest {
+        val sessionEnd = day.plus(8, ChronoUnit.HOURS)
+        coEvery { healthRepository.getSleepRecords(any(), any()) } returns listOf(
+            HealthRecord.Sleep("sl1", day, "pkg", day, sessionEnd, 480)
+        )
+        coEvery { healthRepository.getHeartRateRecords(day, sessionEnd) } returns listOf(
+            heartRateRecord(
+                HealthRecord.HeartRateSample(day.plus(30, ChronoUnit.MINUTES), 62),
+                HealthRecord.HeartRateSample(day.plus(4, ChronoUnit.HOURS), 48),
+                HealthRecord.HeartRateSample(day.plus(7, ChronoUnit.HOURS), 58)
+            )
+        )
+
+        val slot = slot<AiAnalysisRequest>()
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
+
+        val result = useCase.execute("user_1", category = "sleep", sessionId = "sl1")
+
+        assertTrue(result.isSuccess)
+        val heartRate = slot.captured.metrics.sleep.first().heartRate!!
+        assertEquals(56, heartRate.avgBpm) // (62 + 48 + 58) / 3 = 56
+        assertEquals(48, heartRate.minBpm)
+        assertEquals(62, heartRate.maxBpm)
+        assertEquals(day.plus(4, ChronoUnit.HOURS).toString(), heartRate.minBpmTimeIso)
+        assertEquals(3, heartRate.sampleCount)
+        assertEquals(3, heartRate.segments.size)
+        assertEquals(day.toString(), heartRate.startIso)
+        assertEquals(sessionEnd.toString(), heartRate.endIso)
+    }
+
+    @Test
+    fun executeWithSessionIdLeavesHeartRateNullWhenTheNightHasNoReadings() = runTest {
+        coEvery { healthRepository.getSleepRecords(any(), any()) } returns listOf(
+            HealthRecord.Sleep("sl1", day, "pkg", day, day.plus(8, ChronoUnit.HOURS), 480)
+        )
+        coEvery { healthRepository.getHeartRateRecords(any(), any()) } returns emptyList()
+
+        val slot = slot<AiAnalysisRequest>()
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
+
+        val result = useCase.execute("user_1", category = "sleep", sessionId = "sl1")
+
+        assertTrue(result.isSuccess)
+        assertNull(slot.captured.metrics.sleep.first().heartRate)
+    }
+
+    @Test
+    fun executeWithoutSessionOrActivityIdDoesNotAttachHeartRateWindows() = runTest {
+        coEvery { healthRepository.getSleepRecords(any(), any()) } returns listOf(
+            HealthRecord.Sleep("sl1", day, "pkg", day, day.plus(8, ChronoUnit.HOURS), 480)
+        )
+        coEvery { healthRepository.getExerciseRecords(any(), any()) } returns listOf(
+            HealthRecord.ExerciseActivity("e1", day, "pkg", day, day.plus(1, ChronoUnit.HOURS), "Running", null, null)
+        )
+
+        val slot = slot<AiAnalysisRequest>()
+        coEvery { aiAnalysisProvider.analyzeHealthData(capture(slot), any()) } returns response
+
+        val result = useCase.execute("user_1", category = null)
+
+        assertTrue(result.isSuccess)
+        assertNull(slot.captured.metrics.sleep.first().heartRate)
+        assertNull(slot.captured.metrics.activities.first().heartRate)
     }
 
     @Test

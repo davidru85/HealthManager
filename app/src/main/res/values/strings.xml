@@ -83,6 +83,14 @@
     <string name="chart_phases_progression_title">Nightly progression</string>
     <string name="label_breakdown">Breakdown</string>
 
+    <!-- Weight Detail Screen -->
+    <string name="weight_detail_title">Weight Detail</string>
+    <string name="weight_value">Weight</string>
+    <string name="body_fat_percentage">Body Fat Percentage</string>
+    <string name="format_percentage">%1$.1f%%</string>
+    <string name="weight_time">Measurement time</string>
+    <string name="no_body_fat_data">No body fat data recorded for this measurement</string>
+
     <!-- Sleep Stage Labels -->
     <string name="sleep_stage_awake">Awake</string>
     <string name="sleep_stage_rem">REM</string>

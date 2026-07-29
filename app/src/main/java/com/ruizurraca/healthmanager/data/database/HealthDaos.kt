@@ -41,6 +41,21 @@ interface WeightDao {
 }
 
 @Dao
+interface BodyFatDao {
+    @Query("SELECT * FROM body_fat_records ORDER BY time DESC")
+    fun getBodyFatFlow(): Flow<List<BodyFatEntity>>
+
+    @Query("SELECT * FROM body_fat_records WHERE time >= :start AND time <= :end")
+    suspend fun getBodyFat(start: Instant, end: Instant): List<BodyFatEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBodyFat(records: List<BodyFatEntity>)
+
+    @Query("DELETE FROM body_fat_records WHERE id IN (:ids)")
+    suspend fun deleteBodyFat(ids: List<String>)
+}
+
+@Dao
 interface SleepDao {
     @Query("SELECT * FROM sleep_sessions ORDER BY startTime DESC")
     fun getSleepFlow(): Flow<List<SleepEntity>>
@@ -60,7 +75,10 @@ interface HeartRateDao {
     @Query("SELECT * FROM heart_rate_records ORDER BY startTime DESC")
     fun getHeartRateFlow(): Flow<List<HeartRateEntity>>
 
-    @Query("SELECT * FROM heart_rate_records WHERE startTime >= :start AND endTime <= :end")
+    // Overlap (not containment) so records straddling the window edge — a series that
+    // starts before a sleep session or ends after a workout — still come back; callers
+    // narrow down to the samples they need.
+    @Query("SELECT * FROM heart_rate_records WHERE endTime > :start AND startTime < :end")
     fun getHeartRate(start: Instant, end: Instant): List<HeartRateEntity>
 
     @Query("SELECT * FROM heart_rate_records WHERE endTime > :start AND startTime < :end")

@@ -41,4 +41,27 @@ class AiPromptsTest {
         assertTrue(prompt.contains("Performance Analysis"))
         assertTrue(prompt.contains("{\"k\":\"v\"}"))
     }
+
+    @Test
+    fun activityAnalysisAsksForTheSessionHeartRate() {
+        val prompt = AiPrompts.activityAnalysis("{\"k\":\"v\"}", "Japanese (Japan)")
+
+        assertTrue(prompt.contains("\"heartRate\" object"))
+        assertTrue(prompt.contains("segments"))
+        assertTrue(prompt.contains("maxBpmTimeIso"))
+    }
+
+    @Test
+    fun sleepDayAnalysisIncludesInstructionsAndTheOvernightHeartRate() {
+        val prompt = AiPrompts.sleepDayAnalysis("{\"k\":\"v\"}", "Spanish (Spain)")
+
+        assertTrue(prompt.contains("Spanish (Spain)"))
+        assertTrue(prompt.contains("OUTPUT FORMAT"))
+        assertTrue(prompt.contains("medical advice"))
+        assertTrue(prompt.contains("Sleep Architecture"))
+        assertTrue(prompt.contains("Overnight Heart Rate"))
+        assertTrue(prompt.contains("\"heartRate\" object"))
+        assertTrue(prompt.contains("minBpmTimeIso"))
+        assertTrue(prompt.contains("{\"k\":\"v\"}"))
+    }
 }

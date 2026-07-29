@@ -4,7 +4,9 @@ import com.ruizurraca.healthmanager.domain.model.AiActivityRecord
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisRequest
 import com.ruizurraca.healthmanager.domain.model.AiAnalysisResponse
 import com.ruizurraca.healthmanager.domain.model.AiCalorieRecord
+import com.ruizurraca.healthmanager.domain.model.AiHeartRateSegment
 import com.ruizurraca.healthmanager.domain.model.AiHeartRateSummaryRecord
+import com.ruizurraca.healthmanager.domain.model.AiHeartRateWindow
 import com.ruizurraca.healthmanager.domain.model.AiMetrics
 import com.ruizurraca.healthmanager.domain.model.AiSleepRecord
 import com.ruizurraca.healthmanager.domain.model.AiStepRecord
@@ -175,7 +177,12 @@ class RequestAiAnalysisUseCase @Inject constructor(
                                     durationMinutes = stage.durationMinutes
                                 )
                             }
-                        } else emptyList()
+                        } else emptyList(),
+                        // Only for a single session: fetching the overnight trace of every
+                        // night in a full history would be far too expensive.
+                        heartRate = if (sessionId != null) {
+                            heartRateWindow(session.startTime, session.endTime)
+                        } else null
                     )
                 }
         } else emptyList()
@@ -200,7 +207,11 @@ class RequestAiAnalysisUseCase @Inject constructor(
                         type = it.exerciseType,
                         durationMinutes = duration,
                         title = it.title,
-                        notes = it.notes
+                        notes = it.notes,
+                        // Only for a single activity, for the same cost reason as sleep above.
+                        heartRate = if (activityId != null) {
+                            heartRateWindow(it.startTime, it.endTime)
+                        } else null
                     )
                 }
         } else emptyList()
@@ -212,6 +223,36 @@ class RequestAiAnalysisUseCase @Inject constructor(
             sleep = sleep,
             calories = calories,
             activities = activities
+        )
+    }
+
+    /**
+     * Heart-rate readings recorded between [start] and [end], shaped for the prompt
+     * payload. Null when the window holds no readings, so the model can tell the
+     * difference between "no data" and a flat trace.
+     */
+    private suspend fun heartRateWindow(start: Instant, end: Instant): AiHeartRateWindow? {
+        val records = healthRepository.getHeartRateRecords(start, end)
+        val summary = HeartRateAnalytics.windowSummary(records, start, end) ?: return null
+        return AiHeartRateWindow(
+            startIso = summary.start.toString(),
+            endIso = summary.end.toString(),
+            avgBpm = summary.avgBpm,
+            minBpm = summary.minBpm,
+            maxBpm = summary.maxBpm,
+            minBpmTimeIso = summary.minBpmTime.toString(),
+            maxBpmTimeIso = summary.maxBpmTime.toString(),
+            sampleCount = summary.sampleCount,
+            segments = summary.segments.map { segment ->
+                AiHeartRateSegment(
+                    startIso = segment.startTime.toString(),
+                    endIso = segment.endTime.toString(),
+                    avgBpm = segment.avgBpm,
+                    minBpm = segment.minBpm,
+                    maxBpm = segment.maxBpm,
+                    count = segment.count
+                )
+            }
         )
     }
 

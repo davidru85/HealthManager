@@ -24,6 +24,15 @@ data class WeightEntity(
     val weightKg: Double
 )
 
+@Entity(tableName = "body_fat_records")
+data class BodyFatEntity(
+    @PrimaryKey val id: String,
+    val lastModifiedTime: Instant,
+    val packageName: String,
+    val time: Instant,
+    val percentage: Double
+)
+
 @Entity(tableName = "sleep_sessions")
 data class SleepEntity(
     @PrimaryKey val id: String,

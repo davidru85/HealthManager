@@ -155,7 +155,7 @@ fun DashboardContent(
                     item {
                         BespokeMetricTile(
                             title = stringResource(R.string.category_sleep),
-                            value = formatMinutesToHours(uiState.avgSleepMinutes),
+                            value = formatMinutesToHours(uiState.lastSessionSleepMinutes),
                             unit = "",
                             accentColor = AccentSleep,
                             icon = Icons.Default.Bedtime,
@@ -238,7 +238,7 @@ private fun DashboardContentPreview() {
                 DashboardUiState(
                     stepsToday = 8420,
                     latestWeight = 78.4,
-                    avgSleepMinutes = 450, // 7h 30m
+                    lastSessionSleepMinutes = 450, // 7h 30m
                     avgHeartRate = 72,
                     activeCaloriesToday = 450,
                     basalCaloriesToday = 1800,
@@ -275,7 +275,7 @@ private fun DashboardContentSyncingPreview() {
                 DashboardUiState(
                     stepsToday = 4200,
                     latestWeight = 78.4,
-                    avgSleepMinutes = 420,
+                    lastSessionSleepMinutes = 420,
                     avgHeartRate = 68,
                     activeCaloriesToday = 200,
                     basalCaloriesToday = 1500,

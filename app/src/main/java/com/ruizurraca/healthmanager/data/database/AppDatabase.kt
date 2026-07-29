@@ -12,6 +12,7 @@ import androidx.room.TypeConverters
         HeartRateEntity::class,
         CaloriesEntity::class,
         ExerciseEntity::class,
+        BodyFatEntity::class,
         SyncMetadataEntity::class
     ],
     version = 2,
@@ -21,6 +22,7 @@ import androidx.room.TypeConverters
 abstract class AppDatabase : RoomDatabase() {
     abstract fun stepsDao(): StepsDao
     abstract fun weightDao(): WeightDao
+    abstract fun bodyFatDao(): BodyFatDao
     abstract fun sleepDao(): SleepDao
     abstract fun heartRateDao(): HeartRateDao
     abstract fun caloriesDao(): CaloriesDao

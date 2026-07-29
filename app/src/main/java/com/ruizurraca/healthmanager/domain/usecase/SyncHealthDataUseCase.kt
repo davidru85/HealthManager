@@ -211,8 +211,10 @@ class SyncHealthDataUseCase @Inject constructor(
             }
 
             "weight" -> {
-                val records = healthRepository.fetchWeightFromHealthConnect(start, end)
-                healthRepository.insertWeight(records)
+                val weightRecords = healthRepository.fetchWeightFromHealthConnect(start, end)
+                healthRepository.insertWeight(weightRecords)
+                val bodyFatRecords = healthRepository.fetchBodyFatFromHealthConnect(start, end)
+                healthRepository.insertBodyFat(bodyFatRecords)
             }
 
             "sleep" -> {
@@ -240,6 +242,7 @@ class SyncHealthDataUseCase @Inject constructor(
         // Group by type and batch insert
         val steps = mutableListOf<HealthRecord.Steps>()
         val weights = mutableListOf<HealthRecord.Weight>()
+        val bodyFats = mutableListOf<HealthRecord.BodyFat>()
         val sleeps = mutableListOf<HealthRecord.Sleep>()
         val heartRates = mutableListOf<HealthRecord.HeartRate>()
         val calories = mutableListOf<HealthRecord.Calories>()
@@ -249,6 +252,7 @@ class SyncHealthDataUseCase @Inject constructor(
             when (record) {
                 is HealthRecord.Steps -> steps.add(record)
                 is HealthRecord.Weight -> weights.add(record)
+                is HealthRecord.BodyFat -> bodyFats.add(record)
                 is HealthRecord.Sleep -> sleeps.add(record)
                 is HealthRecord.HeartRate -> heartRates.add(record)
                 is HealthRecord.Calories -> calories.add(record)
@@ -258,6 +262,7 @@ class SyncHealthDataUseCase @Inject constructor(
 
         if (steps.isNotEmpty()) healthRepository.insertSteps(steps)
         if (weights.isNotEmpty()) healthRepository.insertWeight(weights)
+        if (bodyFats.isNotEmpty()) healthRepository.insertBodyFat(bodyFats)
         if (sleeps.isNotEmpty()) healthRepository.insertSleep(sleeps)
         if (heartRates.isNotEmpty()) healthRepository.insertHeartRate(heartRates)
         if (calories.isNotEmpty()) healthRepository.insertCalories(calories)

@@ -11,6 +11,7 @@ class GetHealthDataUseCase @Inject constructor(
 ) {
     fun getSteps(): Flow<List<HealthRecord.Steps>> = healthRepository.getStepsRecordsFlow()
     fun getWeight(): Flow<List<HealthRecord.Weight>> = healthRepository.getWeightRecordsFlow()
+    fun getBodyFat(): Flow<List<HealthRecord.BodyFat>> = healthRepository.getBodyFatRecordsFlow()
     fun getSleep(): Flow<List<HealthRecord.Sleep>> = healthRepository.getSleepRecordsFlow()
     fun getHeartRate(): Flow<List<HealthRecord.HeartRate>> = healthRepository.getHeartRateRecordsFlow()
     fun getHeartRate(start: Instant, end: Instant): Flow<List<HealthRecord.HeartRate>> =

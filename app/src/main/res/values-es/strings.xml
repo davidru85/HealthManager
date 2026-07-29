@@ -83,6 +83,14 @@
     <string name="chart_phases_progression_title">Progresión nocturna</string>
     <string name="label_breakdown">Desglose</string>
 
+    <!-- Weight Detail Screen -->
+    <string name="weight_detail_title">Detalle de Peso</string>
+    <string name="weight_value">Peso</string>
+    <string name="body_fat_percentage">Porcentaje de Grasa Corporal</string>
+    <string name="format_percentage">%1$.1f%%</string>
+    <string name="weight_time">Hora de la medición</string>
+    <string name="no_body_fat_data">No hay datos de grasa corporal para esta medición</string>
+
     <!-- Sleep Stage Labels -->
     <string name="sleep_stage_awake">Despierto</string>
     <string name="sleep_stage_rem">REM</string>

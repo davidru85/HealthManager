@@ -67,11 +67,40 @@ data class AiHourlyHeartRate(
     val count: Int
 )
 
+/**
+ * Heart-rate readings taken during one specific session (a night of sleep, a
+ * workout), so the report can relate the session to the user's cardiac response.
+ * [segments] slices the window chronologically; it is empty when no readings back it.
+ */
+@Serializable
+data class AiHeartRateWindow(
+    val startIso: String,
+    val endIso: String,
+    val avgBpm: Int,
+    val minBpm: Int,
+    val maxBpm: Int,
+    val minBpmTimeIso: String,
+    val maxBpmTimeIso: String,
+    val sampleCount: Int,
+    val segments: List<AiHeartRateSegment> = emptyList()
+)
+
+@Serializable
+data class AiHeartRateSegment(
+    val startIso: String,
+    val endIso: String,
+    val avgBpm: Int,
+    val minBpm: Int,
+    val maxBpm: Int,
+    val count: Int
+)
+
 @Serializable
 data class AiSleepRecord(
     val date: String,
     val durationMinutes: Long,
-    val stages: List<AiSleepStage> = emptyList()
+    val stages: List<AiSleepStage> = emptyList(),
+    val heartRate: AiHeartRateWindow? = null
 )
 
 @Serializable
@@ -95,7 +124,8 @@ data class AiActivityRecord(
     val type: String,
     val durationMinutes: Long,
     val title: String? = null,
-    val notes: String? = null
+    val notes: String? = null,
+    val heartRate: AiHeartRateWindow? = null
 )
 
 @Serializable

@@ -12,6 +12,7 @@ import java.time.LocalDate
 interface HealthRepository {
     fun getStepsRecordsFlow(): Flow<List<HealthRecord.Steps>>
     fun getWeightRecordsFlow(): Flow<List<HealthRecord.Weight>>
+    fun getBodyFatRecordsFlow(): Flow<List<HealthRecord.BodyFat>>
     fun getSleepRecordsFlow(): Flow<List<HealthRecord.Sleep>>
     fun getHeartRateRecordsFlow(): Flow<List<HealthRecord.HeartRate>>
     fun getHeartRateRecordsFlow(start: Instant, end: Instant): Flow<List<HealthRecord.HeartRate>>
@@ -20,6 +21,7 @@ interface HealthRepository {
 
     suspend fun getStepsRecords(start: Instant, end: Instant): List<HealthRecord.Steps>
     suspend fun getWeightRecords(start: Instant, end: Instant): List<HealthRecord.Weight>
+    suspend fun getBodyFatRecords(start: Instant, end: Instant): List<HealthRecord.BodyFat>
     suspend fun getSleepRecords(start: Instant, end: Instant): List<HealthRecord.Sleep>
     suspend fun getHeartRateRecords(start: Instant, end: Instant): List<HealthRecord.HeartRate>
     suspend fun getCaloriesRecords(start: Instant, end: Instant): List<HealthRecord.Calories>
@@ -27,6 +29,7 @@ interface HealthRepository {
 
     suspend fun insertSteps(records: List<HealthRecord.Steps>)
     suspend fun insertWeight(records: List<HealthRecord.Weight>)
+    suspend fun insertBodyFat(records: List<HealthRecord.BodyFat>)
     suspend fun insertSleep(records: List<HealthRecord.Sleep>)
     suspend fun insertHeartRate(records: List<HealthRecord.HeartRate>)
     suspend fun insertCalories(records: List<HealthRecord.Calories>)
@@ -36,6 +39,7 @@ interface HealthRepository {
 
     suspend fun fetchStepsFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Steps>
     suspend fun fetchWeightFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Weight>
+    suspend fun fetchBodyFatFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.BodyFat>
     suspend fun fetchSleepFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.Sleep>
     suspend fun fetchHeartRateFromHealthConnect(start: Instant, end: Instant): List<HealthRecord.HeartRate>
     suspend fun syncHeartRateRecords(start: Instant, end: Instant)

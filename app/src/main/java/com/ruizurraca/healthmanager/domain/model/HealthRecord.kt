@@ -36,6 +36,14 @@ sealed interface HealthRecord {
         val weightKg: Double
     ) : HealthRecord
 
+    data class BodyFat(
+        override val id: String,
+        override val lastModifiedTime: Instant,
+        override val packageName: String,
+        val time: Instant,
+        val percentage: Double
+    ) : HealthRecord
+
     data class Sleep(
         override val id: String,
         override val lastModifiedTime: Instant,
