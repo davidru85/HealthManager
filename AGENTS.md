@@ -160,6 +160,7 @@ Do not claim a task is done without running the relevant tests. Report failures 
 Commands marked *(verify)* come from v1 and must be re-confirmed once the skeleton exists (backlog P1); record the result in `docs/VERIFICATION_LOG.md`.
 
 ```
+./gradlew verifyProjectRules       # module allow-list, imports and forbidden patterns
 ./gradlew check                    # unit tests + lint + detekt + Kover verification
 ./gradlew :core:domain:test        # fast JVM tests
 ./gradlew koverHtmlReport          # coverage report

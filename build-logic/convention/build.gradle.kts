@@ -50,17 +50,22 @@ gradlePlugin {
             id = "healthmanager.quality"
             implementationClass = "com.ruizurraca.healthmanager.buildlogic.QualityConventionPlugin"
         }
+        register("verifyProjectRules") {
+            id = "healthmanager.verifyProjectRules"
+            implementationClass = "com.ruizurraca.healthmanager.buildlogic.VerifyProjectRulesPlugin"
+        }
     }
 }
 
 dependencies {
-    compileOnly(libs.android.gradlePlugin)
-    compileOnly(libs.kotlin.gradlePlugin)
-    compileOnly(libs.ksp.gradlePlugin)
-    compileOnly(libs.detekt.gradlePlugin)
-    compileOnly(libs.spotless.gradlePlugin)
-    compileOnly(libs.kover.gradlePlugin)
-    compileOnly(libs.hilt.gradlePlugin)
-    compileOnly(libs.room3.gradlePlugin)
-    compileOnly(libs.compose.compiler.gradlePlugin)
+    implementation(libs.android.gradlePlugin)
+    implementation(libs.android.gradleCommonApi)
+    implementation(libs.kotlin.gradlePlugin)
+    implementation(libs.ksp.gradlePlugin)
+    implementation(libs.detekt.gradlePlugin)
+    implementation(libs.spotless.gradlePlugin)
+    implementation(libs.kover.gradlePlugin)
+    implementation(libs.hilt.gradlePlugin)
+    implementation(libs.room3.gradlePlugin)
+    implementation(libs.compose.compiler.gradlePlugin)
 }

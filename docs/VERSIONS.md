@@ -9,7 +9,7 @@ Decided 2026-12-13 by delegation (D-03). This table is the immutable input for `
 | Kotlin | 2.2.21 | `repo1.maven.org/.../kotlin-gradle-plugin/maven-metadata.xml` | Supported by AGP 8.13.2 and KSP 2.2.21-2.0.5 |
 | KSP | 2.2.21-2.0.5 | `repo1.maven.org/.../symbol-processing-gradle-plugin/maven-metadata.xml` | Matches Kotlin 2.2.21 |
 | Compose BOM | 2026.12.00 | `dl.google.com/.../androidx/compose/compose-bom/maven-metadata.xml` | Material 3 1.5.0 and Compose UI from one BOM |
-| Hilt | 2.59.2 | `repo1.maven.org/.../hilt-android/maven-metadata.xml` | Kotlin 2.2.20 stdlib, compatible with Kotlin 2.2.21 |
+| Hilt | 2.57.2 | `repo1.maven.org/.../hilt-android-gradle-plugin/2.57.2`; the plugin bytecode compares AGP against 8.4 | Newest Hilt whose Gradle plugin still accepts AGP 8.x (2.59+ requires AGP 9) |
 | AndroidX Hilt | 1.4.0 | `dl.google.com/.../androidx/hilt/hilt-work/maven-metadata.xml` | `hilt-work` and `hilt-navigation-compose` |
 | Room 3 | 3.0.3 | `dl.google.com/.../androidx/room3/room3-runtime/maven-metadata.xml` | `androidx.room3` 3.0.x as decided (ADR-004) |
 | androidx.sqlite | 2.7.1 | `dl.google.com/.../androidx/sqlite/sqlite-bundled/maven-metadata.xml` | `SQLiteDriver` implementation for Room 3 (P1-04 verifies usage) |

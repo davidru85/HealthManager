@@ -14,20 +14,16 @@ object HmSdk {
     const val JVM_TARGET = 17
 }
 
-internal fun Project.configureAndroidCommon(extension: CommonExtension<*, *, *, *, *, *>) {
+internal fun Project.configureAndroidCommon(extension: CommonExtension) {
     extension.apply {
         compileSdk = HmSdk.COMPILE
         defaultConfig.minSdk = HmSdk.MIN
-        compileOptions {
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
-        }
-        lint {
-            warningsAsErrors = true
-            abortOnError = true
-            checkDependencies = true
-            checkReleaseBuilds = true
-        }
+        compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+        compileOptions.targetCompatibility = JavaVersion.VERSION_17
+        lint.warningsAsErrors = true
+        lint.abortOnError = true
+        lint.checkDependencies = true
+        lint.checkReleaseBuilds = true
         testOptions.unitTests.isIncludeAndroidResources = true
         packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
