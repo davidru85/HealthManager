@@ -8,7 +8,7 @@ Android app that reads six data types from Health Connect (steps, exercise, slee
 
 The sync engine is the critical piece (the previous app failed here). It is validated first through the **steps vertical slice**.
 
-Source of truth for the design: `docs/HealthManager_definition.md` (Spanish: `docs/es/HealthManager_definition.md`). If code and definition disagree, stop and raise it; do not silently diverge. Decisions live as ADRs in `docs/adr/`.
+Source of truth for the design: `docs/HealthManager_definition.md`. If code and definition disagree, stop and raise it; do not silently diverge. Decisions live as ADRs in `docs/adr/`. See "Documentation and code stay in sync" below.
 
 ## Document map
 
@@ -26,11 +26,16 @@ Source of truth for the design: `docs/HealthManager_definition.md` (Spanish: `do
 
 ## Documentation language policy
 
-- All source-of-truth documentation is written in **English** (`AGENTS.md`, `BACKLOG.md` at the root; everything else under `docs/`).
-- Every English document has a **Spanish** version under `docs/es/`, mirroring the same relative path and the **same filename** (e.g. `docs/adr/001-distribution.md` → `docs/es/adr/001-distribution.md`; `AGENTS.md` → `docs/es/AGENTS.md`).
-- Filenames never carry language markers (`_EN`, `_ES`); the directory indicates the language.
-- Edit the English file first; update the Spanish mirror in the same change. If they diverge, English prevails.
-- Translation status: only `docs/es/HealthManager_definition.md` exists so far (backlog item P0-07).
+- All documentation is written in **English** (`AGENTS.md` and `BACKLOG.md` at the root; everything else under `docs/`).
+- There are no translated copies. Do not create a `docs/es/` tree or language-suffixed filenames (`_EN`, `_ES`).
+- Filenames are case-sensitive in practice (CI and Linux): use exactly the names in the document map (e.g. `docs/TESTING.md`, never `docs/testing.md`).
+
+## Documentation and code stay in sync
+
+- A change to behaviour, contracts, schema, module boundaries, commands or tooling updates the affected document **in the same commit**. A code change without its doc update is incomplete.
+- Precedence: the definition and ADRs win over code that contradicts them. If code and a document disagree, do not pick a side silently: stop, tell the user, and fix whichever is wrong in the same change (new/updated ADR if it is a decision).
+- Detail documents (`ARCHITECTURE.md`, `SYNC_ENGINE.md`, `TESTING.md`) must never contradict the definition; if they do, the definition prevails until the user decides otherwise.
+- Before declaring work done, grep the docs for names you renamed or removed.
 
 ## Non-negotiable principles
 
@@ -49,6 +54,8 @@ Source of truth for the design: `docs/HealthManager_definition.md` (Spanish: `do
 - `androidx.health.connect:connect-client` **1.1.0** (stable). Do not move to 1.2.0 until beta/stable. `connect-testing` 1.0.0-alpha04 for fakes.
 - Hilt (+ `hilt-work`), WorkManager (default initializer disabled), Compose + Material 3, coroutines/Flow.
 - Quality: detekt, ktlint or Spotless, lint warnings as errors, Kover. CI on GitHub Actions.
+- **`gradle/libs.versions.toml` is the source of truth for every version.** Read it before assuming a version; versions quoted in prose may be stale. The Gradle version is dictated by the AGP in use: do not upgrade one without checking the other.
+- JDK: the build runs on **JDK 21** (daemon JVM pinned in `gradle/gradle-daemon-jvm.properties`, `toolchainVersion=21`). Do not export another `JAVA_HOME` by hand; if a daemon misbehaves, run `./gradlew --stop` first. Gradle 8.x does not run on Java 25.
 
 ## Module layout and dependency rules
 
@@ -88,12 +95,27 @@ Do not claim a task is done without running the relevant tests. Report failures 
 - DTOs from Health Connect: `Hc` prefix (`HcChangesPage`, `HcRecordsPage`, `HcDailyAggregate`).
 - Tests: `` `given X when Y then Z` `` style or equivalent readable names.
 
+### Code style and consistency
+- Match the surrounding code's style; the formatter and detekt are the arbiter, not taste.
+- Prefer **exhaustive `when`** over `else` on sealed types (record types, `SyncFailure`, UI state) so a new case becomes a compile error, not a silent default.
+- Prefer small, immutable data classes and explicit types at module boundaries.
+- Do not suppress detekt/lint findings to get green; fix them or raise it.
+
+### Where new code goes
+- Domain contracts (repository interfaces, use cases, models) → `:core:domain` / `:core:model`.
+- Room entities, DAOs, migrations → `:core:database`. Health Connect access and `Hc*` DTOs → `:core:healthconnect`.
+- Repository implementations and syncers → `:core:data`.
+- **DI bindings are registered in `:app`** (Hilt modules); features never depend on `:core:data`. A new binding goes in the matching `:app` module, not in the feature.
+- A new data type follows the recipe in `docs/ARCHITECTURE.md` ("Adding a data type", written in backlog item P5-13) and the steps vertical slice as the template.
+- New module or changed dependency direction: ask first.
+
 ### Data model
 - Times: epoch millis (`Long`) + offset seconds (`Int?`) exactly as Health Connect returns them.
 - `local_date`: ISO text `yyyy-MM-dd`, computed on write from the record's offset, falling back to the device zone. Always indexed.
 - Every record table has `origin_package` and `last_modified`.
 - Days with no data are stored as "no data", **not zero**.
 - Schema is exported and versioned in git; **every migration has its own test**.
+- Bumping the schema version without a migration crashes the app on upgrade. Never change an entity casually: a schema change is an explicit item with a migration, its test and the exported schema in the same commit. Destructive fallback migration is not allowed outside debug.
 - `IN (:ids)` queries chunked at 500.
 
 ### Sync rules (do not break)
@@ -119,18 +141,44 @@ Do not claim a task is done without running the relevant tests. Report failures 
 - Database excluded from backups (`dataExtractionRules`) from v1.
 - SQLCipher key protected by Android Keystore without requiring an unlocked device; on key loss, delete DB and resync.
 - Never log health data values. Logs may contain counts, types and error classes only.
+- **Secrets and API keys** (future LLM providers, signing, Play) are read from `local.properties` or environment variables, exposed to code through `BuildConfig` fields or injected config, and are **never hardcoded, committed or logged**, not even partially. A provider with no configured key is a no-op, not a crash. `local.properties`, keystores and `google-services.json`-style files stay in `.gitignore`.
 - No health data leaves the device in v1. Any future LLM provider needs explicit consent (see backlog, post-MVP).
 
 ## Commands
 
-Fill in exact commands as the skeleton lands (phase 1); expected set:
+Commands marked *(verify)* come from v1 and must be re-confirmed once the skeleton exists (backlog P1); record the result in `docs/VERIFICATION_LOG.md`.
 
 ```
 ./gradlew check                    # unit tests + lint + detekt + Kover verification
 ./gradlew :core:domain:test        # fast JVM tests
 ./gradlew koverHtmlReport          # coverage report
+./gradlew :app:assembleDebug       # debug build
 ./gradlew :app:assembleRelease     # release build
+./gradlew --stop                   # stop stale daemons (first thing to try on JDK/daemon errors)
 ```
+
+**Before declaring any task done, run `./gradlew check`** (tests, lint, detekt, Kover) and report failures verbatim. If a check cannot run, say so; do not claim success. Never pipe Gradle output through `tail`/`head`: it masks the exit code. Look for `BUILD SUCCESSFUL` in the log.
+
+### Emulator and device (workarounds known from v1, *verify* on v2)
+
+The standard Gradle tasks below failed in v1 for infrastructure reasons. Use the `adb` route instead:
+
+- **`./gradlew installDebug` failed** (`Local path doesn't exist`) because the build renames the APK. Build, then install with adb:
+  ```
+  ./gradlew clean :app:assembleDebug
+  adb install -r $(ls -t app/build/outputs/apk/debug/*.apk | head -1)
+  ```
+  Use `clean` per branch: an incremental build can leave a stale renamed APK that installs old code silently.
+- **`./gradlew connectedDebugAndroidTest` failed** (UTP could not read results for an AVD name containing parentheses). Run instrumentation directly:
+  ```
+  adb install -r app/build/outputs/apk/androidTest/debug/*-androidTest.apk
+  adb shell am instrument -w -r <applicationId>.test/androidx.test.runner.AndroidJUnitRunner
+  ```
+- **Debug applicationId** carries a `.debug` suffix (if the suffix is kept): `adb shell monkey -p <applicationId>.debug 1`, and package names in tests/assertions must match.
+- **Pre-grant Health Connect permissions** to boot straight past onboarding: `adb shell pm grant <applicationId>.debug android.permission.health.READ_STEPS` (and the other read permissions).
+- With a physical device and an emulator both attached, set `ANDROID_SERIAL` (e.g. `emulator-5554`) or adb commands are ambiguous.
+- The `android` CLI skill is available for SDK, emulator and deploy orchestration.
+- `ktlintCheck` did not cover main Kotlin sources under AGP 9 in v1 (only `.kts`); detekt with `maxIssues: 0` was the real Kotlin gate. Confirm what the new setup covers.
 
 ## Working agreement for agents
 

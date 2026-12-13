@@ -30,7 +30,6 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
 - [ ] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
 - [ ] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
-- [ ] **P0-07** Create the Spanish mirror under `docs/es/` for every English document (`AGENTS.md`, `BACKLOG.md`, `docs/*.md`, `docs/adr/*`). Done so far: `HealthManager_definition.md`.
 
 **Done when:** ADRs are in the repository.
 
@@ -43,6 +42,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P1-05** Create empty modules with dependency rules enforced (see `AGENTS.md`).
 - [ ] **P1-06** Hilt in `:app`; WorkManager with `HiltWorkerFactory`, default initializer disabled in manifest.
 - [ ] **P1-07** Quality tooling: detekt, ktlint or Spotless, lint warnings as errors, Kover.
+- [ ] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
+- [ ] **P1-07c** Adapt or remove `.claude/commands/new_build_version.md` (v1 release command: old paths, JDK 25 export, v1 signing config).
 - [ ] **P1-08** Test deps in the catalog: coroutines-test, Turbine, AssertK, Robolectric, `connect-testing`, `room-testing`, `work-testing`, Compose UI Test.
 - [ ] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
 - [ ] **P1-10** One minimal test per module.
@@ -103,6 +104,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change.
 - [ ] **P5-11** Exception mapping to `SyncFailure` (permission, unavailable, quota, transient, Room error); backoff, up to 3 retries.
 - [ ] **P5-12** Checkpoint: **steps vertical slice runs end to end on device** (M1).
+- [ ] **P5-13** Write the "Adding a data type" recipe in `docs/ARCHITECTURE.md` from the steps slice (model, DAO/entity, migration + test, `Hc` mapper, syncer, repository, use case, DI binding in `:app`, scenarios), then follow it for the other five types.
 
 **Done when:** the 14 scenarios pass for all six types.
 

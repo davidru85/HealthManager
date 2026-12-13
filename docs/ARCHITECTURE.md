@@ -73,3 +73,7 @@ Primary key is the Health Connect id (`hc_id`). Daily totals are precomputed. Se
 - Each screen subscribes to Room and `SyncStatus`; first value comes from disk.
 - App-open sequence: NavHost mounts → ViewModel subscribes → Room emits cache → `ON_START` triggers sync if due (> 5 min) → `Running` → engine writes → Flows re-emit → `Idle`.
 - Startup budget: first frame with cached data < 500 ms (Baseline Profile + Macrobenchmark).
+
+## Adding a data type
+
+To be written in backlog item P5-13, from the steps vertical slice. Until then, use the steps slice as the template and follow the rules in `AGENTS.md` ("Where new code goes").

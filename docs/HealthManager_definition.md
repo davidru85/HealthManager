@@ -2,8 +2,6 @@
 
 Dec 13, 2026 · @David Ruiz
 
-Spanish version: [es/HealthManager_definition.md](es/HealthManager_definition.md)
-
 ## Summary and goals
 
 The app reads six data types from Health Connect (steps, exercise, sleep, weight, heart rate and calories burned), persists them in Room as the single source of truth for the UI, and keeps them current through the Health Connect Changes API, which also surfaces data backfilled with timestamps earlier than the last read.
