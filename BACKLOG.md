@@ -26,7 +26,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 0. Close the definition (P0)
 
-- [ ] **P0-01** Write the 19 ADRs in `docs/adr/` (seeded in this repo; review and confirm).
+- [ ] **P0-01** Review and confirm the 20 ADRs in `docs/adr/` (ADR-001..ADR-020; P0-04 adds ADR-021 and P8-02 adds ADR-022).
 - [ ] **P0-02** Review `AGENTS.md` and adjust conventions (applicationId, package names).
 - [ ] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
 - [ ] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
@@ -56,7 +56,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 2. Domain (P0), steps first
 
-- [ ] **P2-01** Models in `:core:model`: `DailySteps`, `HealthDataType`, `SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncTrigger`, `SyncReport` (steps first; then `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`, `CaloriesDaily`).
+- [ ] **P2-01** Models in `:core:model`: `DailySteps`, `HealthDataType`, `SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncTrigger`, `SyncReport` (steps first; then `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`, `DailyCalories`, `ExerciseType`, `UnitSystem`).
 - [ ] **P2-02** `:core:testing`: `FakeClock`, `MainDispatcherRule`, test data builders.
 - [ ] **P2-03** `DayAssigner` test-first: records crossing midnight, sleep to wake-up day, null offset, DST changes.
 - [ ] **P2-04** Freshness rule (age text, >24 h warning) test-first.
@@ -109,7 +109,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change.
 - [ ] **P5-11** Exception mapping to `SyncFailure` (permission, unavailable, quota, transient, Room error); backoff, up to 3 retries.
 - [ ] **P5-12** Checkpoint: **steps vertical slice runs end to end on device** (M1).
-- [ ] **P5-13** Write the "Adding a data type" recipe in `docs/ARCHITECTURE.md` from the steps slice (model, DAO/entity, migration + test, `Hc` mapper, syncer, repository, use case, DI binding in `:app`, scenarios), then follow it for the other five types.
+- [ ] **P5-13** Write the "Adding a data type" recipe in `docs/ARCHITECTURE.md` from the steps slice (model, DAO/entity, migration + test, `Hc` mapper, syncer, repository, card use case, feature module, DI binding in `:app`, scenarios), then follow it for the other five types.
 
 **Done when:** the 14 scenarios pass for all six types.
 
@@ -150,6 +150,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P8-06** Units and number/date formatters (ADR-016: regional settings, metric default). *(added)*
 - [ ] **P8-07** `:feature:steps`: steps hero card (ViewModel + composable), first card of the vertical slice. *(added)*
 - [ ] **P8-08** The other five card modules, one each: `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`. *(added)*
+- [ ] **P8-09** `:app` composes the dashboard: passes `StepsCard` as the hero and the other five cards into the `DashboardScreen` slots, in the DESIGN.md §5.1 order, with the permission-request callback wired. *(added; not in the original draft)*
 
 **Done when:** device shows cache-first-then-update; ViewModel tests with Turbine cover it.
 
@@ -185,6 +186,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## After the MVP (P2)
 
+- [ ] **X-00** Write the detailed task spec for an X item (prerequisites, exact contracts, tests, verification) and get the user's review **before** any code. X items are not executable until this is done (SC-40).
 - [ ] **X-01** Per-type detail screens: 7/30/90 day history with chart and list.
 - [ ] **X-02** Product questions (sleep enough? moving enough? weight trend?) via personal baseline; no health scores or medical advice.
 - [ ] **X-03** `:core:ai` and `:feature:insights` with a common LLM provider interface; reads domain use cases only. Requires explicit consent, Play data-safety update, review of Health Connect third-party sharing policy.

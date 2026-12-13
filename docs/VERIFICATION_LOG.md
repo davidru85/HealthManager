@@ -9,6 +9,11 @@ Open questions the documentation does not answer. Verify on a real device (Pixel
 | V-03 | Is the 30-day window counted from the first permission granted to the old app (permission history survives update)? | May give more history without the history permission | 4 | Open | |
 | V-04 | Exact exception types: quota exhausted; background read without permission | `SyncFailure` mapping depends on it | 4 | Open | |
 | V-05 | Are Room 3 migration testing utilities available? | Phase 10 migration tests depend on it | 1 | Open | |
+| V-06 | What does `FakeHealthConnectClient` support: changes paging/`hasMore`, token expiry, paging with `pageToken`, `aggregateGroupByPeriod`, permission errors, `features.getFeatureStatus`? | Decides which test decorators P4-06 must write (SC-11) | 4 | Open | |
+| V-07 | Which SQLCipher artifact and Room 3 `SQLiteDriver` work on Android with `androidx.room3`, and with which key format (passphrase bytes vs raw key)? | Blocks P3-05/P9-06 (D-08) | 9 | Open | |
+| V-08 | Does `./gradlew :app:installDebug` work on the v2 skeleton, or must the install use the adb route? | AGENTS.md device commands | 1 | Open | |
+| V-09 | Does `./gradlew :app:connectedDebugAndroidTest` work, or must instrumentation run through `adb shell am instrument`? | AGENTS.md device commands | 1 | Open | |
+| V-10 | Does `spotlessCheck` cover main Kotlin sources (not only `.kts`) under the approved AGP? | Decides whether ktlint is enforced by Spotless or detekt is the only gate | 1 | Open | |
 
 ## How to record a result
 

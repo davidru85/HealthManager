@@ -12,13 +12,13 @@ Runtime data flow: Health Connect → SyncEngine → Room → Flow → ViewModel
 | --- | --- | --- | --- |
 | `:app` | Android app | Hilt `Application`, `MainActivity`, `NavHost`, WorkManager config, manifest (permissions, rationale activity) | All |
 | `:build-logic` | Included build | Convention plugins: android-library, compose, hilt, jvm-library, room, testing | none |
-| `:core:model` | Kotlin JVM | Domain models, `HealthDataType`, `SyncStatus` | none |
-| `:core:domain` | Kotlin JVM | Repository interfaces, use cases, rules (day assignment, freshness) | `:core:model` |
-| `:core:database` | Android lib | Room entities, DAOs, converters, migrations, exported schemas | `:core:model` |
-| `:core:healthconnect` | Android lib | `HealthConnectDataSource`, availability, permissions, `Record` → DTO mapping | `:core:model` |
-| `:core:data` | Android lib | Repositories, `SyncEngine`, per-type syncers, `SyncCoordinator`, workers | `:core:domain`, `:core:database`, `:core:healthconnect` |
-| `:core:designsystem` | Android lib | Material 3 theme, components, charts | none |
-| `:core:testing` | Kotlin JVM | Fakes, `MainDispatcherRule`, `FakeClock`, builders | `:core:domain` |
+| `:core:model` | Kotlin JVM | Domain models (`DailySteps`, `DailyCalories`, `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`), enums (`HealthDataType`, `ExerciseType`, `SleepStageType`, `UnitSystem`, `SyncTrigger`, `TypePhase`), sync types (`SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncReport`) | none |
+| `:core:domain` | Kotlin JVM | Repository interfaces, use cases, rules (day assignment, freshness), `DomainConstants` | `:core:model` |
+| `:core:database` | Android lib | Room entities, DAOs, changes appliers, converters, migrations, exported schemas | `:core:model` |
+| `:core:healthconnect` | Android lib | `HealthConnectDataSource`, availability, permissions, `Record` → DTO mapping, SDK test fixtures | `:core:model` |
+| `:core:data` | Android lib | Repositories, `SyncEngine`, per-type syncers, `SyncCoordinator`, workers, settings, legacy cleanup | `:core:domain`, `:core:database`, `:core:healthconnect` |
+| `:core:designsystem` | Android lib | Material 3 theme, components, formatters; no charts dependency in the MVP (P8-02) | none |
+| `:core:testing` | Kotlin JVM | Fakes, `MainDispatcherRule`, `FakeClock`, `TestDates`, builders | `:core:domain` |
 | `:feature:onboarding`, `:feature:dashboard`, `:feature:settings`, `:feature:metrics` | Android libs | Screens + ViewModels. `:feature:dashboard` is the layout with slots; `:feature:metrics` is post-MVP detail | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libs | One per data type (ADR-020): the type's dashboard card (composable + ViewModel) | `:core:model`, `:core:domain`, `:core:designsystem` |
 
@@ -51,19 +51,28 @@ interface HealthConnectDataSource {
     suspend fun availability(): HcAvailability
     suspend fun grantedPermissions(): Set<String>
     suspend fun isBackgroundReadAvailable(): Boolean
+    suspend fun isHistoryReadAvailable(): Boolean
     suspend fun changesToken(type: HealthDataType): String
     suspend fun changes(token: String): HcChangesPage
     suspend fun read(type: HealthDataType, window: TimeWindow, pageToken: String?): HcRecordsPage
-    suspend fun aggregateDaily(type: HealthDataType, days: ClosedRange<LocalDate>, zone: ZoneId): List<HcDailyAggregate>
+    suspend fun aggregateDaily(type: HealthDataType, days: ClosedRange<LocalDate>): List<HcDailyAggregate>
 }
 ```
 
+Canonical text for `SyncFailure`, `TypeSyncState`, `SyncReport`, the repository
+ports and the settings model: `docs/tasks/P2-01` and `docs/tasks/P2-05`.
+
 ## Hilt modules
 
+All `@Module` classes live in `:app`, package `com.ruizurraca.healthmanager.di`.
+
 - `HealthConnectModule`: lazy `HealthConnectClientProvider`; client created only when `getSdkStatus == SDK_AVAILABLE`, otherwise the data source answers `Unavailable`.
-- `DatabaseModule`: Room singleton + DAOs + `SQLiteDriver`.
+- `DatabaseModule`: Room singleton + DAOs + `SQLiteDriver` + `TransactionRunner`.
+- `DataModule`: repository implementations, `SettingsRepository`, `SourcePriorityRepository`.
+- `DomainModule`: one `@Provides` per use case (the domain has no Hilt dependency).
 - `CoroutinesModule`: `@IoDispatcher`, `@DefaultDispatcher`, `@ApplicationScope` (with `SupervisorJob`).
-- `TimeModule`: `Clock`, `ZoneId`.
+- `TimeModule`: `Clock.systemUTC()` and a `() -> ZoneId` provider (`ZoneId.systemDefault()` evaluated per call).
+- `WorkModule`: `WorkManager` instance and `LegacyWorkCanceller`.
 - WorkManager with `HiltWorkerFactory`.
 
 ## Room data model
@@ -79,3 +88,6 @@ Primary key is the Health Connect id (`hc_id`). Daily totals are precomputed. Se
 ## Adding a data type
 
 To be written in backlog item P5-13, from the steps vertical slice. Until then, use the steps slice as the template and follow the rules in `AGENTS.md` ("Where new code goes"). Each new data type also adds its own `:feature:<type>` module (ADR-020) and one slot filled by `:app`.
+
+The recipe is the checklist of P5-13 step 1..9; every new type repeats it
+verbatim and one commit per type.

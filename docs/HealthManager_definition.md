@@ -131,14 +131,14 @@ Arrows are compile-time dependencies. At runtime data flows from Health Connect 
 | --- | --- | --- | --- |
 | `:app` | Android application | Hilt `Application`, `MainActivity`, `NavHost`, WorkManager configuration, manifest with permissions and rationale activity | All |
 | `:build-logic` | Included build | Kotlin DSL convention plugins: android-library, compose, hilt, jvm-library, room, testing | Nothing |
-| `:core:model` | Kotlin JVM | Domain models: `DailySteps`, `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`, `CaloriesDaily`, `HealthDataType`, `SyncStatus` | Nothing |
-| `:core:domain` | Kotlin JVM | Repository interfaces, use cases and business rules (day assignment, data freshness) | `:core:model` |
+| `:core:model` | Kotlin JVM | Domain models: `DailySteps`, `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`, `DailyCalories`, `HealthDataType`, `ExerciseType`, `UnitSystem`, `SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncReport` | Nothing |
+| `:core:domain` | Kotlin JVM | Repository interfaces, use cases, business rules (day assignment, data freshness), pure formatters, `DomainConstants` | `:core:model` |
 | `:core:database` | Android library | Room: entities, DAOs, converters, migrations and exported schemas | `:core:model` |
 | `:core:healthconnect` | Android library | `HealthConnectDataSource`: client wrapper, availability, permissions and mapping from `Record` to our own DTOs | `:core:model` |
-| `:core:data` | Android library | Repositories, `SyncEngine`, one syncer per type, `SyncCoordinator` and workers | `:core:domain`, `:core:database`, `:core:healthconnect` |
-| `:core:designsystem` | Android library | Material 3 theme, components and charts | Nothing |
+| `:core:data` | Android library | Repositories, `SyncEngine`, one syncer per type, `SyncCoordinator`, workers, settings, legacy cleanup | `:core:domain`, `:core:database`, `:core:healthconnect` |
+| `:core:designsystem` | Android library | Material 3 theme, components and layout primitives; it depends on nothing (no domain, no model) | Nothing |
 | `:core:testing` | Kotlin JVM | Repository fakes, `MainDispatcherRule`, `FakeClock`, test data builders | `:core:domain` |
-| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots) | `:core:model`, `:core:domain`, `:core:designsystem` |
+| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots; `:feature:metrics` is reserved for post-MVP detail) | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libraries | One per data type (ADR-020): the dashboard card, composable and ViewModel | `:core:model`, `:core:domain`, `:core:designsystem` |
 
 Dependency rules:
@@ -177,11 +177,16 @@ interface HealthConnectDataSource {
     suspend fun availability(): HcAvailability
     suspend fun grantedPermissions(): Set<String>
     suspend fun isBackgroundReadAvailable(): Boolean
+    suspend fun isHistoryReadAvailable(): Boolean
     suspend fun changesToken(type: HealthDataType): String
     suspend fun changes(token: String): HcChangesPage // upserts, deletedIds, nextToken, hasMore, tokenExpired
     suspend fun read(type: HealthDataType, window: TimeWindow, pageToken: String?): HcRecordsPage
-    suspend fun aggregateDaily(type: HealthDataType, days: ClosedRange<LocalDate>, zone: ZoneId): List<HcDailyAggregate>
+    suspend fun aggregateDaily(type: HealthDataType, days: ClosedRange<LocalDate>): List<HcDailyAggregate>
 }
+
+// The rest of the model layer (SyncFailure, TypeSyncState, SyncReport) and the
+// repository ports are listed in docs/tasks/P2-01 and docs/tasks/P2-05, and are
+// the canonical text for those types.
 ```
 
 ### Dependency injection with Hilt
@@ -216,10 +221,13 @@ Every record is stored with its Health Connect id as the primary key, which make
 | `sleep_stage` | (`session_hc_id`, `start`) | session\_hc\_id (FK with cascading delete), end, stage\_type | Stages per night |
 | `weight_record` | `hc_id` | time, zone\_offset, weight\_kg, origin\_package, last\_modified, local\_date | Weight history |
 | `heart_rate_series` | `hc_id` | start, end, offsets, origin\_package, last\_modified, local\_date\_start, local\_date\_end | Header of each sample series |
-| `heart_rate_sample` | (`series_hc_id`, `time`) | series\_hc\_id (FK with cascading delete), bpm | Intraday chart, with limited retention |
+| `heart_rate_sample` | (`series_hc_id`, `time`) | series\_hc\_id (FK with cascading delete), bpm, is\_duplicate | Intraday chart, with limited retention |
+| `resting_heart_rate_record` | `hc_id` | time, zone\_offset, bpm, origin\_package, last\_modified, local\_date | Resting heart rate per day (ADR-011) |
 | `daily_heart_rate` | `local_date` | min\_bpm, avg\_bpm, max\_bpm, resting\_bpm, samples\_count, computed\_at | Permanent daily summary |
 | `sync_state` | `data_type` | changes\_token, token\_obtained\_at, last\_success\_at, initial\_sync\_completed\_at, import\_cursor, last\_error, consecutive\_failures | Engine state per type |
 | `dirty_day` | (`data_type`, `local_date`) | enqueued\_at | Persistent queue of days pending recomputation |
+| `source_priority` | (`data_type`, `origin_package`) | rank | Per-type source priority used by deduplication |
+| `heart_rate_bucket` | `bucket_start_epoch_ms` | local\_date, min\_bpm, avg\_bpm, max\_bpm, samples\_count | Condensed samples older than 30 days (ADR-011) |
 
 ### Write rules
 
@@ -464,7 +472,7 @@ Every piece is built with the red, green, refactor cycle, from the inside out: d
 
 | Layer | What is tested | Tools | Environment |
 | --- | --- | --- | --- |
-| Domain | Use cases, day assignment (sleep, time zones, DST changes), freshness calculation | JUnit 5 or kotlin.test, AssertK or Truth, fakes from `:core:testing`, `FakeClock` | JVM |
+| Domain | Use cases, day assignment (sleep, time zones, DST changes), freshness calculation | JUnit 4 + `kotlin.test`, AssertK, fakes from `:core:testing`, `FakeClock` | JVM |
 | Health Connect data source | Mapping from `Record` to DTOs, units, availability, permissions | `connect-testing` (`FakeHealthConnectClient`, `FakePermissionController`) and `MetadataTestHelper` | JVM |
 | Sync engine | Initial load, incremental, backfills, deletions, expiry, interruptions, idempotency, errors | `FakeHealthConnectClient` and in-memory Room | JVM with Robolectric |
 | Room | DAOs, cascades, transactions, range queries, migrations | In-memory Room, `MigrationTestHelper` | Robolectric or instrumented |

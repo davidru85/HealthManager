@@ -6,7 +6,7 @@ TDD is mandatory: red, green, refactor, inside out (domain → engine → Room �
 
 | Layer | What | Tools | Env |
 | --- | --- | --- | --- |
-| Domain | Use cases, day assignment (sleep, time zones, DST), freshness | JUnit 5 or kotlin.test, AssertK/Truth, `:core:testing` fakes, `FakeClock` | JVM |
+| Domain | Use cases, day assignment (sleep, time zones, DST), freshness | JUnit 4 + `kotlin.test`, AssertK, `:core:testing` fakes, `FakeClock` | JVM |
 | HC data source | `Record` → DTO mapping, units, availability, permissions | `connect-testing` (`FakeHealthConnectClient`, `FakePermissionController`), `MetadataTestHelper` | JVM |
 | Sync engine | Initial, incremental, backfill, deletion, expiry, interruption, idempotency, errors | `FakeHealthConnectClient` + in-memory Room | JVM + Robolectric |
 | Room | DAOs, cascades, transactions, ranges, migrations | In-memory Room, `MigrationTestHelper` | Robolectric / instrumented |

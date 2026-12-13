@@ -6,7 +6,7 @@ Condensed from `HealthManager_definition.md`; the definition prevails if they di
 
 - **`SyncCoordinator`** (application scope): receives triggers, throttles, guarantees one sync at a time, publishes `SyncStatus`.
 - **`SyncEngine`**: checks availability and permissions, runs permitted types' syncers sequentially.
-- **`TypeSyncer`** (Strategy): `initialImport`, `applyChanges`, `resyncAfterExpiry`, `recomputeDays`. One per type.
+- **`TypeSyncer`** (Strategy): `applyPage(PageUpdate)`, `localIdsInWindow`, `pendingDays`, `recomputeDays`, `enqueueDays`. One per type. Initial import, incremental and resync live in the shared `TypeSyncRunner` (P5 shared design), not in each syncer.
 - **`DailyAggregator`**: drains `dirty_day`, groups contiguous days into ranges of <= 31 days, one aggregation call per range.
 
 ## Health Connect constraints that drive the design

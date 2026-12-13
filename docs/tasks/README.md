@@ -12,15 +12,16 @@ Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) �
 
 ## 1. Execution protocol (every task, no exceptions)
 
-1. Read `AGENTS.md` fully, then this README sections 1-5, then the task file section for your item, then every document the task lists under **Read first**.
+1. Read `AGENTS.md` fully, then this README sections 1-5 and 10-11, then the task file section for your item, then every document the task lists under **Read first**.
 2. Check **Depends on**. If any dependency is not `[x]` in `BACKLOG.md`, STOP and report; do not start.
-3. Set the item to `[~]` in `BACKLOG.md`.
-4. Execute **Steps** in order. Do not skip, merge or reorder steps.
-5. For test-first steps: write the tests, run them, and **confirm they fail for the reason stated in the step** (compile error counts only if the step says so; otherwise the failure must be an assertion or `NotImplementedError`). Paste the failing output summary in your report. Only then write production code.
-6. Run every command under **Verify** and compare with the stated expected result. Report failures verbatim.
-7. Update every file under **Docs to update** in the same change.
-8. Set the item to `[x]` only when every **Done when** line is true. A task with a skipped step is not done; mark it `[!]` and say why.
-9. Commit once per item (or per sub-item if the file says so). Message format:
+3. Check the task against the **Definition of Ready** (section 10). If a required input is missing or ambiguous, STOP and ask; do not fill the gap with a guess.
+4. Set the item to `[~]` in `BACKLOG.md`.
+5. Execute **Steps** in order. Do not skip, merge or reorder steps. Do not widen the task: a change outside **Files** needs the user's approval first.
+6. For test-first steps: write the tests, run them, and **confirm they fail for the reason stated in the step** (compile error counts only if the step says so; otherwise the failure must be an assertion or `NotImplementedError`). Paste the failing output summary in your report. Only then write production code.
+7. Run every command under **Verify** and compare with the stated expected result. Report failures verbatim.
+8. Update every file under **Docs to update** in the same change.
+9. Set the item to `[x]` only when every **Done when** line is true. A task with a skipped step is not done; mark it `[!]` and say why.
+10. Commit once per item (or per sub-item if the file says so). Message format:
    ```
    <ITEM-ID>: <imperative summary under 72 chars>
 
@@ -28,8 +29,8 @@ Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) �
 
    Co-Authored-By: <the attribution line given in the session>
    ```
-10. **Never push** unless the user asks in the current conversation. Never open PRs, never touch Play Console.
-11. Report in Spanish (Peninsular), listing: item, steps done, commands run with result, files changed, anything skipped, anything to ask.
+11. **Never push** unless the user asks in the current conversation. Never open PRs, never touch Play Console.
+12. Report in Spanish (Peninsular) using the template of section 11.
 
 ## 2. Hard stops (stop, report, wait for the user)
 
@@ -54,7 +55,7 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 4. Never store a missing day as `0`. Missing = no row.
 5. Never write to Health Connect. Never declare a write permission.
 6. Never launch a sync from a ViewModel `init`.
-7. Never log health data values (steps, bpm, kg, kcal, sleep times, record ids). Logs may contain data type names, counts, durations of the sync itself and exception class names.
+7. Never log health data values (steps, bpm, kg, kcal, sleep times, record ids) in any source set, including `src/debug`. Debug screens may **display** values on the device screen for the user to check; they never pass them to `Log`, `println` or a logcat tag.
 8. Never call `fallbackToDestructiveMigration` in release builds. Never use `exportSchema = false`.
 9. Never filter origins by a hard-coded package name.
 10. Never `catch (e: Exception)` without rethrowing `CancellationException` first.
@@ -93,9 +94,12 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 | Reminder work unique name | `healthmanager.expiry_reminder` |
 | Legacy work names to cancel | `HealthManagerPeriodicSync`, `HealthManagerImmediateSync` |
 | Notification channel id | `sync_reminders` |
-| Hilt qualifiers | `@IoDispatcher`, `@DefaultDispatcher`, `@ApplicationScope` |
+| Heart-rate retention work unique name | `healthmanager.hr_retention` |
+| Database encryption key alias | `healthmanager_db_key` (Android Keystore, AES-256-GCM, `setUnlockedDeviceRequired(false)`) |
+| DataStore file | `datastore/settings.preferences_pb` (Preferences DataStore named `settings`) |
+| Hilt qualifiers | `@IoDispatcher`, `@DefaultDispatcher`, `@ApplicationScope` (no `@MainDispatcher` in production code) |
 | Time zone | `ZoneId` provided by `TimeModule`; use a provider (`() -> ZoneId`) wherever the device zone can change at runtime |
-| Table names | exactly as in the definition (`steps_record`, `daily_steps`, `calories_record`, `daily_calories`, `exercise_session`, `sleep_session`, `sleep_stage`, `weight_record`, `heart_rate_series`, `heart_rate_sample`, `heart_rate_bucket`, `daily_heart_rate`, `source_priority`, `sync_state`, `dirty_day`) |
+| Table names | exactly as in the definition (`steps_record`, `daily_steps`, `calories_record`, `daily_calories`, `exercise_session`, `sleep_session`, `sleep_stage`, `weight_record`, `heart_rate_series`, `heart_rate_sample`, `heart_rate_bucket`, `daily_heart_rate`, `resting_heart_rate_record`, `source_priority`, `sync_state`, `dirty_day`) |
 
 ### 4.3 Fixed constants (domain, with tests; values from ADRs)
 
@@ -120,6 +124,11 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 | `SPLIT_NIGHT_MAX_GAP` | strictly less than 2 hours | ADR-013 |
 | `SYNC_MAX_RETRIES` | 3 | definition §7 |
 | `DEFAULT_SYNC_INTERVAL` | 1 hour (minimum allowed by WorkManager: 15 minutes) | ADR-006 |
+| `MIN_SYNC_INTERVAL` | 15 minutes | WorkManager; `AppSettings` invariant |
+| `REMINDER_MIN_INTERVAL` | 7 days | P6-05 spec decision |
+| `SLEEP_CROSSCHECK_TOLERANCE` | 60 seconds | SC-24 |
+| `READ_PAGE_SIZE` | 1000 records | P4-03 |
+| `GENERIC_EXERCISE_TYPE_CODE` | `0` ("other workout"; **verify** the SDK constant in P4-03) | P2-08 |
 | `STARTUP_BUDGET` | 500 ms | goals |
 | Coverage gate | domain and sync engine >= 90 % line | AGENTS |
 
@@ -135,18 +144,24 @@ Boundary rules: "under 3 hours" means `duration < 3h`; "gap under 2 hours" means
 | `:core:database` | `:core:model` |
 | `:core:healthconnect` | `:core:model` |
 | `:core:data` | `:core:model`, `:core:domain`, `:core:database`, `:core:healthconnect` |
-| `:core:designsystem` | nothing |
+| `:core:designsystem` | nothing (no `:core:model`, no `:core:domain`; SC-43) |
 | `:core:testing` | `:core:model`, `:core:domain` |
 | `:feature:*` | `:core:model`, `:core:domain`, `:core:designsystem` |
-| any module, **test configurations only** | `:core:testing` |
+| any module, **test configurations only** | `:core:testing`; `testFixtures(project(":core:healthconnect"))` is allowed to `:core:data` tests only |
+| `:app` main configurations | every module **except** `:core:testing` |
+| `:core:data` test configurations | `:core:testing`, `testFixtures(project(":core:healthconnect"))` |
 
 `:core:domain` exposes `:core:model` with `api(...)`. Every other dependency is `implementation(...)`.
+
+If P10-01 is approved, the added `:baselineprofile` module (an `com.android.test` module) depends on `:app` only; it is exempt from the table above and is added to the rule task by P10-01.
 
 **Feature modules never depend on each other** (ADR-020). `:feature:dashboard` defines the screen with composable slots; `:app` fills them with the cards of `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`.
 
 ## 5. Open decisions and spec conflicts (user must answer before the blocked tasks)
 
 **These are the places where the existing docs are silent or contradict each other.** Each has a proposed default. Task **P0-08** presents them to the user; until the user answers, every task marked "Blocked by" must not start. After the user answers, record the answers in the table below (change `Proposed` to `Decided <date>`), and add an ADR when the answer changes a closed decision.
+
+Rows SC-26 to SC-42 were added during the 2026-12-13 refinement pass: they record contradictions found after the first draft and the resolution applied to the task files **in the same change**. They do not need a user decision; if the user disagrees with one, it becomes a normal `D-xx` question before the affected task starts.
 
 ### 5.1 Decisions (D)
 
@@ -194,10 +209,31 @@ Boundary rules: "under 3 hours" means `duration < 3h`; "gap under 2 hours" means
 | SC-23 | `HealthConnectDataSource.aggregateDaily(type, days, zone)` has a `zone` parameter, but Health Connect period aggregation takes `LocalDateTime` ranges and needs no zone | Remove the `zone` parameter from the contract (definition and ARCHITECTURE updated in P4-03). Requires user approval in P0-08 because it edits a documented contract |
 | SC-24 | Sleep must be "cross-checked against `SLEEP_DURATION_TOTAL`" but nothing says what to do on a mismatch | Diagnostic only: difference above 60 s logs a count (`sleep cross-check mismatch days=<n>`), no state change (P5-08) |
 | SC-25 | Execution order: backlog says phases 2-8 for steps first, then repeated per type, but some items (P2-07, P2-08, P3-07, P5-05..P5-10, P6-06, P8-08) belong to the second pass | Section 9 fixes the passes |
+| SC-26 | Backup: P1-06 sets `allowBackup="true"` + `dataExtractionRules`, P9-04 and P11-03 assert `allowBackup="false"` | `allowBackup="true"` with `dataExtractionRules` excluding `database`, `sharedpref` and `file` domains for `<cloud-backup>` and `<device-transfer>`. `allowBackup=true` is Android's default; the exclusions are the mechanism AGENTS.md names. P1-06, P9-04 and P11-03 are aligned to this and the `P9-04`/`P11-03` assertions change to "the rules exclude the database", not `allowBackup == false` |
+| SC-27 | The definition and BACKLOG name the calories model `CaloriesDaily`; P2-01 names it `DailyCalories` | `DailyCalories` everywhere (matches `DailySteps` and the `daily_calories` table); definition, ARCHITECTURE and BACKLOG are corrected in the same change |
+| SC-28 | P7-02 puts `HealthPermissionRequester` in `:core:domain` with `ActivityResultContract`, but `:core:domain` is a pure JVM module and cannot reference Android types; features cannot depend on `:core:healthconnect` | Features never launch the system dialog themselves. The ViewModel emits `RequestPermissions(permissions: Set<String>)`; the **route composable receives an `onRequestPermissions: (Set<String>) -> Unit` callback** created in `:app` with `HealthPermissionContractProvider().contract()`. `Set<String>` is a plain Kotlin type, so nothing Android leaks into `:core:domain`. P7-02, P7-04 and P9-02 use this mechanism |
+| SC-29 | P3-05 creates `TimeModule`/`CoroutinesModule`; P7-00b creates `ClockModule`/`DispatchersModule`/`ApplicationScopeModule` as "the only place" | Hilt modules live only in `:app/di` and are created once: `TimeModule` (Clock + `() -> ZoneId`), `CoroutinesModule` (qualifiers and application scope), `DatabaseModule`, `HealthConnectModule`, `DataModule`, `DomainModule`, `WorkModule`. P7-00b creates only `DomainModule`; the others already exist |
+| SC-30 | P3-05 names the key API `getOrCreatePassphrase()`; P9-06 calls `getOrCreateKey()` | `DatabaseKeyManager.getOrCreatePassphrase(): ByteArray` and `deleteKey()`; P9-06 is corrected |
+| SC-31 | P8-08 maps exercise types through "an exhaustive enum from `:core:model`", but P2-01 forbids such an enum | `:core:model` gets `enum class ExerciseType(val code: Int, val labelKey: String) { OTHER(0, "exercise_type_other"), RUNNING(...), WALKING(...), BIKING(...), STRENGTH(...), SWIMMING(...), YOGA(...), UNKNOWN(-1, "exercise_type_other") }`; the six codes are **verified against the SDK constants in P4-03** (hard stop if a constant differs). Every other int maps to `UNKNOWN`. The label strings live in each card's `strings.xml`; the card uses a `when` over the enum (exhaustive, no `else`) |
+| SC-32 | Freshness thresholds exist twice: `AgeBucket` (P2-04) and `AgeText` (P8-06) | One domain type only: `AgeBucket` (`JustNow`, `Minutes(n)`, `Hours(n)`, `Days(n)`). `:core:designsystem` formatting takes `AgeBucket` and returns the localized string; `AgeText` is removed from P8-06 |
+| SC-33 | P3-03 appends a page with `StepsChangePage` (token mandatory); P5 defines `PageUpdate` (token and cursor optional) | `StepsChangePage` carries `nextToken: String?`, `tokenObtainedAtEpochMs: Long?`; `apply(page, cursor: CursorUpdate? = null, extraDirtyDays: Set<LocalDate> = emptySet())` writes the token only when non-null, always writes the cursor when non-null, enqueues the extra days. `PageUpdate` is the engine-level input; each syncer maps it to its applier |
+| SC-34 | Several domain ports are used by later tasks but not declared: permission snapshot, revoke, settings reset, units override | `HealthAccessRepository` adds `suspend fun permissionState(): PermissionState` and `suspend fun revokeAllPermissions()`; `SettingsRepository` adds `suspend fun resetToDefaults()`, `suspend fun setUnitsOverride(units: UnitSystem?)`; `AppSettings` adds `val unitsOverride: UnitSystem?`; P3-09 stores it under key `units_override` (absent = system) |
+| SC-35 | `verifyProjectRules` is owned by P1-05, but P7-00, P8-08 and P10-03 describe adding patterns "to P1-04" | P1-05 owns the task and the full pattern list (README §4.4 rules, SC-28/SC-35 patterns, `Color(0x` outside `core/designsystem/.../theme/`, migration file/test parity in P10-03). Later tasks add patterns by editing that task, not by creating a second rule task |
+| SC-36 | P10-01 adds a `:baselineprofile` module, so "18 modules" stops being true | The module is added only with the user's approval; when approved, README §4.1, BACKLOG P1-05 and any "18 modules" sentence are updated to 19. Until then the docs keep 18 |
+| SC-37 | P5-12 allows "today total" in a debug **log**, contradicting README §3 rule 7 | No health value is ever logged. The debug experiments screen may **display** counts and one user-facing total on the device screen; the screen is `src/debug` only and its text is never written to logcat |
+| SC-38 | `aggregateDaily` still carries `zone: ZoneId` in the definition and ARCHITECTURE; `isHistoryReadAvailable` is missing from both; several contracts (`SyncFailure`, `TypeSyncState`, `SyncReport`) exist only in P2-01 | Definition and ARCHITECTURE are corrected in the same change as this folder: no `zone` parameter, `isHistoryReadAvailable` present, and the P2-01 model block copied into both |
+| SC-39 | BACKLOG P0-01 says "19 ADRs"; the repository has 20 and P0-04 adds ADR-021 | The item title says "20 ADRs (ADR-001..ADR-020)"; P0-04 creates ADR-021 and P8-02 creates ADR-022. No ADR is renumbered |
+| SC-40 | X.md is a planning stub, but the user asked for every task to be executable | X items stay **non-executable** until a detailed task file exists. X.md defines, per item, the prerequisites, the deliverables and the questions that must be closed first; the execution protocol (section 1) applies only after the detailed file is written and reviewed by the user |
+| SC-41 | Tasks add V-06..V-10 to the verification log, but its table has only V-01..V-05 | `docs/VERIFICATION_LOG.md` gains V-06 (fake client capabilities, P4-06), V-07 (SQLCipher driver, D-08/P9-06), V-08 (installDebug, P1-07b), V-09 (connected instrumentation, P1-07b), V-10 (formatter coverage, P1-07b), all `Open` until closed by their task |
+| SC-42 | P9-02 lets the user pick a 1-year history range, but the engine caps the import at 30 days without the history permission; nothing says what a stored range above the permission means | The stored range is the **desired** range; the engine always uses `min(storedRange, NO_HISTORY_WINDOW)` when the history permission is missing. Settings disables the options above 30 days while the permission is missing, and the hint says the choice applies to the next full import. No hidden second value is stored |
+| SC-43 | P8-06 puts `HmFormatters` in `:core:designsystem`, but that module may not depend on `:core:model`/`:core:domain` (README §4.4), so it cannot see `UnitSystem`, `AgeBucket` or the domain types | Formatters are pure Kotlin in `:core:domain` (`...core.domain.format`), which features already depend on. `LocaleProvider` is a domain interface implemented in `:app/di`. `:core:designsystem` keeps only visual components and takes already-formatted strings |
+| SC-44 | `:app`'s composition of the dashboard (hero + five cards in the slots) had no owning item | New item **P8-09** (`:app` dashboard composition) with its composition test. It is added to `BACKLOG.md` and to the pass-1/pass-2 order of section 9 |
+| SC-45 | P9-05 asks for a test that "fails until the URL is set", which would keep `./gradlew check` red for every later task (P10, P11) | Guards that depend on a value owned by a later task are **build-type or property conditional**, never a permanently failing test. The privacy-policy placeholder is caught by a `verifyProjectRules` check that fails only when the Gradle property `hm.release=true` is set (the release bundle path in P11-03); `./gradlew check` stays green in development. Same rule for any other "test fails until X" guard |
+| SC-46 | P2-07 (card use cases) depends on its type's syncer and the syncer depends on P2-07: a cycle in the pass-2 order | Split each type's P2-07 work in two commits: the pass-through `Observe<Type>UseCase` before the syncer (it is what the syncer's data flow needs) and the `Observe<Type>CardUseCase` right after the syncer. Both belong to P2-07, which stays `[~]` until the heart-rate card exists. This is the only allowed "start before dependencies are `[x]`" exception and it is written in P2-07 |
 
 ### 5.3 Backlog additions introduced by this folder
 
-`P0-08`, `P3-08`, `P3-09`, `P6-08`, `P7-00`, `P7-00b`, `P8-06`, `P8-07`, `P8-08`. They are added to `BACKLOG.md` by the same change that adds this folder.
+`P0-08`, `P3-08`, `P3-09`, `P6-08`, `P7-00`, `P7-00b`, `P8-06`, `P8-07`, `P8-08`, `P8-09`, plus the post-MVP `X-00`. Items added later by a refinement pass are tagged `*(added)*` in `BACKLOG.md` with the date of the pass; they are never renumbered.
 
 ## 6. Verifying library facts (do this, never guess)
 
@@ -229,12 +265,47 @@ Library class names in these specs are the **expected** ones. Before using one f
 
 ## 9. Execution passes (SC-25)
 
-**Pass 1, milestone M1 (steps vertical slice):** P0-* → P1-* (order in P1.md) → P2-02, P2-01, P2-03, P2-04, P2-05, P2-06 (sets the domain coverage gate to 90) → P3-01..P3-06, P3-09, P3-08 → P4-01..P4-09 (steps only; DTOs for other types are declared but unused) → P5-01..P5-04, P5-11, P5-12 (sets the engine coverage gate to 90), P5-13 → P6-01..P6-05, P6-07, P6-08 → P7-00, P7-00b, P7-01..P7-07 → P8-02, P8-01, P8-03..P8-06, P8-07 (steps card).
+**Pass 1, milestone M1 (steps vertical slice):** P0-* → P1-* (order in P1.md) → P2-02, P2-01, P2-03, P2-04, P2-05, P2-06 (sets the domain coverage gate to 90) → P3-01..P3-06, P3-09, P3-08 → P4-01..P4-09 (steps only; DTOs for other types are declared but unused) → P5-01..P5-04, P5-11, P5-12 (sets the engine coverage gate to 90), P5-13 → P6-01..P6-05, P6-07, P6-08 → P7-00, P7-00b, P7-01..P7-07 → P8-02, P8-01, P8-03..P8-06, P8-07 (steps card), P8-09 (compose the dashboard; one card at this point).
 M1 exit: steps sync end to end on the Pixel, cache first then update.
 
-**Pass 2, milestone M2 (all six types):** per type in this order: **calories, weight, exercise, sleep, heart rate**, following the recipe of P5-13: P2-07 (that type's card use case; P2-08 before the first dedup type, weight) → P3-07 (that type's tables) → DTO mapper + data source tests (P4-03/P4-06 pattern) → P5-05..P5-09 (that type's syncer; P5-10 with weight) → P8-08 (that type's card module). P6-06 (heart rate retention) after heart rate.
+**Pass 2, milestone M2 (all six types):** per type in this order: **calories, weight, exercise, sleep, heart rate**, following the recipe of P5-13: P2-07 (that type's card use case; P2-08 before the first dedup type, weight) → P3-07 (that type's tables) → DTO mapper + data source tests (P4-03/P4-06 pattern) → P5-05..P5-09 (that type's syncer; P5-10 with weight) → P8-08 (that type's card module) → P8-09 (add the card to the composition; the test count grows by one). P6-06 (heart rate retention) after heart rate.
 M2 exit: the 14 scenarios pass for all six types.
 
 **Then (M3):** P9-*, P10-*, then P11-* (M4). Post-MVP: X-*.
 
 Within a pass, never start an item before its **Depends on** items are `[x]`.
+
+---
+
+## 10. Definition of Ready (check before setting `[~]`)
+
+A task is ready only when all of these are true. If one is false, STOP and report which one; do not start.
+
+1. **Dependencies:** every item under **Depends on** is `[x]` in `BACKLOG.md`.
+2. **Inputs:** every fact the task needs (id, key, URL, version, name, design value, user decision) is in the repo or in the task text. "The agent chooses" is not an input.
+3. **Contracts:** any type, function or file the task creates or changes is named with its exact package, signature and file path, or the task points to the section that defines it.
+4. **Files:** the task lists every file it creates or edits (or a rule that generates them, e.g. "one file per type").
+5. **Tests:** the task lists the test names and the behaviour each one asserts, either under **Tests** or, for test-first items, inside **Steps**; a test that only checks compilation is labeled as such. A step that says "write tests" without naming them is a spec bug.
+6. **Verification:** every **Verify** command has an expected observable result (exit status, text, count, file), and it can run in seconds. Device steps name the exact adb command and what to see.
+7. **Scope:** the task does not require a new dependency, module boundary, schema change, outward-facing action, or decision that another task owns.
+8. **User actions:** any step that needs a human (install, grant, publish, approve) is labeled **User action required** and the task says what to do while waiting.
+
+## 11. Report template (last step of every item)
+
+```markdown
+### <ITEM-ID> <title>
+
+- Status: done | blocked | partial ([!] reason)
+- Steps executed: 1..n (list skipped steps and why)
+- RED evidence: <test name> failed with <error> before the implementation
+- Commands run:
+  | command | result (BUILD SUCCESSFUL / failure line) |
+- Files changed: <paths>
+- Docs updated: <paths>
+- Coverage: domain <x>% / engine <y>% (or "not applicable")
+- Device evidence: <adb command + observed output, or "not applicable">
+- Deviations: <none or exact difference + hard-stop section reference>
+- Questions for the user: <none or list>
+```
+
+A report without the command/result table is incomplete, even when the change "looks right".

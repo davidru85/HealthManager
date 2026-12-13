@@ -135,7 +135,7 @@ Onboarding (first run / permissions missing) ──► Dashboard ──► Setti
                                                     └── (post-MVP) Detail per data type
 ```
 
-- Start destination: Onboarding until it is completed (`AppSettings.onboardingCompleted`) **and** at least one type is permitted; otherwise Dashboard.
+- Start destination: **Dashboard** when onboarding is completed (`AppSettings.onboardingCompleted`) **and** at least one type is permitted; otherwise **Onboarding**. The rule is the pure function `StartDestinationPolicy.resolve` in `:core:domain` (P7-00b).
 - Dashboard top bar actions, right to left: **Refresh** (round button, as in the reference), **Settings** (gear). Back from Settings returns to Dashboard.
 - No bottom navigation in the MVP.
 
@@ -172,7 +172,7 @@ Onboarding (first run / permissions missing) ──► Dashboard ──► Setti
 
 Order of cards is fixed: Steps (hero), Heart rate, Sleep, Weight, Calories, Exercise (same as the reference). A type the user has not permitted still appears (permission card, 5.3).
 
-### 5.2 Card content (maps to `DashboardSummary`, P2-06/P2-07)
+### 5.2 Card content (one card use case per type, ADR-020)
 
 | Card | Value | Unit | Caption | Secondary line (optional, caption style) |
 | --- | --- | --- | --- | --- |

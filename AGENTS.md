@@ -20,6 +20,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 | `docs/ARCHITECTURE.md` | Modules, dependency rules, contracts, DI |
 | `docs/SYNC_ENGINE.md` | Sync algorithm, write rules, dedup, error mapping |
 | `docs/DESIGN.md` | UI/UX design (draft; to be refined by a UI/UX agent before UI implementation) |
+| `docs/tasks/` | Step-by-step specs for every backlog item (read `README.md` and the item's file before starting it) |
 | `docs/TESTING.md` | TDD workflow, the 14 acceptance scenarios, test tooling |
 | `docs/VERIFICATION_LOG.md` | Open questions to verify on a real device, with results |
 | `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
@@ -60,7 +61,9 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 - Room **3.0.x** (`androidx.room3`) with KSP and a `SQLiteDriver`; SQLCipher via its own driver (injected by Hilt).
 - `androidx.health.connect:connect-client` **1.1.0** (stable). Do not move to 1.2.0 until beta/stable. `connect-testing` 1.0.0-alpha04 for fakes.
 - Hilt (+ `hilt-work`), WorkManager (default initializer disabled), Compose + Material 3, coroutines/Flow.
-- Quality: detekt, ktlint or Spotless, lint warnings as errors, Kover. CI on GitHub Actions.
+- Preferences DataStore (`androidx.datastore:datastore-preferences`) for settings, behind `SettingsRepository` (D-06).
+- Quality: detekt + Spotless with ktlint, lint warnings as errors, Kover. CI on GitHub Actions.
+- Tests: JUnit 4 + `kotlin.test` + AssertK + Turbine + Robolectric + `kotlinx-coroutines-test`; `connect-testing` for Health Connect fakes; `room-testing`, `work-testing`, Compose UI Test. JUnit 5 is not used (Robolectric and the AndroidX test tools require JUnit 4) (D-04).
 - **`gradle/libs.versions.toml` is the source of truth for every version.** Read it before assuming a version; versions quoted in prose may be stale. The Gradle version is dictated by the AGP in use: do not upgrade one without checking the other.
 - JDK: the build runs on **JDK 21** (daemon JVM pinned in `gradle/gradle-daemon-jvm.properties`, `toolchainVersion=21`). Do not export another `JAVA_HOME` by hand; if a daemon misbehaves, run `./gradlew --stop` first. Gradle 8.x does not run on Java 25.
 
@@ -77,7 +80,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 - `:core:model` and `:core:domain` are Kotlin JVM with no Android dependency.
 - Features depend on `:core:model`, `:core:domain` and `:core:designsystem` only. **Never on `:core:data`**, and **never on another feature module**; Hilt binds implementations in `:app`, which also composes the dashboard by filling the slots of `:feature:dashboard` with each data type's card (ADR-020).
 - `:core:data` depends on `:core:domain`, `:core:database`, `:core:healthconnect`.
-- `Clock`, `ZoneId` and dispatchers are **always injected**, never read statically (`Clock.systemUTC()`, `ZoneId.systemDefault()`, `Dispatchers.IO` in code are bugs).
+- `Clock`, `ZoneId` and dispatchers are **always injected**, never read statically (`Clock.systemUTC()`, `ZoneId.systemDefault()`, `Dispatchers.IO` in code are bugs). The only exceptions are the Hilt providers in `:app/di` (`TimeModule.kt`, `CoroutinesModule.kt`) and `LocaleProviderImpl`, which construct the real values once; every other file must use the injected ones.
 - Details: `docs/ARCHITECTURE.md`.
 
 ## TDD workflow (mandatory)
@@ -190,6 +193,7 @@ The standard Gradle tasks below failed in v1 for infrastructure reasons. Use the
 
 ## Working agreement for agents
 
+- **Before starting an item**, read `docs/tasks/README.md` (protocol, hard stops, canonical names, Definition of Ready) and the item's section in `docs/tasks/P<n>.md`.
 - **Pick work from `BACKLOG.md`**, in phase order. Phases 2-8 are first done for **steps only** (vertical slice), then repeated for the other types.
 - Update the item's status in `BACKLOG.md` when you start and finish it.
 - A new decision, or a change to a closed one, requires a new/updated ADR in `docs/adr/` and an entry in the decision log of the definition. Do not reopen closed decisions without the user.
