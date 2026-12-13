@@ -16,7 +16,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 | Milestone | Phases | Exit |
 | --- | --- | --- |
 | M0 Foundation | 0-1 | `./gradlew check` green on CI |
-| M1 Steps vertical slice | 2-8 (steps only) | Steps sync end to end on the Pixel, cache first then update |
+| M1 Steps vertical slice | 2-8 (steps only) | P5-12 validates the engine on the Pixel; P8-04 validates cache-first-then-update. Both are required |
 | M2 All six types | 2-8 (remaining types) | 14 engine scenarios pass for all six types |
 | M3 MVP complete | 9-10 | 500 ms start goal met; manual matrix passes; SQLCipher on |
 | M4 Contacts release | 11 | Google approves health apps declaration |
@@ -30,11 +30,12 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P0-02** Review `AGENTS.md` and adjust conventions (applicationId, package names).
 - [ ] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
 - [ ] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
+- [ ] **P0-09** Refine and approve `docs/DESIGN.md`, closing Q1-Q10 before UI implementation. *(added 2026-12-13)*
 - [ ] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
 - [ ] **P0-08** Resolve open decisions and spec conflicts with the user (`docs/tasks/README.md` §5). *(added)*
 - [ ] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
 
-**Done when:** ADRs are in the repository.
+**Done when:** ADRs and conventions are confirmed; external identity inputs and the UI design gate have explicit owners/statuses.
 
 ## Phase 1. Project skeleton (P0)
 

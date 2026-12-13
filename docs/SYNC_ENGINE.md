@@ -4,7 +4,7 @@ Condensed from `HealthManager_definition.md`; the definition prevails if they di
 
 ## Components
 
-- **`SyncCoordinator`** (application scope): receives triggers, throttles, guarantees one sync at a time, publishes `SyncStatus`.
+- **`SyncCoordinator`** (application scope): receives triggers, throttles, guarantees one sync at a time, publishes `SyncStatus`. Local source-priority writes and recompute use the same exclusive lock.
 - **`SyncEngine`**: checks availability and permissions, runs permitted types' syncers sequentially.
 - **`TypeSyncer`** (Strategy): `applyPage(PageUpdate)`, `localIdsInWindow`, `pendingDays`, `recomputeDays`, `enqueueDays`. One per type. Initial import, incremental and resync live in the shared `TypeSyncRunner` (P5 shared design), not in each syncer.
 - **`DailyAggregator`**: drains `dirty_day`, groups contiguous days into ranges of <= 31 days, one aggregation call per range.
@@ -24,9 +24,9 @@ Condensed from `HealthManager_definition.md`; the definition prevails if they di
 
 1. Permission missing → mark `PermissionMissing`, next type.
 2. Request changes token **first**; store in `sync_state`.
-3. Window: 30 days without history permission, else configured range (default 1 year).
-4. 7-day blocks, **newest first**, paged.
-5. Each page = one transaction (upsert, dirty days, `import_cursor`).
+3. Window: 30 days without history permission, else configured range (default 1 year). Persist fixed start/end bounds in the token transaction.
+4. 7-day blocks, **newest first**, paged; oldest block clipped to the persisted start.
+5. Each page = one transaction (upsert + dirty days). Cursor/counters commit only after the block's successful recompute.
 6. Interrupted → resume from last completed block (idempotent).
 7. Finish: `initial_sync_completed_at`, recompute days, immediate incremental pass.
 
@@ -41,11 +41,13 @@ The changelog is ordered by write time, not record time, so backdated records ar
 ## 4. Expired token
 
 1. New token first.
-2. Re-read from (`last_success_at` - 30 days) to now, capped by history permission; blocks, paged.
-3. Upsert everything; delete local records in the window whose ids did not appear.
+2. Re-read from (`last_success_at` - 30 days) to now, capped by history permission; blocks, paged. Changed optional-permission signature requires full permitted-history reconciliation.
+3. Upsert everything; delete local records in the exact epoch window whose ids did not appear for that same SDK record class. Never delete newer same-day or other-class records.
 4. Mark every day in the window dirty; recompute.
 
 Prevention: hourly background sync; local reminder after 25 days without sync.
+
+Source-priority changes run under the coordinator lock and recompute the last 30 days (ADR-011). Older retained-bucket days follow P6-06's deterministic per-bucket origin selection without claiming restoration of deleted detail.
 
 ## 5. Day recomputation
 
@@ -53,7 +55,7 @@ Prevention: hourly background sync; local reminder after 25 days without sync.
 | --- | --- |
 | Steps | `aggregateGroupByPeriod`, `COUNT_TOTAL`, `LocalDateTime` range, `Period.ofDays(1)` |
 | Calories | Same with `ENERGY_TOTAL` (+ `ACTIVE_CALORIES_TOTAL`) in one request |
-| Heart rate | Local summary (min/avg/max/count) from preferred source's samples |
+| Heart rate | Local summary (min/avg/max/count) from preferred source's samples; older days select the highest-priority origin present per 5-minute bucket, then aggregate selected buckets. No cross-origin sum |
 | Sleep | Local from sessions + stages, assigned to wake-up day; cross-check `SLEEP_DURATION_TOTAL` |
 | Exercise | List of the day's sessions (deduped) |
 | Weight | Day's latest value from preferred source |
@@ -66,7 +68,7 @@ Days HC does not return = "no data", never zero.
 2. Moved record → old and new day dirty.
 3. Children replaced as a block.
 4. `IN` chunked at 500.
-5. Heart rate retention: samples > 30 days condensed into 5-minute buckets (min/mean/max/count), then deleted; buckets and daily summaries kept forever.
+5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever.
 
 ## 7. Triggers
 

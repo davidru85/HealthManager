@@ -216,18 +216,18 @@ Every record is stored with its Health Connect id as the primary key, which make
 | `daily_steps` | `local_date` | total, computed\_at | What the UI renders: total deduplicated by Health Connect |
 | `calories_record` | `hc_id` | Same as `steps_record`, with kcal and kind (TOTAL or ACTIVE) | Same, for calories |
 | `daily_calories` | `local_date` | total\_kcal, active\_kcal (nullable), computed\_at | What the UI renders |
-| `exercise_session` | `hc_id` | exercise\_type, title, notes, start, end, offsets, origin\_package, last\_modified, local\_date | Exercise list |
+| `exercise_session` | `hc_id` | exercise\_type, title, notes, start, end, offsets, origin\_package, last\_modified, local\_date\_start, local\_date\_end, duplicate\_of | Exercise list; both dates support cross-midnight dedup |
 | `sleep_session` | `hc_id` | start, end, offsets, title, origin\_package, last\_modified, wake\_date | Sleep nights |
 | `sleep_stage` | (`session_hc_id`, `start`) | session\_hc\_id (FK with cascading delete), end, stage\_type | Stages per night |
+| `resting_heart_rate_record` | `hc_id` | time, zone\_offset, bpm, origin\_package, last\_modified, local\_date | Resting heart rate per day (ADR-011) |
 | `weight_record` | `hc_id` | time, zone\_offset, weight\_kg, origin\_package, last\_modified, local\_date | Weight history |
 | `heart_rate_series` | `hc_id` | start, end, offsets, origin\_package, last\_modified, local\_date\_start, local\_date\_end | Header of each sample series |
-| `heart_rate_sample` | (`series_hc_id`, `time`) | series\_hc\_id (FK with cascading delete), bpm, is\_duplicate | Intraday chart, with limited retention |
-| `resting_heart_rate_record` | `hc_id` | time, zone\_offset, bpm, origin\_package, last\_modified, local\_date | Resting heart rate per day (ADR-011) |
+| `heart_rate_sample` | (`series_hc_id`, `time`) | series\_hc\_id (FK with cascading delete), time, local\_date, bpm, is\_duplicate | Individual samples; local date is derived at write from sample time + series offset |
 | `daily_heart_rate` | `local_date` | min\_bpm, avg\_bpm, max\_bpm, resting\_bpm, samples\_count, computed\_at | Permanent daily summary |
-| `sync_state` | `data_type` | changes\_token, token\_obtained\_at, last\_success\_at, initial\_sync\_completed\_at, import\_cursor, last\_error, consecutive\_failures | Engine state per type |
+| `sync_state` | `data_type` | changes\_token, token\_record\_classes, token\_obtained\_at, last\_success\_at, initial\_sync\_completed\_at, import\_cursor, import\_window\_start, import\_window\_end, import\_total\_blocks, import\_completed\_blocks, permission\_missing, last\_error, consecutive\_failures | Engine state per type; exact suffixes/types in P3-01; token classes are a separate signature, never encoded in the SDK token |
 | `dirty_day` | (`data_type`, `local_date`) | enqueued\_at | Persistent queue of days pending recomputation |
 | `source_priority` | (`data_type`, `origin_package`) | rank | Per-type source priority used by deduplication |
-| `heart_rate_bucket` | `bucket_start_epoch_ms` | local\_date, min\_bpm, avg\_bpm, max\_bpm, samples\_count | Condensed samples older than 30 days (ADR-011) |
+| `heart_rate_bucket` | (`origin_package`, `bucket_start_epoch_ms`) | local\_date, min\_bpm, bpm\_sum, avg\_bpm, max\_bpm, samples\_count | Condensed preferred-source samples older than 30 days (ADR-011); one row per source/bucket; exact integer sum prevents merge drift |
 
 ### Write rules
 
@@ -295,9 +295,9 @@ The loop on the left walks the changelog pages; the initial load and the resync 
 
 1. If the type's permission is missing, mark it `PermissionMissing` and move on to the next type.
 2. Request the changes token **before** reading and store it in `sync_state`. Anything written during the import will then arrive later through the changelog.
-3. Window: 30 days back without the history permission, or the configured range if it is granted.
-4. Split the window into 7-day blocks, **newest first**, so the dashboard fills up as soon as possible. Each block is read with paging.
-5. Each page is committed in one transaction: upsert, dirty days enqueued and `import_cursor` updated.
+3. Window: 30 days back without the history permission, or the configured range if it is granted. Persist the fixed inclusive-start/exclusive-end bounds in `sync_state` in the token transaction, before any read.
+4. Split the window into 7-day blocks, **newest first**, so the dashboard fills up as soon as possible. Clip the oldest block to the persisted start. Each block is read with paging.
+5. Each page is committed in one transaction: upsert and dirty days enqueued. After the last page and that block's successful aggregation/recompute, a transaction updates `import_cursor` and block counters. The original window bounds stay unchanged on resume.
 6. If the app is backgrounded or killed, the next sync resumes from the last completed block. Repeating a block is harmless because the upsert is idempotent.
 7. On completion: `initial_sync_completed_at`, day recomputation and an immediate incremental pass with the stored token.
 
@@ -340,8 +340,8 @@ The same applies to deletions and to edits that move a record to a different day
 The strategy Google considers ideal, read and deduplicate, is applied with deletion reconciliation:
 
 1. Request a new token first.
-2. Re-read the window from 30 days before `last_success_at` until now (capped by the history permission), in blocks and paged.
-3. Upsert everything read and, within that window, delete local records whose id did not appear: they were deleted in Health Connect during the gap.
+2. Re-read the window from 30 days before `last_success_at` until now (capped by the history permission), in blocks and paged. If the optional-permission signature changed, discard the old token and re-read the full permitted history range so previously hidden records are not deleted.
+3. Upsert everything read and, within that exact epoch window, delete local records whose id did not appear **for the same SDK record class**. Never infer orphans from another record class, from local-date overlap, or from records newer than the re-read end.
 4. Mark every day in the window dirty and recompute.
 
 Prevention: periodic background sync, mandatory during onboarding, keeps the token alive. If the user denies or revokes that permission, a local reminder after 25 days without syncing prompts them to open the app (it needs no Health Connect access).
@@ -352,7 +352,7 @@ Prevention: periodic background sync, mandatory during onboarding, keeps the tok
 | --- | --- | --- |
 | Steps | `aggregateGroupByPeriod` with `COUNT_TOTAL`, a `LocalDateTime` range and `Period.ofDays(1)` | Health Connect deduplicates by app priority |
 | Calories | Same, with `ENERGY_TOTAL` (and `ACTIVE_CALORIES_TOTAL` for the secondary figure) | Same |
-| Heart rate | Daily aggregate with `BPM_MIN`, `BPM_AVG`, `BPM_MAX` and `MEASUREMENTS_COUNT` | Health Connect does not deduplicate it: with several sources, the summary is computed locally from the preferred source's samples |
+| Heart rate | Local daily summary with min/avg/max/count computed from preferred-source samples; after detail retention, use retained per-source buckets of the preferred source without summing sources | Health Connect does not deduplicate it: with several sources, the summary is computed locally |
 | Sleep | Computed locally from sessions and stages, assigning the night to the wake-up day; total cross-checked against `SLEEP_DURATION_TOTAL` | The stage breakdown is needed and the aggregate does not provide it |
 | Exercise | No aggregate: list of the day's sessions | Individual sessions are shown, with no duplicates across sources |
 | Weight | No aggregate: the day's latest value from the preferred source | Instantaneous measurement |
@@ -396,7 +396,7 @@ Health Connect deduplicates steps and calories using the priority the user sets 
 | Weight | Measurements from different origins 10 minutes apart or less | The measurement from the highest-priority source |
 
 - `source_priority` table (`data_type`, `origin_package`, `rank`). Each new origin is appended to the end of the list in order of appearance, and the user reorders it in Settings.
-- Duplicates are not deleted: all are stored and flagged with `duplicate_of`. Changing the priority only recomputes locally, without reading from Health Connect again.
+- Duplicates are not deleted: all are stored and flagged with `duplicate_of`. Changing the priority only recomputes locally, without reading from Health Connect again. Weight candidates include adjacent local dates; exercise/sleep candidates use interval overlap across dates. The complete candidate set is updated atomically.
 - Changing the priority enqueues the affected days in `dirty_day`.
 - The thresholds (50 %, 10 minutes, 1 minute) are domain constants with their own tests and can be tuned.
 

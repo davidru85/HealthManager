@@ -1,8 +1,8 @@
 # UI/UX design (draft v0.1)
 
-**Status:** first simple, usable design, derived from one reference screenshot. It is meant to be **refined by a UI/UX specialist agent** and only then implemented. Until the refined version exists, no UI code is written beyond what the backlog already schedules (P7-00 design system, P7-00b shell, P8 dashboard).
+**Status:** draft, derived from one reference screenshot. It must be **refined by a UI/UX specialist agent** and approved in P0-09 before implementation. Until then, no P7/P8 UI code is written, including the design system and shell.
 
-- Reference image (dark mode, Dashboard): [`images/Screenshot_20261213-191527.jpg`](../images/Screenshot_20261213-191527.jpg).
+- Reference image (dark mode, Dashboard): the source screenshot is not present in this repository. Do not reference a missing local asset or reconstruct pixels from the prose; P0-09 must obtain the image or explicitly approve a text-only design review.
 - Light mode does not exist in the reference; it is **defined here from scratch** (section 3.2).
 - Values marked *(approx.)* were estimated visually from the screenshot and must be confirmed.
 - This document describes **what** and **why**. Implementation tasks are in `docs/tasks/` (P7, P8, P9) and will be updated after the design is refined.

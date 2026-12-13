@@ -77,7 +77,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 :feature:steps  :feature:heartrate  :feature:sleep  :feature:weight  :feature:calories  :feature:exercise   (one per data type, ADR-020)
 ```
 
-- `:core:model` and `:core:domain` are Kotlin JVM with no Android dependency.
+- `:core:model`, `:core:domain` and `:core:testing` are Kotlin JVM with no Android dependency.
 - Features depend on `:core:model`, `:core:domain` and `:core:designsystem` only. **Never on `:core:data`**, and **never on another feature module**; Hilt binds implementations in `:app`, which also composes the dashboard by filling the slots of `:feature:dashboard` with each data type's card (ADR-020).
 - `:core:data` depends on `:core:domain`, `:core:database`, `:core:healthconnect`.
 - `Clock`, `ZoneId` and dispatchers are **always injected**, never read statically (`Clock.systemUTC()`, `ZoneId.systemDefault()`, `Dispatchers.IO` in code are bugs). The only exceptions are the Hilt providers in `:app/di` (`TimeModule.kt`, `CoroutinesModule.kt`) and `LocaleProviderImpl`, which construct the real values once; every other file must use the injected ones.
@@ -177,9 +177,9 @@ The standard Gradle tasks below failed in v1 for infrastructure reasons. Use the
 - **`./gradlew installDebug` failed** (`Local path doesn't exist`) because the build renames the APK. Build, then install with adb:
   ```
   ./gradlew clean :app:assembleDebug
-  adb install -r $(ls -t app/build/outputs/apk/debug/*.apk | head -1)
+  adb -s <authorized device serial> install -r <exact APK printed by the build>
   ```
-  Use `clean` per branch: an incremental build can leave a stale renamed APK that installs old code silently.
+  Use `clean` per branch: an incremental build can leave a stale renamed APK that installs old code silently. Installing on a physical device is **User action required**; identify the generated APK explicitly rather than choosing the newest file.
 - **`./gradlew connectedDebugAndroidTest` failed** (UTP could not read results for an AVD name containing parentheses). Run instrumentation directly:
   ```
   adb install -r app/build/outputs/apk/androidTest/debug/*-androidTest.apk

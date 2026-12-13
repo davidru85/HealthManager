@@ -12,13 +12,13 @@ Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) �
 
 ## 1. Execution protocol (every task, no exceptions)
 
-1. Read `AGENTS.md` fully, then this README sections 1-5 and 10-11, then the task file section for your item, then every document the task lists under **Read first**.
+1. Read `AGENTS.md` fully, then this README sections 1-6 and 9-12, then the task file section for your item (including its **Depends on / Goal / Read first / Files / Tests / Steps / Verify / Done when / Do not** fields), then every document the task lists under **Read first**. Phase-level notes and shared designs apply to every item in that file.
 2. Check **Depends on**. If any dependency is not `[x]` in `BACKLOG.md`, STOP and report; do not start.
 3. Check the task against the **Definition of Ready** (section 10). If a required input is missing or ambiguous, STOP and ask; do not fill the gap with a guess.
 4. Set the item to `[~]` in `BACKLOG.md`.
-5. Execute **Steps** in order. Do not skip, merge or reorder steps. Do not widen the task: a change outside **Files** needs the user's approval first.
+5. Execute **Steps** in order. Do not skip, merge or reorder steps. Do not widen the task: a change outside **Files** needs the user's approval first. **Files** includes every test, resource, exported schema, DI binding and documentation file named by a step; if one is omitted from **Files**, the spec is not ready.
 6. For test-first steps: write the tests, run them, and **confirm they fail for the reason stated in the step** (compile error counts only if the step says so; otherwise the failure must be an assertion or `NotImplementedError`). Paste the failing output summary in your report. Only then write production code.
-7. Run every command under **Verify** and compare with the stated expected result. Report failures verbatim.
+7. Run every command under **Verify** and compare with the stated expected result. Report failures verbatim. Before P1-07, run the item's module-scoped checks; from P1-07 onwards, finish with `./gradlew check`. A narrowly scoped RED command is the TDD evidence, not a substitute for the final green check. Never declare an item done while another owned test remains intentionally red.
 8. Update every file under **Docs to update** in the same change.
 9. Set the item to `[x]` only when every **Done when** line is true. A task with a skipped step is not done; mark it `[!]` and say why.
 10. Commit once per item (or per sub-item if the file says so). Message format:
@@ -36,7 +36,7 @@ Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) �
 
 Stop immediately and ask when any of these happens. Do not "work around" them.
 
-- A task needs information that is not in the repo or in the task (an applicationId, a key, a URL, a version, a name).
+- A task needs information that is not in the repo or in the task (an applicationId, a key, a URL, a version, a name). This is a **Definition of Ready gate**: do not set the item to `[~]` or write a placeholder to postpone the missing input.
 - A library API, class name or artifact differs from what the spec says (verify names against the real library, see section 6, and report the difference; do not guess a replacement).
 - You need a dependency that is not in `gradle/libs.versions.toml`.
 - You would change a module boundary, add a Gradle project dependency not in the allow-list (section 4), or change a module's type.
@@ -141,7 +141,7 @@ Boundary rules: "under 3 hours" means `duration < 3h`; "gap under 2 hours" means
 | `:app` | everything |
 | `:core:model` | nothing |
 | `:core:domain` | `:core:model` |
-| `:core:database` | `:core:model` |
+| `:core:database` | `:core:model` (plus external coroutines/Room; no reflection/proxy requirement) |
 | `:core:healthconnect` | `:core:model` |
 | `:core:data` | `:core:model`, `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | nothing (no `:core:model`, no `:core:domain`; SC-43) |
@@ -150,6 +150,7 @@ Boundary rules: "under 3 hours" means `duration < 3h`; "gap under 2 hours" means
 | any module, **test configurations only** | `:core:testing`; `testFixtures(project(":core:healthconnect"))` is allowed to `:core:data` tests only |
 | `:app` main configurations | every module **except** `:core:testing` |
 | `:core:data` test configurations | `:core:testing`, `testFixtures(project(":core:healthconnect"))` |
+| `:core:healthconnect` test-fixture configurations only | `:core:testing` (neutral record-to-SDK builders; no production dependency) |
 
 `:core:domain` exposes `:core:model` with `api(...)`. Every other dependency is `implementation(...)`.
 
@@ -161,7 +162,7 @@ If P10-01 is approved, the added `:baselineprofile` module (an `com.android.test
 
 **These are the places where the existing docs are silent or contradict each other.** Each has a proposed default. Task **P0-08** presents them to the user; until the user answers, every task marked "Blocked by" must not start. After the user answers, record the answers in the table below (change `Proposed` to `Decided <date>`), and add an ADR when the answer changes a closed decision.
 
-Rows SC-26 to SC-42 were added during the 2026-12-13 refinement pass: they record contradictions found after the first draft and the resolution applied to the task files **in the same change**. They do not need a user decision; if the user disagrees with one, it becomes a normal `D-xx` question before the affected task starts.
+Rows SC-26 onwards record contradictions found during refinement passes and the resolution applied to the task files **in the same change**. An `SC` row is an editorial resolution, not a user decision and not an ADR. It has status `Resolved <date>` when the named files implement it, or `Pending edits` until then. If the user disagrees with one, it becomes a normal `D-xx` question before the affected task starts; if it changes an Accepted ADR, stop and request a superseding ADR instead.
 
 ### 5.1 Decisions (D)
 
@@ -182,12 +183,12 @@ Rows SC-26 to SC-42 were added during the 2026-12-13 refinement pass: they recor
 
 ### 5.2 Spec conflicts (SC) and how this folder resolves them
 
-| ID | Conflict found in the docs | Resolution used by these tasks (needs user OK in P0-08) |
-| --- | --- | --- |
-| SC-01 | `AGENTS.md` says packages are `com.<applicationId>.<module>`, but the applicationId already starts with `com.` | Base package equals the applicationId; module packages are `<base>.core.model`, etc. |
-| SC-02 | `:core:testing` is documented as an Android library, but `:core:domain` is a pure JVM module and cannot put an Android library on its test classpath | `:core:testing` becomes a Kotlin JVM module (`healthmanager.jvm.library`). Everything it holds (fakes, `FakeClock`, `MainDispatcherRule`, model builders) is pure Kotlin. Changes only the module type, not boundaries |
-| SC-03 | Test builders such as `aStepsRecord(day = 13, count = 1200)` must produce Health Connect SDK `Record` objects for `FakeHealthConnectClient`, but no HC type may leave `:core:healthconnect` | SDK-record builders live in `:core:healthconnect/src/testFixtures` (names `aSdkStepsRecord`, ...). `:core:data` tests may use `testImplementation(testFixtures(project(":core:healthconnect")))`. Model-level builders (`aStepsRecord` returning domain/DTO types) live in `:core:testing`. Production code never sees SDK types outside `:core:healthconnect` |
-| SC-04 | Scenarios 12, 13, 14 depend on components built after P5-01 | In P5-01 write all 14 test classes against **stubs** whose bodies are `TODO("P<id>")`. They must fail with `NotImplementedError`. Each later task turns its scenarios green |
+| ID | Conflict found in the docs | Resolution used by these tasks | Status |
+| --- | --- | --- | --- |
+| SC-01 | `AGENTS.md` says packages are `com.<applicationId>.<module>`, but the applicationId already starts with `com.` | Base package equals the applicationId; module packages are `<base>.core.model`, etc. | Resolved 2026-12-13 |
+| SC-02 | `:core:testing` is documented as an Android library, but `:core:domain` is a pure JVM module and cannot put an Android library on its test classpath | `:core:testing` becomes a Kotlin JVM module (`healthmanager.jvm.library`). Everything it holds (fakes, `FakeClock`, `MainDispatcherRule`, model builders) is pure Kotlin. Changes only the module type, not boundaries | Resolved 2026-12-13 |
+| SC-03 | Test builders such as `aStepsRecord(day = 13, count = 1200)` must produce Health Connect SDK `Record` objects for `FakeHealthConnectClient`, but no HC type may leave `:core:healthconnect` | SDK-record builders live in `:core:healthconnect/src/testFixtures` (names `aSdkStepsRecord`, ...). `:core:data` tests may use `testImplementation(testFixtures(project(":core:healthconnect")))`. Model-level builders (`aStepsRecord` returning neutral test types) live in `:core:testing`. Production code never sees SDK types outside `:core:healthconnect` | Resolved 2026-12-13 |
+| SC-04 | Scenarios 12, 13, 14 depend on components built after P5-01; intentional failures cannot remain in a green build | P5-01 owns the named inventory and real test rig; each scenario is added with its owning implementation (steps 1-4/6-10 in P5-03, 5 in P5-04, 12 in P6-01, sleep 11/13/14 in P5-08/P5-10). Before activation there is a checklist entry only, not a stub, ignored test or red test | Resolved 2026-12-13 |
 | SC-05 | Definition says dirty days are recomputed "on completion" of the initial load, but the UI must fill "as soon as possible" with per-block progress | After each completed 7-day block, drain only that block's dirty days (one aggregate call), then update `import_cursor` |
 | SC-06 | Definition: "JUnit 5 or kotlin.test"; "ktlint or Spotless" | D-04 and D-05 |
 | SC-07 | Phase 9 places "exclude DB from backups" late, but AGENTS.md says "from v1" | The manifest attributes and XML rules are created in P1-06. P9-04 becomes a verification task |
@@ -199,23 +200,23 @@ Rows SC-26 to SC-42 were added during the 2026-12-13 refinement pass: they recor
 | SC-13 | `SyncFailure` variants are not enumerated; backlog lists permission, unavailable, quota, transient, Room error | Exactly: `PermissionMissing`, `Unavailable`, `QuotaExceeded`, `Transient`, `StorageError`, `Unexpected(errorClass: String)` |
 | SC-14 | Column names in the definition are prose ("start, end, offsets") | Exact names defined in P3-01 (`*_epoch_ms`, `*_offset_s`) |
 | SC-15 | Scenario 2 says "no other day recomputed" but engine tests must assert on Room state, not calls | Every `daily_*` row has `computed_at_epoch_ms`; the test advances `FakeClock` and asserts only the target day's `computed_at` changed |
-| SC-16 | `HealthConnectDataSource.changes(token)` has no type parameter | The token itself encodes the record types requested at `changesToken(type)`. The mapping `HealthDataType -> set of SDK record classes` lives in `:core:healthconnect` (STEPS: StepsRecord; CALORIES: TotalCaloriesBurnedRecord + ActiveCaloriesBurnedRecord; EXERCISE: ExerciseSessionRecord; SLEEP: SleepSessionRecord; WEIGHT: WeightRecord; HEART_RATE: HeartRateRecord + RestingHeartRateRecord) |
-| SC-17 | `sync_state` in the definition has no column for "permission missing" or for import progress, but `TypeSyncState` (phase, progress) needs both | Add columns `permission_missing INTEGER NOT NULL DEFAULT 0`, `import_total_blocks INTEGER`, `import_completed_blocks INTEGER`; update the definition's table in P3-01 |
+| SC-16 | `HealthConnectDataSource.changes(token)` has no type parameter | `changes(type, token)` takes the type explicitly for mapping. The SDK token remains opaque; record-class scope is a separate persisted `token_record_classes` signature, never decoded from token text |
+| SC-17 | `sync_state` in the definition has no column for "permission missing" or for import progress/boundaries, but `TypeSyncState` (phase, progress) needs both | Add columns `permission_missing INTEGER NOT NULL DEFAULT 0`, `import_total_blocks INTEGER`, `import_completed_blocks INTEGER`, `import_cursor_epoch_ms`, `import_window_start_epoch_ms`, `import_window_end_epoch_ms`; update the definition's table in P3-01 |
 | SC-18 | Rules say "every migration has its own test" but nothing says when versioning starts | Until the first build is distributed to anyone besides the developer (P11-03) the schema stays at **version 1** and is edited in place (regenerate the exported JSON; reinstall the app with `adb uninstall`). From the first distributed build onwards every schema change bumps the version and ships a migration with its test |
 | SC-19 | `RestingHeartRateRecord` is read (definition) but no table stores it, and deletions only carry the id | New table `resting_heart_rate_record` (P3-07); update the definition's table list in P3-07 |
 | SC-20 | The docs never say where Hilt `@Module`s live | All `@Module` classes live in `:app`, package `com.ruizurraca.healthmanager.di` (`TimeModule`, `CoroutinesModule`, `DatabaseModule`, `HealthConnectModule`, `DataModule`, `DomainModule`, `WorkModule`). Classes with `@Inject constructor`, `@HiltViewModel`, `@HiltWorker` stay in their own module |
 | SC-21 | Duplicate-flag columns are not in the definition's tables | `duplicate_of TEXT NULL` on `exercise_session`, `sleep_session`, `weight_record`; `is_duplicate INTEGER NOT NULL DEFAULT 0` on `heart_rate_sample` (P3-07) |
 | SC-22 | A page of changes is a set of upserts and a set of deletions, but the SDK returns them in order | The `:core:healthconnect` mapper keeps the **last** change per record id: an id upserted then deleted in the same page appears only in `deletedIds`; an id deleted then upserted appears only in `upserts` (P4-03) |
-| SC-23 | `HealthConnectDataSource.aggregateDaily(type, days, zone)` has a `zone` parameter, but Health Connect period aggregation takes `LocalDateTime` ranges and needs no zone | Remove the `zone` parameter from the contract (definition and ARCHITECTURE updated in P4-03). Requires user approval in P0-08 because it edits a documented contract |
+| SC-23 | `HealthConnectDataSource.aggregateDaily(type, days, zone)` has a `zone` parameter, but Health Connect period aggregation takes `LocalDateTime` ranges and needs no zone | Remove the `zone` parameter from the contract; definition and ARCHITECTURE are updated in this refinement pass. No accepted ADR is changed |
 | SC-24 | Sleep must be "cross-checked against `SLEEP_DURATION_TOTAL`" but nothing says what to do on a mismatch | Diagnostic only: difference above 60 s logs a count (`sleep cross-check mismatch days=<n>`), no state change (P5-08) |
 | SC-25 | Execution order: backlog says phases 2-8 for steps first, then repeated per type, but some items (P2-07, P2-08, P3-07, P5-05..P5-10, P6-06, P8-08) belong to the second pass | Section 9 fixes the passes |
 | SC-26 | Backup: P1-06 sets `allowBackup="true"` + `dataExtractionRules`, P9-04 and P11-03 assert `allowBackup="false"` | `allowBackup="true"` with `dataExtractionRules` excluding `database`, `sharedpref` and `file` domains for `<cloud-backup>` and `<device-transfer>`. `allowBackup=true` is Android's default; the exclusions are the mechanism AGENTS.md names. P1-06, P9-04 and P11-03 are aligned to this and the `P9-04`/`P11-03` assertions change to "the rules exclude the database", not `allowBackup == false` |
 | SC-27 | The definition and BACKLOG name the calories model `CaloriesDaily`; P2-01 names it `DailyCalories` | `DailyCalories` everywhere (matches `DailySteps` and the `daily_calories` table); definition, ARCHITECTURE and BACKLOG are corrected in the same change |
-| SC-28 | P7-02 puts `HealthPermissionRequester` in `:core:domain` with `ActivityResultContract`, but `:core:domain` is a pure JVM module and cannot reference Android types; features cannot depend on `:core:healthconnect` | Features never launch the system dialog themselves. The ViewModel emits `RequestPermissions(permissions: Set<String>)`; the **route composable receives an `onRequestPermissions: (Set<String>) -> Unit` callback** created in `:app` with `HealthPermissionContractProvider().contract()`. `Set<String>` is a plain Kotlin type, so nothing Android leaks into `:core:domain`. P7-02, P7-04 and P9-02 use this mechanism |
+| SC-28 | P7-02 puts `HealthPermissionRequester` in `:core:domain` with `ActivityResultContract`, but `:core:domain` is pure JVM and features cannot depend on `:core:healthconnect` | Superseded editorially by SC-47: features emit domain `HealthPermissionRequest`; `:core:data` translates via `HealthAccessRepository.permissionsToRequest(request)` and `:app` launches the SDK contract. No SDK/Android type enters a feature |
 | SC-29 | P3-05 creates `TimeModule`/`CoroutinesModule`; P7-00b creates `ClockModule`/`DispatchersModule`/`ApplicationScopeModule` as "the only place" | Hilt modules live only in `:app/di` and are created once: `TimeModule` (Clock + `() -> ZoneId`), `CoroutinesModule` (qualifiers and application scope), `DatabaseModule`, `HealthConnectModule`, `DataModule`, `DomainModule`, `WorkModule`. P7-00b creates only `DomainModule`; the others already exist |
 | SC-30 | P3-05 names the key API `getOrCreatePassphrase()`; P9-06 calls `getOrCreateKey()` | `DatabaseKeyManager.getOrCreatePassphrase(): ByteArray` and `deleteKey()`; P9-06 is corrected |
 | SC-31 | P8-08 maps exercise types through "an exhaustive enum from `:core:model`", but P2-01 forbids such an enum | `:core:model` gets `enum class ExerciseType(val code: Int, val labelKey: String) { OTHER(0, "exercise_type_other"), RUNNING(...), WALKING(...), BIKING(...), STRENGTH(...), SWIMMING(...), YOGA(...), UNKNOWN(-1, "exercise_type_other") }`; the six codes are **verified against the SDK constants in P4-03** (hard stop if a constant differs). Every other int maps to `UNKNOWN`. The label strings live in each card's `strings.xml`; the card uses a `when` over the enum (exhaustive, no `else`) |
-| SC-32 | Freshness thresholds exist twice: `AgeBucket` (P2-04) and `AgeText` (P8-06) | One domain type only: `AgeBucket` (`JustNow`, `Minutes(n)`, `Hours(n)`, `Days(n)`). `:core:designsystem` formatting takes `AgeBucket` and returns the localized string; `AgeText` is removed from P8-06 |
+| SC-32 | Freshness thresholds exist twice: `AgeBucket` (P2-04) and `AgeText` (P8-06) | One domain type only: `AgeBucket` (`JustNow`, `Minutes(n)`, `Hours(n)`, `Days(n)`). The feature maps it to a string resource with exhaustive `when`; `:core:designsystem` receives formatted strings only. `AgeText` is removed from P8-06 |
 | SC-33 | P3-03 appends a page with `StepsChangePage` (token mandatory); P5 defines `PageUpdate` (token and cursor optional) | `StepsChangePage` carries `nextToken: String?`, `tokenObtainedAtEpochMs: Long?`; `apply(page, cursor: CursorUpdate? = null, extraDirtyDays: Set<LocalDate> = emptySet())` writes the token only when non-null, always writes the cursor when non-null, enqueues the extra days. `PageUpdate` is the engine-level input; each syncer maps it to its applier |
 | SC-34 | Several domain ports are used by later tasks but not declared: permission snapshot, revoke, settings reset, units override | `HealthAccessRepository` adds `suspend fun permissionState(): PermissionState` and `suspend fun revokeAllPermissions()`; `SettingsRepository` adds `suspend fun resetToDefaults()`, `suspend fun setUnitsOverride(units: UnitSystem?)`; `AppSettings` adds `val unitsOverride: UnitSystem?`; P3-09 stores it under key `units_override` (absent = system) |
 | SC-35 | `verifyProjectRules` is owned by P1-05, but P7-00, P8-08 and P10-03 describe adding patterns "to P1-04" | P1-05 owns the task and the full pattern list (README §4.4 rules, SC-28/SC-35 patterns, `Color(0x` outside `core/designsystem/.../theme/`, migration file/test parity in P10-03). Later tasks add patterns by editing that task, not by creating a second rule task |
@@ -223,31 +224,67 @@ Rows SC-26 to SC-42 were added during the 2026-12-13 refinement pass: they recor
 | SC-37 | P5-12 allows "today total" in a debug **log**, contradicting README §3 rule 7 | No health value is ever logged. The debug experiments screen may **display** counts and one user-facing total on the device screen; the screen is `src/debug` only and its text is never written to logcat |
 | SC-38 | `aggregateDaily` still carries `zone: ZoneId` in the definition and ARCHITECTURE; `isHistoryReadAvailable` is missing from both; several contracts (`SyncFailure`, `TypeSyncState`, `SyncReport`) exist only in P2-01 | Definition and ARCHITECTURE are corrected in the same change as this folder: no `zone` parameter, `isHistoryReadAvailable` present, and the P2-01 model block copied into both |
 | SC-39 | BACKLOG P0-01 says "19 ADRs"; the repository has 20 and P0-04 adds ADR-021 | The item title says "20 ADRs (ADR-001..ADR-020)"; P0-04 creates ADR-021 and P8-02 creates ADR-022. No ADR is renumbered |
-| SC-40 | X.md is a planning stub, but the user asked for every task to be executable | X items stay **non-executable** until a detailed task file exists. X.md defines, per item, the prerequisites, the deliverables and the questions that must be closed first; the execution protocol (section 1) applies only after the detailed file is written and reviewed by the user |
+| SC-40 | X.md is a planning stub, but the user asked for every task to be executable | X items stay **non-executable** until a detailed task file exists. X.md defines, per item, the prerequisites, the deliverables and the questions that must be closed first; the execution protocol (section 1) applies only after the detailed file is written and reviewed by the user. Existing BACKLOG IDs remain the only status home; no X-xxa duplicates | Resolved 2026-12-13 |
 | SC-41 | Tasks add V-06..V-10 to the verification log, but its table has only V-01..V-05 | `docs/VERIFICATION_LOG.md` gains V-06 (fake client capabilities, P4-06), V-07 (SQLCipher driver, D-08/P9-06), V-08 (installDebug, P1-07b), V-09 (connected instrumentation, P1-07b), V-10 (formatter coverage, P1-07b), all `Open` until closed by their task |
 | SC-42 | P9-02 lets the user pick a 1-year history range, but the engine caps the import at 30 days without the history permission; nothing says what a stored range above the permission means | The stored range is the **desired** range; the engine always uses `min(storedRange, NO_HISTORY_WINDOW)` when the history permission is missing. Settings disables the options above 30 days while the permission is missing, and the hint says the choice applies to the next full import. No hidden second value is stored |
 | SC-43 | P8-06 puts `HmFormatters` in `:core:designsystem`, but that module may not depend on `:core:model`/`:core:domain` (README §4.4), so it cannot see `UnitSystem`, `AgeBucket` or the domain types | Formatters are pure Kotlin in `:core:domain` (`...core.domain.format`), which features already depend on. `LocaleProvider` is a domain interface implemented in `:app/di`. `:core:designsystem` keeps only visual components and takes already-formatted strings |
 | SC-44 | `:app`'s composition of the dashboard (hero + five cards in the slots) had no owning item | New item **P8-09** (`:app` dashboard composition) with its composition test. It is added to `BACKLOG.md` and to the pass-1/pass-2 order of section 9 |
 | SC-45 | P9-05 asks for a test that "fails until the URL is set", which would keep `./gradlew check` red for every later task (P10, P11) | Guards that depend on a value owned by a later task are **build-type or property conditional**, never a permanently failing test. The privacy-policy placeholder is caught by a `verifyProjectRules` check that fails only when the Gradle property `hm.release=true` is set (the release bundle path in P11-03); `./gradlew check` stays green in development. Same rule for any other "test fails until X" guard |
-| SC-46 | P2-07 (card use cases) depends on its type's syncer and the syncer depends on P2-07: a cycle in the pass-2 order | Split each type's P2-07 work in two commits: the pass-through `Observe<Type>UseCase` before the syncer (it is what the syncer's data flow needs) and the `Observe<Type>CardUseCase` right after the syncer. Both belong to P2-07, which stays `[~]` until the heart-rate card exists. This is the only allowed "start before dependencies are `[x]`" exception and it is written in P2-07 |
+| SC-46 | P2-07 (card use cases) depends on its type's syncer and the syncer depends on P2-07: a cycle in the pass-2 order | Remove the cycle: P2-07 owns only pure use cases and depends on the type's repository port/P3 implementation, never on its syncer. The port already exists from P2-05. Each per-type slice is one commit sequence whose subtask status is tracked in the task checklist, not by violating dependency gates |
 
 ### 5.3 Backlog additions introduced by this folder
 
-`P0-08`, `P3-08`, `P3-09`, `P6-08`, `P7-00`, `P7-00b`, `P8-06`, `P8-07`, `P8-08`, `P8-09`, plus the post-MVP `X-00`. Items added later by a refinement pass are tagged `*(added)*` in `BACKLOG.md` with the date of the pass; they are never renumbered.
+`P0-08`, `P0-09`, `P3-08`, `P3-09`, `P6-08`, `P7-00`, `P7-00b`, `P8-06`, `P8-07`, `P8-08`, `P8-09`, plus the post-MVP `X-00`. Items added later by a refinement pass are tagged `*(added)*` in `BACKLOG.md` with the date of the pass; they are never renumbered.
+
+### 5.4 Editorial resolutions added in the second refinement pass
+
+These rows resolve spec-only omissions; none silently changes an Accepted ADR. Rows whose proposed behaviour touches a closed product decision are **blocked pending user approval** instead of being implemented.
+
+| ID | Conflict or omission | Binding resolution | Status |
+| --- | --- | --- | --- |
+| SC-47 | UI features reference SDK-owned `HealthPermissions` and `SYNC_ORDER` | Add domain-owned `HealthPermissionRequest` and `DATA_TYPE_ORDER`; only `:core:data`/`:app` map it to SDK permission strings | Resolved 2026-12-13 |
+| SC-48 | Optional active-calories/resting-HR permission loss was treated as type revocation | A type runs when its required permission is granted. Optional capabilities are requested/read only when granted; their loss is not `PermissionMissing`, does not enqueue a deletion prompt, and their previously stored values remain cached until a fresh successful read replaces them | Resolved 2026-12-13 |
+| SC-49 | Expiry reconciliation deletes records newer than the re-read window | Compute `seenIds` per SDK record class and compare only ids of that class. An imported record newer than `windowEnd` is retained; re-read through `now` and reconcile only the persisted local window | Resolved 2026-12-13 |
+| SC-50 | Exercise/weight records spanning dates were compared only within one day | Exercise dedup candidates use interval overlap across both stored local dates; weight dedup candidates include the adjacent day. Clear and recompute flags for the complete candidate set in one transaction | Resolved 2026-12-13 |
+| SC-51 | Legacy cleanup marked completion before real WorkManager cancellation existed | P3-08 cleans only the legacy database; P6-08 adds cancellation before the same flag is committed. A failed/absent cancellation never sets the flag. No no-op production scheduler/canceller is allowed | Resolved 2026-12-13 |
+| SC-52 | Local recompute before P6-01 would bypass the single-writer mutex | `LocalRecompute` is supplied by `SyncCoordinator`; P5-10 starts only after P6-01 in the weight slice. P3-07 creates the `source_priority` table earlier without a repository or recompute call | Resolved 2026-12-13 |
+| SC-53 | A stored 365-day default conflicted with the 30-day history cap | `AppSettings.historyRange` is always the desired range (default 365 days). The runner uses `min(desiredRange, 30 days)` when history is unavailable/denied. UI shows the desired choice and its effective cap | Resolved 2026-12-13 |
+| SC-54 | A permanent privacy URL/contact requirement made onboarding impossible before hosting | P7-03 renders rationale text and a disabled `Privacy policy available before release` row until P9-05 supplies both a reviewed policy and an HTTPS URL/contact. `hm.release=true` rejects placeholders. P9-05, not P7-03, is blocked on those user inputs | Resolved 2026-12-13 |
+| SC-55 | DESIGN.md remains draft and has Q1-Q10 open | New P0-09 obtains UI/UX review and user answers before P7/P8 implementation. Until closed, P7-00, P7-00b and all UI implementation are blocked; non-UI domain/data/engine work is not | Resolved 2026-12-13 |
+| SC-56 | A wrong/corrupt encrypted database must not be deleted before the cause is known | Only verified plaintext legacy DBs or confirmed `DatabaseKeyLostException` are deleted/recreated. Generic I/O/corruption errors preserve the file and surface `StorageError`; no blanket delete-on-open-failure | Resolved 2026-12-13 |
+| SC-57 | Retention buckets collide across origins and lose previously condensed samples | `heart_rate_bucket` primary key is `(origin_package, bucket_start_epoch_ms)`; retain one bucket per contributing source. For each 5-minute bucket select the highest-priority origin present and aggregate only the selected buckets into the daily summary; never sum origins. Priority changes recompute only the last 30 days (ADR-011). Merge existing same-origin bucket + newly expired samples using exact `bpm_sum` and counts; derive rounded mean only for display before deleting details | Resolved 2026-12-13 |
+| SC-58 | Settings, retention, onboarding and revocation use cases are referenced before they are specified | P2-05 owns all repository ports; P2-06 owns shell policies; P7/P9 own their feature use cases with exact signatures. P6-06 owns the complete retention scheduler; no no-op placeholders | Resolved 2026-12-13 |
+| SC-59 | Device commands assume physical-device installation without authorization and exact paths that AGP may not produce | Every physical-device install/change is **User action required**; resolve the actual APK/AAB paths from the build output, select a device with `-s`, and never print tokens, health values, ids or secrets | Resolved 2026-12-13 |
+| SC-60 | `dependsOn` between root and subproject `check` tasks creates Gradle cycles | `verifyProjectRules` is a root task with serialized file inputs; every module's `check` depends on it. It never depends on a module `check`, and no module `check` depends on the root `check` | Resolved 2026-12-13 |
+| SC-61 | P5-11 guessed quota failures by class-name substring | V-04b is a hard dependency of the final error mapper. Unknown failures map to `Unexpected` without retries; no class-name substring heuristic or broad `RuntimeException` mapping | Resolved 2026-12-13 |
+| SC-62 | X.md is a planning table rather than executable task definitions | X-01..X-05 each receive an explicit planning contract in X.md; X-00 produces a separate detailed file only after the listed product inputs and approvals exist. No implementation is implied by the planning contract | Resolved 2026-12-13 |
+### 5.5 Third refinement: integrated execution corrections
+
+The following corrections are normative and already applied to the referenced task files; they are not requests for the executing agent to resolve them again.
+
+| ID | Integrated correction | Status |
+| --- | --- | --- |
+| SC-63 | P5-02/P5-11 cycle and missing real retry tests | P5-11 follows P4-08 and owns mapper/persistence tests; P5-02 depends on it. P5-03 owns runner retry tests | Resolved 2026-12-13 |
+| SC-64 | SDK tokens were treated as decodable class containers | SDK tokens are opaque. `sync_state.token_record_classes` persists sorted enum names; a missing/different signature selects full resync | Resolved 2026-12-13 |
+| SC-65 | Opening an encrypted DB could not be represented by a fake `HealthDatabase` | `DatabaseAccess`/`LazyDatabaseAccess` (P3-01) is the sole access boundary. P9-06 supplies encrypted opening and propagates failures without fake DB/proxy or data deletion | Resolved 2026-12-13 |
+| SC-66 | Dedup/expiry/retention could delete or merge the wrong records | Epoch-overlap windows, per-record-class reconciliation, adjacent-day/interval candidates, per-origin `bpm_sum` buckets and per-bucket preferred-origin selection are binding | Resolved 2026-12-13 |
+| SC-67 | Routine task verification omitted the repository-wide final gate | Every item from P1-07 ends with `./gradlew check`; named scoped tests provide fast feedback, not completion evidence | Resolved 2026-12-13 |
+| SC-68 | UI navigation/settings/start policy had incompatible types/owners | Domain `HealthPermissionRequest`, `DATA_TYPE_ORDER` and `StartDestinationPolicy(onboardingCompleted)` are canonical. `AppDashboardRoute` is the sole stateful Dashboard route; P2-06 owns import progress | Resolved 2026-12-13 |
+| SC-69 | DESIGN.md linked a missing screenshot and allowed pre-approval UI code | The missing link is removed; P0-09 must obtain the image or explicit text-only-review approval and close Q1-Q10 before any P7/P8 UI implementation | Resolved 2026-12-13 |
 
 ## 6. Verifying library facts (do this, never guess)
 
 Library class names in these specs are the **expected** ones. Before using one for the first time in a task:
 
 1. Add the dependency, sync, and open the class (IDE) or run `unzip -l <aar/jar>` / `javap -cp <jar> <class>` on the artifact from `~/.gradle/caches`.
-2. If name, package or signature differs from the spec, STOP and report the exact difference (hard stop). Do not pick a similarly named class.
+2. If name, package or signature differs from the spec, STOP and report the exact difference (hard stop). Do not pick a similarly named class. For third-party symbols, use the symbol/signature from the verified artifact as an evidence-backed spec correction only after the user approves it; do not silently rewrite canonical contracts.
 3. Record non-trivial findings in `docs/VERIFICATION_LOG.md` (new `V-xx` row).
 
 ## 7. Definition of Done (applies to every item)
 
 - All steps ticked, every **Done when** line true.
 - `./gradlew check` green (from P1-07 onwards). Before then, whatever Gradle tasks exist for the touched module.
-- No new warning. No suppression. No `TODO` left in production code (except the allowed `TODO("P<id>")` stubs of P5-01, which later items remove).
+- No new warning. No suppression. No `TODO` left in production code, no ignored test, and no intentionally failing owned test.
 - Coverage not reduced below the gates.
 - Docs listed in the task updated; `BACKLOG.md` status updated.
 - One commit with the item ID in the subject.
@@ -265,10 +302,10 @@ Library class names in these specs are the **expected** ones. Before using one f
 
 ## 9. Execution passes (SC-25)
 
-**Pass 1, milestone M1 (steps vertical slice):** P0-* → P1-* (order in P1.md) → P2-02, P2-01, P2-03, P2-04, P2-05, P2-06 (sets the domain coverage gate to 90) → P3-01..P3-06, P3-09, P3-08 → P4-01..P4-09 (steps only; DTOs for other types are declared but unused) → P5-01..P5-04, P5-11, P5-12 (sets the engine coverage gate to 90), P5-13 → P6-01..P6-05, P6-07, P6-08 → P7-00, P7-00b, P7-01..P7-07 → P8-02, P8-01, P8-03..P8-06, P8-07 (steps card), P8-09 (compose the dashboard; one card at this point).
+**Pass 1, milestone M1 (steps vertical slice):** P0-* (P0-09 before UI) → P1-* (order in P1.md) → P2-02, P2-01, P2-03, P2-04, P2-05, P2-06 → P3-01..P3-06, P3-09, P3-08 → P4-01..P4-06 → P4-08/P4-09 device verification → P5-11 → P5-01..P5-04 → P4-07 → P5-12 → P5-13 → P6-01..P6-05, P6-07, P6-08 → P7-00, P7-00b, P7-01..P7-05 → P8-02, P8-06, P8-01, P8-07, P8-09, P8-03, P8-04 → P7-06 → P7-07. V-04a/V-04b gate P5-11, not unrelated domain/Room work. P8-04 validates device cache-first; P5-12 validates the engine checkpoint.
 M1 exit: steps sync end to end on the Pixel, cache first then update.
 
-**Pass 2, milestone M2 (all six types):** per type in this order: **calories, weight, exercise, sleep, heart rate**, following the recipe of P5-13: P2-07 (that type's card use case; P2-08 before the first dedup type, weight) → P3-07 (that type's tables) → DTO mapper + data source tests (P4-03/P4-06 pattern) → P5-05..P5-09 (that type's syncer; P5-10 with weight) → P8-08 (that type's card module) → P8-09 (add the card to the composition; the test count grows by one). P6-06 (heart rate retention) after heart rate.
+**Pass 2, milestone M2 (all six types):** per type in this order: **calories, weight, exercise, sleep, heart rate**, following the recipe of P5-13: P3-07 (that type's tables) → P2-07 (that type's use cases; P2-08 before weight) → DTO mapper + data source tests (P4-03/P4-06 pattern) → P5-05..P5-09 (that type's syncer; P5-10 in the weight slice **after P6-01**) → P8-08 (that type's card module; P2-07 remains `[~]` but its current-type checklist entry is the concrete dependency, not its global `[x]` status) → P8-09 (add the card). P6-06 after heart rate. A multi-type item uses its own checklist and is never treated as a missing dependency when its current-type entry is done.
 M2 exit: the 14 scenarios pass for all six types.
 
 **Then (M3):** P9-*, P10-*, then P11-* (M4). Post-MVP: X-*.
@@ -286,11 +323,47 @@ A task is ready only when all of these are true. If one is false, STOP and repor
 3. **Contracts:** any type, function or file the task creates or changes is named with its exact package, signature and file path, or the task points to the section that defines it.
 4. **Files:** the task lists every file it creates or edits (or a rule that generates them, e.g. "one file per type").
 5. **Tests:** the task lists the test names and the behaviour each one asserts, either under **Tests** or, for test-first items, inside **Steps**; a test that only checks compilation is labeled as such. A step that says "write tests" without naming them is a spec bug.
-6. **Verification:** every **Verify** command has an expected observable result (exit status, text, count, file), and it can run in seconds. Device steps name the exact adb command and what to see.
+6. **Verification:** every **Verify** command has an expected observable result (exit status, text, count, file). Automated checks are scoped to the changed behavior; manual/device checks are explicitly labeled, select the device and state exact commands and observations. Long-running measurements belong only to their measurement/release items, not to routine task verification.
 7. **Scope:** the task does not require a new dependency, module boundary, schema change, outward-facing action, or decision that another task owns.
 8. **User actions:** any step that needs a human (install, grant, publish, approve) is labeled **User action required** and the task says what to do while waiting.
 
-## 11. Report template (last step of every item)
+## 11. Specification lint (documentation changes)
+
+After editing task specifications, run the repository's documentation checks. Until a Gradle skeleton exists, use the following checks from the repository root; none requires Gradle or a device:
+
+```bash
+# Every backlog item has one task heading (post-MVP planning rows are handled by X.md).
+ruby -e '
+backlog = File.read("BACKLOG.md").scan(/^- \[[ x~!]\] \*\*((?:P\d+|X)-[0-9A-Za-z]+)\*\*/).flatten.uniq
+specs = Dir["docs/tasks/P*.md"].flat_map { |f| File.read(f).scan(/^## ((?:P\d+)-[0-9A-Za-z]+)\b/).flatten }
+missing = backlog.grep(/^P/) - specs
+unknown = specs - backlog
+abort "Missing specs: #{missing}; unknown headings: #{unknown}" unless missing.empty? && unknown.empty?
+puts "Task coverage: #{backlog.grep(/^P/).length} unique P items"
+'
+
+# No absolute workstation paths, unresolved specification placeholders, or executable stubs.
+! grep -R -n -E '/Users/|<contact email|TODO\("P|val [A-Za-z]+ = \.\.\.' docs/tasks docs/adr
+# An intentional example of a release-guard forbidden token must be described as such.
+hits=$(grep -R -n -E 'example\.invalid' docs/tasks docs/adr || true)
+if [ -n "$hits" ]; then printf '%s\n' "$hits" | grep -v 'must fail when' && exit 1; fi
+
+# Every internal Markdown link target exists.
+ruby -e '
+Dir["{AGENTS.md,BACKLOG.md,docs/**/*.md}"].each do |file|
+  File.read(file).scan(/\]\(([^)#]+)(?:#[^)]+)?\)/).flatten.each do |target|
+    next if target.match?(/\A(?:https?|mailto):/)
+    path = File.expand_path(target, File.dirname(file))
+    abort "Broken link: #{file}: #{target}" unless File.exist?(path)
+  end
+end
+puts "Internal Markdown links: OK"
+'
+```
+
+A `grep` hit is a finding to fix, not something to exclude silently. These checks complement, not replace, a human consistency review of shared contracts.
+
+## 12. Report template (last step of every item)
 
 ```markdown
 ### <ITEM-ID> <title>
