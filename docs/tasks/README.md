@@ -12,9 +12,9 @@ Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) �
 
 ## 1. Execution protocol (every task, no exceptions)
 
-1. Read `AGENTS.md` fully, then this README sections 1-6 and 9-12, then the task file section for your item (including its **Depends on / Goal / Read first / Files / Tests / Steps / Verify / Done when / Do not** fields), then every document the task lists under **Read first**. Phase-level notes and shared designs apply to every item in that file.
+1. Read `AGENTS.md` fully, then this README sections 1-6 and 9-12, then the task section and its phase-level notes. **Depends on, Goal, Read first, Files, Tests, Steps, Verify, Done when and Do not are required information, but may be inherited from the phase introduction or a shared contract explicitly named by the task.** Read every document named by either the task or its phase introduction. For a multi-slice item, also read the current slice subsection and its common contract.
 2. Check **Depends on**. If any dependency is not `[x]` in `BACKLOG.md`, STOP and report; do not start.
-3. Check the task against the **Definition of Ready** (section 10). If a required input is missing or ambiguous, STOP and ask; do not fill the gap with a guess.
+3. Check the task against the **Definition of Ready** (section 10). If a required input is missing or ambiguous, STOP and ask; do not fill the gap with a guess. A task may inherit exact file/test/verification rules only where its phase or common subsection names them explicitly; a general phrase such as “same pattern” is insufficient unless that pattern is linked and its scope is unambiguous.
 4. Set the item to `[~]` in `BACKLOG.md`.
 5. Execute **Steps** in order. Do not skip, merge or reorder steps. Do not widen the task: a change outside **Files** needs the user's approval first. **Files** includes every test, resource, exported schema, DI binding and documentation file named by a step; if one is omitted from **Files**, the spec is not ready.
 6. For test-first steps: write the tests, run them, and **confirm they fail for the reason stated in the step** (compile error counts only if the step says so; otherwise the failure must be an assertion or `NotImplementedError`). Paste the failing output summary in your report. Only then write production code.
@@ -343,7 +343,9 @@ puts "Task coverage: #{backlog.grep(/^P/).length} unique P items"
 '
 
 # No absolute workstation paths, unresolved specification placeholders, or executable stubs.
-! grep -R -n -E '/Users/|<contact email|TODO\("P|val [A-Za-z]+ = \.\.\.' docs/tasks docs/adr
+# Search executable task and ADR content. README.md documents this command, so
+# including it in its own search would always report the expression above.
+! grep -R -n -E '/Users/|<contact email|TODO\("P|val [A-Za-z]+ = \.\.\.' docs/tasks/P*.md docs/tasks/X.md docs/adr
 # An intentional example of a release-guard forbidden token must be described as such.
 hits=$(grep -R -n -E 'example\.invalid' docs/tasks docs/adr || true)
 if [ -n "$hits" ]; then printf '%s\n' "$hits" | grep -v 'must fail when' && exit 1; fi
