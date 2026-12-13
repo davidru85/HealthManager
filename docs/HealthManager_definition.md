@@ -714,7 +714,10 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 
 ### Decision log
 
+- **Toolchain versions (13 December 2026):** Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21 and the rest of the approved table are in `docs/VERSIONS.md`; `gradle/libs.versions.toml` is the source of truth. AGP 9.x is deferred because it switches to built-in Kotlin.
 - **Non-functional requirements, ADR-021 (13 December 2026):** English and Spanish UI, Material 3 light/dark following the system with dynamic colour on Android 12+, and an accessibility baseline of 48 dp targets, described icons, AA contrast, 200 % font scale and one merged semantics node per card.
+
+
 - **Specification decisions (13 December 2026):** D-01, D-04..D-07, D-09 and D-11 are recorded in docs/tasks/README.md section 5. D-02 is also closed: nothing was ever uploaded to Play, so v2 starts at `versionCode = 1` / `versionName = 1.0.0`. D-03 (version table) is delegated to the agent and recorded in `docs/VERSIONS.md`; D-08 and D-10 remain owned by their named tasks.
 - **Module per data section, ADR-020 (13 December 2026):** each data type has its own feature module holding its dashboard card; `:feature:dashboard` is a layout with slots composed by `:app`; `:feature:metrics` is kept for post-MVP detail. Supersedes the four-feature layout above.
 
