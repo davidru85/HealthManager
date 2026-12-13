@@ -24,6 +24,12 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 | `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
 | `docs/PLAY_RELEASE.md` | Play Console declarations and release checklist |
 
+## Language of interaction
+
+- The user may write in **any language** (typically English or Spanish).
+- The agent must **always respond in Peninsular Spanish (Spanish from Spain)**, regardless of the language of the user's message, unless the user explicitly instructs otherwise.
+- This applies to chat replies, explanations, questions and reports. It does not change the language of artifacts: documentation stays in English (see below), and code, identifiers, comments, commit messages and logs stay in English.
+
 ## Documentation language policy
 
 - All documentation is written in **English** (`AGENTS.md` and `BACKLOG.md` at the root; everything else under `docs/`).
