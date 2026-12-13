@@ -57,7 +57,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 ## Tech stack (decided)
 
 - Kotlin, Gradle Kotlin DSL, `libs.versions.toml`, `build-logic` included build with convention plugins.
-- `compileSdk = 36`, AGP 8.9.1+, **minSdk 34**.
+- `compileSdk = 36`, AGP 8.9.1+ (**8.9.1 is the SDK floor, not the chosen version**; the exact version lands with P1-01 in `gradle/libs.versions.toml` and `docs/VERSIONS.md`), **minSdk 34**.
 - Room **3.0.x** (`androidx.room3`) with KSP and a `SQLiteDriver`; SQLCipher via its own driver (injected by Hilt).
 - `androidx.health.connect:connect-client` **1.1.0** (stable). Do not move to 1.2.0 until beta/stable. `connect-testing` 1.0.0-alpha04 for fakes.
 - Hilt (+ `hilt-work`), WorkManager (default initializer disabled), Compose + Material 3, coroutines/Flow.
@@ -100,7 +100,7 @@ Do not claim a task is done without running the relevant tests. Report failures 
 ## Conventions
 
 ### Naming
-- Packages: `com.<applicationId>.<module>` (applicationId is the same as the old app; see `docs/REPLACING_V1.md`).
+- Packages: the base package equals the applicationId, `com.ruizurraca.healthmanager` (D-01: release `com.ruizurraca.healthmanager`, debug `com.ruizurraca.healthmanager.debug`); module code lives in `<base>.core.<module>` and `<base>.feature.<module>` (`docs/tasks/README.md` section 4.1). The applicationId is the same as the old app so v2 replaces it as an update (`docs/REPLACING_V1.md`).
 - Entities: `XxxEntity`; tables `snake_case` as in the definition (`steps_record`, `daily_steps`, `sync_state`, `dirty_day`, ...).
 - Use cases: verb phrase + `UseCase` (`ObserveDashboardUseCase`). Repositories: interface in domain, `XxxRepositoryImpl` in data.
 - DTOs from Health Connect: `Hc` prefix (`HcChangesPage`, `HcRecordsPage`, `HcDailyAggregate`).
