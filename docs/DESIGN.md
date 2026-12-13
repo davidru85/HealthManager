@@ -1,12 +1,11 @@
-# UI/UX design (draft v0.1)
+# UI/UX design (provisional, approved for implementation)
 
-**Status:** draft, derived from one reference screenshot. It must be **refined by a UI/UX specialist agent** and approved in P0-09 before implementation. Until then, no P7/P8 UI code is written, including the design system and shell.
+**Status:** Approved for implementation (provisional), 2026-12-13, by David Ruiz. This document is the binding visual/UX contract for P7/P8/P9 until a UI/UX specialist replaces it: that revision produces a new version of this document (and supersedes the affected ADRs) and the UI is reworked then. No alternatives, approximations or open questions remain for this provisional pass.
 
-- Reference image (dark mode, Dashboard): the source screenshot is not present in this repository. Do not reference a missing local asset or reconstruct pixels from the prose; P0-09 must obtain the image or explicitly approve a text-only design review.
-- Light mode does not exist in the reference; it is **defined here from scratch** (section 3.2).
-- Values marked *(approx.)* were estimated visually from the screenshot and must be confirmed.
-- This document describes **what** and **why**. Implementation tasks are in `docs/tasks/` (P7, P8, P9) and will be updated after the design is refined.
-- Documentation is in English (`AGENTS.md`); in-app text is English by default with Spanish translations (D-09), so section 7 lists both.
+- The reference screenshot is **not** in this repository. The review was **text-only** and approved by the user; nothing below reconstructs its pixels.
+- Light mode is defined here from scratch (section 3.2).
+- Every contrast pair below was **measured** with the WCAG 2.1 relative-luminance formula, not estimated (section 3.2.1).
+- Documentation is in English (`AGENTS.md`); in-app text is English by default with Peninsular Spanish translations (ADR-021), so section 7 lists both.
 
 ## 1. Principles
 
@@ -24,12 +23,12 @@ Dashboard, dark mode, Spanish UI, no data yet:
 | Area | Observation |
 | --- | --- |
 | Header | Small gold uppercase "eyebrow" (`MI SALUD HOY`), large serif title (`Health Manager`), round refresh button at the right |
-| Hero card | Full width, rounded (~28 dp *(approx.)*), cyan-tinted border and subtle gradient. Label `PASOS` in cyan, caption `Pasos hoy`, a pill chip `Mi Salud Hoy`, giant serif value `0 pasos` with the unit repeated in small grey text |
+| Hero card | Full width, rounded 28 dp, cyan-tinted border and subtle gradient. Label `PASOS` in cyan, caption `Pasos hoy`, a pill chip `Mi Salud Hoy`, giant serif value `0 pasos` with the unit repeated in small grey text |
 | Section title | Gold uppercase eyebrow repeated (`MI SALUD HOY`) |
-| Grid | Two columns of rounded cards, 12 dp-ish gaps *(approx.)*. Each card: circular icon badge with a tinted ring (top-left), arrow (top-right), uppercase letter-spaced label, big serif value (or `--`), grey caption |
+| Grid | Two columns of rounded cards, 12 dp gaps. Each card: circular icon badge with a tinted ring (top-left), arrow (top-right), uppercase letter-spaced label, big serif value (or `--`), grey caption |
 | Cards | Heart rate (coral/red), Sleep (indigo), Weight (green), Calories (amber), Exercise (pink). The last card (Exercise) leaves an empty cell |
 | Surfaces | Near-black blue background, slightly lighter cards, 1.5 dp border tinted with the type's accent at low opacity |
-| Typography | High-contrast serif for title and numbers (looks like Playfair Display *(approx.)*), geometric sans for everything else (looks like DM Sans or similar *(approx.)*), wide letter-spacing on uppercase labels |
+| Typography | High-contrast serif for the title, geometric sans for everything else, wide letter-spacing on uppercase labels (system families are used, see 3.4) |
 
 ### Problems found in the reference (fixed in this design)
 
@@ -47,35 +46,86 @@ Dashboard, dark mode, Spanish UI, no data yet:
 
 ## 3. Foundations
 
-### 3.1 Colour tokens, dark theme (default look)
+### 3.1 Colour tokens, dark theme
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `background` | `#0A0B12` *(approx.)* | Screen |
-| `surface` | `#161824` *(approx.)* | Type cards |
-| `surfaceHero` | `#101826` → `#0E1420` vertical gradient *(approx.)* | Hero card |
+| `background` | `#0A0B12` | Screen |
+| `surface` | `#161824` | Type cards |
+| `surfaceHeroStart` | `#101826` | Hero card gradient start |
+| `surfaceHeroEnd` | `#0E1420` | Hero card gradient end |
 | `outline` | `#262A3A` | Neutral borders, dividers |
 | `onSurface` | `#F2F3F7` | Titles, values |
 | `onSurfaceVariant` | `#A4A9BA` | Captions, units |
-| `eyebrow` | `#D9B26F` *(approx.)* | Uppercase eyebrows |
-| `error` / `onError` | `#F2B8B5` / `#601410` | Error banner |
-| `warning` | `#FBBF24` | Stale-data banner |
+| `eyebrow` | `#D9B26F` | Uppercase eyebrows |
+| `primary` | `#8ECAE6` | Focus, selected state, progress, refresh action |
+| `warning` | `#FBBF24` | Stale-data banner icon and text |
+| `onWarning` | `#3B2A00` | Text/icons on a `warning` fill |
+| `error` | `#F2B8B5` | Error banner fill |
+| `onError` | `#601410` | Text/icons on `error` |
 
-### 3.2 Colour tokens, light theme (new)
+### 3.2 Colour tokens, light theme
 
 | Token | Hex | Use |
 | --- | --- | --- |
 | `background` | `#F6F5F1` | Screen (warm off-white) |
 | `surface` | `#FFFFFF` | Type cards |
-| `surfaceHero` | `#F0F7FB` → `#E8F2F8` vertical gradient | Hero card |
+| `surfaceHeroStart` | `#F0F7FB` | Hero card gradient start |
+| `surfaceHeroEnd` | `#E8F2F8` | Hero card gradient end |
 | `outline` | `#E3E0D8` | Neutral borders, dividers |
 | `onSurface` | `#14151C` | Titles, values |
 | `onSurfaceVariant` | `#5B6072` | Captions, units |
-| `eyebrow` | `#8A6416` | Uppercase eyebrows (darkened gold for contrast) |
-| `error` / `onError` | `#B3261E` / `#FFFFFF` | Error banner |
-| `warning` | `#8A5300` | Stale-data banner text/icon |
+| `eyebrow` | `#8A6416` | Uppercase eyebrows (darkened gold) |
+| `primary` | `#0B5E7D` | Focus, selected state, progress, refresh action |
+| `warning` | `#8A5300` | Stale-data banner icon and text |
+| `onWarning` | `#FFFFFF` | Text/icons on a `warning` fill |
+| `error` | `#B3261E` | Error banner fill |
+| `onError` | `#FFFFFF` | Text/icons on `error` |
 
-Both themes follow the system setting (D-09). Contrast targets: body text >= 4.5:1, large text and icons >= 3:1 (WCAG AA). **Every pair must be verified with a contrast checker before implementation** (open question Q1).
+Both themes follow the system setting (ADR-021) and are the only theme sources: there is no in-app light/dark override.
+
+### 3.2.1 Measured contrast (WCAG 2.1, done in P0-09)
+
+Body text needs >= 4.5:1; large text (>= 18 sp, or bold >= 14 sp) and non-text icons need >= 3:1. All pairs below pass at the stricter 4.5:1.
+
+| Pair (theme) | Foreground / background | Ratio | Result |
+| --- | --- | --- | --- |
+| `onSurface` on `background` (dark) | `#F2F3F7` / `#0A0B12` | 17.71:1 | pass |
+| `onSurface` on `surface` (dark) | `#F2F3F7` / `#161824` | 15.91:1 | pass |
+| `onSurface` on `surfaceHeroStart` (dark) | `#F2F3F7` / `#101826` | 16.04:1 | pass |
+| `onSurfaceVariant` on `background` (dark) | `#A4A9BA` / `#0A0B12` | 8.38:1 | pass |
+| `onSurfaceVariant` on `surface` (dark) | `#A4A9BA` / `#161824` | 7.53:1 | pass |
+| `onSurfaceVariant` on `surfaceHeroStart` (dark) | `#A4A9BA` / `#101826` | 7.59:1 | pass |
+| `eyebrow` on `background` (dark) | `#D9B26F` / `#0A0B12` | 9.86:1 | pass |
+| `primary` on `surface` (dark) | `#8ECAE6` / `#161824` | 9.86:1 | pass |
+| `warning` on `background` (dark) | `#FBBF24` / `#0A0B12` | 11.76:1 | pass |
+| `onWarning` on `warning` (dark) | `#3B2A00` / `#FBBF24` | 8.29:1 | pass |
+| `onError` on `error` (dark) | `#601410` / `#F2B8B5` | 7.66:1 | pass |
+| steps accent on `surface` (dark) | `#38BDF8` / `#161824` | 8.24:1 | pass |
+| heart accent on `surface` (dark) | `#F87171` / `#161824` | 6.38:1 | pass |
+| sleep accent on `surface` (dark) | `#8B8CF8` / `#161824` | 6.05:1 | pass |
+| weight accent on `surface` (dark) | `#34D399` / `#161824` | 9.18:1 | pass |
+| calories accent on `surface` (dark) | `#FBBF24` / `#161824` | 10.57:1 | pass |
+| exercise accent on `surface` (dark) | `#F472B6` / `#161824` | 6.66:1 | pass |
+| `onSurface` on `background` (light) | `#14151C` / `#F6F5F1` | 16.68:1 | pass |
+| `onSurface` on `surface` (light) | `#14151C` / `#FFFFFF` | 18.20:1 | pass |
+| `onSurface` on `surfaceHeroStart` (light) | `#14151C` / `#F0F7FB` | 16.82:1 | pass |
+| `onSurfaceVariant` on `background` (light) | `#5B6072` / `#F6F5F1` | 5.73:1 | pass |
+| `onSurfaceVariant` on `surface` (light) | `#5B6072` / `#FFFFFF` | 6.25:1 | pass |
+| `onSurfaceVariant` on `surfaceHeroStart` (light) | `#5B6072` / `#F0F7FB` | 5.77:1 | pass |
+| `eyebrow` on `background` (light) | `#8A6416` / `#F6F5F1` | 4.92:1 | pass |
+| `primary` on `surface` (light) | `#0B5E7D` / `#FFFFFF` | 7.21:1 | pass |
+| `warning` on `background` (light) | `#8A5300` / `#F6F5F1` | 5.80:1 | pass |
+| `onWarning` on `warning` (light) | `#FFFFFF` / `#8A5300` | 6.33:1 | pass |
+| `onError` on `error` (light) | `#FFFFFF` / `#B3261E` | 6.54:1 | pass |
+| steps accent on `surface` (light) | `#0369A1` / `#FFFFFF` | 5.93:1 | pass |
+| heart accent on `surface` (light) | `#DC2626` / `#FFFFFF` | 4.83:1 | pass |
+| sleep accent on `surface` (light) | `#4F46E5` / `#FFFFFF` | 6.29:1 | pass |
+| weight accent on `surface` (light) | `#047857` / `#FFFFFF` | 5.48:1 | pass |
+| calories accent on `surface` (light) | `#B45309` / `#FFFFFF` | 5.02:1 | pass |
+| exercise accent on `surface` (light) | `#BE185D` / `#FFFFFF` | 6.04:1 | pass |
+
+The six type accents are **not** used for body copy: they appear on values >= 32 sp (large-text rule), units and icon tints, so the 3:1 large-text threshold applies and every measured value also passes 4.5:1.
 
 ### 3.3 Accent colours per data type
 
@@ -92,7 +142,7 @@ Each type has one accent used for its icon, unit, border tint and chart.
 
 Derived colours (same rule in both themes): card border = accent at **30 %** alpha; icon badge fill = accent at **16 %** (dark) / **10 %** (light); badge ring = accent at **45 %**.
 
-Dynamic colour (Material You) is **off**: the per-type accents are part of the product identity. This differs from the proposed default of D-09 (dynamic colour on Android 12+); decision Q2.
+Dynamic colour (Material You) is **on** for Android 12+ (ADR-021): the generated `primary` role follows the wallpaper, and the six per-type accents of the table below stay fixed so each data type keeps its identity. Below Android 12, or when dynamic colour is unavailable, `primary` falls back to the measured `#8ECAE6` (dark) / `#0B5E7D` (light).
 
 ### 3.4 Typography
 
@@ -107,7 +157,7 @@ Dynamic colour (Material You) is **off**: the per-type accents are part of the p
 | `caption` | sans | 14 sp, regular | `onSurfaceVariant` |
 | `body` | sans | 16 sp, regular | settings and onboarding |
 
-Font files: bundling two open-licence fonts (OFL) in `:core:designsystem/src/main/res/font/` is allowed (no Gradle dependency). If no font is approved, fall back to `FontFamily.Serif` and `FontFamily.SansSerif`. Decision Q3. All sizes are `sp` and must survive **200 % font scale**: cards have a minimum height, never a fixed one; values may wrap.
+Fonts: **system font families only**: `FontFamily.Serif` for the title and `heroValue`, `FontFamily.SansSerif` for everything else. No font file is bundled, so there is no font licence to track. Numerals are rendered with `FontFeatureSetting("tnum")` where the family supports it; because a system serif cannot guarantee a distinct zero, `heroValue` and `cardValue` use `FontFamily.SansSerif` bold (problem 3 above) and the serif is reserved for the screen title. All sizes are `sp` and must survive **200 % font scale**: cards have a minimum height, never a fixed one; values may wrap.
 
 ### 3.5 Shape, spacing, elevation
 
@@ -125,7 +175,7 @@ Font files: bundling two open-licence fonts (OFL) in `:core:designsystem/src/mai
 
 ### 3.6 Icons
 
-Material Symbols (outlined, 24 px grid) as **vector drawables copied into `:core:designsystem`** (Apache 2.0). Do **not** add `material-icons-extended` (large dependency, not in the catalog). Needed: the six type icons above plus `refresh`, `settings`, `arrow_forward`, `check_circle`, `error`, `warning`, `sync`, `lock`, `info`, `chevron_right`, `close`.
+Material Symbols (outlined, 24 px grid) as **vector drawables copied into `:core:designsystem`** (Apache 2.0). Do **not** add `material-icons-extended` (large dependency, not in the catalog). Final vector list (exactly these, no others): `ic_steps`, `ic_heart`, `ic_sleep`, `ic_weight`, `ic_flame`, `ic_exercise`, `ic_refresh`, `ic_settings`, `ic_lock`, `ic_warning`, `ic_check`, `ic_back`, `ic_arrow_forward`, `ic_check_circle`, `ic_error`, `ic_sync`, `ic_info`, `ic_chevron_right`, `ic_close`. Licences: Material Symbols are Apache 2.0; the vectors are copied into `:core:designsystem/src/main/res/drawable/` and `NOTICE` in that module records the licence.
 
 ## 4. Screen map and navigation
 
@@ -153,7 +203,7 @@ Onboarding (first run / permissions missing) ──► Dashboard ──► Setti
 │ │ 🚶 STEPS                          │ │  hero card (steps)
 │ │ Steps today                      │ │
 │ │ 8,432 steps                      │ │
-│ │ ▂▃▅▆▃▇▅  last 7 days (optional)  │ │
+│ │ ▂▃▅▆▃▇▅  7-day bars              │ │
 │ └──────────────────────────────────┘ │
 │ TODAY                                │  section eyebrow
 │ ┌────────────┐ ┌────────────┐        │
@@ -176,7 +226,7 @@ Order of cards is fixed: Steps (hero), Heart rate, Sleep, Weight, Calories, Exer
 
 | Card | Value | Unit | Caption | Secondary line (optional, caption style) |
 | --- | --- | --- | --- | --- |
-| Steps (hero) | today's total, e.g. `8,432` | `steps` | `Steps today` | 7-day mini bar chart (optional, depends on the charts decision P8-02) |
+| Steps (hero) | today's total, e.g. `8,432` | `steps` | `Steps today` | 7-day bar chart drawn with Canvas, no chart dependency (charts decision: P8-02 records ADR-022 with this answer) |
 | Heart rate | today's average | `bpm` | `Average today` | `48–131 bpm · Resting 58` (parts omitted when null) |
 | Sleep | last night's asleep time `7 h 12 min` | none | `Last night` | `Deep 1 h 20 · REM 1 h 40`, or `No stage data`; `+ 1 nap · 40 min` when naps exist |
 | Weight | latest weight `72.4` | `kg` (or `lb` per locale, ADR-016) | `Latest record` | trend line `▼ 0.3 kg vs previous` (arrow icon + text, never colour alone) |
@@ -217,7 +267,7 @@ Banners stack in this priority (max two visible): error > stale > degraded mode.
 - Hero value and card values: `stateDescription` carries the unit.
 - Sync state is a live region (`polite`): `Updating` then `Updated just now`; errors use `assertive`.
 - Icon-only buttons have `contentDescription` (`Refresh`, `Settings`).
-- Minimum 48 dp targets; layouts verified at 200 % font scale; contrast verified in both themes (Q1).
+- Minimum 48 dp targets; layouts verified at 200 % font scale; contrast verified in both themes with the measured table of section 3.2.1.
 - Animations respect the system "remove animations" setting.
 
 ## 6. Other screens (wireframe level)
@@ -288,7 +338,73 @@ One screen per type, in that type's module: accent header, 7/30/90-day segmented
 | `refresh` | Refresh | Actualizar |
 | `settings` | Settings | Ajustes |
 
-All Spanish strings use Peninsular Spanish.
+| `app_name` | Health Manager | Health Manager |
+| `dashboard_title` | Health Manager | Health Manager |
+| `settings_title` | Settings | Ajustes |
+| `onboarding_step` | Step %1$d of %2$d | Paso %1$d de %2$d |
+| `onboarding_back` | Back | Atrás |
+| `onboarding_continue` | Continue | Continuar |
+| `availability_title` | Health Connect is required | Se necesita Health Connect |
+| `availability_update` | Update Health Connect | Actualizar Health Connect |
+| `availability_update_button` | Update | Actualizar |
+| `availability_unsupported` | Health Connect isn't available on this device. | Health Connect no está disponible en este dispositivo. |
+| `permissions_title` | Allow access to your data | Permite el acceso a tus datos |
+| `permissions_allow` | Allow access | Permitir acceso |
+| `permissions_granted` | Granted | Concedido |
+| `permissions_not_granted` | Not granted | No concedido |
+| `permissions_partial_hint` | You can continue with at least one type. | Puedes continuar con al menos un tipo. |
+| `rationale_title` | Why we need access | Por qué necesitamos acceso |
+| `rationale_read_only` | Health Manager only reads data; it never writes to Health Connect. | Health Manager solo lee datos; nunca escribe en Health Connect. |
+| `rationale_on_device` | Your data stays on this device. | Tus datos permanecen en este dispositivo. |
+| `rationale_delete_anytime` | You can delete the local data at any time. | Puedes borrar los datos locales cuando quieras. |
+| `rationale_privacy_unavailable` | Privacy policy available before release | Política de privacidad disponible antes del lanzamiento |
+| `background_title` | Keep data up to date | Mantén los datos al día |
+| `background_allow` | Allow | Permitir |
+| `background_not_now` | Not now | Ahora no |
+| `history_title` | Import up to 1 year of history | Importar hasta 1 año de historial |
+| `finish` | Finish | Finalizar |
+| `sync_now` | Sync now | Sincronizar ahora |
+| `sync_frequency` | Sync frequency | Frecuencia de sincronización |
+| `history_range` | History range | Rango de historial |
+| `source_priority` | Source priority | Prioridad de fuentes |
+| `units` | Units | Unidades |
+| `granted_permissions` | Granted permissions | Permisos concedidos |
+| `open_health_connect_settings` | Open Health Connect settings | Abrir ajustes de Health Connect |
+| `unlink` | Unlink from Health Connect | Desvincular de Health Connect |
+| `privacy_policy` | Privacy policy | Política de privacidad |
+| `delete_all_data` | Delete all local data | Borrar todos los datos locales |
+| `about` | About | Acerca de |
+| `version` | Version | Versión |
+| `licences` | Licences | Licencias |
+| `sync_error_permission_missing` | Permission needed. Showing saved data. | Falta el permiso. Mostrando los datos guardados. |
+| `sync_error_unavailable` | Health Connect isn't available. Showing saved data. | Health Connect no está disponible. Mostrando los datos guardados. |
+| `sync_error_quota` | Health Connect is busy. Showing saved data. | Health Connect está ocupado. Mostrando los datos guardados. |
+| `sync_error_transient` | Couldn't reach Health Connect. Showing saved data. | No se pudo acceder a Health Connect. Mostrando los datos guardados. |
+| `sync_error_storage` | Couldn't save new data. Showing saved data. | No se pudieron guardar los datos nuevos. Mostrando los datos guardados. |
+| `sync_error_unexpected` | Something went wrong. Showing saved data. | Algo ha ido mal. Mostrando los datos guardados. |
+| `sleep_no_stages` | No stage data | Sin datos de fases |
+| `sleep_deep_rem` | Deep %1$s · REM %2$s | Profundo %1$s · REM %2$s |
+| `nap_one` | + 1 nap · %1$s | + 1 siesta · %1$s |
+| `nap_many` | + %1$d naps · %2$s | + %1$d siestas · %2$s |
+| `weight_vs_previous` | %1$s %2$s vs previous | %1$s %2$s respecto al anterior |
+| `steps_accessibility_value` | Steps. Today %1$s steps. | Pasos. Hoy %1$s pasos. |
+| `steps_accessibility_no_data` | Steps. No records. | Pasos. Sin registros. |
+| `heart_accessibility_value` | Heart rate. Average today %1$s bpm. | Frecuencia cardíaca. Promedio hoy %1$s lpm. |
+| `sleep_accessibility_value` | Sleep. Last night %1$s. | Sueño. Anoche %1$s. |
+| `weight_accessibility_value` | Weight. Latest %1$s. | Peso. Último %1$s. |
+| `calories_accessibility_value` | Calories. Total today %1$s kcal. | Calorías. Total hoy %1$s kcal. |
+| `exercise_accessibility_value` | Exercise. Today %1$s sessions. | Ejercicios. Hoy %1$s sesiones. |
+| `card_accessibility_no_data` | %1$s. No records. | %1$s. Sin registros. |
+| `card_accessibility_permission` | %1$s. Permission needed. | %1$s. Permiso necesario. |
+| `exercise_type_other` | Workout | Entrenamiento |
+| `exercise_type_running` | Running | Correr |
+| `exercise_type_walking` | Walking | Caminar |
+| `exercise_type_biking` | Biking | Bicicleta |
+| `exercise_type_strength` | Strength | Fuerza |
+| `exercise_type_swimming` | Swimming | Natación |
+| `exercise_type_yoga` | Yoga | Yoga |
+
+All Spanish strings use Peninsular Spanish. Every key above is the exact resource name used by `docs/tasks/P7.md`, `P8.md` and `P9.md`; `HmIcons` drawable names are listed in section 3.6.
 
 ## 8. Module-per-feature and this design
 
@@ -309,17 +425,16 @@ Composition rule: feature modules never depend on each other. `:feature:dashboar
 
 Shared look-and-feel lives in `:core:designsystem` (tokens, theme, `HmCard`, `HmIconBadge`, `HmEyebrow`, `SyncStatusLine`, `HmBanner`, `HmProgress`). The accent of each type is a design-system token (`HmAccent`) keyed by a design-system enum (`:core:designsystem` depends on nothing); each type module chooses its own accent.
 
-## 9. Open questions for the UI/UX specialist
+## 9. Responsive behaviour, artwork and motion
 
-| ID | Question |
-| --- | --- |
-| Q1 | Verify WCAG AA contrast for every text/background pair in both themes; adjust hexes. |
-| Q2 | Dynamic colour off (this document) vs on (D-09 proposal). Confirm. |
-| Q3 | Pick the two fonts (serif + sans) or approve the system fallback; confirm a numeric style with a clearly distinct zero. |
-| Q4 | Hero card: keep the 7-day mini chart or leave it out of the MVP? Which chart style (bars/line)? |
-| Q5 | Tablet / landscape / foldable behaviour (currently single column on phones; grid on wide screens is not designed). |
-| Q6 | Empty-state illustrations and onboarding artwork (currently text only). |
-| Q7 | Is a manual theme override (system / light / dark) wanted in Settings? (not in the MVP today.) |
-| Q8 | Final iconography: Material Symbols as proposed, or custom. |
-| Q9 | Skeleton loading style and motion details. |
-| Q10 | Settings: is one long list enough, or group into sub-screens? |
+- **Breakpoints (phones, tablets, foldables, landscape).** Width < 600 dp: one column for the hero and a two-column card grid; width >= 600 dp: hero full width and a three-column card grid; width >= 840 dp: three-column grid with a 720 dp content max width, centred. Landscape phones use the same rules and scroll vertically; no separate landscape layout. Foldables follow the width at each moment (no fixed orientation assumption).
+- **Artwork.** No illustrations or raster art: onboarding and empty states are text plus the Material Symbols vectors of section 3.6. This keeps the APK small and the visual language consistent.
+- **Motion.** The loading skeleton is static (no shimmer). Content appears without a transition on its first emission. The refresh icon rotates only while a sync runs and stops immediately when it ends; with the system "remove animations" setting the rotation is disabled and only the text changes.
+- **Settings navigation.** One scrolling list with the section headers of 6.2; no sub-screens in the MVP. Confirmation dialogs are Material 3 dialogs owned by the Settings screen.
+
+## 10. Design approval
+
+- **Status:** Approved for implementation (provisional).
+- **Approved by:** David Ruiz, 2026-12-13.
+- **Scope of the approval:** this provisional design, reviewed text-only (the reference screenshot is not in the repository), covering the ten decisions below. A later UI/UX specialist review produces a new version of this document and supersedes the affected ADRs; the UI is reworked at that point.
+- **Decisions closed here:** contrast measured for every pair (3.2.1); dynamic colour on with fixed per-type accents (3.3); system font families with sans numerals for values (3.4); 7-day steps chart drawn with Canvas in the MVP (5.2; P8-02 records it in ADR-022); breakpoints (9); no artwork (9); no manual theme override (3.2); Material Symbols vectors (3.6); static skeleton and system-driven motion (9); single-list Settings (9, 6.2).
