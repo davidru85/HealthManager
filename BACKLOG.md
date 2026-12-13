@@ -1,0 +1,192 @@
+# BACKLOG: HealthManager v2
+
+Derived from the development plan in `docs/HealthManager_definition.md`. Work in phase order. Phases 2-8 are walked first for **steps only** (vertical slice) to validate the sync engine early, then repeated per type.
+
+**Status legend:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
+**Priority:** P0 critical path · P1 required for MVP · P2 post-MVP
+
+Item IDs are stable (`P3-02`); reference them in commits and PRs.
+
+---
+
+## Milestones
+
+| Milestone | Phases | Exit |
+| --- | --- | --- |
+| M0 Foundation | 0-1 | `./gradlew check` green on CI |
+| M1 Steps vertical slice | 2-8 (steps only) | Steps sync end to end on the Pixel, cache first then update |
+| M2 All six types | 2-8 (remaining types) | 14 engine scenarios pass for all six types |
+| M3 MVP complete | 9-10 | 500 ms start goal met; manual matrix passes; SQLCipher on |
+| M4 Contacts release | 11 | Google approves health apps declaration |
+| M5 Post-MVP | After MVP | Detail screens, product questions, LLM analysis |
+
+---
+
+## Phase 0. Close the definition (P0)
+
+- [ ] **P0-01** Write the 19 ADRs in `docs/adr/` (seeded in this repo; review and confirm).
+- [ ] **P0-02** Review `AGENTS.md` and adjust conventions (applicationId, package names).
+- [ ] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
+- [ ] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
+- [ ] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
+- [ ] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
+- [ ] **P0-07** Create the Spanish mirror under `docs/es/` for every English document (`AGENTS.md`, `BACKLOG.md`, `docs/*.md`, `docs/adr/*`). Done so far: `HealthManager_definition.md`.
+
+**Done when:** ADRs are in the repository.
+
+## Phase 1. Project skeleton (P0)
+
+- [ ] **P1-01** Gradle Kotlin DSL, `settings.gradle.kts`, `libs.versions.toml`.
+- [ ] **P1-02** `build-logic` with convention plugins: android-library, compose, hilt, jvm-library, room, testing.
+- [ ] **P1-03** `compileSdk = 36`, AGP >= 8.9.1, minSdk 34.
+- [ ] **P1-04** Room 3.0.x (`androidx.room3`) with KSP and `SQLiteDriver`. **Verify migration testing utilities exist** (record in `docs/VERIFICATION_LOG.md` V-05).
+- [ ] **P1-05** Create empty modules with dependency rules enforced (see `AGENTS.md`).
+- [ ] **P1-06** Hilt in `:app`; WorkManager with `HiltWorkerFactory`, default initializer disabled in manifest.
+- [ ] **P1-07** Quality tooling: detekt, ktlint or Spotless, lint warnings as errors, Kover.
+- [ ] **P1-08** Test deps in the catalog: coroutines-test, Turbine, AssertK, Robolectric, `connect-testing`, `room-testing`, `work-testing`, Compose UI Test.
+- [ ] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
+- [ ] **P1-10** One minimal test per module.
+- [ ] **P1-11** Fill the "Commands" section of `AGENTS.md` with real commands.
+
+**Done when:** `./gradlew check` passes on CI with a minimal test per module.
+
+## Phase 2. Domain (P0), steps first
+
+- [ ] **P2-01** Models in `:core:model`: `DailySteps`, `HealthDataType`, `SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncTrigger`, `SyncReport` (steps first; then `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`, `CaloriesDaily`).
+- [ ] **P2-02** `:core:testing`: `FakeClock`, `MainDispatcherRule`, test data builders.
+- [ ] **P2-03** `DayAssigner` test-first: records crossing midnight, sleep to wake-up day, null offset, DST changes.
+- [ ] **P2-04** Freshness rule (age text, >24 h warning) test-first.
+- [ ] **P2-05** Repository interfaces (`StepsRepository`, `SyncRepository`, ...).
+- [ ] **P2-06** Use cases: `ObserveDashboard`, `ObserveDailySteps`, `ObserveSyncStatus`, `RequestSync` (steps slice).
+- [ ] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.
+- [ ] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
+
+**Done when:** every use case tested with fakes; domain coverage >= 90 %.
+
+## Phase 3. Room persistence (P0), steps first
+
+- [ ] **P3-01** Entities, indexes, converters (`LocalDate`, `Instant`); steps tables: `steps_record`, `daily_steps`, `sync_state`, `dirty_day`.
+- [ ] **P3-02** DAOs (`Flow` for reads, `suspend` for writes), incl. `findVersions` with 500-chunking.
+- [ ] **P3-03** `applyChangesPage` transaction: conditional upsert, deletions, dirty-day queue, token.
+- [ ] **P3-04** Exported schema + creation test.
+- [ ] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
+- [ ] **P3-06** Read repositories in `:core:data` mapping entities to domain.
+- [ ] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
+
+**Done when:** DAO tests pass (ranges, cascades, conditional upsert, `IN` chunking).
+
+## Phase 4. Health Connect integration (P0)
+
+- [ ] **P4-01** Manifest: `<queries>` for Health Connect package; read permissions for six types (+ background, + history); rationale activity and `activity-alias` for Android 14+.
+- [ ] **P4-02** `HealthConnectClientProvider` (lazy; client only when `SDK_AVAILABLE`) and availability check.
+- [ ] **P4-03** `HealthConnectDataSource`: `changesToken`, `changes`, paged `read`, `aggregateDaily`, mapping to `Hc*` DTOs. Steps first.
+- [ ] **P4-04** Permission handling via `PermissionController.createRequestPermissionResultContract()`.
+- [ ] **P4-05** `isBackgroundReadAvailable()` via feature status check.
+- [ ] **P4-06** Data source tests with `FakeHealthConnectClient` (paging, denied permissions, errors).
+- [ ] **P4-07** Real-device permission grant on the Pixel.
+- [ ] **P4-08** Run the device experiments V-01 to V-04 (`docs/VERIFICATION_LOG.md`) and record results.
+- [ ] **P4-09** Decide on `getChanges` page size (alpha 1.2.0) only if pages prove too large.
+
+**Done when:** data source tested with fake; permissions granted for real on the Pixel; V-01..V-04 answered.
+
+## Phase 5. Sync engine (P0, highest risk)
+
+- [ ] **P5-01** Write the 14 acceptance scenarios first (`docs/TESTING.md`); confirm they fail.
+- [ ] **P5-02** `SyncEngine`, `TypeSyncer` interface, `DailyAggregator` (drain `dirty_day`, ranges <= 31 days, one aggregate call per range).
+- [ ] **P5-03** `StepsSyncer`: initial load (token first, 7-day blocks newest first, `import_cursor`), incremental, resync.
+- [ ] **P5-04** Expired token resync with deletion reconciliation.
+- [ ] **P5-05** `CaloriesSyncer` (total primary, active secondary, one aggregation request).
+- [ ] **P5-06** `WeightSyncer` (+ dedup by 10-minute rule).
+- [ ] **P5-07** `ExerciseSyncer` (+ overlap dedup).
+- [ ] **P5-08** `SleepSyncer` (stages, wake-up day, naps, split-night merge, cross-check vs `SLEEP_DURATION_TOTAL`).
+- [ ] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary, resting HR).
+- [ ] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change.
+- [ ] **P5-11** Exception mapping to `SyncFailure` (permission, unavailable, quota, transient, Room error); backoff, up to 3 retries.
+- [ ] **P5-12** Checkpoint: **steps vertical slice runs end to end on device** (M1).
+
+**Done when:** the 14 scenarios pass for all six types.
+
+## Phase 6. Scheduling and concurrency (P0)
+
+- [ ] **P6-01** `SyncCoordinator`: process-wide `Mutex`, join in-flight run, 5-minute throttle, publishes `SyncStatus`.
+- [ ] **P6-02** `ProcessLifecycleOwner` `ON_START` observer.
+- [ ] **P6-03** Unique `PeriodicWorkRequest` (KEEP), hourly default; constraints: permission + feature + battery not low.
+- [ ] **P6-04** Schedule/cancel the periodic work as the background permission changes.
+- [ ] **P6-05** Local reminder after 25 days without sync (`POST_NOTIFICATIONS` on Android 13+).
+- [ ] **P6-06** Heart rate retention worker (30 days detail, then 5-minute buckets).
+- [ ] **P6-07** Worker tests with `work-testing`.
+
+**Done when:** concurrency and worker tests pass; periodic work appears/disappears with the permission.
+
+## Phase 7. Onboarding and permissions (P1)
+
+- [ ] **P7-01** Availability screen (Health Connect / background read unavailable).
+- [ ] **P7-02** Per-type permission request with partial-grant handling.
+- [ ] **P7-03** Rationale screen with privacy policy.
+- [ ] **P7-04** Mandatory background permission request; degraded mode if denied; optional history permission.
+- [ ] **P7-05** Check already-granted permissions (supports upgrade path from old app).
+- [ ] **P7-06** First sync on completion; import progress UI ("Importing week 2 of 5").
+- [ ] **P7-07** UI test per state; manual test on Android 14+.
+
+**Done when:** every state has a UI test; flow tested manually on Android 14+.
+
+## Phase 8. Dashboard (P1)
+
+- [ ] **P8-01** `DashboardViewModel` + screen: per-type cards, freshness, sync indicator (Turbine tests).
+- [ ] **P8-02** Charts library decision (e.g. Vico), recorded as an ADR.
+- [ ] **P8-03** Pull to refresh.
+- [ ] **P8-04** States: initial import, missing permission (card with shortcut), no data vs zero, error banner, degraded-mode notice, >24 h warning.
+- [ ] **P8-05** One `Flow` per table + `distinctUntilChanged()`; mapping with `flowOn(Default)`.
+
+**Done when:** device shows cache-first-then-update; ViewModel tests with Turbine cover it.
+
+## Phase 9. Settings and privacy (P1)
+
+- [ ] **P9-01** Per-type status (last success, errors) and sync-now button.
+- [ ] **P9-02** Sync frequency (default 1 h), per-type source priority, history range, units.
+- [ ] **P9-03** Wipe local data and tokens, back to first-run state.
+- [ ] **P9-04** Exclude DB from backups (`dataExtractionRules`).
+- [ ] **P9-05** Privacy policy reachable from the app (and hosted publicly).
+- [ ] **P9-06** Enable SQLCipher: encrypted driver, Keystore-protected random key (no unlocked-device requirement); delete unencrypted DB and resync.
+- [ ] **P9-07** "Unlink from Health Connect" + prompt on detected revocation (delete that type's local data? keep by default).
+
+**Done when:** wipe leaves app as freshly installed; DB absent from backups and encrypted.
+
+## Phase 10. Hardening (P1)
+
+- [ ] **P10-01** Baseline Profile + startup Macrobenchmark (target: first frame with cached data < 500 ms, Pixel 9 Pro, release).
+- [ ] **P10-02** Manual matrix: watch + phone sources, time-zone travel, DST, airplane mode, permission revoked mid-sync, upgrade from old HealthManager.
+- [ ] **P10-03** Room migration tests.
+- [ ] **P10-04** Accessibility: TalkBack and large fonts.
+- [ ] **P10-05** Upgrade test over the old app (`docs/REPLACING_V1.md`).
+
+**Done when:** 500 ms goal met and manual matrix passes with no failures.
+
+## Phase 11. Google Play release (P1 for contacts, P2 for production)
+
+- [ ] **P11-01** Health apps declaration in Play Console, consistent with manifest permissions (incl. justification for calories and background/history permissions).
+- [ ] **P11-02** Data safety form and published privacy policy.
+- [ ] **P11-03** Closed testing track with contacts.
+
+**Done when:** Google approves the declaration.
+
+## After the MVP (P2)
+
+- [ ] **X-01** Per-type detail screens: 7/30/90 day history with chart and list.
+- [ ] **X-02** Product questions (sleep enough? moving enough? weight trend?) via personal baseline; no health scores or medical advice.
+- [ ] **X-03** `:core:ai` and `:feature:insights` with a common LLM provider interface; reads domain use cases only. Requires explicit consent, Play data-safety update, review of Health Connect third-party sharing policy.
+- [ ] **X-04** Google Play production release.
+- [ ] **X-05** Migrate to `connect-client` 1.2.0 once beta/stable.
+
+---
+
+## Cross-cutting risks to track
+
+| Risk | Mitigation item |
+| --- | --- |
+| Duplicates across sources | P5-06..P5-10, scenario 13 |
+| Token expiry without background permission | P6-03, P6-05, P5-04 |
+| Quotas without published figures | P5-11, P4-08 (measure on device) |
+| Data unprotected at rest | P9-04, P9-06 |
+| Background read unavailable/denied | P7-04, P6-05 |
+| Changes outside readable window | V-02 |

@@ -1,63 +1,49 @@
-# Testing & TDD
+# Testing strategy
 
-The project follows **Test-Driven Development**: write the test first, then the implementation, for
-new domain logic, data mappers/providers, and ViewModel state. Run tests + static analysis before
-considering any change complete.
+TDD is mandatory: red, green, refactor, inside out (domain → engine → Room → ViewModels → UI). Targets: domain and sync engine >= 90 % line coverage (Kover).
 
-## Commands
+## Pyramid
 
-```bash
-./gradlew test                  # JVM unit tests (app/src/test) — fast, no device
-./gradlew connectedAndroidTest  # instrumented tests (app/src/androidTest) — needs device/emulator
-./gradlew detekt ktlintCheck    # static analysis (always run before done)
-./gradlew build                 # full build incl. lint/compile of test sources
-```
+| Layer | What | Tools | Env |
+| --- | --- | --- | --- |
+| Domain | Use cases, day assignment (sleep, time zones, DST), freshness | JUnit 5 or kotlin.test, AssertK/Truth, `:core:testing` fakes, `FakeClock` | JVM |
+| HC data source | `Record` → DTO mapping, units, availability, permissions | `connect-testing` (`FakeHealthConnectClient`, `FakePermissionController`), `MetadataTestHelper` | JVM |
+| Sync engine | Initial, incremental, backfill, deletion, expiry, interruption, idempotency, errors | `FakeHealthConnectClient` + in-memory Room | JVM + Robolectric |
+| Room | DAOs, cascades, transactions, ranges, migrations | In-memory Room, `MigrationTestHelper` | Robolectric / instrumented |
+| ViewModels | Cache first then update, error states, freshness | coroutines-test, Turbine, `MainDispatcherRule` | JVM |
+| UI | State rendering, accessibility, empty vs zero copy | Compose UI Test; Roborazzi (optional) | Robolectric |
+| Workers | Scheduling, constraints, retries | `work-testing` | JVM / instrumented |
+| End to end | Real permission and data flow | Pixel + Health Connect Toolbox | Manual |
 
-## Test layout
+## Practices
 
-Unit tests in [app/src/test/java/com/ruizurraca/healthmanager/](../app/src/test/java/com/ruizurraca/healthmanager/):
+- Inject `Clock`, `ZoneId`, dispatchers; use `StandardTestDispatcher`.
+- Builders in `:core:testing` so tests read as specs: `aStepsRecord(day = 13, count = 1200)`.
+- Engine tests assert on Room's **final state**, not internal calls.
+- Every Room migration has its own test; schema exported to git.
+- CI (GitHub Actions): unit tests, lint, detekt, Kover on every PR.
 
-| Area | Tests |
-|------|-------|
-| `domain/usecase` | `GetHealthDataUseCaseTest`, `SyncHealthDataUseCaseTest`, `RequestAiAnalysisUseCaseTest` |
-| `domain/analytics` | `StepsAnalyticsTest`, `SleepAnalyticsTest`, `HeartRateAnalyticsTest`, `WeightAnalyticsTest` |
-| `presentation/viewmodel` | `DashboardViewModelTest`, `DashboardViewModelStateTest`, `DetailViewModelTest`, `ActivityDetailViewModelTest`, `AiAnalysisViewModelTest` |
-| `data/database` | `ConvertersTest`, `MappersTest` |
-| `data/repository` | `SyncMetadataRepositoryImplTest` |
-| `data/ai` | `RoutingAiAnalysisProviderTest`, `GeminiRemoteAiAnalysisProviderTest`, `OpenRouterRemoteAiAnalysisProviderTest`, `HealthAnalysisPromptBuilderTest`, `AiPromptsTest`, `AiProviderConfigTest` |
+## Engine acceptance scenarios (write first, all must fail first)
 
-Instrumented tests in [app/src/androidTest/](../app/src/androidTest/java/com/ruizurraca/healthmanager/):
-`AppDatabaseTest` (real Room DAO behavior on device), plus the scaffold `ExampleInstrumentedTest`.
+| # | Scenario | Expected |
+| --- | --- | --- |
+| 1 | First sync, 30 days of steps in fake | 30 rows in `daily_steps`, token stored |
+| 2 | Backfilled record (last sync day 15, record from day 13) | Day 13 changes; no other day recomputed |
+| 3 | Deletion in fake | Record gone from Room; its day recomputed |
+| 4 | Record moved day 12 → 13 | Both days recomputed |
+| 5 | Expired token | New token, window re-read, orphan local records deleted |
+| 6 | One type's permission revoked | Other types sync; revoked type's data still visible |
+| 7 | Exception on page 3 of 5 | On resume: no duplicates, no gaps |
+| 8 | Same change page applied twice | DB identical |
+| 9 | Upsert with older `last_modified` | Ignored |
+| 10 | Record with +09:00 offset | Assigned to correct local day |
+| 11 | Sleep 23:30 → 07:15 | Assigned to wake-up day |
+| 12 | Two simultaneous triggers | Single run |
+| 13 | Overlapping sleep from two origins | Only higher-priority shown; priority change recomputes without HC reads |
+| 14 | Two night sessions 40 min apart (same origin); nap 15:30-16:10 | One night; nap stored separately and not added to night |
 
-## Tooling & conventions
+Each scenario is run for all six types where applicable (phase 5 exit criterion).
 
-- **JUnit4** is the test runner. **MockK** (`io.mockk`) mocks repositories, the
-  `HealthConnectClient`, and AI provider interfaces. `mockk-android` is used in `androidTest`.
-- **Coroutines**: `kotlinx-coroutines-test` for `runTest` and test dispatchers. ViewModel tests should
-  control the dispatcher and advance time rather than sleeping. (`stateIn` with
-  `WhileSubscribed(5000)` means a `StateFlow` only emits while collected — collect it in the test.)
-- **Ktor remote providers**: test with `ktor-client-mock` (`MockEngine`) — feed canned HTTP responses
-  to assert request shaping and response/error mapping. No real network calls in tests.
-- **Room**: DAO/upsert/delete/Flow-emission behavior is verified with an **in-memory** database in
-  `AppDatabaseTest` (instrumented). Converters and entity↔domain mappers are covered as plain JVM unit
-  tests (`ConvertersTest`, `MappersTest`).
-- **Use cases are pure + constructor-injected**, so they test cleanly with MockK fakes and no Android
-  framework — favor adding logic there over in ViewModels/providers.
+## Performance validation
 
-## What to test for common changes
-
-- New **analytic** → a `domain/analytics` unit test with representative + empty + boundary inputs.
-- New **use-case branch** → a test per branch (e.g. initial vs incremental vs recovery sync paths in
-  `SyncHealthDataUseCaseTest`).
-- New **category** → extend mapper/converter tests, sync grouping tests, and the payload-builder test.
-- New **AI provider** → a `MockEngine`-based provider test + a `RoutingAiAnalysisProvider` test showing
-  it participates in the fallback order.
-- New **ViewModel state** → assert the projected `UiState` for loading / success / empty / error.
-
-## Gotchas
-
-- `DashboardViewModel` injects `HealthConnectDataSource` and calls `getClient()` in `init` — mock it so
-  the ViewModel constructs without a real Health Connect client.
-- Time-dependent code uses `Instant.now()` / `LocalDate.now()` directly (no injected clock). Tests must
-  use ranges/relative assertions rather than exact instants, or accept minor flakiness — if you add
-  time-sensitive logic, consider passing a clock to keep it deterministic.
+Baseline Profile + Macrobenchmark on Pixel 9 Pro release build: first frame with cached data < 500 ms.

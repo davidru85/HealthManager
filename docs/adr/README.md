@@ -1,0 +1,31 @@
+# Architecture decision records
+
+All decisions are closed (decided 2026-12-13). Do not reopen without the user; to change one, supersede it with a new ADR.
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [001](001-distribution.md) | Distribution | Accepted |
+| [002](002-relationship-with-healthmanager.md) | Relationship with HealthManager | Accepted |
+| [003](003-minsdk.md) | minSdk | Accepted |
+| [004](004-room-version.md) | Room version | Accepted |
+| [005](005-connect-client-version.md) | connect-client version | Accepted |
+| [006](006-background-sync-frequency.md) | Background sync frequency | Accepted |
+| [007](007-background-permission-denied-or-unavailable.md) | Background permission denied or unavailable | Accepted |
+| [008](008-deduplication-for-sleep-exercise-heart-rate-and-weight.md) | Deduplication for sleep, exercise, heart rate and weight | Accepted |
+| [009](009-history-depth.md) | History depth | Accepted |
+| [010](010-database-encryption.md) | Database encryption | Accepted |
+| [011](011-heart-rate-sample-retention.md) | Heart rate sample retention | Accepted |
+| [012](012-sleep-day.md) | Sleep day | Accepted |
+| [013](013-naps-and-split-nights.md) | Naps and split nights | Accepted |
+| [014](014-primary-calories-figure.md) | Primary calories figure | Accepted |
+| [015](015-data-after-revoking-permissions.md) | Data after revoking permissions | Accepted |
+| [016](016-units.md) | Units | Accepted |
+| [017](017-product-questions-and-mvp-scope.md) | Product questions and MVP scope | Accepted |
+| [018](018-duplicates-across-sources-cross-cutting.md) | Duplicates across sources (cross-cutting) | Accepted |
+| [019](019-background-sync-cross-cutting.md) | Background sync (cross-cutting) | Accepted |
+
+## Template
+
+Copy any ADR above. Sections: Context, Decision, Rationale, Consequences. Statuses: Proposed, Accepted, Superseded by ADR-NNN.
+
+Note: references like `ADR-8` in the text mean ADR-008 (numbers match the decision No. in the definition).

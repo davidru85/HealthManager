@@ -1,0 +1,114 @@
+# Sync engine
+
+Condensed from `HealthManager_definition.md`; the definition prevails if they diverge.
+
+## Components
+
+- **`SyncCoordinator`** (application scope): receives triggers, throttles, guarantees one sync at a time, publishes `SyncStatus`.
+- **`SyncEngine`**: checks availability and permissions, runs permitted types' syncers sequentially.
+- **`TypeSyncer`** (Strategy): `initialImport`, `applyChanges`, `resyncAfterExpiry`, `recomputeDays`. One per type.
+- **`DailyAggregator`**: drains `dirty_day`, groups contiguous days into ranges of <= 31 days, one aggregation call per range.
+
+## Health Connect constraints that drive the design
+
+- Changes tokens expire after 30 days unused. One token per type.
+- `DeletionChange` carries only the id → keep id + dates in Room.
+- Foreground-only reads unless `READ_HEALTH_DATA_IN_BACKGROUND` granted and feature available.
+- Without the history permission only 30 days before the first grant are readable.
+- Quotas exist, figures unpublished → changelog over re-reads, batch aggregates, backoff.
+- HC aggregation dedups by app priority only for Activity and Sleep; other types sum all sources.
+- Period aggregates require `LocalDateTime` (an `Instant` throws `IllegalStateException`).
+- Total calories includes basal; active excludes it.
+
+## 1. Initial load (per type)
+
+1. Permission missing → mark `PermissionMissing`, next type.
+2. Request changes token **first**; store in `sync_state`.
+3. Window: 30 days without history permission, else configured range (default 1 year).
+4. 7-day blocks, **newest first**, paged.
+5. Each page = one transaction (upsert, dirty days, `import_cursor`).
+6. Interrupted → resume from last completed block (idempotent).
+7. Finish: `initial_sync_completed_at`, recompute days, immediate incremental pass.
+
+## 2. Incremental
+
+Loop `changes(token)`; if `tokenExpired` → resync. Per page, in one transaction: apply upserts (mark old + new day dirty), apply deletions (read dates before deleting), enqueue dirty days, save the next token. After the last page: `aggregator.drain(type)` then `markSuccess`. If aggregation fails the days stay in `dirty_day`.
+
+## 3. Backfilled data
+
+The changelog is ordered by write time, not record time, so backdated records arrive as ordinary upserts; their days are enqueued and recomputed.
+
+## 4. Expired token
+
+1. New token first.
+2. Re-read from (`last_success_at` - 30 days) to now, capped by history permission; blocks, paged.
+3. Upsert everything; delete local records in the window whose ids did not appear.
+4. Mark every day in the window dirty; recompute.
+
+Prevention: hourly background sync; local reminder after 25 days without sync.
+
+## 5. Day recomputation
+
+| Type | Method |
+| --- | --- |
+| Steps | `aggregateGroupByPeriod`, `COUNT_TOTAL`, `LocalDateTime` range, `Period.ofDays(1)` |
+| Calories | Same with `ENERGY_TOTAL` (+ `ACTIVE_CALORIES_TOTAL`) in one request |
+| Heart rate | Local summary (min/avg/max/count) from preferred source's samples |
+| Sleep | Local from sessions + stages, assigned to wake-up day; cross-check `SLEEP_DURATION_TOTAL` |
+| Exercise | List of the day's sessions (deduped) |
+| Weight | Day's latest value from preferred source |
+
+Days HC does not return = "no data", never zero.
+
+## 6. Write rules
+
+1. Conditional upsert in Kotlin (`last_modified` equal or newer).
+2. Moved record → old and new day dirty.
+3. Children replaced as a block.
+4. `IN` chunked at 500.
+5. Heart rate retention: samples > 30 days condensed into 5-minute buckets (min/mean/max/count), then deleted; buckets and daily summaries kept forever.
+
+## 7. Triggers
+
+| Trigger | Condition |
+| --- | --- |
+| Foreground (`ON_START`) | > 5 min since last success |
+| Pull to refresh / button | always |
+| Periodic (unique, KEEP, 1 h default) | background permission + feature + battery not low |
+| Permissions just granted | immediately |
+| Expiry reminder | no background permission and 25 days without sync |
+
+Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferred`).
+
+## 8. Error handling
+
+| Situation | Response |
+| --- | --- |
+| HC unavailable | `Unavailable`, cache only, onboarding notice |
+| Background read unavailable | Degraded mode (ADR-007) |
+| Type permission revoked | Skip type, `PermissionMissing`, keep cache |
+| Backgrounded read without permission (`SecurityException`) | Treat as interruption; confirm exception type (V-04) |
+| Quota exhausted | Exponential backoff; keep `dirty_day` (exception type: V-04) |
+| `RemoteException` / `IOException` | Up to 3 retries with backoff |
+| Token expired | Resync |
+| Room error (`SQLiteFullException`...) | Abort, report in UI |
+
+## 9. Cross-source deduplication
+
+Steps and calories: HC aggregate. Others: own priority + overlap detection. Duplicates are **stored** and flagged `duplicate_of`; never deleted. Priority change recomputes locally and enqueues affected days.
+
+| Type | Rule | Shown |
+| --- | --- | --- |
+| Sleep | Different origins overlapping >= 50 % of the shorter | Highest-priority source |
+| Exercise | Same rule, same or generic exercise type | Highest-priority source |
+| Heart rate | Per minute, samples from several sources | Highest-priority source's samples |
+| Weight | Different origins <= 10 min apart | Highest-priority source |
+
+`source_priority(data_type, origin_package, rank)`; new origins appended in order of appearance; user reorders in Settings.
+
+## 10. Sleep specifics
+
+- Day = local date of session end (using the record's own offset).
+- Nap: starts 09:00-20:00 local and lasts < 3 h; kept separate.
+- Night sessions from the same origin with gap < 2 h merge into one night (gap counts as awake), assigned to the last session's wake-up day.
+- Stages optional; show "no stages" when missing.

@@ -1,146 +1,147 @@
-# AGENTS.md
+# AGENTS.md: HealthManager (v2, rebuilt from scratch)
 
-Guidance for AI coding agents working in the **Health Manager** repository. Keep this
-file in sync when architecture, tooling, or conventions change.
+Instructions for AI coding agents (and humans) working in this repository. Read this file first, then the document that covers your task.
 
 ## What this project is
 
-Health Manager is a native **Android** app (Kotlin + Jetpack Compose) that:
+Android app that reads six data types from Health Connect (steps, exercise, sleep, weight, heart rate, calories burned), persists them in **Room** (single source of truth for the UI) and keeps them current through the **Health Connect Changes API**. v1 is **read-only**. AI/LLM analysis comes after the MVP.
 
-1. Syncs health & fitness data from **Health Connect** into a local **Room** cache.
-2. Displays every category (steps, weight, sleep, heart rate, calories, exercise) in
-   dedicated, charted screens.
-3. Generates **AI analysis reports** (Markdown) over the cached data using a
-   provider-agnostic, fallback-routed AI layer (on-device Gemini Nano → remote Gemini →
-   ChatGPT → OpenRouter). Prompts are i18n-aware: the report is produced in the device language.
+The sync engine is the critical piece (the previous app failed here). It is validated first through the **steps vertical slice**.
 
-The app follows **Clean Architecture** (presentation → domain ← data) with **Hilt** DI.
+Source of truth for the design: `docs/HealthManager_definition.md` (Spanish: `docs/es/HealthManager_definition.md`). If code and definition disagree, stop and raise it; do not silently diverge. Decisions live as ADRs in `docs/adr/`.
 
-## Detailed documentation (`docs/`)
+## Document map
 
-This file is the quick briefing. For deeper, per-subsystem guidance (with source links, rationale,
-and rules), see the [`docs/`](docs/) suite — start at [docs/index.md](docs/index.md):
+| File | Use it for |
+| --- | --- |
+| `docs/HealthManager_definition.md` | Full definition, constraints, data model, engine, plan |
+| `BACKLOG.md` | Work items by phase, with status and "done when" criteria |
+| `docs/adr/` | One ADR per closed decision (index in `docs/adr/README.md`) |
+| `docs/ARCHITECTURE.md` | Modules, dependency rules, contracts, DI |
+| `docs/SYNC_ENGINE.md` | Sync algorithm, write rules, dedup, error mapping |
+| `docs/TESTING.md` | TDD workflow, the 14 acceptance scenarios, test tooling |
+| `docs/VERIFICATION_LOG.md` | Open questions to verify on a real device, with results |
+| `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
+| `docs/PLAY_RELEASE.md` | Play Console declarations and release checklist |
 
-- [docs/DESIGN.md](docs/DESIGN.md) — design & architecture: layering, dependency rules, where code goes.
-- [docs/domain-model.md](docs/domain-model.md) — `HealthRecord`, AI DTOs, `SyncMetadata`, use cases, analytics.
-- [docs/health-connect-sync.md](docs/health-connect-sync.md) — sync state machine, change tokens, WorkManager.
-- [docs/persistence.md](docs/persistence.md) — Room schema, DAOs, converters, **migration gotchas**.
-- [docs/ai-analysis.md](docs/ai-analysis.md) — AI routing, providers, prompts, payload, API-key rules.
-- [docs/presentation.md](docs/presentation.md) — Compose screens, navigation routes, ViewModel pattern.
-- [docs/dependency-injection.md](docs/dependency-injection.md) — Hilt modules, qualifiers, WorkManager DI.
-- [docs/testing.md](docs/testing.md) — TDD strategy, test layout, MockK / Ktor mock / Room testing.
-- [docs/build-and-tooling.md](docs/build-and-tooling.md) — Gradle, version catalog, Detekt/ktlint, secrets.
-- [docs/recipes.md](docs/recipes.md) — step-by-step: add a category, AI provider, screen, or metric.
+## Documentation language policy
 
-Keep these in sync with the code; if a doc and the code disagree, trust the code and fix the doc.
+- All source-of-truth documentation is written in **English** (`AGENTS.md`, `BACKLOG.md` at the root; everything else under `docs/`).
+- Every English document has a **Spanish** version under `docs/es/`, mirroring the same relative path and the **same filename** (e.g. `docs/adr/001-distribution.md` → `docs/es/adr/001-distribution.md`; `AGENTS.md` → `docs/es/AGENTS.md`).
+- Filenames never carry language markers (`_EN`, `_ES`); the directory indicates the language.
+- Edit the English file first; update the Spanish mirror in the same change. If they diverge, English prevails.
+- Translation status: only `docs/es/HealthManager_definition.md` exists so far (backlog item P0-07).
 
-## Tech stack & key versions
+## Non-negotiable principles
 
-Source of truth is [gradle/libs.versions.toml](gradle/libs.versions.toml) — read it before
-assuming a version. At time of writing:
+1. **Room is the UI's single source of truth.** The UI never queries Health Connect.
+2. **Idempotent sync.** Applying the same change batch twice leaves the DB identical (upsert keyed by `hc_id`).
+3. **Atomicity.** A change page's data, its dirty days and the new token commit in one Room transaction.
+4. **Isolated domain.** No `androidx.health.connect` type leaves `:core:healthconnect`. `:core:domain` and `:core:model` are pure Kotlin (no Android).
+5. **Stale-while-revalidate.** Show cached data with its age; never replace content with a spinner after the first emission.
+6. **Never sum or show repeated data.** Steps and calories: always the Health Connect aggregate, never sum records locally.
 
-- Kotlin 2.2.10, AGP 9.2.1, Java 11, KSP. Gradle via the wrapper (`./gradlew`).
-- `minSdk 33`, `targetSdk 37`, `compileSdk 37`. **Single module: `:app`.**
-- Namespace / appId: `com.ruizurraca.healthmanager` (debug appId: `…​.debug`).
-- Jetpack Compose (BOM), Material3, Navigation-Compose.
-- Hilt (incl. hilt-work & hilt-navigation-compose), Room (KSP), WorkManager.
-- Health Connect client (`androidx.health.connect`).
-- Ktor client (OkHttp engine) + kotlinx.serialization for remote AI HTTP calls.
-- Google AICore (`com.google.ai.edge.aicore`) for on-device Gemini Nano.
-- Tests: JUnit4, MockK, kotlinx-coroutines-test, Room-testing, Compose UI test, Espresso.
-- Quality: Detekt ([config/detekt/detekt.yml](config/detekt/detekt.yml)) + ktlint.
+## Tech stack (decided)
 
-## Common commands
+- Kotlin, Gradle Kotlin DSL, `libs.versions.toml`, `build-logic` included build with convention plugins.
+- `compileSdk = 36`, AGP 8.9.1+, **minSdk 34**.
+- Room **3.0.x** (`androidx.room3`) with KSP and a `SQLiteDriver`; SQLCipher via its own driver (injected by Hilt).
+- `androidx.health.connect:connect-client` **1.1.0** (stable). Do not move to 1.2.0 until beta/stable. `connect-testing` 1.0.0-alpha04 for fakes.
+- Hilt (+ `hilt-work`), WorkManager (default initializer disabled), Compose + Material 3, coroutines/Flow.
+- Quality: detekt, ktlint or Spotless, lint warnings as errors, Kover. CI on GitHub Actions.
 
-```bash
-./gradlew assembleDebug            # build debug APK
-./gradlew build                    # full build
-./gradlew test                     # JVM unit tests (test/)
-./gradlew connectedAndroidTest     # instrumented tests (androidTest/) — needs device/emulator
-./gradlew detekt ktlintCheck       # static analysis — run before considering work done
-./gradlew installDebug             # install debug build on a connected device
-```
-
-There is also an `android` CLI skill available for SDK/emulator/deploy orchestration.
-
-## Source layout
-
-All code lives under `app/src/main/java/com/ruizurraca/healthmanager/`:
+## Module layout and dependency rules
 
 ```
-HealthManagerApplication.kt   # @HiltAndroidApp; WorkManager Configuration.Provider; schedules sync
-MainActivity.kt               # edge-to-edge; permission gate; Compose NavHost
-data/
-  ai/        # AiCoreAnalysisProvider (on-device), Gemini/ChatGPT/OpenRouter remote providers,
-             # RoutingAiAnalysisProvider (fallback orchestrator), AiPrompts, HealthAnalysisPromptBuilder
-  database/  # AppDatabase (Room), entities, DAOs, Converters (JSON TypeConverters), Mappers
-  health/    # HealthConnectDataSource — wraps HealthConnectClient, availability & permissions
-  repository/# HealthRepositoryImpl, SyncMetadataRepositoryImpl
-  sync/      # SyncWorker (HiltWorker) + SyncScheduler
-domain/
-  analytics/ # pure-Kotlin analytics per category (Steps/Sleep/HeartRate/Weight)
-  model/     # HealthRecord (sealed), AiModels (request/response DTOs), SyncMetadata
-  repository/# repository + AI provider interfaces
-  usecase/   # GetHealthDataUseCase, SyncHealthDataUseCase, RequestAiAnalysisUseCase
-presentation/
-  navigation/# Screen (sealed routes)
-  ui/        # Compose screens + components/ (charts)
-  viewmodel/ # one ViewModel per screen
-di/          # AppModule, DatabaseModule, HealthModule, NetworkModule
-ui/theme/    # Material3 Color/Theme/Type
+:app  :build-logic
+:core:model  :core:domain  :core:database  :core:healthconnect  :core:data
+:core:designsystem  :core:testing
+:feature:onboarding  :feature:dashboard  :feature:metrics  :feature:settings
 ```
 
-## How the major pieces fit
+- `:core:model` and `:core:domain` are Kotlin JVM with no Android dependency.
+- Features depend on `:core:domain` and `:core:designsystem` only. **Never on `:core:data`**; Hilt binds implementations in `:app`.
+- `:core:data` depends on `:core:domain`, `:core:database`, `:core:healthconnect`.
+- `Clock`, `ZoneId` and dispatchers are **always injected**, never read statically (`Clock.systemUTC()`, `ZoneId.systemDefault()`, `Dispatchers.IO` in code are bugs).
+- Details: `docs/ARCHITECTURE.md`.
 
-- **Health Connect sync** ([data/health/HealthConnectDataSource.kt](app/src/main/java/com/ruizurraca/healthmanager/data/health/HealthConnectDataSource.kt),
-  `HealthRepositoryImpl`): checks SDK availability and permissions, does an initial history
-  import (2 years if `READ_HEALTH_DATA_HISTORY` granted, else 30 days), then incremental
-  syncs via Health Connect change tokens with time-based recovery if a token expires.
-  Background scheduling runs through `SyncScheduler` → `SyncWorker`. Required permissions
-  are listed in [README.md](README.md) and declared in the manifest.
-- **AI analysis**: `RequestAiAnalysisUseCase` builds an `AiAnalysisRequest` (with the device
-  `language`), `HealthAnalysisPromptBuilder` + `AiPrompts` turn it into a localized prompt,
-  and `RoutingAiAnalysisProvider` tries on-device first (or per `AiChoice`), then the ordered
-  remote provider list, emitting routing events for the UI. Output is GitHub-flavored Markdown
-  rendered natively in Compose.
-- **Persistence**: Room stores flat per-type tables; high-frequency streams (heart-rate
-  samples, sleep stages) are serialized to JSON string columns via `Converters`.
+## TDD workflow (mandatory)
 
-## Conventions & gotchas
+Red, green, refactor, inside out: domain, sync engine, Room, ViewModels, UI.
 
-- **AI API keys** are read from `local.properties` (or env vars `GEMINI_API_KEY`,
-  `CHATGPT_API_KEY`, or `OPENROUTER_API_KEY`) and exposed as `BuildConfig` fields. Never hardcode or commit keys;
-  providers no-op when their key is unconfigured. Do not log key values.
-- **Single module** — there is no multi-module split; put new code in the matching
-  `data/domain/presentation/di` package, not a new Gradle module.
-- **DI**: register new bindings in the appropriate `di/*Module.kt`. New AI vendors implement
-  `RemoteAiProvider` and are added to the ordered list in `AppModule`; routing then picks
-  them up without touching call sites.
-- **Room**: `exportSchema = false` and there are no migrations yet — bumping the schema means
-  adding a migration (or it will crash on upgrade). Don't change entities casually.
-- **Sealed `HealthRecord`**: prefer exhaustive `when` over `else` so new categories surface as
-  compile errors.
-- **Localization**: UI strings are minimal in `strings.xml`; AI report localization is handled
-  by passing the device language into the prompt, not via per-locale resource files.
-- Always run `./gradlew detekt ktlintCheck` (and relevant tests) before declaring a change
-  complete; match the surrounding code's style.
+1. Write the failing test first and **see it fail for the right reason**.
+2. Write the minimum code to pass.
+3. Refactor with tests green.
+4. Domain and sync engine must stay at **>= 90 % line coverage** (Kover).
+5. Engine tests assert on **Room's final state**, not on internal calls.
+6. Use `StandardTestDispatcher`, `FakeClock`, and builders from `:core:testing` (e.g. `aStepsRecord(day = 13, count = 1200)`).
+7. The 14 engine acceptance scenarios (`docs/TESTING.md`) are written before any syncer.
 
-## Launcher icons
+Do not claim a task is done without running the relevant tests. Report failures verbatim.
 
-Adaptive icons live in [app/src/main/res/](app/src/main/res/):
+## Conventions
 
-- `mipmap-anydpi/ic_launcher.xml` + `ic_launcher_round.xml` reference shared drawables:
-  `drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml`, and the themed
-  (Android 13+) `ic_launcher_monochrome.xml`.
-- The design is a white heart + ECG pulse line + "insight" sparkles on a teal→indigo
-  gradient, all kept inside the adaptive safe zone.
-- **Debug build type** overrides only the background via
-  [app/src/debug/res/drawable/ic_launcher_background.xml](app/src/debug/res/drawable/ic_launcher_background.xml)
-  (warm amber→orange gradient) so the debug app is instantly distinguishable on the launcher
-  while sharing the same icon identity. The debug build also uses a `.debug` appId suffix and
-  a distinct label, so both can be installed side by side.
-- Vector drawables can't render text and adaptive masks crop the corners, so build-type
-  differentiation is done by background color rather than a "DEBUG" banner.
-- The legacy raster `mipmap-*/ic_launcher*.webp` files are unused at `minSdk 33` (the adaptive
-  XML always wins) and are left in place only as a fallback.
+### Naming
+- Packages: `com.<applicationId>.<module>` (applicationId is the same as the old app; see `docs/REPLACING_V1.md`).
+- Entities: `XxxEntity`; tables `snake_case` as in the definition (`steps_record`, `daily_steps`, `sync_state`, `dirty_day`, ...).
+- Use cases: verb phrase + `UseCase` (`ObserveDashboardUseCase`). Repositories: interface in domain, `XxxRepositoryImpl` in data.
+- DTOs from Health Connect: `Hc` prefix (`HcChangesPage`, `HcRecordsPage`, `HcDailyAggregate`).
+- Tests: `` `given X when Y then Z` `` style or equivalent readable names.
+
+### Data model
+- Times: epoch millis (`Long`) + offset seconds (`Int?`) exactly as Health Connect returns them.
+- `local_date`: ISO text `yyyy-MM-dd`, computed on write from the record's offset, falling back to the device zone. Always indexed.
+- Every record table has `origin_package` and `last_modified`.
+- Days with no data are stored as "no data", **not zero**.
+- Schema is exported and versioned in git; **every migration has its own test**.
+- `IN (:ids)` queries chunked at 500.
+
+### Sync rules (do not break)
+- Request the changes token **before** the initial read.
+- One token and one `sync_state` row **per data type**.
+- Conditional upsert in Kotlin: write only if incoming `last_modified` >= stored.
+- A record moving day marks **both** old and new day dirty.
+- Deletions only carry the id: read the stored dates **before** deleting.
+- Children (sleep stages, HR samples) replaced as a block in the same transaction.
+- Aggregate per local day with `aggregateGroupByPeriod` and **`LocalDateTime`** ranges (never `Instant`).
+- Do not filter origins by a hard-coded package name.
+- Sync is sequential per type; one run at a time (process-wide `Mutex`); concurrent triggers join the in-flight run.
+- Sync is **never** launched from a ViewModel `init`; it comes from the process-level trigger.
+
+### UI
+- Collect with `collectAsStateWithLifecycle()`; `stateIn(WhileSubscribed(5_000))`.
+- `Loading` exists only until Room's first emission.
+- Errors are non-blocking (banner/snackbar). "No records" and "0 steps" use different copy.
+- Warn visibly when data is older than 24 h.
+
+### Privacy and security
+- Read permissions only; never write to Health Connect.
+- Database excluded from backups (`dataExtractionRules`) from v1.
+- SQLCipher key protected by Android Keystore without requiring an unlocked device; on key loss, delete DB and resync.
+- Never log health data values. Logs may contain counts, types and error classes only.
+- No health data leaves the device in v1. Any future LLM provider needs explicit consent (see backlog, post-MVP).
+
+## Commands
+
+Fill in exact commands as the skeleton lands (phase 1); expected set:
+
 ```
+./gradlew check                    # unit tests + lint + detekt + Kover verification
+./gradlew :core:domain:test        # fast JVM tests
+./gradlew koverHtmlReport          # coverage report
+./gradlew :app:assembleRelease     # release build
+```
+
+## Working agreement for agents
+
+- **Pick work from `BACKLOG.md`**, in phase order. Phases 2-8 are first done for **steps only** (vertical slice), then repeated for the other types.
+- Update the item's status in `BACKLOG.md` when you start and finish it.
+- A new decision, or a change to a closed one, requires a new/updated ADR in `docs/adr/` and an entry in the decision log of the definition. Do not reopen closed decisions without the user.
+- Resolve a "Pending verification" item by recording the result in `docs/VERIFICATION_LOG.md` and, if it changes the design, an ADR.
+- Ask before: adding a dependency not in the catalog, changing a module boundary, changing the schema outside a migration, or anything outward-facing (Play Console, pushes, releases).
+- Keep changes small and focused: one concern per commit, tests with the code they cover.
+- Do not commit secrets, keystores or signing configs.
+
+## Out of scope for v1 (do not build)
+
+Writing to Health Connect; exercise routes; medical records, nutrition, hydration and other unlisted types; cloud sync; widgets; Wear OS; AI analysis; per-type detail screens and product questions (all post-MVP).
