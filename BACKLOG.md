@@ -39,7 +39,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 1. Project skeleton (P0)
 
-- [ ] **P1-01** Gradle Kotlin DSL, `settings.gradle.kts`, `libs.versions.toml`.
+- [x] **P1-01** Gradle Kotlin DSL, `settings.gradle.kts`, `libs.versions.toml`.
 - [ ] **P1-02** `build-logic` with convention plugins: android-library, compose, hilt, jvm-library, room, testing.
 - [ ] **P1-03** `compileSdk = 36`, AGP >= 8.9.1, minSdk 34.
 - [ ] **P1-04** Room 3.0.x (`androidx.room3`) with KSP and `SQLiteDriver`. **Verify migration testing utilities exist** (record in `docs/VERIFICATION_LOG.md` V-05).

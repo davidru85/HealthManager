@@ -57,7 +57,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 ## Tech stack (decided)
 
 - Kotlin, Gradle Kotlin DSL, `libs.versions.toml`, `build-logic` included build with convention plugins.
-- `compileSdk = 36`, AGP 8.9.1+ (**8.9.1 is the SDK floor, not the chosen version**; `gradle/libs.versions.toml` holds the real one), **minSdk 34**.
+- `compileSdk = 36`, AGP **8.13.2** on Gradle 8.14.3 (8.9.1 is the SDK floor, not the chosen version), **minSdk 34**. Every approved version lives in `docs/VERSIONS.md` and `gradle/libs.versions.toml`.
 - Room **3.0.x** (`androidx.room3`) with KSP and a `SQLiteDriver`; SQLCipher via its own driver (injected by Hilt).
 - `androidx.health.connect:connect-client` **1.1.0** (stable). Do not move to 1.2.0 until beta/stable. `connect-testing` 1.0.0-alpha04 for fakes.
 - Hilt (+ `hilt-work`), WorkManager (default initializer disabled), Compose + Material 3, coroutines/Flow.
