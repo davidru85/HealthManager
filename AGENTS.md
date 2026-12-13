@@ -57,7 +57,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 ## Tech stack (decided)
 
 - Kotlin, Gradle Kotlin DSL, `libs.versions.toml`, `build-logic` included build with convention plugins.
-- `compileSdk = 36`, AGP **8.13.2** on Gradle 8.14.3 (8.9.1 is the SDK floor, not the chosen version), **minSdk 34**. Every approved version lives in `docs/VERSIONS.md` and `gradle/libs.versions.toml`.
+- `compileSdk = 36`, AGP **9.5.3** on Gradle 9.6.1 with built-in Kotlin (8.9.1 is the SDK floor, not the chosen version), **minSdk 34**. Every approved version lives in `docs/VERSIONS.md` and `gradle/libs.versions.toml`; AndroidX releases that require `compileSdk 37` are held back until the definition changes.
 - Room **3.0.x** (`androidx.room3`) with KSP and a `SQLiteDriver`; SQLCipher via its own driver (injected by Hilt).
 - `androidx.health.connect:connect-client` **1.1.0** (stable). Do not move to 1.2.0 until beta/stable. `connect-testing` 1.0.0-alpha04 for fakes.
 - Hilt (+ `hilt-work`), WorkManager (default initializer disabled), Compose + Material 3, coroutines/Flow.
@@ -65,7 +65,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 - Quality: detekt + Spotless with ktlint, lint warnings as errors, Kover. CI on GitHub Actions.
 - Tests: JUnit 4 + `kotlin.test` + AssertK + Turbine + Robolectric + `kotlinx-coroutines-test`; `connect-testing` for Health Connect fakes; `room-testing`, `work-testing`, Compose UI Test. JUnit 5 is not used (Robolectric and the AndroidX test tools require JUnit 4) (D-04).
 - **`gradle/libs.versions.toml` is the source of truth for every version.** Read it before assuming a version; versions quoted in prose may be stale. The Gradle version is dictated by the AGP in use: do not upgrade one without checking the other.
-- JDK: the build runs on **JDK 21** (daemon JVM pinned in `gradle/gradle-daemon-jvm.properties`, `toolchainVersion=21`). Do not export another `JAVA_HOME` by hand; if a daemon misbehaves, run `./gradlew --stop` first. Gradle 8.x does not run on Java 25.
+- JDK: the build runs on **JDK 21** (daemon JVM pinned in `gradle/gradle-daemon-jvm.properties`, `toolchainVersion=21`). Do not export another `JAVA_HOME` by hand; if a daemon misbehaves, run `./gradlew --stop` first. Gradle 8.x does not run on Java 25; the build uses Gradle 9.6.1.
 
 ## Module layout and dependency rules
 
@@ -160,6 +160,7 @@ Do not claim a task is done without running the relevant tests. Report failures 
 Commands marked *(verify)* come from v1 and must be re-confirmed once the skeleton exists (backlog P1); record the result in `docs/VERIFICATION_LOG.md`.
 
 ```
+./gradlew verifyProjectRules       # module allow-list, imports and forbidden patterns
 ./gradlew check                    # unit tests + lint + detekt + Kover verification
 ./gradlew :core:domain:test        # fast JVM tests
 ./gradlew koverHtmlReport          # coverage report
