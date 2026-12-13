@@ -18,12 +18,14 @@ Runtime data flow: Health Connect → SyncEngine → Room → Flow → ViewModel
 | `:core:healthconnect` | Android lib | `HealthConnectDataSource`, availability, permissions, `Record` → DTO mapping | `:core:model` |
 | `:core:data` | Android lib | Repositories, `SyncEngine`, per-type syncers, `SyncCoordinator`, workers | `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | Android lib | Material 3 theme, components, charts | none |
-| `:core:testing` | Android lib | Fakes, `MainDispatcherRule`, `FakeClock`, builders | `:core:domain` |
-| `:feature:*` | Android libs | Compose screens + ViewModels (onboarding, dashboard, metrics, settings) | `:core:domain`, `:core:designsystem` |
+| `:core:testing` | Kotlin JVM | Fakes, `MainDispatcherRule`, `FakeClock`, builders | `:core:domain` |
+| `:feature:onboarding`, `:feature:dashboard`, `:feature:settings`, `:feature:metrics` | Android libs | Screens + ViewModels. `:feature:dashboard` is the layout with slots; `:feature:metrics` is post-MVP detail | `:core:model`, `:core:domain`, `:core:designsystem` |
+| `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libs | One per data type (ADR-020): the type's dashboard card (composable + ViewModel) | `:core:model`, `:core:domain`, `:core:designsystem` |
 
 ## Rules
 
 - Features never depend on `:core:data`; Hilt binds implementations.
+- Feature modules never depend on each other. `:feature:dashboard` exposes slots; `:app` composes the dashboard by passing each type module's card into them (ADR-020).
 - No `androidx.health.connect` type leaves `:core:healthconnect`. An SDK upgrade touches one module.
 - Inject `Clock`, `ZoneId`, dispatchers.
 
@@ -76,4 +78,4 @@ Primary key is the Health Connect id (`hc_id`). Daily totals are precomputed. Se
 
 ## Adding a data type
 
-To be written in backlog item P5-13, from the steps vertical slice. Until then, use the steps slice as the template and follow the rules in `AGENTS.md` ("Where new code goes").
+To be written in backlog item P5-13, from the steps vertical slice. Until then, use the steps slice as the template and follow the rules in `AGENTS.md` ("Where new code goes"). Each new data type also adds its own `:feature:<type>` module (ADR-020) and one slot filled by `:app`.

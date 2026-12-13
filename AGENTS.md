@@ -19,6 +19,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 | `docs/adr/` | One ADR per closed decision (index in `docs/adr/README.md`) |
 | `docs/ARCHITECTURE.md` | Modules, dependency rules, contracts, DI |
 | `docs/SYNC_ENGINE.md` | Sync algorithm, write rules, dedup, error mapping |
+| `docs/DESIGN.md` | UI/UX design (draft; to be refined by a UI/UX agent before UI implementation) |
 | `docs/TESTING.md` | TDD workflow, the 14 acceptance scenarios, test tooling |
 | `docs/VERIFICATION_LOG.md` | Open questions to verify on a real device, with results |
 | `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
@@ -70,10 +71,11 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 :core:model  :core:domain  :core:database  :core:healthconnect  :core:data
 :core:designsystem  :core:testing
 :feature:onboarding  :feature:dashboard  :feature:metrics  :feature:settings
+:feature:steps  :feature:heartrate  :feature:sleep  :feature:weight  :feature:calories  :feature:exercise   (one per data type, ADR-020)
 ```
 
 - `:core:model` and `:core:domain` are Kotlin JVM with no Android dependency.
-- Features depend on `:core:domain` and `:core:designsystem` only. **Never on `:core:data`**; Hilt binds implementations in `:app`.
+- Features depend on `:core:model`, `:core:domain` and `:core:designsystem` only. **Never on `:core:data`**, and **never on another feature module**; Hilt binds implementations in `:app`, which also composes the dashboard by filling the slots of `:feature:dashboard` with each data type's card (ADR-020).
 - `:core:data` depends on `:core:domain`, `:core:database`, `:core:healthconnect`.
 - `Clock`, `ZoneId` and dispatchers are **always injected**, never read statically (`Clock.systemUTC()`, `ZoneId.systemDefault()`, `Dispatchers.IO` in code are bugs).
 - Details: `docs/ARCHITECTURE.md`.

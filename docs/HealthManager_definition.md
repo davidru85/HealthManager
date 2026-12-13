@@ -99,7 +99,8 @@ flowchart TB
   app[":app · Hilt wires the implementations, NavHost and WorkManager"]
   subgraph pres["Presentation · Compose and ViewModels (MVVM)"]
     onb[":feature:onboarding<br/>Permissions, status"]
-    dash[":feature:dashboard<br/>Today summary"]
+    dash[":feature:dashboard<br/>Layout with slots"]
+    types[":feature:steps, heartrate, sleep,<br/>weight, calories, exercise<br/>One card per data type"]
     met[":feature:metrics<br/>Detail (post-MVP)"]
     sett[":feature:settings<br/>Settings and wipe"]
   end
@@ -136,12 +137,14 @@ Arrows are compile-time dependencies. At runtime data flows from Health Connect 
 | `:core:healthconnect` | Android library | `HealthConnectDataSource`: client wrapper, availability, permissions and mapping from `Record` to our own DTOs | `:core:model` |
 | `:core:data` | Android library | Repositories, `SyncEngine`, one syncer per type, `SyncCoordinator` and workers | `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | Android library | Material 3 theme, components and charts | Nothing |
-| `:core:testing` | Android library | Repository fakes, `MainDispatcherRule`, `FakeClock`, test data builders | `:core:domain` |
-| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels | `:core:domain`, `:core:designsystem` |
+| `:core:testing` | Kotlin JVM | Repository fakes, `MainDispatcherRule`, `FakeClock`, test data builders | `:core:domain` |
+| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots) | `:core:model`, `:core:domain`, `:core:designsystem` |
+| `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libraries | One per data type (ADR-020): the dashboard card, composable and ViewModel | `:core:model`, `:core:domain`, `:core:designsystem` |
 
 Dependency rules:
 
 - Features never depend on `:core:data`; Hilt binds the implementations.
+- Feature modules never depend on each other; `:app` composes the dashboard from the slots of `:feature:dashboard` (ADR-020).
 - No `androidx.health.connect` type leaves `:core:healthconnect`. An SDK upgrade (for example, to 1.2.0) therefore touches a single module.
 - `Clock`, `ZoneId` and dispatchers are always injected, never read statically, so tests are deterministic.
 
@@ -703,6 +706,8 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 | 17 | Product questions | To be defined | Decided: the MVP is a dashboard with all the data; general health questions and integration with several LLMs come afterwards | Decided |
 
 ### Decision log
+
+- **Module per data section, ADR-020 (13 December 2026):** each data type has its own feature module holding its dashboard card; `:feature:dashboard` is a layout with slots composed by `:app`; `:feature:metrics` is kept for post-MVP detail. Supersedes the four-feature layout above.
 
 - **Duplicates across sources (13 December 2026):** repeated data is never summed or shown. Steps and calories use the Health Connect aggregate; sleep, exercise, heart rate and weight use our own deduplication, with the method set in No. 8.
 - **Background sync (13 December 2026):** periodic and frequent, with no need to open the app; it reads from Health Connect and writes to Room. The permission is requested as a mandatory onboarding step. Frequency and behaviour on denial are set in No. 6 and 7.

@@ -1,6 +1,6 @@
 # Architecture decision records
 
-All decisions are closed (decided 2026-12-13). Do not reopen without the user; to change one, supersede it with a new ADR.
+All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13). Do not reopen without the user; to change one, supersede it with a new ADR.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ All decisions are closed (decided 2026-12-13). Do not reopen without the user; t
 | [017](017-product-questions-and-mvp-scope.md) | Product questions and MVP scope | Accepted |
 | [018](018-duplicates-across-sources-cross-cutting.md) | Duplicates across sources (cross-cutting) | Accepted |
 | [019](019-background-sync-cross-cutting.md) | Background sync (cross-cutting) | Accepted |
+| [020](020-module-per-data-section.md) | One feature module per data section | Accepted |
 
 ## Template
 

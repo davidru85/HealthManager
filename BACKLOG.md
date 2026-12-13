@@ -7,6 +7,8 @@ Derived from the development plan in `docs/HealthManager_definition.md`. Work in
 
 Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
+**Step-by-step specs for every item live in `docs/tasks/`** (start at `docs/tasks/README.md`). UI look and feel: `docs/DESIGN.md` (draft, to be refined before any UI is implemented). Architecture note: one feature module per data type (ADR-020).
+
 ---
 
 ## Milestones
@@ -29,6 +31,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
 - [ ] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
 - [ ] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
+- [ ] **P0-08** Resolve open decisions and spec conflicts with the user (`docs/tasks/README.md` §5). *(added)*
 - [ ] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
 
 **Done when:** ADRs are in the repository.
@@ -39,7 +42,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P1-02** `build-logic` with convention plugins: android-library, compose, hilt, jvm-library, room, testing.
 - [ ] **P1-03** `compileSdk = 36`, AGP >= 8.9.1, minSdk 34.
 - [ ] **P1-04** Room 3.0.x (`androidx.room3`) with KSP and `SQLiteDriver`. **Verify migration testing utilities exist** (record in `docs/VERIFICATION_LOG.md` V-05).
-- [ ] **P1-05** Create empty modules with dependency rules enforced (see `AGENTS.md`).
+- [ ] **P1-05** Create the 18 empty modules (incl. one `:feature:<type>` per data type, ADR-020) with dependency rules enforced (see `AGENTS.md`).
 - [ ] **P1-06** Hilt in `:app`; WorkManager with `HiltWorkerFactory`, default initializer disabled in manifest.
 - [ ] **P1-07** Quality tooling: detekt, ktlint or Spotless, lint warnings as errors, Kover.
 - [ ] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
@@ -73,6 +76,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
 - [ ] **P3-06** Read repositories in `:core:data` mapping entities to domain.
 - [ ] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
+- [ ] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
+- [ ] **P3-09** `SettingsRepository` implementation on Preferences DataStore (D-06). *(added)*
 
 **Done when:** DAO tests pass (ranges, cascades, conditional upsert, `IN` chunking).
 
@@ -117,11 +122,14 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P6-05** Local reminder after 25 days without sync (`POST_NOTIFICATIONS` on Android 13+).
 - [ ] **P6-06** Heart rate retention worker (30 days detail, then 5-minute buckets).
 - [ ] **P6-07** Worker tests with `work-testing`.
+- [ ] **P6-08** Cancel the v1 WorkManager jobs (`HealthManagerPeriodicSync`, `HealthManagerImmediateSync`) before scheduling the new ones. *(added)*
 
 **Done when:** concurrency and worker tests pass; periodic work appears/disappears with the permission.
 
 ## Phase 7. Onboarding and permissions (P1)
 
+- [ ] **P7-00** Design system foundations in `:core:designsystem` from the refined `docs/DESIGN.md` (tokens, theme light/dark, shared components). *(added)*
+- [ ] **P7-00b** App shell: `MainActivity`, `NavHost`, start destination, Hilt `DomainModule`. *(added)*
 - [ ] **P7-01** Availability screen (Health Connect / background read unavailable).
 - [ ] **P7-02** Per-type permission request with partial-grant handling.
 - [ ] **P7-03** Rationale screen with privacy policy.
@@ -134,11 +142,14 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 8. Dashboard (P1)
 
-- [ ] **P8-01** `DashboardViewModel` + screen: per-type cards, freshness, sync indicator (Turbine tests).
+- [ ] **P8-01** `:feature:dashboard`: `DashboardViewModel` + screen layout with slots (top bar, freshness, sync indicator, banners, grid); `:app` fills the slots (Turbine tests).
 - [ ] **P8-02** Charts library decision (e.g. Vico), recorded as an ADR.
 - [ ] **P8-03** Pull to refresh.
 - [ ] **P8-04** States: initial import, missing permission (card with shortcut), no data vs zero, error banner, degraded-mode notice, >24 h warning.
 - [ ] **P8-05** One `Flow` per table + `distinctUntilChanged()`; mapping with `flowOn(Default)`.
+- [ ] **P8-06** Units and number/date formatters (ADR-016: regional settings, metric default). *(added)*
+- [ ] **P8-07** `:feature:steps`: steps hero card (ViewModel + composable), first card of the vertical slice. *(added)*
+- [ ] **P8-08** The other five card modules, one each: `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`. *(added)*
 
 **Done when:** device shows cache-first-then-update; ViewModel tests with Turbine cover it.
 
