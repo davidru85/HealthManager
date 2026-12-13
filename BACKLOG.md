@@ -34,7 +34,6 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
 - [x] **P0-08** Resolve open decisions and spec conflicts with the user (`docs/tasks/README.md` §5). *(added)*
 - [x] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
-
 **Done when:** ADRs and conventions are confirmed; external identity inputs and the UI design gate have explicit owners/statuses.
 
 ## Phase 1. Project skeleton (P0)
