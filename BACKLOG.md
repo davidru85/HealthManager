@@ -26,14 +26,14 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 0. Close the definition (P0)
 
-- [ ] **P0-01** Review and confirm the 20 ADRs in `docs/adr/` (ADR-001..ADR-020; P0-04 adds ADR-021 and P8-02 adds ADR-022).
-- [ ] **P0-02** Review `AGENTS.md` and adjust conventions (applicationId, package names).
+- [x] **P0-01** Review and confirm the 20 ADRs in `docs/adr/` (ADR-001..ADR-020; P0-04 adds ADR-021 and P8-02 adds ADR-022).
+- [x] **P0-02** Review `AGENTS.md` and adjust conventions (applicationId, package names).
 - [ ] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
-- [ ] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
+- [x] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
 - [ ] **P0-09** Refine and approve `docs/DESIGN.md`, closing Q1-Q10 before UI implementation. *(added 2026-12-13)*
 - [ ] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
 - [x] **P0-08** Resolve open decisions and spec conflicts with the user (`docs/tasks/README.md` §5). *(added)*
-- [ ] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
+- [x] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
 
 **Done when:** ADRs and conventions are confirmed; external identity inputs and the UI design gate have explicit owners/statuses.
 
