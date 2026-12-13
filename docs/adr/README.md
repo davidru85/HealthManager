@@ -24,6 +24,7 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 | [018](018-duplicates-across-sources-cross-cutting.md) | Duplicates across sources (cross-cutting) | Accepted |
 | [019](019-background-sync-cross-cutting.md) | Background sync (cross-cutting) | Accepted |
 | [020](020-module-per-data-section.md) | One feature module per data section | Accepted |
+| [021](021-non-functional-requirements.md) | Non-functional requirements | Accepted |
 
 ADR-001..ADR-020 are reviewed against `docs/HealthManager_definition.md` in P0-01; the comparison table lives in the P0-01 pull request. ADR-021 (non-functional requirements) is added by P0-04 and ADR-022 (charts) by P8-02.
 
