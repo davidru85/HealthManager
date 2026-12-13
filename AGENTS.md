@@ -57,7 +57,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 ## Tech stack (decided)
 
 - Kotlin, Gradle Kotlin DSL, `libs.versions.toml`, `build-logic` included build with convention plugins.
-- `compileSdk = 36`, AGP 8.9.1+ (**8.9.1 is the SDK floor, not the chosen version**; `docs/VERSIONS.md` + `gradle/libs.versions.toml` hold the real one), **minSdk 34**.
+- `compileSdk = 36`, AGP 8.9.1+ (**8.9.1 is the SDK floor, not the chosen version**; `gradle/libs.versions.toml` holds the real one), **minSdk 34**.
 - Room **3.0.x** (`androidx.room3`) with KSP and a `SQLiteDriver`; SQLCipher via its own driver (injected by Hilt).
 - `androidx.health.connect:connect-client` **1.1.0** (stable). Do not move to 1.2.0 until beta/stable. `connect-testing` 1.0.0-alpha04 for fakes.
 - Hilt (+ `hilt-work`), WorkManager (default initializer disabled), Compose + Material 3, coroutines/Flow.
@@ -170,9 +170,11 @@ Commands marked *(verify)* come from v1 and must be re-confirmed once the skelet
 
 **Before declaring any task done, run `./gradlew check`** (tests, lint, detekt, Kover) and report failures verbatim. If a check cannot run, say so; do not claim success. Never pipe Gradle output through `tail`/`head`: it masks the exit code. Look for `BUILD SUCCESSFUL` in the log.
 
-### Emulator and device (workarounds known from v1, *verify* on v2)
+### Emulator and device (workarounds known from v1, re-verified in P1-07b)
 
-The standard Gradle tasks below failed in v1 for infrastructure reasons. Use the `adb` route instead:
+**User action required** before any command below: a device or emulator must be attached and authorized, and every command must select it explicitly (`adb -s <serial>` or `export ANDROID_SERIAL=<serial>`). Never pick an arbitrary "latest" APK; use the exact path printed by the build. Do not install on a physical device the task did not name.
+
+The standard Gradle tasks below failed in v1 for infrastructure reasons; P1-07b records what v2 does. Until then treat them as the v1 behaviour and use the `adb` route:
 
 - **`./gradlew installDebug` failed** (`Local path doesn't exist`) because the build renames the APK. Build, then install with adb:
   ```
@@ -180,16 +182,17 @@ The standard Gradle tasks below failed in v1 for infrastructure reasons. Use the
   adb -s <authorized device serial> install -r <exact APK printed by the build>
   ```
   Use `clean` per branch: an incremental build can leave a stale renamed APK that installs old code silently. Installing on a physical device is **User action required**; identify the generated APK explicitly rather than choosing the newest file.
-- **`./gradlew connectedDebugAndroidTest` failed** (UTP could not read results for an AVD name containing parentheses). Run instrumentation directly:
+- **`./gradlew connectedDebugAndroidTest` failed** (UTP could not read results for an AVD name containing parentheses). Resolve the generated test APK explicitly, then run instrumentation directly:
   ```
-  adb install -r app/build/outputs/apk/androidTest/debug/*-androidTest.apk
-  adb shell am instrument -w -r <applicationId>.test/androidx.test.runner.AndroidJUnitRunner
+  find app/build/outputs/apk/androidTest/debug -name '*-androidTest.apk' -print
+  adb -s <authorized device serial> install -r <that exact APK>
+  adb -s <authorized device serial> shell am instrument -w -r <applicationId>.test/androidx.test.runner.AndroidJUnitRunner
   ```
-- **Debug applicationId** carries a `.debug` suffix (if the suffix is kept): `adb shell monkey -p <applicationId>.debug 1`, and package names in tests/assertions must match.
-- **Pre-grant Health Connect permissions** to boot straight past onboarding: `adb shell pm grant <applicationId>.debug android.permission.health.READ_STEPS` (and the other read permissions).
+- **Debug applicationId** is `com.ruizurraca.healthmanager.debug` (D-01): `adb -s <serial> shell monkey -p com.ruizurraca.healthmanager.debug 1`, and package names in tests/assertions must match. The release applicationId is `com.ruizurraca.healthmanager`.
+- **Pre-grant Health Connect permissions** to boot straight past onboarding: `adb -s <serial> shell pm grant com.ruizurraca.healthmanager.debug android.permission.health.READ_STEPS` (and the other read permissions).
 - With a physical device and an emulator both attached, set `ANDROID_SERIAL` (e.g. `emulator-5554`) or adb commands are ambiguous.
 - The `android` CLI skill is available for SDK, emulator and deploy orchestration.
-- `ktlintCheck` did not cover main Kotlin sources under AGP 9 in v1 (only `.kts`); detekt with `maxIssues: 0` was the real Kotlin gate. Confirm what the new setup covers.
+- `ktlintCheck` did not cover main Kotlin sources under AGP 9 in v1 (only `.kts`); detekt with `maxIssues: 0` was the real Kotlin gate. P1-07b (V-10) records what the Spotless setup covers in v2.
 
 ## Working agreement for agents
 
