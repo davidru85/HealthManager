@@ -38,5 +38,6 @@ Deliberately absent until their own task decides: charts library (P8-02, ADR-022
 
 Notes:
 
-- AGP 9.x is intentionally not used: it switches to built-in Kotlin and changes how `kotlin-android` is applied, which the Phase 1 convention plugins do not assume. AGP 8.13.2 is the newest 8.x with Kotlin 2.3 support and keeps the documented JDK 21 / Gradle 8.x setup.
-- `androidx.sqlite:sqlite-bundled` is the driver artifact the Room 3 documentation ships for Android; P1-04 proves it opens a database and records the result in `docs/VERIFICATION_LOG.md` (V-05/V-07).
+- AGP 9.5.3 with **built-in Kotlin** (no `kotlin-android` plugin). `android.builtInKotlin` stays at its default `true`; with it set to `false`, KSP 2.3.15 and AGP 9 refuse to configure together. The Compose compiler plugin and KSP are applied from the convention plugins as usual.
+- `compileSdk` stays at **36** as the definition requires. AndroidX releases published from 2026.07 onwards declare `minCompileSdk = 37` in their AAR metadata and are therefore held back: Compose BOM `2026.05.00`, `lifecycle 2.10.0`, `navigation 2.9.6`, `core-ktx 1.17.0`, `androidx.hilt 1.3.0`, `activity 1.13.0`. Bumping `compileSdk` is a definition change, not a catalog tweak.
+- `androidx.sqlite:sqlite-bundled` is the driver artifact Room 3 ships for Android; P1-04 proves it opens a database and records the result in `docs/VERIFICATION_LOG.md` (V-05/V-07).
