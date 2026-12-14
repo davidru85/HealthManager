@@ -666,7 +666,6 @@ The two highest-impact risks are not Android-technical but data-related: duplica
 | Health Connect unavailable or outdated (Android 13 or lower) | No new data | Solved by minSdk 34: Health Connect ships with the system | Low |
 | Phone steps under a synthetic package | Filters based on a hard-coded package name fail | Do not filter origins by package in v1 | Low |
 | `getChanges` with page size only in alpha | Less control over page size with the stable version | Use 1.1.0 behind `HealthConnectDataSource` and migrate once 1.2.0 is stable | Low |
-| Non-functional requirements undefined | Units solved (regional settings, metric by default); languages, dark theme and accessibility pending | Fix them in phase 0 | Low |
 
 ### Pending verification
 
@@ -715,6 +714,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 
 ### Decision log
 
+- **Non-functional requirements, ADR-021 (13 December 2026):** English and Spanish UI, Material 3 light/dark following the system with dynamic colour on Android 12+, and an accessibility baseline of 48 dp targets, described icons, AA contrast, 200 % font scale and one merged semantics node per card.
 - **Specification decisions (13 December 2026):** D-01, D-04..D-07, D-09 and D-11 are recorded in docs/tasks/README.md section 5. D-02 is also closed: nothing was ever uploaded to Play, so v2 starts at `versionCode = 1` / `versionName = 1.0.0`. D-03 (version table) is delegated to the agent and recorded in `docs/VERSIONS.md`; D-08 and D-10 remain owned by their named tasks.
 - **Module per data section, ADR-020 (13 December 2026):** each data type has its own feature module holding its dashboard card; `:feature:dashboard` is a layout with slots composed by `:app`; `:feature:metrics` is kept for post-MVP detail. Supersedes the four-feature layout above.
 
