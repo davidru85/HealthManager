@@ -15,4 +15,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(project(":core:testing"))
+    testImplementation(testFixtures(project(":core:healthconnect")))
+    testImplementation(libs.androidx.health.connect.testing)
+    testImplementation(libs.androidx.room3.testing)
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.androidx.hilt.compiler)
 }
