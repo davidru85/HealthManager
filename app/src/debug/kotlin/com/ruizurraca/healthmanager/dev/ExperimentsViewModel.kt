@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -113,6 +114,48 @@ class ExperimentsViewModel
             append("granted result: ${granted.size} of ${HealthPermissions.all().size}")
         }
 
+        /**
+         * V-04a: schedules a background read 15 s out so the tester can press Home. The exception, if any,
+         * is reported by class name only.
+         */
+        fun readInBackgroundAfter15s() {
+            viewModelScope.launch {
+                append("read in 15s: scheduled; press Home now")
+                delay(15_000)
+                val outcome =
+                    runCatching {
+                        dataSource.read(HealthDataType.STEPS, window(1), null, setOf(HcRecordClass.STEPS))
+                    }
+                outcome.exceptionOrNull()?.let { append("read in 15s: ${it::class.java.name}") }
+                    ?: append("read in 15s: no exception")
+            }
+        }
+
+        /**
+         * V-04b: bounded quota probe. Stops at the first exception; never raises the bound silently.
+         */
+        fun quotaLoop() {
+            viewModelScope.launch {
+                val today = LocalDate.now(clock)
+                for (call in 1..QUOTA_LOOP_BOUND) {
+                    val outcome =
+                        runCatching {
+                            dataSource.aggregateDaily(
+                                HealthDataType.STEPS,
+                                today..today,
+                                setOf(HcRecordClass.STEPS),
+                            )
+                        }
+                    val error = outcome.exceptionOrNull()
+                    if (error != null) {
+                        append("quota loop: failed after $call calls: ${error::class.java.name}")
+                        return@launch
+                    }
+                }
+                append("quota loop: $QUOTA_LOOP_BOUND calls, no exception")
+            }
+        }
+
         fun armSyncFailure() {
             faults.armSyncFailure()
             append("armed: next sync IOException")
@@ -142,6 +185,8 @@ class ExperimentsViewModel
         }
 
         private companion object {
+            /** P4-08 V-04b: the bound is fixed by the protocol; do not raise it without asking. */
+            const val QUOTA_LOOP_BOUND = 5_000
             const val SECONDS_PER_DAY = 86_400L
         }
     }
