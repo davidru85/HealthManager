@@ -24,6 +24,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 | `docs/TESTING.md` | TDD workflow, the 14 acceptance scenarios, test tooling |
 | `docs/VERIFICATION_LOG.md` | Open questions to verify on a real device, with results |
 | `docs/VERSIONS.md` | Approved version table per artifact, with the source checked |
+| `README.md` / `README.es.md` | Repository entry point (English / Peninsular Spanish); keep both in sync |
 | `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
 | `docs/PLAY_RELEASE.md` | Play Console declarations and release checklist |
 
@@ -36,7 +37,8 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 ## Documentation language policy
 
 - All documentation is written in **English** (`AGENTS.md` and `BACKLOG.md` at the root; everything else under `docs/`).
-- There are no translated copies. Do not create a `docs/es/` tree or language-suffixed filenames (`_EN`, `_ES`).
+- There are no translated copies of the documentation. Do not create a `docs/es/` tree or language-suffixed filenames inside `docs/`.
+- The two repository entry points are the only exception: `README.md` (English) and `README.es.md` (Spanish) stay in sync in the same change; everything they describe still lives, in English, under `docs/`.
 - Filenames are case-sensitive in practice (CI and Linux): use exactly the names in the document map (e.g. `docs/TESTING.md`, never `docs/testing.md`).
 
 ## Documentation and code stay in sync

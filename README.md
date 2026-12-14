@@ -1,0 +1,86 @@
+# HealthManager
+
+Android app that reads six data types from **Health Connect** (steps, exercise, sleep, weight, heart rate and calories burned), stores them in **Room** and keeps them current through the **Health Connect Changes API**.
+
+The UI never queries Health Connect: Room is its single source of truth, so the dashboard renders cached data immediately and updates in place when a sync finishes.
+
+> Status: **Phase 1 (project skeleton) is complete**; the steps vertical slice (Phase 2 onward) is next. The sync engine — the part the previous app failed at — is validated first through that slice.
+
+## Why this project exists
+
+The previous HealthManager read from Health Connect unreliably. This one is rebuilt from scratch with the sync engine as the critical piece, and everything else (Room persistence, UI, settings) designed around it. It is read-only: it never writes to Health Connect and never sends health data off the device.
+
+| Goal | Acceptance criterion |
+| --- | --- |
+| Startup with data | First frame with cached data under 500 ms (Pixel 9 Pro, release build with a Baseline Profile) |
+| Backfilled data | A record inserted dated 3 days ago appears after the next sync, with that day recomputed |
+| Deletions | A record deleted in Health Connect disappears from Room and its day is recomputed |
+| Resilience | With Health Connect unreachable, all cached data stays visible plus the failure reason |
+| No data loss | Interrupting a sync never produces duplicates or gaps on resume |
+| Testability | Domain and sync engine at >= 90 % line coverage, written test-first |
+
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+  hc[("Health Connect")] --> syncer[":core:healthconnect<br/>SDK wrapper, Hc* DTOs"]
+  syncer --> engine[":core:data<br/>sync engine, repositories"]
+  engine --> db[("Room<br/>:core:database")]
+  db --> cards[":feature:steps · heartrate · sleep<br/>weight · calories · exercise"]
+  cards --> dash[":feature:dashboard<br/>slots"]
+  dash --> app[":app<br/>Hilt, navigation, WorkManager"]
+  domain[":core:domain · :core:model<br/>pure Kotlin"] --- cards
+```
+
+- One feature module per data type (ADR-020); `:feature:dashboard` owns the layout and `:app` fills its slots.
+- No `androidx.health.connect` type leaves `:core:healthconnect`; `:core:domain`, `:core:model` and `:core:testing` are pure Kotlin.
+- `Clock`, `ZoneId` and dispatchers are always injected.
+- A root `verifyProjectRules` task fails the build when a dependency, an import or a forbidden pattern breaks those rules.
+
+## Tech stack
+
+Kotlin · Jetpack Compose + Material 3 · Hilt · Room 3 (`androidx.room3`, KSP, `SQLiteDriver`) · WorkManager · Preferences DataStore · Health Connect `connect-client` 1.1.0.
+
+Toolchain: AGP 9.5.3, Gradle 9.6.1, Kotlin 2.3.21, `compileSdk 37`, `minSdk 34`, JDK 21. The approved table with a source for every version is [`docs/VERSIONS.md`](docs/VERSIONS.md).
+
+Tests: JUnit 4 + kotlin-test + AssertK + Turbine + Robolectric. Quality: detekt, Spotless/ktlint, Android lint (warnings are errors), Kover with 90 % gates on domain and engine.
+
+## Build and verify
+
+```bash
+./gradlew check                 # tests, lint, detekt, formatting, coverage, project rules
+./gradlew test                  # unit tests only
+./gradlew :app:assembleDebug    # debug APK
+./gradlew spotlessApply         # reformat
+./gradlew --stop                # stop stale daemons
+```
+
+`local.properties` must point at an Android SDK with `platforms;android-37.2` and `build-tools;37.0.0`.
+
+CI runs the same work as independent jobs — `rules`, `format`, `detekt`, `lint`, five scoped `test` jobs, `coverage`, `build` — so a red check names the concern.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [`docs/HealthManager_definition.md`](docs/HealthManager_definition.md) | Full definition: goals, constraints, data model, engine, plan |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Modules, dependency rules, contracts, DI |
+| [`docs/SYNC_ENGINE.md`](docs/SYNC_ENGINE.md) | Sync algorithm, write rules, deduplication, error mapping |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Approved (provisional) UI contract: tokens, measured contrast, copy in EN/ES |
+| [`docs/adr/`](docs/adr/README.md) | One ADR per closed decision |
+| [`BACKLOG.md`](BACKLOG.md) | Work items by phase with "done when" criteria |
+| [`docs/tasks/`](docs/tasks/README.md) | Step-by-step spec for every backlog item |
+| [`docs/TESTING.md`](docs/TESTING.md) | TDD workflow and the 14 engine acceptance scenarios |
+| [`docs/VERIFICATION_LOG.md`](docs/VERIFICATION_LOG.md) | Device questions with their recorded results |
+
+## Privacy
+
+Read-only access to Health Connect, no `INTERNET` permission, database and settings excluded from backups, SQLCipher prepared for the contacts release. Health values are never logged.
+
+## Contributing
+
+`main` is protected: every change goes through a pull request with resolved conversations; squash and rebase merges are disabled, so history is merge commits only, and no direct push, force-push or deletion is allowed. The working agreement (TDD, docs and code in the same commit, task protocol) is in [`AGENTS.md`](AGENTS.md).
+
+## License
+
+No licence has been chosen yet; all rights reserved by the author until one is added.
