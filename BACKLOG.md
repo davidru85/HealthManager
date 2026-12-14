@@ -74,11 +74,11 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P3-02** DAOs (`Flow` for reads, `suspend` for writes), incl. `findVersions` with 500-chunking.
 - [ ] **P3-03** `applyChangesPage` transaction: conditional upsert, deletions, dirty-day queue, token.
 - [x] **P3-04** Exported schema + creation test.
-- [ ] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
-- [ ] **P3-06** Read repositories in `:core:data` mapping entities to domain.
+- [x] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
+- [x] **P3-06** Read repositories in `:core:data` mapping entities to domain.
 - [ ] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
-- [ ] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
-- [ ] **P3-09** `SettingsRepository` implementation on Preferences DataStore (D-06). *(added)*
+- [x] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
+- [x] **P3-09** `SettingsRepository` implementation on Preferences DataStore (D-06). *(added)*
 
 **Done when:** DAO tests pass (ranges, cascades, conditional upsert, `IN` chunking).
 

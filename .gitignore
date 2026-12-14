@@ -31,6 +31,13 @@ google-services.json
 keystore.properties
 secrets.properties
 
+# Databases written by tests
+*.db
+*.db-journal
+*.db.lck
+*-wal
+*-shm
+
 # Test and tool output
 /design_screenshots
 *.hprof

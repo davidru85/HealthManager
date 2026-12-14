@@ -30,6 +30,9 @@ dependencies {
     implementation(project(":feature:calories"))
     implementation(project(":feature:exercise"))
 
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room3.runtime)
+    implementation(libs.androidx.sqlite.bundled)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)

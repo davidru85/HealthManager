@@ -15,15 +15,16 @@ class HealthDatabaseCreationTest {
     @Test
     fun `given the database when it is created then exactly the four tables and both indices exist`() {
         val driver = AndroidSQLiteDriver()
+        val name = "creation-${System.nanoTime()}.db"
         val database =
             androidx.room3.Room
-                .databaseBuilder<HealthDatabase>("creation-test.db")
+                .databaseBuilder<HealthDatabase>(name)
                 .setDriver(driver)
                 .build()
         kotlinx.coroutines.runBlocking {
             database.stepsDao().upsertDaily(listOf(DailyStepsEntity(LocalDate.of(2026, 12, 15), 1, 1)))
         }
-        val connection = driver.open("creation-test.db")
+        val connection = driver.open(name)
 
         val objects = mutableMapOf<String, String>()
         connection.prepare("SELECT name, type FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").use { statement ->

@@ -1,0 +1,46 @@
+package com.ruizurraca.healthmanager.di
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
+import com.ruizurraca.healthmanager.core.data.di.ApplicationScope
+import com.ruizurraca.healthmanager.core.data.repository.StepsRepositoryImpl
+import com.ruizurraca.healthmanager.core.data.settings.LegacyCleanupFlag
+import com.ruizurraca.healthmanager.core.data.settings.SettingsRepositoryImpl
+import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
+import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataModule {
+    @Binds
+    abstract fun stepsRepository(impl: StepsRepositoryImpl): StepsRepository
+
+    @Binds
+    abstract fun settingsRepository(impl: SettingsRepositoryImpl): SettingsRepository
+
+    @Binds
+    abstract fun legacyCleanupFlag(impl: SettingsRepositoryImpl): LegacyCleanupFlag
+
+    companion object {
+        @Provides
+        @Singleton
+        fun preferences(
+            @ApplicationContext context: Context,
+            @ApplicationScope scope: CoroutineScope,
+        ): DataStore<Preferences> =
+            PreferenceDataStoreFactory.create(scope = scope) {
+                context.preferencesDataStoreFile("settings")
+            }
+    }
+}
