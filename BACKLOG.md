@@ -86,7 +86,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 - [x] **P4-01** Manifest: `<queries>` for Health Connect package; read permissions for six types (+ background, + history); rationale activity and `activity-alias` for Android 14+.
 - [x] **P4-02** `HealthConnectClientProvider` (lazy; client only when `SDK_AVAILABLE`) and availability check.
-- [ ] **P4-03** `HealthConnectDataSource`: `changesToken`, `changes`, paged `read`, `aggregateDaily`, mapping to `Hc*` DTOs. Steps first.
+- [x] **P4-03** `HealthConnectDataSource`: `changesToken`, `changes`, paged `read`, `aggregateDaily`, mapping to `Hc*` DTOs. Steps first.
 - [ ] **P4-04** Permission handling via `PermissionController.createRequestPermissionResultContract()`.
 - [ ] **P4-05** `isBackgroundReadAvailable()` via feature status check.
 - [ ] **P4-06** Data source tests with `FakeHealthConnectClient` (paging, denied permissions, errors).
