@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Debug-only experiment bench for V-01..V-04. Never part of a release build because it
+             lives in the debug source set and there is no launcher intent. -->
+        <activity
+            android:name=".dev.HealthExperimentsActivity"
+            android:exported="false"
+            android:label="Health experiments" />
+    </application>
+</manifest>
