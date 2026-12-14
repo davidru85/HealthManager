@@ -18,6 +18,21 @@ class DomainConstantsTest {
         assertEquals(3, DomainConstants.SYNC_MAX_RETRIES)
         assertEquals(Duration.ofHours(1), DomainConstants.DEFAULT_SYNC_INTERVAL)
         assertEquals(Duration.ofMinutes(15), DomainConstants.MIN_SYNC_INTERVAL)
+        assertEquals(500, DomainConstants.IN_CLAUSE_CHUNK)
+        assertEquals(Duration.ofDays(30), DomainConstants.HR_DETAIL_RETENTION)
+        assertEquals(Duration.ofMinutes(5), DomainConstants.HR_BUCKET)
+        assertEquals(0.5, DomainConstants.SLEEP_OVERLAP_THRESHOLD)
+        assertEquals(Duration.ofMinutes(10), DomainConstants.WEIGHT_DUPLICATE_WINDOW)
+        assertEquals(Duration.ofMinutes(1), DomainConstants.HR_MINUTE_WINDOW)
+        assertEquals(java.time.LocalTime.of(9, 0), DomainConstants.NAP_START_FROM)
+        assertEquals(java.time.LocalTime.of(20, 0), DomainConstants.NAP_START_TO)
+        assertEquals(Duration.ofHours(3), DomainConstants.NAP_MAX_DURATION)
+        assertEquals(Duration.ofHours(2), DomainConstants.SPLIT_NIGHT_MAX_GAP)
+        assertEquals(Duration.ofDays(7), DomainConstants.REMINDER_MIN_INTERVAL)
+        assertEquals(Duration.ofSeconds(60), DomainConstants.SLEEP_CROSSCHECK_TOLERANCE)
+        assertEquals(1000, DomainConstants.READ_PAGE_SIZE)
+        assertEquals(0, DomainConstants.GENERIC_EXERCISE_TYPE_CODE)
+        assertEquals(Duration.ofMillis(500), DomainConstants.STARTUP_BUDGET)
     }
 
     @Test

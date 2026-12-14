@@ -64,7 +64,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P2-05** Repository interfaces (`StepsRepository`, `SyncRepository`, ...).
 - [x] **P2-06** Use cases: `ObserveDashboard`, `ObserveDailySteps`, `ObserveSyncStatus`, `RequestSync` (steps slice).
 - [ ] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.
-- [ ] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
+- [x] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
 
 **Done when:** every use case tested with fakes; domain coverage >= 90 %.
 
