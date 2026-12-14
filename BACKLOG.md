@@ -31,7 +31,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
 - [x] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
 - [ ] **P0-09** Refine and approve `docs/DESIGN.md`, closing Q1-Q10 before UI implementation. *(added 2026-12-13)*
-- [ ] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
+- [x] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
 - [x] **P0-08** Resolve open decisions and spec conflicts with the user (`docs/tasks/README.md` §5). *(added)*
 - [x] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
 
