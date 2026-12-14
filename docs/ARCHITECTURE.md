@@ -60,7 +60,15 @@ interface HealthConnectDataSource {
 ```
 
 Canonical text for `SyncFailure`, `TypeSyncState`, `SyncReport`, the repository
-ports and the settings model: `docs/tasks/P2.md` items P2-01 and P2-05. Domain-owned
+ports and the settings model: `docs/tasks/P2.md` items P2-01 and P2-05. The model
+files live in `:core:model` under `com.ruizurraca.healthmanager.core.model`
+(`SyncFailure`, `SyncStatus`, `SyncTrigger`, `TypeSyncState`, `ImportProgress`,
+`SyncReport`, `DailySteps`, `DailyCalories`, `HeartRateDaily`, `WeightEntry`,
+`ExerciseSession`, `SleepSession`/`SleepNight`/`SleepDay`, `PermissionState`,
+`HealthAvailability`, `ExerciseType`, `UnitSystem`, `AppSettings`,
+`HealthPermissionRequest`, `DataTypeOrder`); `:core:model` cannot see
+`DomainConstants`, so `AppSettings` carries the two documented defaults as literals
+and P2-04's constants are asserted equal to them. Domain-owned
 `HealthPermissionRequest`, `DATA_TYPE_ORDER` and `DASHBOARD_TYPE_ORDER` are the only
 ordering/permission-request vocabulary visible to features; SDK permission strings
 are confined to `:core:healthconnect` and adapted by `:app`.
