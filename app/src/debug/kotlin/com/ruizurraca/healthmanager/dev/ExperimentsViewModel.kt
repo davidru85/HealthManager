@@ -62,7 +62,7 @@ class ExperimentsViewModel
 
         fun availability() =
             run("availability") {
-                dataSource.availability()::class.java.simpleName
+                dataSource.availability().toString()
             }
 
         fun tokenSteps() =
