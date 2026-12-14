@@ -5,10 +5,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.ruizurraca.healthmanager.core.data.access.HealthAccessRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.di.ApplicationScope
 import com.ruizurraca.healthmanager.core.data.repository.StepsRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.settings.LegacyCleanupFlag
 import com.ruizurraca.healthmanager.core.data.settings.SettingsRepositoryImpl
+import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import dagger.Binds
@@ -31,6 +33,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun legacyCleanupFlag(impl: SettingsRepositoryImpl): LegacyCleanupFlag
+
+    @Binds
+    abstract fun healthAccessRepository(impl: HealthAccessRepositoryImpl): HealthAccessRepository
 
     companion object {
         @Provides

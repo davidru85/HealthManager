@@ -1,0 +1,87 @@
+package com.ruizurraca.healthmanager.core.data.access
+
+import com.ruizurraca.healthmanager.core.data.mapping.toDomain
+import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
+import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
+import com.ruizurraca.healthmanager.core.model.HealthAvailability
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
+import com.ruizurraca.healthmanager.core.model.PermissionState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import javax.inject.Inject
+
+/**
+ * Caches the permission snapshot so navigation never sees a fabricated all-false state, and keeps a
+ * revocation prompt pending only for a type that had been granted before.
+ */
+class HealthAccessRepositoryImpl
+    @Inject
+    constructor(
+        private val dataSource: HealthConnectDataSource,
+    ) : HealthAccessRepository {
+        private val snapshot = MutableStateFlow<PermissionState?>(null)
+
+        /** Types that lost their grant since the previous snapshot; the UI turns them into prompts. */
+        val revokedTypes: MutableStateFlow<Set<HealthDataType>> = MutableStateFlow(emptySet())
+
+        private var clearedTypes: Set<HealthDataType> = emptySet()
+
+        /** Marks a type's local data as deleted, so its pending prompt is not re-raised. */
+        fun clearRevocation(type: HealthDataType) {
+            revokedTypes.value -= type
+            clearedTypes = clearedTypes + type
+        }
+
+        override suspend fun availability(): HealthAvailability = dataSource.availability().toDomain()
+
+        override fun observePermissionState(): Flow<PermissionState> = snapshot.filterNotNull()
+
+        override suspend fun permissionState(): PermissionState {
+            snapshot.value?.let { return it }
+            refreshPermissionState()
+            return snapshot.value ?: EMPTY_STATE
+        }
+
+        override suspend fun refreshPermissionState() {
+            val previous = snapshot.value
+            val granted = dataSource.grantedPermissions()
+            val state =
+                PermissionState(
+                    grantedTypes =
+                        HealthDataType.entries.filterTo(mutableSetOf()) { type ->
+                            HealthPermissions.required(type).all { it in granted }
+                        },
+                    backgroundGranted = HealthPermissions.BACKGROUND in granted,
+                    historyGranted = HealthPermissions.HISTORY in granted,
+                    backgroundFeatureAvailable = dataSource.isBackgroundReadAvailable(),
+                    historyFeatureAvailable = dataSource.isHistoryReadAvailable(),
+                )
+            val newlyRevoked = previous?.let { it.grantedTypes - state.grantedTypes }.orEmpty()
+            revokedTypes.value = (revokedTypes.value + newlyRevoked) - clearedTypes
+            clearedTypes = emptySet()
+            snapshot.value = state
+        }
+
+        override fun permissionsToRequest(request: HealthPermissionRequest): Set<String> =
+            HealthPermissions.forRequest(request)
+
+        override suspend fun revokeAllPermissions() {
+            dataSource.revokeAllPermissions()
+            snapshot.value = null
+            revokedTypes.value = emptySet()
+        }
+
+        private companion object {
+            val EMPTY_STATE =
+                PermissionState(
+                    grantedTypes = emptySet(),
+                    backgroundGranted = false,
+                    historyGranted = false,
+                    backgroundFeatureAvailable = false,
+                    historyFeatureAvailable = false,
+                )
+        }
+    }
