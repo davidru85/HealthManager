@@ -23,6 +23,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 | `docs/tasks/` | Step-by-step specs for every backlog item (read `README.md` and the item's file before starting it) |
 | `docs/TESTING.md` | TDD workflow, the 14 acceptance scenarios, test tooling |
 | `docs/VERIFICATION_LOG.md` | Open questions to verify on a real device, with results |
+| `docs/INCIDENTS.md` | Process failures that reached `main`, what they cost, and the guard that prevents them |
 | `docs/VERSIONS.md` | Approved version table per artifact, with the source checked |
 | `README.md` / `README.es.md` | Repository entry point (English / Peninsular Spanish); keep both in sync |
 | `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
@@ -178,7 +179,11 @@ Every command below was executed on this skeleton.
 
 Reports: `<module>/build/reports/kover/html/index.html` (coverage), `<module>/build/reports/detekt/detekt.html` (static analysis), `<module>/build/reports/lint-results-*.html` (lint).
 
-**Before declaring any task done, run `./gradlew check`** and report failures verbatim. Never pipe Gradle output through `tail`/`head`: it masks the exit code. Look for `BUILD SUCCESSFUL` in the log.
+**CI is verified locally, never discovered on GitHub.** Local machines are more powerful than the CI runners, so a failure found in the pipeline is a failure that should have been caught here. No commit, and no task completion, until `tools/ci-local.sh` reports all twelve jobs PASS; a failing job is fixed before proceeding, never pushed to be diagnosed remotely.
+
+**Before committing a task, run `tools/ci-local.sh`.** It executes, locally and in the same order, every job the GitHub workflow runs, so a failure is found here and not in the pipeline. Report its output verbatim; a job marked FAIL blocks the commit.
+
+**Before declaring any task done, run `./gradlew check`** as well, and report failures verbatim. Never pipe Gradle output through `tail`/`head`: it masks the exit code. Look for `BUILD SUCCESSFUL` in the log.
 
 The full suite currently runs in under a minute; keep it that way by scoping fast feedback to the touched module and running `check` once at the end.
 
@@ -200,6 +205,7 @@ Verified on `Pixel_9_Pro` AVD (Android 17 / API 37):
 - With a physical device and an emulator both attached, set `ANDROID_SERIAL` or adb commands are ambiguous.
 - **Spotless covers main Kotlin sources** (`core/model/src/main/...` seeded violation fails `spotlessKotlinCheck`), so both Spotless and detekt gate the Kotlin style (V-10).
 - Launching an emulator headless: `emulator -avd Pixel_9_Pro -no-snapshot-load -no-boot-anim -gpu swiftshader_indirect -no-window`; wait for `sys.boot_completed=1`, not just the device line.
+- **Simulators are ephemeral.** Start as many as a task needs, but stop each one (`o2ctl services stop emulator`, or `adb -s <serial> emu kill`) as soon as it is no longer needed, and always before ending the task that started it. A simulator left running holds several GB of RAM and CPU; leaving one behind is a defect in the task, not a convenience.
 
 ## Working agreement for agents
 
@@ -211,7 +217,7 @@ Verified on `Pixel_9_Pro` AVD (Android 17 / API 37):
 - Ask before: adding a dependency not in the catalog, changing a module boundary, changing the schema outside a migration, or anything outward-facing (Play Console, pushes, releases).
 - Keep changes small and focused: one concern per commit, tests with the code they cover.
 - Do not commit secrets, keystores or signing configs.
-- **`main` is protected**: every change lands through a pull request with resolved conversations; no direct push, force-push or branch deletion, and admins are bound too. Merge commit is the only enabled merge method (squash and rebase are disabled at the repository level, and linear history is off because GitHub cannot combine it with merge commits). No approval count is required: the sole account with write access also authors the PRs, and GitHub forbids self-approval, so the review is a human step recorded in the session rather than a GitHub gate. In this repository the session's instruction to open PRs takes precedence over the `docs/tasks/` protocol line that forbids them. Never merge a PR without the user's approval.
+- **`main` is protected**: every change lands through a pull request with resolved conversations and **all twelve CI checks green** (`warm caches`, `rules`, `format`, `detekt`, `lint`, `test (jvm)`, `test (core-android)`, `test (data)`, `test (features)`, `test (app)`, `coverage`, `build`), enforced for admins too; `strict` is on, so the checks must be green on the merge commit. No direct push, force-push or branch deletion. Merge commit is the only enabled merge method. No approval count is required (the only account with write access authors the PRs and GitHub forbids self-approval), so the human review is recorded in the session rather than as a GitHub gate. **A PR with no CI run on its own head SHA is not reviewable**: `tools/pr-gate.py` fails it. Never merge a PR without the user's approval, and never merge a chain of PRs into one to save reviews; that skips CI for every task (see `docs/INCIDENTS.md`).
 
 ## Out of scope for v1 (do not build)
 

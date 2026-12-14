@@ -43,10 +43,37 @@ for p in prs:
         fails.append(f'#{p["number"]} {p["headRefName"]}: DIRTY')
 
 # 6) conflict markers / junk tracked
-mk=subprocess.run(["git","grep","-c","^<<<<<<< ","--","*.kt","*.kts","*.md"],capture_output=True,text=True)
+# Every tracked text file, not just Kotlin: a marker in ci.yml silently broke the whole pipeline.
+mk=subprocess.run(["git","grep","-n","^<<<<<<< \\|^>>>>>>> \\|^=======$"],capture_output=True,text=True)
 if mk.stdout.strip(): fails.append("tracked conflict markers: "+mk.stdout.strip()[:100])
 junk=[f for f in sh("git","ls-files").split("\n") if f.endswith((".db",".lck"))]
 if junk: fails.append(f"tracked test artifacts: {junk[:3]}")
+
+# 7) CI must have actually run, and passed, on the exact head SHA being reviewed.
+#    A PR with no check-runs is not reviewable: a green local build proves nothing about the
+#    merge target, and a chain of merges can otherwise reach main without CI ever running.
+for p in prs:
+    head = sh("gh","pr","view",str(p["number"]),"--json","headRefOid","--jq",".headRefOid")
+    if not head:
+        fails.append(f'#{p["number"]} {p["headRefName"]}: cannot read headRefOid')
+        continue
+    runs = sh("gh","api",f"repos/{{owner}}/{{repo}}/commits/{head}/check-runs","--jq",".total_count")
+    if runs in ("", "0"):
+        fails.append(f'#{p["number"]} {p["headRefName"]}: no CI run on {head[:8]}')
+        continue
+    conc = sh("gh","api",f"repos/{{owner}}/{{repo}}/commits/{head}/check-runs",
+              "--jq","[.check_runs[]|select(.status!=\"completed\" or .conclusion!=\"success\")|.name]|join(\",\")")
+    if conc:
+        fails.append(f'#{p["number"]} {p["headRefName"]}: CI not green on {head[:8]} ({conc})')
+
+# 7) local CI proof: every job must have passed locally for the current HEAD
+import os
+stamp = "/tmp/ci-local.result"
+if not os.path.exists(stamp):
+    fails.append("tools/ci-local.sh not run for this HEAD (no /tmp/ci-local.result)")
+else:
+    if open(stamp).read().strip() != sh("git","rev-parse","HEAD"):
+        fails.append("tools/ci-local.sh result is stale (ran on a different commit)")
 
 print(f"open PRs={len(prs)} chain={len(order)}")
 print("FAILURES:",len(fails))
