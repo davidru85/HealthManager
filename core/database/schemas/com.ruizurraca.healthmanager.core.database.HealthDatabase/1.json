@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "318aad1462c64162d90506ccb85c12d6",
+    "identityHash": "8b4ec0ee17eb353cbc5703dffdf4ae83",
     "entities": [
       {
         "tableName": "steps_record",
@@ -481,11 +481,116 @@
             "createSql": "CREATE INDEX IF NOT EXISTS `index_source_priority_data_type_rank` ON `${TABLE_NAME}` (`data_type`, `rank`)"
           }
         ]
+      },
+      {
+        "tableName": "exercise_session",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `exercise_type` INTEGER NOT NULL, `title` TEXT, `notes` TEXT, `start_epoch_ms` INTEGER NOT NULL, `start_offset_s` INTEGER, `end_epoch_ms` INTEGER NOT NULL, `end_offset_s` INTEGER, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date_start` TEXT NOT NULL, `local_date_end` TEXT NOT NULL, `duplicate_of` TEXT, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exerciseType",
+            "columnName": "exercise_type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateStart",
+            "columnName": "local_date_start",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateEnd",
+            "columnName": "local_date_end",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duplicateOf",
+            "columnName": "duplicate_of",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_exercise_session_local_date_start",
+            "unique": false,
+            "columnNames": [
+              "local_date_start"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_exercise_session_local_date_start` ON `${TABLE_NAME}` (`local_date_start`)"
+          },
+          {
+            "name": "index_exercise_session_local_date_end",
+            "unique": false,
+            "columnNames": [
+              "local_date_end"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_exercise_session_local_date_end` ON `${TABLE_NAME}` (`local_date_end`)"
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '318aad1462c64162d90506ccb85c12d6')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8b4ec0ee17eb353cbc5703dffdf4ae83')"
     ]
   }
 }

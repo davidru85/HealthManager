@@ -44,6 +44,7 @@ class HealthDatabaseCreationTest {
                     "daily_calories",
                     "weight_record",
                     "source_priority",
+                    "exercise_session",
                 ),
             ),
         )

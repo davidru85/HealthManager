@@ -8,11 +8,13 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.ruizurraca.healthmanager.core.data.access.HealthAccessRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.di.ApplicationScope
 import com.ruizurraca.healthmanager.core.data.repository.CaloriesRepositoryImpl
+import com.ruizurraca.healthmanager.core.data.repository.ExerciseRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.StepsRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.WeightRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.settings.LegacyCleanupFlag
 import com.ruizurraca.healthmanager.core.data.settings.SettingsRepositoryImpl
 import com.ruizurraca.healthmanager.core.domain.repository.CaloriesRepository
+import com.ruizurraca.healthmanager.core.domain.repository.ExerciseRepository
 import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
@@ -46,6 +48,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun weightRepository(impl: WeightRepositoryImpl): WeightRepository
+
+    @Binds
+    abstract fun exerciseRepository(impl: ExerciseRepositoryImpl): ExerciseRepository
 
     companion object {
         @Provides
