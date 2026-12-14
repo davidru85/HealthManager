@@ -206,6 +206,7 @@ The standard Gradle tasks below failed in v1 for infrastructure reasons; P1-07b 
 - Ask before: adding a dependency not in the catalog, changing a module boundary, changing the schema outside a migration, or anything outward-facing (Play Console, pushes, releases).
 - Keep changes small and focused: one concern per commit, tests with the code they cover.
 - Do not commit secrets, keystores or signing configs.
+- **`main` is protected**: every change lands through a pull request with resolved conversations; no direct push, force-push or branch deletion, and admins are bound too. Merge commit is the only enabled merge method (squash and rebase are disabled at the repository level, and linear history is off because GitHub cannot combine it with merge commits). No approval count is required: the sole account with write access also authors the PRs, and GitHub forbids self-approval, so the review is a human step recorded in the session rather than a GitHub gate. In this repository the session's instruction to open PRs takes precedence over the `docs/tasks/` protocol line that forbids them. Never merge a PR without the user's approval.
 
 ## Out of scope for v1 (do not build)
 
