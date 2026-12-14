@@ -1,22 +1,37 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
+# Gradle / build
+.gradle/
+build/
 /captures
-/design_screenshots
 .externalNativeBuild
 .cxx
-local.properties
-/.idea/.name
-/.idea/deploymentTargetSelector.xml
+.kotlin/
+
+# Compiler and IDE output outside `build/` (IntelliJ compiles to bin/ and out/)
+bin/
+out/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
 .vscode/
-/.idea/misc.xml
-/.idea/planningMode.xml
-.idea/deviceManager.xml
+
+# OS
+.DS_Store
+
+# Local and secret files
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+google-services.json
+keystore.properties
+secrets.properties
+
+# Test and tool output
+/design_screenshots
+*.hprof
+*.log
