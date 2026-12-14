@@ -158,19 +158,27 @@ Do not claim a task is done without running the relevant tests. Report failures 
 
 ## Commands
 
-Commands marked *(verify)* come from v1 and must be re-confirmed once the skeleton exists (backlog P1); record the result in `docs/VERIFICATION_LOG.md`.
+Every command below was executed on this skeleton.
 
 ```
-./gradlew verifyProjectRules       # module allow-list, imports and forbidden patterns
-./gradlew check                    # unit tests + lint + detekt + Kover verification
-./gradlew :core:domain:test        # fast JVM tests
-./gradlew koverHtmlReport          # coverage report
-./gradlew :app:assembleDebug       # debug build
-./gradlew :app:assembleRelease     # release build
+./gradlew check                    # unit tests + lint + detekt + Spotless + Kover verification + verifyProjectRules
+./gradlew verifyProjectRules       # module allow-list, imports and forbidden patterns only
+./gradlew test                     # every module's unit tests
+./gradlew :core:domain:test        # one module's fast JVM tests
+./gradlew spotlessApply            # reformat Kotlin and Gradle files
+./gradlew detekt                   # static analysis
+./gradlew koverHtmlReport koverVerify   # coverage report and gates
+./gradlew :app:assembleDebug       # debug APK
+./gradlew :app:assembleRelease     # release APK (unsigned locally)
 ./gradlew --stop                   # stop stale daemons (first thing to try on JDK/daemon errors)
+./gradlew clean                    # required after changing KSP/Hilt dependencies
 ```
 
-**Before declaring any task done, run `./gradlew check`** (tests, lint, detekt, Kover) and report failures verbatim. If a check cannot run, say so; do not claim success. Never pipe Gradle output through `tail`/`head`: it masks the exit code. Look for `BUILD SUCCESSFUL` in the log.
+Reports: `<module>/build/reports/kover/html/index.html` (coverage), `<module>/build/reports/detekt/detekt.html` (static analysis), `<module>/build/reports/lint-results-*.html` (lint).
+
+**Before declaring any task done, run `./gradlew check`** and report failures verbatim. Never pipe Gradle output through `tail`/`head`: it masks the exit code. Look for `BUILD SUCCESSFUL` in the log.
+
+The full suite currently runs in under a minute; keep it that way by scoping fast feedback to the touched module and running `check` once at the end.
 
 ### Emulator and device (workarounds known from v1, re-verified in P1-07b)
 
@@ -178,7 +186,7 @@ Commands marked *(verify)* come from v1 and must be re-confirmed once the skelet
 
 The standard Gradle tasks below failed in v1 for infrastructure reasons; P1-07b records what v2 does. Until then treat them as the v1 behaviour and use the `adb` route:
 
-- **`./gradlew installDebug` failed** (`Local path doesn't exist`) because the build renames the APK. Build, then install with adb:
+- **Gradle install tasks in v1 failed** (`Local path doesn't exist`) because the build renames the APK. Build, then install with adb:
   ```
   ./gradlew clean :app:assembleDebug
   adb -s <authorized device serial> install -r <exact APK printed by the build>
