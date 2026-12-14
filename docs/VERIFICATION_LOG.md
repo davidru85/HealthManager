@@ -15,6 +15,31 @@ Open questions the documentation does not answer. Verify on a real device (Pixel
 | V-09 | Does `./gradlew :app:connectedDebugAndroidTest` work, or must instrumentation run through `adb shell am instrument`? | AGENTS.md device commands | 1 | Closed | **Works.** `ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest` runs `PackageNameSmokeTest` on `Pixel_9_Pro(AVD) - 17` → `BUILD SUCCESSFUL`. The adb route stays documented as a fallback. 2026-12-14. |
 | V-10 | Does `spotlessCheck` cover main Kotlin sources (not only `.kts`) under the approved AGP? | Decides whether ktlint is enforced by Spotless or detekt is the only gate | 1 | Closed | **Yes.** Seeding `fun   badlyFormatted( ) {}` into `core/model/src/main/.../DailySteps.kt` makes `:core:model:spotlessKotlinCheck` fail with `format violations`; removing it passes. Spotless is the Kotlin formatter gate alongside detekt. 2026-12-14. |
 
+## Test device
+
+Recorded by P0-03 on 2026-12-14. The user authorized installing the Toolbox on this device.
+
+| Field | Value |
+| --- | --- |
+| Device | `Pixel_9_Pro` AVD, `sdk_gphone16k_arm64` (`adb -l` shows `emulator-5554`, model `sdk_gphone16k_arm64`, device `emu64a16k`) |
+| Android | 17 (API 37), build `CE2A.260420.051.A2 dev-keys` |
+| Health Connect | `com.google.android.healthconnect.controller`, `versionName 17` / `versionCode 37` |
+| Toolbox | `androidx.health.connect.client.devtool`, `ToolboxApp-2.3.5` (`versionCode 2`), installed from the official Android developer page (`https://goo.gle/health-connect-toolbox`, SHA-256 `cb105834d68c78465ffb5215072766e313ec0326135f68032d947f0430a8d93f`) |
+| Install command | `ANDROID_SERIAL=emulator-5554 adb install -r HealthConnectToolbox-2_3_5.apk` → `Success` |
+| Launch check | `topResumedActivity=androidx.health.connect.client.devtool/.MainActivity`; home screen lists `Request All Permissions`, `Insert Health Record`, `Read Health Record` and `Read Aggregate Data` |
+
+The physical Pixel 9 Pro is not attached to this workstation; the recorded device is the AVD that every later device item uses until a Pixel is authorized.
+
+**Functional check (2026-12-14).** The Toolbox created, read and deleted real data:
+
+1. Granted only `READ_STEPS`/`WRITE_STEPS` to the Toolbox (`pm grant`), no medical access.
+2. `Insert Health Record` → `Steps` → 2026-12-14 08:14, 30 min, `count: 1234` → `SAVE`.
+3. `Read Health Record` → `Steps` → the record appeared with id `2fcc9665-…`, origin `Health Connect Toolbox`, `count: 1234`.
+4. Health Connect → Health Connect Toolbox → See app data → Steps: the entry `1,234 steps` was listed; delete icon → select → `Delete` → **`Data deleted from Health Connect`**.
+5. Re-read in the Toolbox: **`No records from 2026-12-07 08:49 to 2026-12-14 08:49`**.
+
+Consequences for later items: the AVD can seed and remove Health Connect data, so P4-07/P4-08/P5-12 can run on it once the user authorizes the install; the Toolbox 2.3.5 has **no delete action on the read screen**, deletion goes through the Health Connect app data page (recorded here so the device protocol does not rediscover it).
+
 ## How to record a result
 
 1. Describe the experiment (device, Android build, Health Connect version, steps).
