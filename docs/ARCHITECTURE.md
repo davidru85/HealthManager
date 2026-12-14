@@ -41,6 +41,10 @@ sealed interface SyncStatus {
     data class Failed(override val lastSuccessAt: Instant?, val reason: SyncFailure) : SyncStatus
 }
 
+// Repository ports (`:core:domain`, package `...core.domain.repository`): StepsRepository,
+// CaloriesRepository, ExerciseRepository, SleepRepository, WeightRepository, HeartRateRepository,
+// SourcePriorityRepository, SettingsRepository, HealthAccessRepository, DataLifecycleRepository.
+// Fakes for all of them live in `:core:testing/.../fakes`.
 interface SyncRepository {
     val status: StateFlow<SyncStatus>
     fun observeTypeStates(): Flow<Map<HealthDataType, TypeSyncState>>
