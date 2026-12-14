@@ -50,7 +50,7 @@ class ManifestDefaultsTest {
     }
 
     @Test
-    fun `given the merged manifest when listing permissions then no internet or health permission is declared yet`() {
+    fun `given the merged manifest when listing permissions then the internet permission is never declared`() {
         val permissions =
             context.packageManager
                 .getPackageInfo(
@@ -60,6 +60,5 @@ class ManifestDefaultsTest {
                 .orEmpty()
 
         assertFalse(permissions.any { it == "android.permission.INTERNET" })
-        assertFalse(permissions.any { it.startsWith("android.permission.health.") })
     }
 }
