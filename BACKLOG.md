@@ -72,7 +72,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 - [x] **P3-01** Entities, indexes, converters (`LocalDate`, `Instant`); steps tables: `steps_record`, `daily_steps`, `sync_state`, `dirty_day`.
 - [x] **P3-02** DAOs (`Flow` for reads, `suspend` for writes), incl. `findVersions` with 500-chunking.
-- [ ] **P3-03** `applyChangesPage` transaction: conditional upsert, deletions, dirty-day queue, token.
+- [x] **P3-03** `applyChangesPage` transaction: conditional upsert, deletions, dirty-day queue, token.
 - [x] **P3-04** Exported schema + creation test.
 - [x] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
 - [x] **P3-06** Read repositories in `:core:data` mapping entities to domain.
