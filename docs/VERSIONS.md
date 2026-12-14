@@ -1,0 +1,42 @@
+# Approved library versions (D-03)
+
+Decided 2026-12-13 by delegation (D-03). This table is the immutable input for `gradle/libs.versions.toml`; every entry was checked against the official artifact metadata on the date below, not against prose.
+
+| Artifact | Version | Source checked | Constraint it satisfies |
+| --- | --- | --- | --- |
+| Gradle | 8.14.3 | `services.gradle.org/versions/all`; AGP 8.13.2 metadata says Gradle 8.13 is the minimum | Runs on JDK 21; stays on the 8.x line the repo documents |
+| AGP | 8.13.2 | `dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml`; AGP 8.13 release notes | >= 8.9.1 as the definition requires; supports `compileSdk 36` and Kotlin 2.3 |
+| Kotlin | 2.2.21 | `repo1.maven.org/.../kotlin-gradle-plugin/maven-metadata.xml` | Supported by AGP 8.13.2 and KSP 2.2.21-2.0.5 |
+| KSP | 2.2.21-2.0.5 | `repo1.maven.org/.../symbol-processing-gradle-plugin/maven-metadata.xml` | Matches Kotlin 2.2.21 |
+| Compose BOM | 2026.12.00 | `dl.google.com/.../androidx/compose/compose-bom/maven-metadata.xml` | Material 3 1.5.0 and Compose UI from one BOM |
+| Hilt | 2.59.2 | `repo1.maven.org/.../hilt-android/maven-metadata.xml` | Kotlin 2.2.20 stdlib, compatible with Kotlin 2.2.21 |
+| AndroidX Hilt | 1.4.0 | `dl.google.com/.../androidx/hilt/hilt-work/maven-metadata.xml` | `hilt-work` and `hilt-navigation-compose` |
+| Room 3 | 3.0.3 | `dl.google.com/.../androidx/room3/room3-runtime/maven-metadata.xml` | `androidx.room3` 3.0.x as decided (ADR-004) |
+| androidx.sqlite | 2.7.1 | `dl.google.com/.../androidx/sqlite/sqlite-bundled/maven-metadata.xml` | `SQLiteDriver` implementation for Room 3 (P1-04 verifies usage) |
+| WorkManager | 2.12.0 | `dl.google.com/.../androidx/work/work-runtime-ktx/maven-metadata.xml` | `work-runtime-ktx` + `work-testing` |
+| DataStore | 1.3.0 | `dl.google.com/.../androidx/datastore/datastore-preferences/maven-metadata.xml` | D-06 |
+| Lifecycle | 2.11.1 | `dl.google.com/.../androidx/lifecycle/lifecycle-process/maven-metadata.xml` | `lifecycle-process`, runtime/viewmodel Compose artifacts |
+| Activity | 1.13.0 | `dl.google.com/.../androidx/activity/activity-compose/maven-metadata.xml` | `ComponentActivity` + `setContent` |
+| Navigation | 2.10.2 | `dl.google.com/.../androidx/navigation/navigation-compose/maven-metadata.xml` | NavHost in P7-00b |
+| core-ktx | 1.19.1 | `dl.google.com/.../androidx/core/core-ktx/maven-metadata.xml` | AndroidX baseline |
+| Startup | 1.2.0 | `dl.google.com/.../androidx/startup/startup-runtime/maven-metadata.xml` | Needed to remove the WorkManager default initializer (P1-06) |
+| connect-client | 1.1.0 | `dl.google.com/.../androidx/health/connect/connect-client/maven-metadata.xml` | Exactly 1.1.0 (ADR-005) |
+| connect-testing | 1.0.0-alpha04 | `dl.google.com/.../androidx/health/connect/connect-testing/maven-metadata.xml` | Exactly 1.0.0-alpha04 for the fakes |
+| kotlinx-coroutines | 1.11.0 | `repo1.maven.org/.../kotlinx-coroutines-core/maven-metadata.xml` | core/android/test |
+| JUnit 4 | 4.13.2 | `repo1.maven.org/.../junit/junit/maven-metadata.xml` | D-04 (no JUnit 5) |
+| kotlin-test | 2.2.21 | Same as Kotlin | `kotlin-test` + `kotlin-test-junit` |
+| AssertK | 0.28.1 | `repo1.maven.org/.../assertk/assertk/maven-metadata.xml` | Assertions |
+| Turbine | 1.2.1 | `repo1.maven.org/.../turbine/turbine/maven-metadata.xml` | Flow tests |
+| Robolectric | 4.18.1 | `repo1.maven.org/.../robolectric/robolectric/maven-metadata.xml` | JVM Android tests |
+| androidx.test core / ext.junit / runner | 1.7.0 / 1.3.0 / 1.7.0 | `dl.google.com/.../androidx/test/*/maven-metadata.xml` | Instrumented and Robolectric support |
+| detekt | 1.23.8 | `repo1.maven.org/.../detekt-gradle-plugin/maven-metadata.xml` | D-05 |
+| Spotless | 8.12.0 | `repo1.maven.org/.../spotless-plugin-gradle/maven-metadata.xml` | D-05 |
+| ktlint (engine used by Spotless) | 1.7.1 | `repo1.maven.org/.../ktlint/ktlint-cli/maven-metadata.xml` | Formatting rules |
+| Kover | 0.9.9 | `plugins.gradle.org/.../kover.gradle.plugin/maven-metadata.xml` | Coverage gates |
+
+Deliberately absent until their own task decides: charts library (P8-02, ADR-022), SQLCipher (P9-06, D-08). Baseline Profile, Macrobenchmark and UiAutomator are in the catalog for P10 only.
+
+Notes:
+
+- AGP 9.x is intentionally not used: it switches to built-in Kotlin and changes how `kotlin-android` is applied, which the Phase 1 convention plugins do not assume. AGP 8.13.2 is the newest 8.x with Kotlin 2.3 support and keeps the documented JDK 21 / Gradle 8.x setup.
+- `androidx.sqlite:sqlite-bundled` is the driver artifact the Room 3 documentation ships for Android; P1-04 proves it opens a database and records the result in `docs/VERIFICATION_LOG.md` (V-05/V-07).
