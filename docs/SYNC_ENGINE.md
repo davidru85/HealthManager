@@ -4,6 +4,12 @@ Condensed from `HealthManager_definition.md`; the definition prevails if they di
 
 ## Components
 
+`SyncEngine` runs every registered `TypeSyncer` in `SYNC_ORDER`, one at a time, behind a
+process-wide `Mutex`: a second trigger waits for the in-flight run instead of starting its own.
+A type whose `requiredPermissions` are not all granted is skipped and the rest still run; when
+Health Connect is unavailable the whole run reports `skippedUnavailable` and touches nothing.
+`recompute(type)` requires exactly one runner for that type and only drains local pending days.
+
 - **`SyncCoordinator`** (application scope): receives triggers, throttles, guarantees one sync at a time, publishes `SyncStatus`. Local source-priority writes and recompute use the same exclusive lock.
 - **`SyncEngine`**: checks availability and permissions, runs permitted types' syncers sequentially.
 - **`TypeSyncer`** (Strategy): `applyPage(PageUpdate)`, `localIdsInWindow`, `pendingDays`, `recomputeDays`, `enqueueDays`. One per type. Initial import, incremental and resync live in the shared `TypeSyncRunner` (P5 shared design), not in each syncer.

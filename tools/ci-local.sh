@@ -26,8 +26,34 @@ JOBS=(
   "build|:app:assembleDebug :app:assembleRelease"
 )
 
+# A stale KSP snapshot makes unrelated jobs fail at random right after a source change; the snapshot
+# lives in the configuration cache and survives `clean`, so drop it before the first job.
+# KSP writes a snapshot per compilation; running twelve jobs back to back against one shared
+# transform cache makes unrelated jobs fail with "Number of loaded files in snapshots differs".
+# A private Gradle user home per run keeps the CI simulation deterministic.
+export GRADLE_USER_HOME="${CI_LOCAL_GRADLE_HOME:-$PWD/.gradle/ci-local-home}"
+mkdir -p "$GRADLE_USER_HOME"
+# The poisoned KSP snapshot lives inside the transform cache and survives `clean`. Purge it only on
+# first use of this Gradle home: purging on every run invalidates a half-written APK and makes
+# `packageDebug` fail with an apksig error instead of a real problem.
+if [ ! -f "$GRADLE_USER_HOME/.ci-local-ready" ]; then
+  rm -rf "$GRADLE_USER_HOME"/caches/*/transforms
+  touch "$GRADLE_USER_HOME/.ci-local-ready"
+fi
+
+# The warm-up job writes the transform cache the other jobs then read; running it once, alone and
+# to completion first removes the write/read race that made single jobs fail at random.
+warm="${JOBS[0]}"; warm_name="${warm%%|*}"; warm_cmd="${warm#*|}"
+printf '== %-22s ' "$warm_name (warm-up)"
+if ! ./gradlew --quiet $warm_cmd > "/tmp/ci-local-warm-up.log" 2>&1; then
+  echo "FAIL   (log: /tmp/ci-local-warm-up.log)"
+  echo "Stopped: the warm-up job must pass before the rest can read its cache."
+  exit 1
+fi
+echo "PASS"
+
 fail=0
-for entry in "${JOBS[@]}"; do
+for entry in "${JOBS[@]:1}"; do
   name="${entry%%|*}"
   cmd="${entry#*|}"
   printf '== %-22s ' "$name"
