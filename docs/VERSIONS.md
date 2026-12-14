@@ -12,7 +12,7 @@ Decided 2026-12-13 by delegation (D-03). This table is the immutable input for `
 | Hilt | 2.57.2 | `repo1.maven.org/.../hilt-android-gradle-plugin/2.57.2`; the plugin bytecode compares AGP against 8.4 | Newest Hilt whose Gradle plugin still accepts AGP 8.x (2.59+ requires AGP 9) |
 | AndroidX Hilt | 1.4.0 | `dl.google.com/.../androidx/hilt/hilt-work/maven-metadata.xml` | `hilt-work` and `hilt-navigation-compose` |
 | Room 3 | 3.0.3 | `dl.google.com/.../androidx/room3/room3-runtime/maven-metadata.xml` | `androidx.room3` 3.0.x as decided (ADR-004) |
-| androidx.sqlite | 2.7.1 | `dl.google.com/.../androidx/sqlite/sqlite-bundled/maven-metadata.xml` | `SQLiteDriver` implementation for Room 3 (P1-04 verifies usage) |
+| androidx.sqlite | 2.7.1 | `dl.google.com/.../androidx/sqlite/sqlite-bundled/maven-metadata.xml` | `SQLiteDriver` implementations for Room 3: bundled in production, framework in JVM tests (P1-04) |
 | WorkManager | 2.12.0 | `dl.google.com/.../androidx/work/work-runtime-ktx/maven-metadata.xml` | `work-runtime-ktx` + `work-testing` |
 | DataStore | 1.3.0 | `dl.google.com/.../androidx/datastore/datastore-preferences/maven-metadata.xml` | D-06 |
 | Lifecycle | 2.11.1 | `dl.google.com/.../androidx/lifecycle/lifecycle-process/maven-metadata.xml` | `lifecycle-process`, runtime/viewmodel Compose artifacts |
@@ -21,7 +21,7 @@ Decided 2026-12-13 by delegation (D-03). This table is the immutable input for `
 | core-ktx | 1.19.1 | `dl.google.com/.../androidx/core/core-ktx/maven-metadata.xml` | AndroidX baseline |
 | Startup | 1.2.0 | `dl.google.com/.../androidx/startup/startup-runtime/maven-metadata.xml` | Needed to remove the WorkManager default initializer (P1-06) |
 | connect-client | 1.1.0 | `dl.google.com/.../androidx/health/connect/connect-client/maven-metadata.xml` | Exactly 1.1.0 (ADR-005) |
-| connect-testing | 1.0.0-alpha04 | `dl.google.com/.../androidx/health/connect/connect-testing/maven-metadata.xml` | Exactly 1.0.0-alpha04 for the fakes |
+| connect-testing | 1.0.0-alpha03 | `dl.google.com/.../androidx/health/connect/connect-testing/maven-metadata.xml` | Newest fake client that does not force `connect-client 1.2.0-alpha05` (ADR-005 keeps the client on 1.1.0; alpha04 resolves to 1.2.0-alpha05) |
 | kotlinx-coroutines | 1.11.0 | `repo1.maven.org/.../kotlinx-coroutines-core/maven-metadata.xml` | core/android/test |
 | JUnit 4 | 4.13.2 | `repo1.maven.org/.../junit/junit/maven-metadata.xml` | D-04 (no JUnit 5) |
 | kotlin-test | 2.2.21 | Same as Kotlin | `kotlin-test` + `kotlin-test-junit` |
@@ -39,5 +39,5 @@ Deliberately absent until their own task decides: charts library (P8-02, ADR-022
 Notes:
 
 - AGP 9.5.3 with **built-in Kotlin** (no `kotlin-android` plugin). `android.builtInKotlin` stays at its default `true`; with it set to `false`, KSP 2.3.15 and AGP 9 refuse to configure together. The Compose compiler plugin and KSP are applied from the convention plugins as usual.
-- `compileSdk` stays at **36** as the definition requires. AndroidX releases published from 2026.07 onwards declare `minCompileSdk = 37` in their AAR metadata and are therefore held back: Compose BOM `2026.05.00`, `lifecycle 2.10.0`, `navigation 2.9.6`, `core-ktx 1.17.0`, `androidx.hilt 1.3.0`, `activity 1.13.0`. Bumping `compileSdk` is a definition change, not a catalog tweak.
-- `androidx.sqlite:sqlite-bundled` is the driver artifact Room 3 ships for Android; P1-04 proves it opens a database and records the result in `docs/VERIFICATION_LOG.md` (V-05/V-07).
+- `compileSdk` is **37** (ADR-023) while `targetSdk` stays 36 and `minSdk` 34. AndroidX releases published from 2026.07 declare `minCompileSdk = 37`, so the catalog can track current versions again.
+- `androidx.sqlite:sqlite-bundled` is the production driver; JVM tests use `androidx.sqlite:sqlite-framework` (`AndroidSQLiteDriver`) because the bundled driver needs a JNI library that does not exist on the test JVM. P1-04 proves the setup and records it in `docs/VERIFICATION_LOG.md` (V-05).

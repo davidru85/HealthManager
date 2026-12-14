@@ -25,6 +25,8 @@ class TestingConventionPlugin : Plugin<Project> {
             }
         }
         tasks.withType<Test>().configureEach {
+            // Modules without tests yet must not fail the build; P1-10 adds one per module.
+            failOnNoDiscoveredTests.set(false)
             useJUnit()
             maxParallelForks = 1
             testLogging {

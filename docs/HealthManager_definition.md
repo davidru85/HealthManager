@@ -86,7 +86,7 @@ The Changes API covers the backfilled-data requirement, but it imposes three rul
 
 ### Library versions
 
-- `connect-client`: stable is 1.1.0 (October 2025) and requires `compileSdk = 36` and AGP 8.9.1 or newer. The latest alpha is 1.2.0-alpha06 (August 2026) and adds `getChanges` with a page size. [Release notes](https://developer.android.com/jetpack/androidx/releases/health-connect), [Get started](https://developer.android.com/health-and-fitness/health-connect/get-started)
+- `connect-client`: stable is 1.1.0 (October 2025); the project compiles against `compileSdk = 37` (ADR-023) with AGP 8.9.1 or newer. The latest alpha is 1.2.0-alpha06 (August 2026) and adds `getChanges` with a page size. [Release notes](https://developer.android.com/jetpack/androidx/releases/health-connect), [Get started](https://developer.android.com/health-and-fitness/health-connect/get-started)
 - `connect-testing`: 1.0.0-alpha04, with `FakeHealthConnectClient` and `FakePermissionController`, which simulate changes tokens, paging and permissions. [Unit tests](https://developer.android.com/health-and-fitness/health-connect/test/unit-tests)
 - Room: Room 2.8.5 (`androidx.room`) and Room 3.0.3 (`androidx.room3`, without SupportSQLite APIs and KMP-oriented) are both current. [AndroidX versions](https://developer.android.com/jetpack/androidx/versions), [Room 3](https://developer.android.com/jetpack/androidx/releases/room3)
 
@@ -532,7 +532,7 @@ The new app installs as an update of the old one (same applicationId), so the fi
 ### Phase 1. Project skeleton
 
 1. Gradle with Kotlin DSL, `libs.versions.toml` and `build-logic` with convention plugins.
-2. `compileSdk = 36`, AGP 8.9.1 or newer and minSdk 34; Room 3.0.x (androidx.room3) with KSP and a SQLiteDriver, checking that its migration testing utilities are available.
+2. `compileSdk = 37` (ADR-023), AGP 8.9.1 or newer and minSdk 34; Room 3.0.x (androidx.room3) with KSP and a SQLiteDriver, checking that its migration testing utilities are available.
 3. Create the empty modules with their dependencies.
 4. Hilt in `:app` and WorkManager with `HiltWorkerFactory`.
 5. Quality: detekt, ktlint or Spotless, lint with warnings as errors, and Kover.
@@ -714,6 +714,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 
 ### Decision log
 
+- **compileSdk 37, ADR-023 (14 December 2026):** the AndroidX releases the app needs require API 37 to compile; `compileSdk` moves to 37 while `targetSdk` stays 36 and `minSdk` 34 (ADR-003 unchanged).
 - **Toolchain versions (13 December 2026):** Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21 and the rest of the approved table are in `docs/VERSIONS.md`; `gradle/libs.versions.toml` is the source of truth. AGP 9.x is deferred because it switches to built-in Kotlin.
 - **Non-functional requirements, ADR-021 (13 December 2026):** English and Spanish UI, Material 3 light/dark following the system with dynamic colour on Android 12+, and an accessibility baseline of 48 dp targets, described icons, AA contrast, 200 % font scale and one merged semantics node per card.
 
