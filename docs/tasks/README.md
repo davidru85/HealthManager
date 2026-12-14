@@ -32,6 +32,8 @@ Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) �
 11. **Never push** unless the user asks in the current conversation. Never open PRs, never touch Play Console.
 12. Report in Spanish (Peninsular) using the template of section 11.
 
+**Repository exception (2026-12-14):** this repository protects `main` and works with one pull request per item, monitored through the GitHub CLI: the session that starts an item creates its branch, opens the PR after the local checks are green, waits for review, and only then pulls the merge into `main` and branches the next item from it. Steps 10-11 (commit format, "never push/open PRs") describe the original upstream protocol; in this repository the pull-request flow wins, while the commit message format and the one-item-per-commit rule stay unchanged.
+
 ## 2. Hard stops (stop, report, wait for the user)
 
 Stop immediately and ask when any of these happens. Do not "work around" them.

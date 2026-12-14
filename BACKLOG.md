@@ -28,7 +28,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 - [x] **P0-01** Review and confirm the 20 ADRs in `docs/adr/` (ADR-001..ADR-020; P0-04 adds ADR-021 and P8-02 adds ADR-022).
 - [x] **P0-02** Review `AGENTS.md` and adjust conventions (applicationId, package names).
-- [ ] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
+- [x] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
 - [x] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
 - [x] **P0-09** Refine and approve `docs/DESIGN.md`, closing Q1-Q10 before UI implementation. *(added 2026-12-13)*
 - [x] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
@@ -46,50 +46,50 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P1-05** Create the 18 empty modules (incl. one `:feature:<type>` per data type, ADR-020) with dependency rules enforced (see `AGENTS.md`).
 - [x] **P1-06** Hilt in `:app`; WorkManager with `HiltWorkerFactory`, default initializer disabled in manifest.
 - [x] **P1-07** Quality tooling: detekt, ktlint or Spotless, lint warnings as errors, Kover.
-- [ ] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
+- [x] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
 - [ ] **P1-07c** Adapt or remove `.claude/commands/new_build_version.md` (v1 release command: old paths, JDK 25 export, v1 signing config).
 - [x] **P1-08** Test deps in the catalog: coroutines-test, Turbine, AssertK, Robolectric, `connect-testing`, `room-testing`, `work-testing`, Compose UI Test.
-- [ ] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
+- [~] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
 - [x] **P1-10** One minimal test per module.
-- [ ] **P1-11** Fill the "Commands" section of `AGENTS.md` with real commands.
+- [x] **P1-11** Fill the "Commands" section of `AGENTS.md` with real commands.
 
 **Done when:** `./gradlew check` passes on CI with a minimal test per module.
 
 ## Phase 2. Domain (P0), steps first
 
-- [ ] **P2-01** Models in `:core:model`: `DailySteps`, `HealthDataType`, `SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncTrigger`, `SyncReport` (steps first; then `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`, `DailyCalories`, `ExerciseType`, `UnitSystem`).
-- [ ] **P2-02** `:core:testing`: `FakeClock`, `MainDispatcherRule`, test data builders.
-- [ ] **P2-03** `DayAssigner` test-first: records crossing midnight, sleep to wake-up day, null offset, DST changes.
-- [ ] **P2-04** Freshness rule (age text, >24 h warning) test-first.
-- [ ] **P2-05** Repository interfaces (`StepsRepository`, `SyncRepository`, ...).
-- [ ] **P2-06** Use cases: `ObserveDashboard`, `ObserveDailySteps`, `ObserveSyncStatus`, `RequestSync` (steps slice).
-- [ ] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.
-- [ ] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
+- [x] **P2-01** Models in `:core:model`: `DailySteps`, `HealthDataType`, `SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncTrigger`, `SyncReport` (steps first; then `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`, `DailyCalories`, `ExerciseType`, `UnitSystem`).
+- [x] **P2-02** `:core:testing`: `FakeClock`, `MainDispatcherRule`, test data builders.
+- [x] **P2-03** `DayAssigner` test-first: records crossing midnight, sleep to wake-up day, null offset, DST changes.
+- [x] **P2-04** Freshness rule (age text, >24 h warning) test-first.
+- [x] **P2-05** Repository interfaces (`StepsRepository`, `SyncRepository`, ...).
+- [x] **P2-06** Use cases: `ObserveDashboard`, `ObserveDailySteps`, `ObserveSyncStatus`, `RequestSync` (steps slice).
+- [x] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.
+- [x] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
 
 **Done when:** every use case tested with fakes; domain coverage >= 90 %.
 
 ## Phase 3. Room persistence (P0), steps first
 
-- [ ] **P3-01** Entities, indexes, converters (`LocalDate`, `Instant`); steps tables: `steps_record`, `daily_steps`, `sync_state`, `dirty_day`.
-- [ ] **P3-02** DAOs (`Flow` for reads, `suspend` for writes), incl. `findVersions` with 500-chunking.
-- [ ] **P3-03** `applyChangesPage` transaction: conditional upsert, deletions, dirty-day queue, token.
-- [ ] **P3-04** Exported schema + creation test.
-- [ ] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
-- [ ] **P3-06** Read repositories in `:core:data` mapping entities to domain.
-- [ ] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
-- [ ] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
-- [ ] **P3-09** `SettingsRepository` implementation on Preferences DataStore (D-06). *(added)*
+- [x] **P3-01** Entities, indexes, converters (`LocalDate`, `Instant`); steps tables: `steps_record`, `daily_steps`, `sync_state`, `dirty_day`.
+- [x] **P3-02** DAOs (`Flow` for reads, `suspend` for writes), incl. `findVersions` with 500-chunking.
+- [x] **P3-03** `applyChangesPage` transaction: conditional upsert, deletions, dirty-day queue, token.
+- [x] **P3-04** Exported schema + creation test.
+- [x] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
+- [x] **P3-06** Read repositories in `:core:data` mapping entities to domain.
+- [x] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
+- [x] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
+- [x] **P3-09** `SettingsRepository` implementation on Preferences DataStore (D-06). *(added)*
 
 **Done when:** DAO tests pass (ranges, cascades, conditional upsert, `IN` chunking).
 
 ## Phase 4. Health Connect integration (P0)
 
-- [ ] **P4-01** Manifest: `<queries>` for Health Connect package; read permissions for six types (+ background, + history); rationale activity and `activity-alias` for Android 14+.
-- [ ] **P4-02** `HealthConnectClientProvider` (lazy; client only when `SDK_AVAILABLE`) and availability check.
-- [ ] **P4-03** `HealthConnectDataSource`: `changesToken`, `changes`, paged `read`, `aggregateDaily`, mapping to `Hc*` DTOs. Steps first.
-- [ ] **P4-04** Permission handling via `PermissionController.createRequestPermissionResultContract()`.
-- [ ] **P4-05** `isBackgroundReadAvailable()` via feature status check.
-- [ ] **P4-06** Data source tests with `FakeHealthConnectClient` (paging, denied permissions, errors).
+- [x] **P4-01** Manifest: `<queries>` for Health Connect package; read permissions for six types (+ background, + history); rationale activity and `activity-alias` for Android 14+.
+- [x] **P4-02** `HealthConnectClientProvider` (lazy; client only when `SDK_AVAILABLE`) and availability check.
+- [x] **P4-03** `HealthConnectDataSource`: `changesToken`, `changes`, paged `read`, `aggregateDaily`, mapping to `Hc*` DTOs. Steps first.
+- [x] **P4-04** Permission handling via `PermissionController.createRequestPermissionResultContract()`.
+- [x] **P4-05** `isBackgroundReadAvailable()` via feature status check.
+- [x] **P4-06** Data source tests with `FakeHealthConnectClient` (paging, denied permissions, errors).
 - [ ] **P4-07** Real-device permission grant on the Pixel.
 - [ ] **P4-08** Run the device experiments V-01 to V-04 (`docs/VERIFICATION_LOG.md`) and record results.
 - [ ] **P4-09** Decide on `getChanges` page size (alpha 1.2.0) only if pages prove too large.
@@ -98,8 +98,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 5. Sync engine (P0, highest risk)
 
-- [ ] **P5-01** Write the 14 acceptance scenarios first (`docs/TESTING.md`); confirm they fail.
-- [ ] **P5-02** `SyncEngine`, `TypeSyncer` interface, `DailyAggregator` (drain `dirty_day`, ranges <= 31 days, one aggregate call per range).
+- [x] **P5-01** Write the 14 acceptance scenarios first (`docs/TESTING.md`); confirm they fail.
+- [~] **P5-02** `SyncEngine`, `TypeSyncer` interface, `DailyAggregator` (drain `dirty_day`, ranges <= 31 days, one aggregate call per range).
 - [ ] **P5-03** `StepsSyncer`: initial load (token first, 7-day blocks newest first, `import_cursor`), incremental, resync.
 - [ ] **P5-04** Expired token resync with deletion reconciliation.
 - [ ] **P5-05** `CaloriesSyncer` (total primary, active secondary, one aggregation request).

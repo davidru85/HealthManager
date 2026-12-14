@@ -1,0 +1,52 @@
+name: Prepare Android build
+description: Installs JDK 21, Gradle build caching and the Android SDK packages this project compiles against.
+
+inputs:
+  sdk-packages:
+    description: Space-separated sdkmanager package ids.
+    required: false
+    default: "platforms;android-37.2 build-tools;37.0.0"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: "21"
+    - uses: gradle/actions/setup-gradle@v4
+    - name: Restore the dependency cache warmed by the "warm caches" job
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/caches/transforms-*
+          ~/.gradle/caches/*/transforms
+        key: gradle-deps-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+        fail-on-cache-miss: false
+    - name: Install the Android SDK packages
+      shell: bash
+      env:
+        SDK_PACKAGES: ${{ inputs.sdk-packages }}
+      run: |
+        set -euo pipefail
+        if [ -z "${SDK_PACKAGES// /}" ]; then
+          echo "No SDK packages requested"
+          exit 0
+        fi
+        sdkmanager="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+        if [ ! -x "$sdkmanager" ]; then
+          sdkmanager="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort -V | tail -1)"
+        fi
+        echo "Using $sdkmanager"
+        read -r -a packages <<< "$SDK_PACKAGES"
+        # `yes` exits with SIGPIPE once sdkmanager stops reading, so judge only sdkmanager's status.
+        set +o pipefail
+        yes | "$sdkmanager" --licenses > /dev/null 2>&1
+        yes | "$sdkmanager" "${packages[@]}"
+        status=${PIPESTATUS[1]}
+        set -o pipefail
+        if [ "$status" -ne 0 ]; then
+          echo "sdkmanager failed with exit code $status"
+          exit "$status"
+        fi

@@ -30,6 +30,9 @@ dependencies {
     implementation(project(":feature:calories"))
     implementation(project(":feature:exercise"))
 
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room3.runtime)
+    implementation(libs.androidx.sqlite.bundled)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
@@ -39,6 +42,8 @@ dependencies {
     ksp(libs.androidx.hilt.compiler)
 
     testImplementation(project(":core:testing"))
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.hilt.android.testing)
     kspTest(libs.androidx.hilt.compiler)

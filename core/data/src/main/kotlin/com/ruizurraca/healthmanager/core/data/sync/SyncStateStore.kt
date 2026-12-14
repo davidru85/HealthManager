@@ -1,0 +1,98 @@
+package com.ruizurraca.healthmanager.core.data.sync
+
+import androidx.room3.withWriteTransaction
+import com.ruizurraca.healthmanager.core.database.HealthDatabase
+import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
+import com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.SyncFailure
+import java.time.Instant
+
+/**
+ * Every sync-state mutation in one place: initial completion, success, failure counting, permission
+ * flags and reset. A failure that must not count (permission/security, cancellation) leaves the
+ * counter untouched.
+ */
+class SyncStateStore(
+    private val databaseAccess: DatabaseAccess,
+) {
+    suspend fun get(type: HealthDataType): SyncStateEntity? = databaseAccess.read { it.syncStateDao().get(type) }
+
+    suspend fun markInitialCompleted(
+        type: HealthDataType,
+        at: Instant,
+    ) = mutate(type) { it.copy(initialSyncCompletedAtEpochMs = at.toEpochMilli()) }
+
+    suspend fun markSuccess(
+        type: HealthDataType,
+        at: Instant,
+    ) = mutate(type) {
+        it.copy(
+            lastSuccessAtEpochMs = at.toEpochMilli(),
+            lastError = null,
+            consecutiveFailures = 0,
+            permissionMissing = false,
+        )
+    }
+
+    suspend fun markFailure(
+        type: HealthDataType,
+        failure: SyncFailure,
+        countAsFailure: Boolean = true,
+    ) = mutate(type) {
+        it.copy(
+            lastError = encode(failure),
+            consecutiveFailures = it.consecutiveFailures + if (countAsFailure) 1 else 0,
+        )
+    }
+
+    suspend fun markPermissionMissing(
+        type: HealthDataType,
+        missing: Boolean,
+    ) = mutate(type) { it.copy(permissionMissing = missing) }
+
+    suspend fun clear(type: HealthDataType) {
+        databaseAccess.write { it.syncStateDao().delete(type) }
+    }
+
+    private suspend fun mutate(
+        type: HealthDataType,
+        block: (SyncStateEntity) -> SyncStateEntity,
+    ) {
+        databaseAccess.write { database ->
+            database.withWriteTransaction {
+                val existing = database.syncStateDao().get(type) ?: emptyState(type)
+                database.syncStateDao().upsert(block(existing))
+            }
+        }
+    }
+
+    private fun emptyState(type: HealthDataType) =
+        SyncStateEntity(
+            dataType = type,
+            changesToken = null,
+            tokenObtainedAtEpochMs = null,
+            lastSuccessAtEpochMs = null,
+            initialSyncCompletedAtEpochMs = null,
+            importCursorEpochMs = null,
+            importWindowStartEpochMs = null,
+            importWindowEndEpochMs = null,
+            importTotalBlocks = null,
+            importCompletedBlocks = null,
+            tokenRecordClasses = null,
+            lastError = null,
+        )
+
+    companion object {
+        /** Stored code for a failure; the reader parses it back (P3-06 owns the inverse). */
+        fun encode(failure: SyncFailure): String =
+            when (failure) {
+                SyncFailure.PermissionMissing -> "PermissionMissing"
+                SyncFailure.Unavailable -> "Unavailable"
+                SyncFailure.QuotaExceeded -> "QuotaExceeded"
+                SyncFailure.Transient -> "Transient"
+                SyncFailure.StorageError -> "StorageError"
+                is SyncFailure.Unexpected -> "Unexpected:${failure.errorClass}"
+            }
+    }
+}

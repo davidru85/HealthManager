@@ -9,11 +9,37 @@ Open questions the documentation does not answer. Verify on a real device (Pixel
 | V-03 | Is the 30-day window counted from the first permission granted to the old app (permission history survives update)? | May give more history without the history permission | 4 | Open | |
 | V-04 | Exact exception types: quota exhausted; background read without permission | `SyncFailure` mapping depends on it | 4 | Open | |
 | V-05 | Are Room 3 migration testing utilities available? | Phase 10 migration tests depend on it | 1 | Closed | **Yes, and they run on the JVM under Robolectric.** `androidx.room3:room3-testing:3.0.3` ships `androidx.room3.testing.MigrationTestHelper` (a JUnit 4 `TestWatcher`) with `createDatabase(version)` / `runMigrationsAndValidate(version, migrations)`, backed by `SQLiteDriverMigrationTestHelper`; the constructor is `(Instrumentation, File databaseFile, SQLiteDriver, KClass<out RoomDatabase>, () -> RoomDatabase, List<AutoMigrationSpec>)`. Requirements found: the exported schemas must be test assets (add `projectDir/schemas` to the `test` source set), and the `File` argument is the **database file**, not the schema directory. Probe test: `core/database/.../MigrationHelperProbeTest.kt` creates version 1 from `schemas/.../ProbeDatabase/1.json`. 2026-12-13 |
-| V-06 | What does `FakeHealthConnectClient` support: changes paging/`hasMore`, token expiry, paging with `pageToken`, `aggregateGroupByPeriod`, permission errors, `features.getFeatureStatus`? | Decides which test decorators P4-06 must write (SC-11) | 4 | Open | |
+| V-06 | What does `FakeHealthConnectClient` support: changes paging/`hasMore`, token expiry, paging with `pageToken`, `aggregateGroupByPeriod`, permission errors, `features.getFeatureStatus`? | Decides which test decorators P4-06 must write (SC-11) | 4 | Closed | **Probed in P4-03/P4-06 with `connect-testing 1.0.0-alpha03`.** Supported: insert/update/delete, `getChangesToken`/`getChanges` with `hasMore` and page size (`pageSizeGetChanges`), `expireToken(token)` → `changesTokenExpired`, `readRecords` with `pageToken`, `FakePermissionController.grant/revoke/replace` (the fake grants **every** permission by default, so partial grants need a decorator). **Not supported / not trustworthy:** `aggregateGroupByPeriod` is not a faithful aggregator and the fake assigns its own record ids (`testHCidN`) ignoring the metadata id from `MetadataTestHelper`. Consequences: `AggregatingHealthConnectClient` and a record-id-preserving decorator are required in test fixtures; tests must assert counts, not fabricated ids. 2026-12-14 |
 | V-07 | Which SQLCipher artifact and Room 3 `SQLiteDriver` work on Android with `androidx.room3`, and with which key format (passphrase bytes vs raw key)? | Blocks P3-05/P9-06 (D-08) | 9 | Open | |
-| V-08 | Does `./gradlew :app:installDebug` work on the v2 skeleton, or must the install use the adb route? | AGENTS.md device commands | 1 | Open | |
-| V-09 | Does `./gradlew :app:connectedDebugAndroidTest` work, or must instrumentation run through `adb shell am instrument`? | AGENTS.md device commands | 1 | Open | |
-| V-10 | Does `spotlessCheck` cover main Kotlin sources (not only `.kts`) under the approved AGP? | Decides whether ktlint is enforced by Spotless or detekt is the only gate | 1 | Open | |
+| V-08 | Does `./gradlew :app:installDebug` work on the v2 skeleton, or must the install use the adb route? | AGENTS.md device commands | 1 | Closed | **Works.** `ANDROID_SERIAL=emulator-5554 ./gradlew :app:installDebug` → `BUILD SUCCESSFUL`; the package `com.ruizurraca.healthmanager.debug` is installed and `MainActivity` becomes the resumed activity. AGP 9 no longer renames the APK the way v1 did. 2026-12-14, Pixel_9_Pro AVD (Android 17 / API 37). |
+| V-09 | Does `./gradlew :app:connectedDebugAndroidTest` work, or must instrumentation run through `adb shell am instrument`? | AGENTS.md device commands | 1 | Closed | **Works.** `ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest` runs `PackageNameSmokeTest` on `Pixel_9_Pro(AVD) - 17` → `BUILD SUCCESSFUL`. The adb route stays documented as a fallback. 2026-12-14. |
+| V-10 | Does `spotlessCheck` cover main Kotlin sources (not only `.kts`) under the approved AGP? | Decides whether ktlint is enforced by Spotless or detekt is the only gate | 1 | Closed | **Yes.** Seeding `fun   badlyFormatted( ) {}` into `core/model/src/main/.../DailySteps.kt` makes `:core:model:spotlessKotlinCheck` fail with `format violations`; removing it passes. Spotless is the Kotlin formatter gate alongside detekt. 2026-12-14. |
+| V-11 | Do the CI jobs download the dependency graph without hitting Maven Central's HTTP 429? | A flaky `lint` job that is actually a network failure | 1 | Closed | **Fixed by warming once.** Twelve cold jobs downloading from one runner IP produced `429 Too Many Requests` for Robolectric; a serial `warm caches` job now resolves everything, saves `~/.gradle/caches/modules-2`, and every check restores it. Run [49238754043](https://github.com/davidru85/HealthManager/actions/runs/49238754043) finished **12/12 green**, `lint` included. 2026-12-14. |
+
+## Test device
+
+Recorded by P0-03 on 2026-12-14. The user authorized installing the Toolbox on this device.
+
+| Field | Value |
+| --- | --- |
+| Device | `Pixel_9_Pro` AVD, `sdk_gphone16k_arm64` (`adb -l` shows `emulator-5554`, model `sdk_gphone16k_arm64`, device `emu64a16k`) |
+| Android | 17 (API 37), build `CE2A.260420.051.A2 dev-keys` |
+| Health Connect | `com.google.android.healthconnect.controller`, `versionName 17` / `versionCode 37` |
+| Toolbox | `androidx.health.connect.client.devtool`, `ToolboxApp-2.3.5` (`versionCode 2`), installed from the official Android developer page (`https://goo.gle/health-connect-toolbox`, SHA-256 `cb105834d68c78465ffb5215072766e313ec0326135f68032d947f0430a8d93f`) |
+| Install command | `ANDROID_SERIAL=emulator-5554 adb install -r HealthConnectToolbox-2_3_5.apk` → `Success` |
+| Launch check | `topResumedActivity=androidx.health.connect.client.devtool/.MainActivity`; home screen lists `Request All Permissions`, `Insert Health Record`, `Read Health Record` and `Read Aggregate Data` |
+
+The physical Pixel 9 Pro is not attached to this workstation; the recorded device is the AVD that every later device item uses until a Pixel is authorized.
+
+**Functional check (2026-12-14).** The Toolbox created, read and deleted real data:
+
+1. Granted only `READ_STEPS`/`WRITE_STEPS` to the Toolbox (`pm grant`), no medical access.
+2. `Insert Health Record` → `Steps` → 2026-12-14 08:14, 30 min, `count: 1234` → `SAVE`.
+3. `Read Health Record` → `Steps` → the record appeared with id `2fcc9665-…`, origin `Health Connect Toolbox`, `count: 1234`.
+4. Health Connect → Health Connect Toolbox → See app data → Steps: the entry `1,234 steps` was listed; delete icon → select → `Delete` → **`Data deleted from Health Connect`**.
+5. Re-read in the Toolbox: **`No records from 2026-12-07 08:49 to 2026-12-14 08:49`**.
+
+Consequences for later items: the AVD can seed and remove Health Connect data, so P4-07/P4-08/P5-12 can run on it once the user authorizes the install; the Toolbox 2.3.5 has **no delete action on the read screen**, deletion goes through the Health Connect app data page (recorded here so the device protocol does not rediscover it).
 
 ## How to record a result
 

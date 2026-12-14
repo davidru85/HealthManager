@@ -1,0 +1,165 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Maven Central rate-limits a shared runner IP with HTTP 429. Twelve cold jobs each downloading
+  # the whole dependency graph at once is what triggers it, so one job warms the Gradle cache
+  # serially (few workers, few HTTP connections) and every other check restores from it.
+  warm:
+    name: warm caches
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+      - name: Resolve every dependency once
+        run: |
+<<<<<<< HEAD
+          # `koverHtmlReport` instruments every module, so the cache must hold every test
+          # classpath (Robolectric's native runtime included), not just three modules.
+=======
+>>>>>>> 7908b8a (P1-09: Add the CI workflow with cached, parallel atomic jobs)
+          # Serialise the first resolution: Maven Central and the Gradle plugin portal return
+          # HTTP 429 when many downloads run in parallel from one CI IP.
+          ./gradlew --max-workers=1 --no-parallel \
+            :app:assembleDebug \
+            :app:testDebugUnitTest \
+            :core:database:testDebugUnitTest \
+            :core:healthconnect:testDebugUnitTest \
+            :core:designsystem:testDebugUnitTest \
+<<<<<<< HEAD
+            :core:data:testDebugUnitTest \
+            :core:model:test :core:domain:test :core:testing:test \
+            :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest \
+            :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest \
+            :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest \
+            :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest \
+            :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest \
+=======
+>>>>>>> 7908b8a (P1-09: Add the CI workflow with cached, parallel atomic jobs)
+            --stacktrace
+      - name: Keep the resolved cache for the dependent jobs
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/transforms-*
+            ~/.gradle/caches/*/transforms
+          key: gradle-deps-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+
+  rules:
+    needs: warm
+    name: rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+        with:
+          sdk-packages: ""
+      - run: ./gradlew verifyProjectRules --stacktrace
+
+  format:
+    needs: warm
+    name: format
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+        with:
+          sdk-packages: ""
+      - run: ./gradlew spotlessCheck --stacktrace
+
+  detekt:
+    needs: warm
+    name: detekt
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+        with:
+          sdk-packages: ""
+      - run: ./gradlew detekt --stacktrace
+
+  lint:
+    needs: warm
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+      - run: ./gradlew lintDebug --stacktrace
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: "**/build/reports/lint-results-*.html"
+
+  test:
+    needs: warm
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: jvm
+            tasks: ":core:model:test :core:domain:test :core:testing:test"
+          - name: core-android
+            tasks: ":core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest"
+          - name: data
+            tasks: ":core:data:testDebugUnitTest"
+          - name: features
+            tasks: ":feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest"
+          - name: app
+            tasks: ":app:testDebugUnitTest"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+      - run: ./gradlew ${{ matrix.tasks }} --stacktrace
+
+  coverage:
+    needs: warm
+    name: coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+      - run: ./gradlew koverVerify koverHtmlReport --stacktrace
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: "**/build/reports/kover/html/**"
+
+  build:
+    needs: warm
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+      - run: ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: "app/build/outputs/apk/**/*.apk"

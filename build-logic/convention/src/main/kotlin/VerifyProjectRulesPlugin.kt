@@ -131,7 +131,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
                 if (isForbiddenImportModule && (trimmed.startsWith("import android.") || trimmed.startsWith("import androidx."))) {
                     failures += "$location: $module must stay pure Kotlin (no Android imports)"
                 }
-                if (relative.contains("/src/main/")) {
+                if (relative.contains("/src/main/") && !isTimeOrDispatcherProvider(file.name)) {
                     FORBIDDEN_PATTERNS.forEach { pattern ->
                         if (line.contains(pattern)) failures += "$location: forbidden pattern '$pattern'"
                     }
@@ -143,6 +143,13 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
         }
     }
 }
+
+/**
+ * The two Hilt providers construct the real clock/zone/dispatchers once; every other file must use
+ * the injected values (README §3 rule 2, P3-05).
+ */
+private fun isTimeOrDispatcherProvider(fileName: String): Boolean =
+    fileName == "TimeModule.kt" || fileName == "CoroutinesModule.kt"
 
 // Patterns owned by later tasks are appended to this list by the task that introduces them (SC-35).
 private val FORBIDDEN_PATTERNS: List<String> = listOf(

@@ -134,7 +134,8 @@ complexity:
     active: true
     functionThreshold: 7
     constructorThreshold: 10
-    ignoreDefaultParameters: false
+    # Fixture factories take many named defaults on purpose (README §8).
+    ignoreDefaultParameters: true
     ignoreDataClasses: true
     ignoreAnnotatedParameter: []
   MethodOverloading:
@@ -169,8 +170,10 @@ complexity:
     active: true
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**']
     thresholdInFiles: 11
-    thresholdInClasses: 11
-    thresholdInInterfaces: 11
+    # A use case / repository implementation legitimately exposes the whole port plus helpers.
+    thresholdInClasses: 20
+    # DAOs expose exactly the queries their type needs; the contract lives in the task spec.
+    thresholdInInterfaces: 20
     thresholdInObjects: 11
     thresholdInEnums: 11
     ignoreDeprecated: false

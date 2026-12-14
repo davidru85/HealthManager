@@ -47,3 +47,20 @@ Each scenario is run for all six types where applicable (phase 5 exit criterion)
 ## Performance validation
 
 Baseline Profile + Macrobenchmark on Pixel 9 Pro release build: first frame with cached data < 500 ms.
+
+## Scenario activation rule (P5-01)
+
+The 14 engine scenarios are an inventory, not stubs. A scenario is added as a test only by the item
+that implements the behaviour it proves:
+
+| Scenario | Owner |
+| --- | --- |
+| 1 first sync, 2 backfill, 3 deletion, 4 moved record, 6 permission revoked, 7 interruption, 8 idempotency, 9 stale version, 10 time zone | P5-03 |
+| 5 expired token (both tests) | P5-04 |
+| 11 sleep crossing midnight, 14 split night and nap | P5-08 |
+| 12 concurrency | P6-01 |
+| 13 cross-source duplicate | P5-10 |
+
+`EngineTestRig` (in `:core:data` tests) provides the real Room, the neutral data-source fake, the
+gate, the counters and the snapshot helper; it contains no scenario assertion. A scenario test must
+assert on Room's final state, never on internal calls.
