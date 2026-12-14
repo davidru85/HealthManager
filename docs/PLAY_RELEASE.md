@@ -10,7 +10,7 @@ Distribution plan (ADR-001): portfolio plus contacts via Play testing tracks; pr
 - [ ] Privacy policy published at a public URL and reachable from the app; explains retention and deletion behaviour after permission revocation (ADR-015).
 - [ ] Permissions rationale activity + Android 14+ `activity-alias` in manifest, showing the privacy policy.
 - [ ] SQLCipher enabled (phase 9 exit criterion) and DB excluded from backups.
-- [ ] Release signed with the old app's key; `versionCode` above the old app's.
+- [ ] Release signed with the old app's key. Nothing was ever uploaded to Play (D-02), so v2 starts at `versionCode = 1` / `versionName = 1.0.0`; every later upload must be strictly greater than the highest uploaded one.
 - [ ] Upgrade-over-old-app test passed (`docs/REPLACING_V1.md`).
 
 ## Before any LLM feature ships (post-MVP)

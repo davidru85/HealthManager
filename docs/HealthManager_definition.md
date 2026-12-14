@@ -715,6 +715,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 
 ### Decision log
 
+- **Specification decisions (13 December 2026):** D-01, D-04..D-07, D-09 and D-11 are recorded in docs/tasks/README.md section 5. D-02 is also closed: nothing was ever uploaded to Play, so v2 starts at `versionCode = 1` / `versionName = 1.0.0`. D-03 (version table) is delegated to the agent and recorded in `docs/VERSIONS.md`; D-08 and D-10 remain owned by their named tasks.
 - **Module per data section, ADR-020 (13 December 2026):** each data type has its own feature module holding its dashboard card; `:feature:dashboard` is a layout with slots composed by `:app`; `:feature:metrics` is kept for post-MVP detail. Supersedes the four-feature layout above.
 
 - **Duplicates across sources (13 December 2026):** repeated data is never summed or shown. Steps and calories use the Health Connect aggregate; sleep, exercise, heart rate and weight use our own deduplication, with the method set in No. 8.
