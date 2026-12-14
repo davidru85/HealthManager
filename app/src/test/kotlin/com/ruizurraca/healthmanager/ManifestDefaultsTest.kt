@@ -23,11 +23,12 @@ class ManifestDefaultsTest {
     }
 
     @Test
-    fun `given the manifest when reading the app info then Hilt is declared`() {
-        val applicationInfo = context.packageManager.getApplicationInfo(
-            context.packageName,
-            PackageManager.GET_META_DATA,
-        )
+    fun `given the manifest when reading the application info then the Hilt application is declared`() {
+        val applicationInfo =
+            context.packageManager.getApplicationInfo(
+                context.packageName,
+                PackageManager.GET_META_DATA,
+            )
 
         assertEquals(HealthManagerApplication::class.java.name, applicationInfo.name)
         assertTrue(RuntimeEnvironment.getApplication() is HealthManagerApplication)
@@ -50,10 +51,13 @@ class ManifestDefaultsTest {
 
     @Test
     fun `given the merged manifest when listing permissions then no internet or health permission is declared yet`() {
-        val permissions = context.packageManager.getPackageInfo(
-            context.packageName,
-            PackageManager.GET_PERMISSIONS,
-        ).requestedPermissions.orEmpty()
+        val permissions =
+            context.packageManager
+                .getPackageInfo(
+                    context.packageName,
+                    PackageManager.GET_PERMISSIONS,
+                ).requestedPermissions
+                .orEmpty()
 
         assertFalse(permissions.any { it == "android.permission.INTERNET" })
         assertFalse(permissions.any { it.startsWith("android.permission.health.") })

@@ -14,19 +14,21 @@ import kotlin.test.assertNotNull
 @RunWith(RobolectricTestRunner::class)
 class MigrationHelperProbeTest {
     @get:Rule
-    val helper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        File("build/tmp/migration-test.db"),
-        AndroidSQLiteDriver(),
-        ProbeDatabase::class,
-        { openProbeDatabase(AndroidSQLiteDriver()) },
-        emptyList(),
-    )
+    val helper =
+        MigrationTestHelper(
+            InstrumentationRegistry.getInstrumentation(),
+            File("build/tmp/probe-${System.nanoTime()}.db"),
+            AndroidSQLiteDriver(),
+            ProbeDatabase::class,
+            { openProbeDatabase(AndroidSQLiteDriver()) },
+            emptyList(),
+        )
 
     @Test
-    fun `given the exported schema when creating version 1 then the database opens`() = runTest {
-        val connection = helper.createDatabase(1)
+    fun `given the exported schema when creating version 1 then the database opens`() =
+        runTest {
+            val connection = helper.createDatabase(1)
 
-        assertNotNull(connection)
-    }
+            assertNotNull(connection)
+        }
 }

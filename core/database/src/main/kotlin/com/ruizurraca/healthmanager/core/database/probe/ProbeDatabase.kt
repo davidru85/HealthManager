@@ -11,7 +11,10 @@ import androidx.room3.RoomDatabase
 import androidx.sqlite.SQLiteDriver
 
 @Entity(tableName = "probe_entity")
-data class ProbeEntity(@PrimaryKey val id: Long, val name: String)
+data class ProbeEntity(
+    @PrimaryKey val id: Long,
+    val name: String,
+)
 
 @Dao
 interface ProbeDao {
@@ -32,8 +35,7 @@ abstract class ProbeDatabase : RoomDatabase() {
  * hidden default, so the driver choice stays an explicit dependency in the caller.
  */
 fun openProbeDatabase(driver: SQLiteDriver): ProbeDatabase =
-    Room.inMemoryDatabaseBuilder<ProbeDatabase>()
+    Room
+        .inMemoryDatabaseBuilder<ProbeDatabase>()
         .setDriver(driver)
         .build()
-
-

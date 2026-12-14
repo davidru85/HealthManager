@@ -23,6 +23,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 | `docs/tasks/` | Step-by-step specs for every backlog item (read `README.md` and the item's file before starting it) |
 | `docs/TESTING.md` | TDD workflow, the 14 acceptance scenarios, test tooling |
 | `docs/VERIFICATION_LOG.md` | Open questions to verify on a real device, with results |
+| `docs/VERSIONS.md` | Approved version table per artifact, with the source checked |
 | `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
 | `docs/PLAY_RELEASE.md` | Play Console declarations and release checklist |
 
