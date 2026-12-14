@@ -42,9 +42,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P1-01** Gradle Kotlin DSL, `settings.gradle.kts`, `libs.versions.toml`.
 - [x] **P1-02** `build-logic` with convention plugins: android-library, compose, hilt, jvm-library, room, testing.
 - [x] **P1-03** `compileSdk = 37` (ADR-023), AGP >= 8.9.1, targetSdk 36, minSdk 34.
-- [x] **P1-04** Room 3.0.x (`androidx.room3`) with KSP and `SQLiteDriver`. **Verify migration testing utilities exist** (record in `docs/VERIFICATION_LOG.md` V-05).
+- [ ] **P1-04** Room 3.0.x (`androidx.room3`) with KSP and `SQLiteDriver`. **Verify migration testing utilities exist** (record in `docs/VERIFICATION_LOG.md` V-05).
 - [x] **P1-05** Create the 18 empty modules (incl. one `:feature:<type>` per data type, ADR-020) with dependency rules enforced (see `AGENTS.md`).
-- [ ] **P1-06** Hilt in `:app`; WorkManager with `HiltWorkerFactory`, default initializer disabled in manifest.
+- [x] **P1-06** Hilt in `:app`; WorkManager with `HiltWorkerFactory`, default initializer disabled in manifest.
 - [ ] **P1-07** Quality tooling: detekt, ktlint or Spotless, lint warnings as errors, Kover.
 - [ ] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
 - [ ] **P1-07c** Adapt or remove `.claude/commands/new_build_version.md` (v1 release command: old paths, JDK 25 export, v1 signing config).
