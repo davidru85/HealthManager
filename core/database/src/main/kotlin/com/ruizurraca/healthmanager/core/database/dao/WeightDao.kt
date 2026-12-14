@@ -1,0 +1,51 @@
+package com.ruizurraca.healthmanager.core.database.dao
+
+import androidx.room3.Dao
+import androidx.room3.Query
+import androidx.room3.Upsert
+import com.ruizurraca.healthmanager.core.database.entity.WeightRecordEntity
+import com.ruizurraca.healthmanager.core.database.model.RecordVersion
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+
+@Dao
+interface WeightDao {
+    @Query(
+        "SELECT * FROM weight_record WHERE local_date BETWEEN :from AND :to AND duplicate_of IS NULL " +
+            "ORDER BY time_epoch_ms",
+    )
+    fun observeEntries(
+        from: LocalDate,
+        to: LocalDate,
+    ): Flow<List<WeightRecordEntity>>
+
+    @Query("SELECT * FROM weight_record WHERE duplicate_of IS NULL ORDER BY time_epoch_ms DESC LIMIT 1")
+    fun observeLatest(): Flow<WeightRecordEntity?>
+
+    @Query(
+        "SELECT hc_id, last_modified_epoch_ms, local_date AS local_date_start, local_date AS local_date_end " +
+            "FROM weight_record WHERE hc_id IN (:ids)",
+    )
+    suspend fun findVersions(ids: List<String>): List<RecordVersion>
+
+    @Upsert
+    suspend fun upsertRecords(records: List<WeightRecordEntity>)
+
+    @Query("DELETE FROM weight_record WHERE hc_id IN (:ids)")
+    suspend fun deleteByIds(ids: List<String>)
+
+    @Query("UPDATE weight_record SET duplicate_of = NULL WHERE hc_id IN (:ids)")
+    suspend fun clearDuplicates(ids: List<String>)
+
+    @Query("UPDATE weight_record SET duplicate_of = :winner WHERE hc_id = :id")
+    suspend fun markDuplicate(
+        id: String,
+        winner: String,
+    )
+
+    @Query("SELECT hc_id FROM weight_record WHERE local_date = :date")
+    suspend fun idsOnDate(date: LocalDate): List<String>
+
+    @Query("SELECT COUNT(*) FROM weight_record")
+    suspend fun countRecords(): Int
+}

@@ -35,7 +35,16 @@ class HealthDatabaseCreationTest {
 
         assertTrue(
             objects.keys.containsAll(
-                setOf("steps_record", "daily_steps", "sync_state", "dirty_day", "calories_record", "daily_calories"),
+                setOf(
+                    "steps_record",
+                    "daily_steps",
+                    "sync_state",
+                    "dirty_day",
+                    "calories_record",
+                    "daily_calories",
+                    "weight_record",
+                    "source_priority",
+                ),
             ),
         )
         assertEquals("table", objects["steps_record"])

@@ -9,12 +9,14 @@ import com.ruizurraca.healthmanager.core.data.access.HealthAccessRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.di.ApplicationScope
 import com.ruizurraca.healthmanager.core.data.repository.CaloriesRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.StepsRepositoryImpl
+import com.ruizurraca.healthmanager.core.data.repository.WeightRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.settings.LegacyCleanupFlag
 import com.ruizurraca.healthmanager.core.data.settings.SettingsRepositoryImpl
 import com.ruizurraca.healthmanager.core.domain.repository.CaloriesRepository
 import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
+import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -41,6 +43,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun caloriesRepository(impl: CaloriesRepositoryImpl): CaloriesRepository
+
+    @Binds
+    abstract fun weightRepository(impl: WeightRepositoryImpl): WeightRepository
 
     companion object {
         @Provides
