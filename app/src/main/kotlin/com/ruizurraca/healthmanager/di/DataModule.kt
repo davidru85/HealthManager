@@ -9,14 +9,17 @@ import com.ruizurraca.healthmanager.core.data.access.HealthAccessRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.di.ApplicationScope
 import com.ruizurraca.healthmanager.core.data.repository.CaloriesRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.ExerciseRepositoryImpl
+import com.ruizurraca.healthmanager.core.data.repository.SleepRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.StepsRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.WeightRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.settings.LegacyCleanupFlag
 import com.ruizurraca.healthmanager.core.data.settings.SettingsRepositoryImpl
+import com.ruizurraca.healthmanager.core.domain.DayAssigner
 import com.ruizurraca.healthmanager.core.domain.repository.CaloriesRepository
 import com.ruizurraca.healthmanager.core.domain.repository.ExerciseRepository
 import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
+import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import dagger.Binds
@@ -52,7 +55,14 @@ abstract class DataModule {
     @Binds
     abstract fun exerciseRepository(impl: ExerciseRepositoryImpl): ExerciseRepository
 
+    @Binds
+    abstract fun sleepRepository(impl: SleepRepositoryImpl): SleepRepository
+
     companion object {
+        @Provides
+        @Singleton
+        fun dayAssigner(deviceZone: () -> java.time.ZoneId): DayAssigner = DayAssigner(deviceZone)
+
         @Provides
         @Singleton
         fun preferences(

@@ -45,6 +45,8 @@ class HealthDatabaseCreationTest {
                     "weight_record",
                     "source_priority",
                     "exercise_session",
+                    "sleep_session",
+                    "sleep_stage",
                 ),
             ),
         )
