@@ -20,4 +20,16 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "HealthManager"
-// modules are included by P1-05
+
+include(":app")
+include(":core:model", ":core:domain", ":core:database", ":core:healthconnect", ":core:data")
+include(":core:designsystem", ":core:testing")
+include(":feature:onboarding", ":feature:dashboard", ":feature:metrics", ":feature:settings")
+include(
+    ":feature:steps",
+    ":feature:heartrate",
+    ":feature:sleep",
+    ":feature:weight",
+    ":feature:calories",
+    ":feature:exercise",
+)

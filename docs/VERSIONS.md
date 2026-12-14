@@ -9,7 +9,7 @@ Decided 2026-12-13 by delegation (D-03). This table is the immutable input for `
 | Kotlin | 2.2.21 | `repo1.maven.org/.../kotlin-gradle-plugin/maven-metadata.xml` | Supported by AGP 8.13.2 and KSP 2.2.21-2.0.5 |
 | KSP | 2.2.21-2.0.5 | `repo1.maven.org/.../symbol-processing-gradle-plugin/maven-metadata.xml` | Matches Kotlin 2.2.21 |
 | Compose BOM | 2026.12.00 | `dl.google.com/.../androidx/compose/compose-bom/maven-metadata.xml` | Material 3 1.5.0 and Compose UI from one BOM |
-| Hilt | 2.59.2 | `repo1.maven.org/.../hilt-android/maven-metadata.xml` | Kotlin 2.2.20 stdlib, compatible with Kotlin 2.2.21 |
+| Hilt | 2.57.2 | `repo1.maven.org/.../hilt-android-gradle-plugin/2.57.2`; the plugin bytecode compares AGP against 8.4 | Newest Hilt whose Gradle plugin still accepts AGP 8.x (2.59+ requires AGP 9) |
 | AndroidX Hilt | 1.4.0 | `dl.google.com/.../androidx/hilt/hilt-work/maven-metadata.xml` | `hilt-work` and `hilt-navigation-compose` |
 | Room 3 | 3.0.3 | `dl.google.com/.../androidx/room3/room3-runtime/maven-metadata.xml` | `androidx.room3` 3.0.x as decided (ADR-004) |
 | androidx.sqlite | 2.7.1 | `dl.google.com/.../androidx/sqlite/sqlite-bundled/maven-metadata.xml` | `SQLiteDriver` implementation for Room 3 (P1-04 verifies usage) |
@@ -38,5 +38,6 @@ Deliberately absent until their own task decides: charts library (P8-02, ADR-022
 
 Notes:
 
-- AGP 9.x is intentionally not used: it switches to built-in Kotlin and changes how `kotlin-android` is applied, which the Phase 1 convention plugins do not assume. AGP 8.13.2 is the newest 8.x with Kotlin 2.3 support and keeps the documented JDK 21 / Gradle 8.x setup.
-- `androidx.sqlite:sqlite-bundled` is the driver artifact the Room 3 documentation ships for Android; P1-04 proves it opens a database and records the result in `docs/VERIFICATION_LOG.md` (V-05/V-07).
+- AGP 9.5.3 with **built-in Kotlin** (no `kotlin-android` plugin). `android.builtInKotlin` stays at its default `true`; with it set to `false`, KSP 2.3.15 and AGP 9 refuse to configure together. The Compose compiler plugin and KSP are applied from the convention plugins as usual.
+- `compileSdk` stays at **36** as the definition requires. AndroidX releases published from 2026.07 onwards declare `minCompileSdk = 37` in their AAR metadata and are therefore held back: Compose BOM `2026.05.00`, `lifecycle 2.10.0`, `navigation 2.9.6`, `core-ktx 1.17.0`, `androidx.hilt 1.3.0`, `activity 1.13.0`. Bumping `compileSdk` is a definition change, not a catalog tweak.
+- `androidx.sqlite:sqlite-bundled` is the driver artifact Room 3 ships for Android; P1-04 proves it opens a database and records the result in `docs/VERIFICATION_LOG.md` (V-05/V-07).

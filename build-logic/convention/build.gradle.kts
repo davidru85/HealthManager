@@ -50,14 +50,18 @@ gradlePlugin {
             id = "healthmanager.quality"
             implementationClass = "com.ruizurraca.healthmanager.buildlogic.QualityConventionPlugin"
         }
+        register("verifyProjectRules") {
+            id = "healthmanager.verifyProjectRules"
+            implementationClass = "com.ruizurraca.healthmanager.buildlogic.VerifyProjectRulesPlugin"
+        }
     }
 }
 
 dependencies {
     // AGP and every plugin applied by id from these conventions must be on the *consumer's*
-    // classpath; `compileOnly` only satisfies this module's own compilation and breaks consumers
-    // with "Plugin with id ... not found".
+    // classpath (`compileOnly` only satisfies this module's own compilation).
     implementation(libs.android.gradlePlugin)
+    implementation(libs.android.gradleCommonApi)
     implementation(libs.kotlin.gradlePlugin)
     implementation(libs.ksp.gradlePlugin)
     implementation(libs.detekt.gradlePlugin)
