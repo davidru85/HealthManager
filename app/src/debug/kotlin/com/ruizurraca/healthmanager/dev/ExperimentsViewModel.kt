@@ -1,0 +1,147 @@
+package com.ruizurraca.healthmanager.dev
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
+import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
+import javax.inject.Inject
+
+/**
+ * Drives the experiment screen. Every line it writes is a count, a type name, an exception class
+ * name or a boolean: never a value, an id, a date, a changes token or a page token.
+ */
+@HiltViewModel
+class ExperimentsViewModel
+    @Inject
+    constructor(
+        private val dataSource: HealthConnectDataSource,
+        private val faults: DebugFaultController,
+        private val stateEditor: DebugSyncStateEditor,
+        private val clock: Clock,
+    ) : ViewModel() {
+        private val _log = MutableStateFlow<List<String>>(emptyList())
+        val log: StateFlow<List<String>> = _log
+
+        /** Held in memory only; the screen shows booleans, never the token itself. */
+        private var stepsToken: String? = null
+
+        private fun append(line: String) {
+            _log.value = _log.value + line
+        }
+
+        private fun run(
+            label: String,
+            block: suspend () -> String,
+        ) {
+            viewModelScope.launch {
+                val line =
+                    try {
+                        "$label: ${block()}"
+                    } catch (t: Throwable) {
+                        if (t is kotlinx.coroutines.CancellationException) throw t
+                        "$label: ${t::class.java.simpleName}"
+                    }
+                append(line)
+            }
+        }
+
+        fun showGranted() =
+            run("granted") {
+                val granted = dataSource.grantedPermissions()
+                "${granted.size} of ${HealthPermissions.all().size}"
+            }
+
+        fun availability() =
+            run("availability") {
+                dataSource.availability()::class.java.simpleName
+            }
+
+        fun tokenSteps() =
+            run("token steps") {
+                val token = dataSource.changesToken(HealthDataType.STEPS, setOf(HcRecordClass.STEPS))
+                val hadOne = stepsToken != null
+                stepsToken = token
+                "present=true changed=${hadOne && token != stepsToken}"
+            }
+
+        fun changes() =
+            run("changes") {
+                val token = stepsToken ?: return@run "no token yet"
+                if (faults.consumeTokenInvalidation()) return@run "invalidation armed for next call (no call made)"
+                val page = dataSource.changes(HealthDataType.STEPS, token)
+                stepsToken = page.nextToken
+                "upserts=${page.upserts.size} deletions=${page.deletedIds.size} " +
+                    "hasMore=${page.hasMore} expired=${page.tokenExpired}"
+            }
+
+        fun readStepsLast30Days() =
+            run("read 30d") {
+                val page = dataSource.read(HealthDataType.STEPS, window(30), null, setOf(HcRecordClass.STEPS))
+                "records=${page.records.size}"
+            }
+
+        fun readStepsLast60Days() =
+            run("read 60d") {
+                val page = dataSource.read(HealthDataType.STEPS, window(60), null, setOf(HcRecordClass.STEPS))
+                "records=${page.records.size}"
+            }
+
+        fun aggregateStepsLast7Days() =
+            run("aggregate 7d") {
+                val today = LocalDate.now(clock)
+                val buckets =
+                    dataSource.aggregateDaily(
+                        HealthDataType.STEPS,
+                        today.minusDays(6)..today,
+                        setOf(HcRecordClass.STEPS),
+                    )
+                "buckets=${buckets.size}"
+            }
+
+        fun requestPermissions(): Set<String> = HealthPermissions.all()
+
+        fun recordGranted(granted: Set<String>) {
+            append("granted result: ${granted.size} of ${HealthPermissions.all().size}")
+        }
+
+        fun armSyncFailure() {
+            faults.armSyncFailure()
+            append("armed: next sync IOException")
+        }
+
+        fun armTokenInvalidation() {
+            faults.armTokenInvalidation()
+            append("armed: steps token invalidation")
+        }
+
+        fun setLastSuccess25DaysAgo() =
+            run("age state") {
+                stateEditor.setLastSuccessDaysAgo(HealthDataType.STEPS, 25, clock.instant())
+                "steps lastSuccessAt set 25d ago"
+            }
+
+        fun resetOverrides() {
+            faults.reset()
+            append("overrides reset")
+        }
+
+        fun faultSnapshot(): String = faults.snapshot()
+
+        private fun window(days: Long): TimeWindow {
+            val end = clock.instant()
+            return TimeWindow(start = end.minusSeconds(days * SECONDS_PER_DAY), end = end)
+        }
+
+        private companion object {
+            const val SECONDS_PER_DAY = 86_400L
+        }
+    }
