@@ -182,29 +182,24 @@ Reports: `<module>/build/reports/kover/html/index.html` (coverage), `<module>/bu
 
 The full suite currently runs in under a minute; keep it that way by scoping fast feedback to the touched module and running `check` once at the end.
 
-### Emulator and device (workarounds known from v1, re-verified in P1-07b)
+### Emulator and device (verified on v2, 2026-12-14)
 
 **User action required** before any command below: a device or emulator must be attached and authorized, and every command must select it explicitly (`adb -s <serial>` or `export ANDROID_SERIAL=<serial>`). Never pick an arbitrary "latest" APK; use the exact path printed by the build. Do not install on a physical device the task did not name.
 
-The standard Gradle tasks below failed in v1 for infrastructure reasons; P1-07b records what v2 does. Until then treat them as the v1 behaviour and use the `adb` route:
+Verified on `Pixel_9_Pro` AVD (Android 17 / API 37):
 
-- **Gradle install tasks in v1 failed** (`Local path doesn't exist`) because the build renames the APK. Build, then install with adb:
-  ```
-  ./gradlew clean :app:assembleDebug
-  adb -s <authorized device serial> install -r <exact APK printed by the build>
-  ```
-  Use `clean` per branch: an incremental build can leave a stale renamed APK that installs old code silently. Installing on a physical device is **User action required**; identify the generated APK explicitly rather than choosing the newest file.
-- **`./gradlew connectedDebugAndroidTest` failed** (UTP could not read results for an AVD name containing parentheses). Resolve the generated test APK explicitly, then run instrumentation directly:
+- **`./gradlew :app:installDebug` works** (`ANDROID_SERIAL=emulator-5554`); v1's APK-renaming failure no longer applies (V-08).
+- **`./gradlew :app:connectedDebugAndroidTest` works**; `PackageNameSmokeTest` runs on `Pixel_9_Pro(AVD) - 17` (V-09). The adb route stays as a fallback:
   ```
   find app/build/outputs/apk/androidTest/debug -name '*-androidTest.apk' -print
   adb -s <authorized device serial> install -r <that exact APK>
   adb -s <authorized device serial> shell am instrument -w -r <applicationId>.test/androidx.test.runner.AndroidJUnitRunner
   ```
-- **Debug applicationId** is `com.ruizurraca.healthmanager.debug` (D-01): `adb -s <serial> shell monkey -p com.ruizurraca.healthmanager.debug 1`, and package names in tests/assertions must match. The release applicationId is `com.ruizurraca.healthmanager`.
-- **Pre-grant Health Connect permissions** to boot straight past onboarding: `adb -s <serial> shell pm grant com.ruizurraca.healthmanager.debug android.permission.health.READ_STEPS` (and the other read permissions).
-- With a physical device and an emulator both attached, set `ANDROID_SERIAL` (e.g. `emulator-5554`) or adb commands are ambiguous.
-- The `android` CLI skill is available for SDK, emulator and deploy orchestration.
-- `ktlintCheck` did not cover main Kotlin sources under AGP 9 in v1 (only `.kts`); detekt with `maxIssues: 0` was the real Kotlin gate. P1-07b (V-10) records what the Spotless setup covers in v2.
+- **Debug applicationId** is `com.ruizurraca.healthmanager.debug` (D-01): `adb -s <serial> shell monkey -p com.ruizurraca.healthmanager.debug 1`. The release applicationId is `com.ruizurraca.healthmanager`.
+- **Pre-grant Health Connect permissions**: `adb -s <serial> shell pm grant com.ruizurraca.healthmanager.debug android.permission.health.READ_STEPS` (and the other read permissions).
+- With a physical device and an emulator both attached, set `ANDROID_SERIAL` or adb commands are ambiguous.
+- **Spotless covers main Kotlin sources** (`core/model/src/main/...` seeded violation fails `spotlessKotlinCheck`), so both Spotless and detekt gate the Kotlin style (V-10).
+- Launching an emulator headless: `emulator -avd Pixel_9_Pro -no-snapshot-load -no-boot-anim -gpu swiftshader_indirect -no-window`; wait for `sys.boot_completed=1`, not just the device line.
 
 ## Working agreement for agents
 
