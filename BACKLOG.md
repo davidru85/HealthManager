@@ -70,10 +70,10 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 3. Room persistence (P0), steps first
 
-- [ ] **P3-01** Entities, indexes, converters (`LocalDate`, `Instant`); steps tables: `steps_record`, `daily_steps`, `sync_state`, `dirty_day`.
-- [ ] **P3-02** DAOs (`Flow` for reads, `suspend` for writes), incl. `findVersions` with 500-chunking.
+- [x] **P3-01** Entities, indexes, converters (`LocalDate`, `Instant`); steps tables: `steps_record`, `daily_steps`, `sync_state`, `dirty_day`.
+- [x] **P3-02** DAOs (`Flow` for reads, `suspend` for writes), incl. `findVersions` with 500-chunking.
 - [ ] **P3-03** `applyChangesPage` transaction: conditional upsert, deletions, dirty-day queue, token.
-- [ ] **P3-04** Exported schema + creation test.
+- [x] **P3-04** Exported schema + creation test.
 - [ ] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
 - [ ] **P3-06** Read repositories in `:core:data` mapping entities to domain.
 - [ ] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
