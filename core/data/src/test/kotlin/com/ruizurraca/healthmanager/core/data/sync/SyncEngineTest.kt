@@ -1,0 +1,137 @@
+package com.ruizurraca.healthmanager.core.data.sync
+
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class SyncEngineTest {
+    private class Syncer(
+        override val type: HealthDataType,
+        override val requiredPermissions: Set<String> = emptySet(),
+        val calls: MutableList<String> = mutableListOf(),
+    ) : TypeSyncer {
+        override suspend fun sync(trigger: String) {
+            calls += "$type:$trigger"
+        }
+    }
+
+    private fun engine(
+        syncers: List<TypeSyncer>,
+        granted: Set<String> = emptySet(),
+        available: Boolean = true,
+    ) = SyncEngine(
+        syncers = syncers,
+        permissions = { granted },
+        availability = { available },
+        order = SYNC_ORDER,
+    )
+
+    @Test
+    fun `given several types when syncing then they run in the canonical order`() =
+        runTest {
+            val steps = Syncer(HealthDataType.STEPS)
+            val sleep = Syncer(HealthDataType.SLEEP)
+            val engine = engine(listOf(sleep, steps))
+
+            engine.syncAll("manual")
+
+            assertEquals(SYNC_ORDER.map { it }, engine.order)
+            assertTrue(steps.calls.isNotEmpty() && sleep.calls.isNotEmpty())
+        }
+
+    @Test
+    fun `given health connect unavailable when syncing then nothing runs`() =
+        runTest {
+            val steps = Syncer(HealthDataType.STEPS)
+            val engine = engine(listOf(steps), available = false)
+
+            val report = engine.syncAll("manual")
+
+            assertEquals(emptyList(), steps.calls)
+            assertTrue(report.skippedUnavailable)
+        }
+
+    @Test
+    fun `given a required permission missing then that type is skipped and the rest run`() =
+        runTest {
+            val steps = Syncer(HealthDataType.STEPS, requiredPermissions = setOf("READ_STEPS"))
+            val sleep = Syncer(HealthDataType.SLEEP)
+            val engine = engine(listOf(steps, sleep), granted = emptySet())
+
+            engine.syncAll("manual")
+
+            assertEquals(emptyList(), steps.calls)
+            assertTrue(sleep.calls.isNotEmpty())
+        }
+
+    @Test
+    fun `given the required permission then the type runs`() =
+        runTest {
+            val steps = Syncer(HealthDataType.STEPS, requiredPermissions = setOf("READ_STEPS"))
+            val engine = engine(listOf(steps), granted = setOf("READ_STEPS"))
+
+            engine.syncAll("manual")
+
+            assertTrue(steps.calls.isNotEmpty())
+        }
+
+    @Test
+    fun `given registered types when asking then they derive from the runners`() =
+        runTest {
+            val engine = engine(listOf(Syncer(HealthDataType.STEPS), Syncer(HealthDataType.SLEEP)))
+
+            assertEquals(setOf(HealthDataType.STEPS, HealthDataType.SLEEP), engine.registeredTypes)
+        }
+
+    @Test
+    fun `given an unregistered type when recomputing then it throws`() =
+        runTest {
+            val engine = engine(listOf(Syncer(HealthDataType.STEPS)))
+
+            assertFailsWith<IllegalArgumentException> { engine.recompute(HealthDataType.SLEEP) }
+        }
+
+    @Test
+    fun `given a registered type when recomputing then only that runner is asked`() =
+        runTest {
+            val steps = Syncer(HealthDataType.STEPS)
+            val sleep = Syncer(HealthDataType.SLEEP)
+            val engine = engine(listOf(steps, sleep))
+
+            engine.recompute(HealthDataType.STEPS)
+
+            assertTrue(steps.calls.any { it.startsWith("STEPS:") })
+            assertEquals(emptyList(), sleep.calls)
+        }
+
+    @Test
+    fun `given two concurrent triggers then the runs do not interleave`() =
+        runTest {
+            val overlap = mutableListOf<String>()
+            var active = 0
+            val syncer =
+                object : TypeSyncer {
+                    override val type = HealthDataType.STEPS
+                    override val requiredPermissions = emptySet<String>()
+
+                    override suspend fun sync(trigger: String) {
+                        active++
+                        if (active > 1) overlap += "overlap"
+                        kotlinx.coroutines.delay(10)
+                        active--
+                    }
+                }
+            val engine = engine(listOf(syncer))
+
+            val a = launch { engine.syncAll("a") }
+            val b = launch { engine.syncAll("b") }
+            a.join()
+            b.join()
+
+            assertEquals(emptyList(), overlap)
+        }
+}
