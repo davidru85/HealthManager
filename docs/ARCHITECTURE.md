@@ -41,6 +41,10 @@ sealed interface SyncStatus {
     data class Failed(override val lastSuccessAt: Instant?, val reason: SyncFailure) : SyncStatus
 }
 
+// Card use cases (ADR-020, `:core:domain` package `...core.domain.usecase`): ObserveStepsCardUseCase,
+// ObserveCaloriesCardUseCase, ObserveExerciseCardUseCase, ObserveSleepCardUseCase,
+// ObserveWeightCardUseCase, ObserveHeartRateCardUseCase, plus ObserveDashboardUseCase,
+// ObserveImportProgressUseCase, ObserveSyncStatusUseCase, ObserveTodayUseCase and RequestSyncUseCase.
 // Repository ports (`:core:domain`, package `...core.domain.repository`): StepsRepository,
 // CaloriesRepository, ExerciseRepository, SleepRepository, WeightRepository, HeartRateRepository,
 // SourcePriorityRepository, SettingsRepository, HealthAccessRepository, DataLifecycleRepository.
