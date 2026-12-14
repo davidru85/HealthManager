@@ -8,7 +8,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 /** Single source of truth for the Android SDK levels and the JVM bytecode target. */
 object HmSdk {
-    const val COMPILE = 36
+    const val COMPILE = 37
+    const val COMPILE_MINOR = 2
     const val MIN = 34
     const val TARGET = 36
     const val JVM_TARGET = 17
@@ -17,6 +18,7 @@ object HmSdk {
 internal fun Project.configureAndroidCommon(extension: CommonExtension) {
     extension.apply {
         compileSdk = HmSdk.COMPILE
+        compileSdkMinor = HmSdk.COMPILE_MINOR
         defaultConfig.minSdk = HmSdk.MIN
         compileOptions.sourceCompatibility = JavaVersion.VERSION_17
         compileOptions.targetCompatibility = JavaVersion.VERSION_17
@@ -24,6 +26,9 @@ internal fun Project.configureAndroidCommon(extension: CommonExtension) {
         lint.abortOnError = true
         lint.checkDependencies = true
         lint.checkReleaseBuilds = true
+        // Versions are reviewed in docs/VERSIONS.md, not on every build: these checks only report
+        // that a newer release exists, which would fail the build on a deliberately pinned version.
+        lint.disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
         testOptions.unitTests.isIncludeAndroidResources = true
         packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
