@@ -8,5 +8,13 @@
             android:name=".dev.HealthExperimentsActivity"
             android:exported="false"
             android:label="Health experiments" />
+
+        <!-- Debug builds need a way in: the activity stays unexported, and this alias is the only
+             entry point. `adb shell am start -n <appId>/com.ruizurraca.healthmanager.dev.Bench` -->
+        <activity-alias
+            android:name=".dev.Bench"
+            android:exported="true"
+            android:targetActivity=".dev.HealthExperimentsActivity"
+            android:label="Health experiments" />
     </application>
 </manifest>
