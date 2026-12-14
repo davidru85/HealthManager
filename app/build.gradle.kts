@@ -39,4 +39,7 @@ dependencies {
     ksp(libs.androidx.hilt.compiler)
 
     testImplementation(project(":core:testing"))
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.androidx.hilt.compiler)
 }

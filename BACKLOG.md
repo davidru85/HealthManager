@@ -48,7 +48,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P1-07** Quality tooling: detekt, ktlint or Spotless, lint warnings as errors, Kover.
 - [ ] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
 - [ ] **P1-07c** Adapt or remove `.claude/commands/new_build_version.md` (v1 release command: old paths, JDK 25 export, v1 signing config).
-- [ ] **P1-08** Test deps in the catalog: coroutines-test, Turbine, AssertK, Robolectric, `connect-testing`, `room-testing`, `work-testing`, Compose UI Test.
+- [x] **P1-08** Test deps in the catalog: coroutines-test, Turbine, AssertK, Robolectric, `connect-testing`, `room-testing`, `work-testing`, Compose UI Test.
 - [ ] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
 - [ ] **P1-10** One minimal test per module.
 - [ ] **P1-11** Fill the "Commands" section of `AGENTS.md` with real commands.

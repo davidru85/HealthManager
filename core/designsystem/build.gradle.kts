@@ -3,4 +3,7 @@ plugins {
     id("healthmanager.android.compose")
 }
 
-// The design system depends on nothing from the project.
+dependencies {
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+}

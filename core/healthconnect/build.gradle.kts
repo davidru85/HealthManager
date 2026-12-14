@@ -13,4 +13,5 @@ dependencies {
 
     testImplementation(libs.androidx.health.connect.testing)
     testImplementation(project(":core:testing"))
+    testImplementation(libs.turbine)
 }
