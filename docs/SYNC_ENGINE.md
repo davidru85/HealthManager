@@ -89,9 +89,9 @@ Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferr
 | HC unavailable | `Unavailable`, cache only, onboarding notice |
 | Background read unavailable | Degraded mode (ADR-007) |
 | Type permission revoked | Skip type, `PermissionMissing`, keep cache |
-| Backgrounded read without permission (`SecurityException`) | Treat as interruption; confirm exception type (V-04) |
-| Quota exhausted | Exponential backoff; keep `dirty_day` (exception type: V-04) |
-| `RemoteException` / `IOException` | Up to 3 retries with backoff |
+| Backgrounded read without permission (`SecurityException`) | Treat as interruption; maps to `PermissionMissing`. Verified V-04a on the AVD: the emulator grants background reads implicitly, so the exception itself was not observed; the type is the documented SDK contract |
+| Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the exact quota class remains unobserved; mapping is by type only, never by class-name matching |
+| `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |
 | Token expired | Resync |
 | Room error (`SQLiteFullException`...) | Abort, report in UI |
 
