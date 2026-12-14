@@ -30,7 +30,9 @@ jobs:
           # classpath (Robolectric's native runtime included), not just three modules.
 =======
 >>>>>>> 7908b8a (P1-09: Add the CI workflow with cached, parallel atomic jobs)
-          ./gradlew --max-workers=2 \
+          # Serialise the first resolution: Maven Central and the Gradle plugin portal return
+          # HTTP 429 when many downloads run in parallel from one CI IP.
+          ./gradlew --max-workers=1 --no-parallel \
             :app:assembleDebug \
             :app:testDebugUnitTest \
             :core:database:testDebugUnitTest \
