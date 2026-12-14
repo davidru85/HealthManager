@@ -49,7 +49,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
 - [ ] **P1-07c** Adapt or remove `.claude/commands/new_build_version.md` (v1 release command: old paths, JDK 25 export, v1 signing config).
 - [x] **P1-08** Test deps in the catalog: coroutines-test, Turbine, AssertK, Robolectric, `connect-testing`, `room-testing`, `work-testing`, Compose UI Test.
-- [ ] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
+- [~] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
 - [x] **P1-10** One minimal test per module.
 - [x] **P1-11** Fill the "Commands" section of `AGENTS.md` with real commands.
 
@@ -63,7 +63,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P2-04** Freshness rule (age text, >24 h warning) test-first.
 - [x] **P2-05** Repository interfaces (`StepsRepository`, `SyncRepository`, ...).
 - [x] **P2-06** Use cases: `ObserveDashboard`, `ObserveDailySteps`, `ObserveSyncStatus`, `RequestSync` (steps slice).
-- [x] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.- [x] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
+- [x] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.
+- [x] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
 
 **Done when:** every use case tested with fakes; domain coverage >= 90 %.
 
@@ -75,7 +76,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P3-04** Exported schema + creation test.
 - [x] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
 - [x] **P3-06** Read repositories in `:core:data` mapping entities to domain.
-- [x] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.- [x] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
+- [x] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
+- [x] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
 - [x] **P3-09** `SettingsRepository` implementation on Preferences DataStore (D-06). *(added)*
 
 **Done when:** DAO tests pass (ranges, cascades, conditional upsert, `IN` chunking).
@@ -96,8 +98,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 5. Sync engine (P0, highest risk)
 
-- [ ] **P5-01** Write the 14 acceptance scenarios first (`docs/TESTING.md`); confirm they fail.
-- [ ] **P5-02** `SyncEngine`, `TypeSyncer` interface, `DailyAggregator` (drain `dirty_day`, ranges <= 31 days, one aggregate call per range).
+- [x] **P5-01** Write the 14 acceptance scenarios first (`docs/TESTING.md`); confirm they fail.
+- [~] **P5-02** `SyncEngine`, `TypeSyncer` interface, `DailyAggregator` (drain `dirty_day`, ranges <= 31 days, one aggregate call per range).
 - [ ] **P5-03** `StepsSyncer`: initial load (token first, 7-day blocks newest first, `import_cursor`), incremental, resync.
 - [ ] **P5-04** Expired token resync with deletion reconciliation.
 - [ ] **P5-05** `CaloriesSyncer` (total primary, active secondary, one aggregation request).
