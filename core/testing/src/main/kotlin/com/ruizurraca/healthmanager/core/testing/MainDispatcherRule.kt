@@ -9,7 +9,12 @@ import kotlinx.coroutines.test.setMain
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
-/** Installs [dispatcher] as the main dispatcher for one test and restores the real one afterwards. */
+/**
+ * Installs [dispatcher] as the main dispatcher for one test and restores the real one afterwards.
+ *
+ * The platform's main dispatcher wraps the installed one, so tests assert behaviour (work scheduled
+ * on main only runs when [TestDispatcher.scheduler] advances), never identity.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule(
     val dispatcher: TestDispatcher = StandardTestDispatcher(),

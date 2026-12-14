@@ -134,7 +134,8 @@ complexity:
     active: true
     functionThreshold: 7
     constructorThreshold: 10
-    ignoreDefaultParameters: false
+    # Fixture factories take many named defaults on purpose (README §8).
+    ignoreDefaultParameters: true
     ignoreDataClasses: true
     ignoreAnnotatedParameter: []
   MethodOverloading:
