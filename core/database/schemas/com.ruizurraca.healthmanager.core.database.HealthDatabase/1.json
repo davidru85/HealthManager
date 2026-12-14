@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "2ba2c9f69d5cf1eeff8b7ae101d61b24",
+    "identityHash": "4bfa5794b21d9c80ef84a6be7e73b188",
     "entities": [
       {
         "tableName": "steps_record",
@@ -239,11 +239,141 @@
             "local_date"
           ]
         }
+      },
+      {
+        "tableName": "calories_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `start_epoch_ms` INTEGER NOT NULL, `start_offset_s` INTEGER, `end_epoch_ms` INTEGER NOT NULL, `end_offset_s` INTEGER, `kcal` REAL NOT NULL, `kind` TEXT NOT NULL, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date_start` TEXT NOT NULL, `local_date_end` TEXT NOT NULL, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "kcal",
+            "columnName": "kcal",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateStart",
+            "columnName": "local_date_start",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateEnd",
+            "columnName": "local_date_end",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_calories_record_local_date_start",
+            "unique": false,
+            "columnNames": [
+              "local_date_start"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_calories_record_local_date_start` ON `${TABLE_NAME}` (`local_date_start`)"
+          },
+          {
+            "name": "index_calories_record_local_date_end",
+            "unique": false,
+            "columnNames": [
+              "local_date_end"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_calories_record_local_date_end` ON `${TABLE_NAME}` (`local_date_end`)"
+          }
+        ]
+      },
+      {
+        "tableName": "daily_calories",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`local_date` TEXT NOT NULL, `total_kcal` REAL, `active_kcal` REAL, `computed_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`local_date`))",
+        "fields": [
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalKcal",
+            "columnName": "total_kcal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "activeKcal",
+            "columnName": "active_kcal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "computedAtEpochMs",
+            "columnName": "computed_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "local_date"
+          ]
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2ba2c9f69d5cf1eeff8b7ae101d61b24')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4bfa5794b21d9c80ef84a6be7e73b188')"
     ]
   }
 }

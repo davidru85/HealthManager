@@ -33,7 +33,11 @@ class HealthDatabaseCreationTest {
             }
         }
 
-        assertTrue(objects.keys.containsAll(setOf("steps_record", "daily_steps", "sync_state", "dirty_day")))
+        assertTrue(
+            objects.keys.containsAll(
+                setOf("steps_record", "daily_steps", "sync_state", "dirty_day", "calories_record", "daily_calories"),
+            ),
+        )
         assertEquals("table", objects["steps_record"])
         assertTrue(objects.keys.contains("index_steps_record_local_date_start"))
         assertTrue(objects.keys.contains("index_steps_record_local_date_end"))

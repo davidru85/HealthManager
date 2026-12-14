@@ -4,9 +4,12 @@ import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import com.ruizurraca.healthmanager.core.database.converter.Converters
+import com.ruizurraca.healthmanager.core.database.dao.CaloriesDao
 import com.ruizurraca.healthmanager.core.database.dao.DirtyDayDao
 import com.ruizurraca.healthmanager.core.database.dao.StepsDao
 import com.ruizurraca.healthmanager.core.database.dao.SyncStateDao
+import com.ruizurraca.healthmanager.core.database.entity.CaloriesRecordEntity
+import com.ruizurraca.healthmanager.core.database.entity.DailyCaloriesEntity
 import com.ruizurraca.healthmanager.core.database.entity.DailyStepsEntity
 import com.ruizurraca.healthmanager.core.database.entity.DirtyDayEntity
 import com.ruizurraca.healthmanager.core.database.entity.StepsRecordEntity
@@ -18,6 +21,8 @@ import com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity
         DailyStepsEntity::class,
         SyncStateEntity::class,
         DirtyDayEntity::class,
+        CaloriesRecordEntity::class,
+        DailyCaloriesEntity::class,
     ],
     version = 1,
     exportSchema = true,
@@ -29,4 +34,6 @@ abstract class HealthDatabase : RoomDatabase() {
     abstract fun syncStateDao(): SyncStateDao
 
     abstract fun dirtyDayDao(): DirtyDayDao
+
+    abstract fun caloriesDao(): CaloriesDao
 }
