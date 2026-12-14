@@ -51,7 +51,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P1-08** Test deps in the catalog: coroutines-test, Turbine, AssertK, Robolectric, `connect-testing`, `room-testing`, `work-testing`, Compose UI Test.
 - [ ] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
 - [x] **P1-10** One minimal test per module.
-- [ ] **P1-11** Fill the "Commands" section of `AGENTS.md` with real commands.
+- [x] **P1-11** Fill the "Commands" section of `AGENTS.md` with real commands.
 
 **Done when:** `./gradlew check` passes on CI with a minimal test per module.
 
