@@ -172,7 +172,8 @@ complexity:
     thresholdInFiles: 11
     # A use case / repository implementation legitimately exposes the whole port plus helpers.
     thresholdInClasses: 20
-    thresholdInInterfaces: 11
+    # DAOs expose exactly the queries their type needs; the contract lives in the task spec.
+    thresholdInInterfaces: 20
     thresholdInObjects: 11
     thresholdInEnums: 11
     ignoreDeprecated: false

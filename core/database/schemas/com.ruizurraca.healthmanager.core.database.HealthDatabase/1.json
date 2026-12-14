@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "c1e43cf4f1122d21ce68eb35751200b5",
+    "identityHash": "a4d30415f8cd1433b999629fe78547d6",
     "entities": [
       {
         "tableName": "steps_record",
@@ -726,11 +726,357 @@
             ]
           }
         ]
+      },
+      {
+        "tableName": "heart_rate_series",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `start_epoch_ms` INTEGER NOT NULL, `start_offset_s` INTEGER, `end_epoch_ms` INTEGER NOT NULL, `end_offset_s` INTEGER, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date_start` TEXT NOT NULL, `local_date_end` TEXT NOT NULL, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateStart",
+            "columnName": "local_date_start",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateEnd",
+            "columnName": "local_date_end",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_heart_rate_series_local_date_start",
+            "unique": false,
+            "columnNames": [
+              "local_date_start"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_series_local_date_start` ON `${TABLE_NAME}` (`local_date_start`)"
+          },
+          {
+            "name": "index_heart_rate_series_local_date_end",
+            "unique": false,
+            "columnNames": [
+              "local_date_end"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_series_local_date_end` ON `${TABLE_NAME}` (`local_date_end`)"
+          }
+        ]
+      },
+      {
+        "tableName": "heart_rate_sample",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`series_hc_id` TEXT NOT NULL, `time_epoch_ms` INTEGER NOT NULL, `local_date` TEXT NOT NULL, `bpm` INTEGER NOT NULL, `is_duplicate` INTEGER NOT NULL, PRIMARY KEY(`series_hc_id`, `time_epoch_ms`), FOREIGN KEY(`series_hc_id`) REFERENCES `heart_rate_series`(`hc_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "seriesHcId",
+            "columnName": "series_hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeEpochMs",
+            "columnName": "time_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bpm",
+            "columnName": "bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isDuplicate",
+            "columnName": "is_duplicate",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "series_hc_id",
+            "time_epoch_ms"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_heart_rate_sample_time_epoch_ms",
+            "unique": false,
+            "columnNames": [
+              "time_epoch_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_sample_time_epoch_ms` ON `${TABLE_NAME}` (`time_epoch_ms`)"
+          },
+          {
+            "name": "index_heart_rate_sample_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_sample_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "heart_rate_series",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "series_hc_id"
+            ],
+            "referencedColumns": [
+              "hc_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "heart_rate_bucket",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`origin_package` TEXT NOT NULL, `bucket_start_epoch_ms` INTEGER NOT NULL, `local_date` TEXT NOT NULL, `min_bpm` INTEGER NOT NULL, `bpm_sum` INTEGER NOT NULL, `avg_bpm` INTEGER NOT NULL, `max_bpm` INTEGER NOT NULL, `samples_count` INTEGER NOT NULL, PRIMARY KEY(`origin_package`, `bucket_start_epoch_ms`))",
+        "fields": [
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bucketStartEpochMs",
+            "columnName": "bucket_start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minBpm",
+            "columnName": "min_bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bpmSum",
+            "columnName": "bpm_sum",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avgBpm",
+            "columnName": "avg_bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "maxBpm",
+            "columnName": "max_bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "samplesCount",
+            "columnName": "samples_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "origin_package",
+            "bucket_start_epoch_ms"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_heart_rate_bucket_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_bucket_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ]
+      },
+      {
+        "tableName": "daily_heart_rate",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`local_date` TEXT NOT NULL, `min_bpm` INTEGER, `avg_bpm` INTEGER, `max_bpm` INTEGER, `resting_bpm` INTEGER, `samples_count` INTEGER NOT NULL, `computed_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`local_date`))",
+        "fields": [
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minBpm",
+            "columnName": "min_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "avgBpm",
+            "columnName": "avg_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "maxBpm",
+            "columnName": "max_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "restingBpm",
+            "columnName": "resting_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "samplesCount",
+            "columnName": "samples_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "computedAtEpochMs",
+            "columnName": "computed_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "local_date"
+          ]
+        }
+      },
+      {
+        "tableName": "resting_heart_rate_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `time_epoch_ms` INTEGER NOT NULL, `zone_offset_s` INTEGER, `bpm` INTEGER NOT NULL, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date` TEXT NOT NULL, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeEpochMs",
+            "columnName": "time_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zoneOffsetSeconds",
+            "columnName": "zone_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bpm",
+            "columnName": "bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_resting_heart_rate_record_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_resting_heart_rate_record_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c1e43cf4f1122d21ce68eb35751200b5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a4d30415f8cd1433b999629fe78547d6')"
     ]
   }
 }

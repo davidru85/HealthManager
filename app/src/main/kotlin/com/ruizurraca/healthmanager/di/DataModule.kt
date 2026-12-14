@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.data.access.HealthAccessRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.di.ApplicationScope
 import com.ruizurraca.healthmanager.core.data.repository.CaloriesRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.ExerciseRepositoryImpl
+import com.ruizurraca.healthmanager.core.data.repository.HeartRateRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.SleepRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.StepsRepositoryImpl
 import com.ruizurraca.healthmanager.core.data.repository.WeightRepositoryImpl
@@ -18,6 +19,7 @@ import com.ruizurraca.healthmanager.core.domain.DayAssigner
 import com.ruizurraca.healthmanager.core.domain.repository.CaloriesRepository
 import com.ruizurraca.healthmanager.core.domain.repository.ExerciseRepository
 import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
+import com.ruizurraca.healthmanager.core.domain.repository.HeartRateRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
@@ -57,6 +59,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun sleepRepository(impl: SleepRepositoryImpl): SleepRepository
+
+    @Binds
+    abstract fun heartRateRepository(impl: HeartRateRepositoryImpl): HeartRateRepository
 
     companion object {
         @Provides

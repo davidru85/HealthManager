@@ -63,8 +63,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P2-04** Freshness rule (age text, >24 h warning) test-first.
 - [x] **P2-05** Repository interfaces (`StepsRepository`, `SyncRepository`, ...).
 - [x] **P2-06** Use cases: `ObserveDashboard`, `ObserveDailySteps`, `ObserveSyncStatus`, `RequestSync` (steps slice).
-- [ ] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.
-- [x] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
+- [x] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.- [x] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
 
 **Done when:** every use case tested with fakes; domain coverage >= 90 %.
 
@@ -76,8 +75,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [x] **P3-04** Exported schema + creation test.
 - [x] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
 - [x] **P3-06** Read repositories in `:core:data` mapping entities to domain.
-- [ ] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
-- [x] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
+- [x] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.- [x] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
 - [x] **P3-09** `SettingsRepository` implementation on Preferences DataStore (D-06). *(added)*
 
 **Done when:** DAO tests pass (ranges, cascades, conditional upsert, `IN` chunking).

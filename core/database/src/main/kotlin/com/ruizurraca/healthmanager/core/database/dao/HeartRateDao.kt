@@ -1,0 +1,69 @@
+package com.ruizurraca.healthmanager.core.database.dao
+
+import androidx.room3.Dao
+import androidx.room3.Query
+import androidx.room3.Upsert
+import com.ruizurraca.healthmanager.core.database.entity.DailyHeartRateEntity
+import com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity
+import com.ruizurraca.healthmanager.core.database.entity.HeartRateSampleEntity
+import com.ruizurraca.healthmanager.core.database.entity.HeartRateSeriesEntity
+import com.ruizurraca.healthmanager.core.database.entity.RestingHeartRateEntity
+import com.ruizurraca.healthmanager.core.database.model.RecordDates
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+
+@Dao
+interface HeartRateDao {
+    @Query("SELECT * FROM daily_heart_rate WHERE local_date BETWEEN :from AND :to ORDER BY local_date")
+    fun observeDaily(
+        from: LocalDate,
+        to: LocalDate,
+    ): Flow<List<DailyHeartRateEntity>>
+
+    @Upsert
+    suspend fun upsertSeries(series: List<HeartRateSeriesEntity>)
+
+    @Upsert
+    suspend fun upsertSamples(samples: List<HeartRateSampleEntity>)
+
+    @Upsert
+    suspend fun upsertDaily(days: List<DailyHeartRateEntity>)
+
+    @Query("DELETE FROM daily_heart_rate WHERE local_date IN (:dates)")
+    suspend fun deleteDaily(dates: List<LocalDate>)
+
+    @Query("DELETE FROM heart_rate_sample WHERE series_hc_id = :seriesId")
+    suspend fun deleteSamples(seriesId: String)
+
+    @Query("SELECT * FROM heart_rate_sample WHERE local_date IN (:dates) AND is_duplicate = 0")
+    suspend fun samplesForDates(dates: List<LocalDate>): List<HeartRateSampleEntity>
+
+    @Query("UPDATE heart_rate_sample SET is_duplicate = 1 WHERE series_hc_id = :seriesId AND time_epoch_ms IN (:times)")
+    suspend fun markDuplicateSamples(
+        seriesId: String,
+        times: List<Long>,
+    )
+
+    @Query("UPDATE heart_rate_sample SET is_duplicate = 0 WHERE local_date IN (:dates)")
+    suspend fun clearDuplicateFlags(dates: List<LocalDate>)
+
+    @Query("DELETE FROM heart_rate_sample WHERE time_epoch_ms < :epochMs")
+    suspend fun deleteSamplesOlderThan(epochMs: Long)
+
+    @Upsert
+    suspend fun insertBuckets(buckets: List<HeartRateBucketEntity>)
+
+    @Query("SELECT * FROM heart_rate_bucket WHERE local_date < :fromDate")
+    suspend fun bucketsOlderThan(fromDate: LocalDate): List<HeartRateBucketEntity>
+
+    @Query(
+        "SELECT hc_id, local_date_start, local_date_end FROM heart_rate_series WHERE hc_id IN (:ids)",
+    )
+    suspend fun findDates(ids: List<String>): List<RecordDates>
+
+    @Query("SELECT COUNT(*) FROM heart_rate_sample")
+    suspend fun countSamples(): Int
+
+    @Query("SELECT COUNT(*) FROM heart_rate_bucket")
+    suspend fun countBuckets(): Int
+}

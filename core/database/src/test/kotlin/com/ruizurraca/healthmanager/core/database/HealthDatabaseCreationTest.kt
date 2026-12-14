@@ -47,6 +47,11 @@ class HealthDatabaseCreationTest {
                     "exercise_session",
                     "sleep_session",
                     "sleep_stage",
+                    "heart_rate_series",
+                    "heart_rate_sample",
+                    "heart_rate_bucket",
+                    "daily_heart_rate",
+                    "resting_heart_rate_record",
                 ),
             ),
         )
