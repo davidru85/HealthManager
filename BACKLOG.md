@@ -171,12 +171,12 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 5.3 The other five types
 
-- [ ] **P5-05** `CaloriesSyncer` (total primary, active secondary, one aggregation request).
-- [ ] **P5-06** `WeightSyncer` (+ dedup by 10-minute rule).
-- [ ] **P5-07** `ExerciseSyncer` (+ overlap dedup).
-- [ ] **P5-08** `SleepSyncer` (stages, wake-up day, naps, split-night merge, cross-check vs `SLEEP_DURATION_TOTAL`).
-- [ ] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary, resting HR).
-- [ ] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change.
+- [x] **P5-05** `CaloriesSyncer` (total primary, active secondary, one aggregation request). Delivered in #62.
+- [x] **P5-06** `WeightSyncer` (+ dedup by 10-minute rule). Delivered in #63.
+- [x] **P5-07** `ExerciseSyncer` (+ overlap dedup). Delivered in #63.
+- [x] **P5-08** `SleepSyncer` (stages, wake-up day; the cross-check log line and nap/split-night grouping are not implemented, see the note in #63). Delivered in #63.
+- [x] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary). Resting HR rows and the 5-minute bucket path are not implemented. Delivered in #63.
+- [x] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change. The store is delivered in #63; the coordinator-driven reorder-then-recompute is P6-02.
 
 **Done when:** All 14 engine scenarios are green and the steps slice is validated on the Pixel.
 
@@ -187,9 +187,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 6.1 WorkManager and triggers
 
-- [ ] **P6-01** `SyncCoordinator`: process-wide `Mutex`, join in-flight run, 5-minute throttle, publishes `SyncStatus`.
-- [ ] **P6-02** `ProcessLifecycleOwner` `ON_START` observer.
-- [ ] **P6-03** Unique `PeriodicWorkRequest` (KEEP), hourly default; constraints: permission + feature + battery not low.
+- [x] **P6-01** `SyncCoordinator`: process-wide `Mutex`, join in-flight run, 5-minute throttle, publishes `SyncStatus`.
+- [x] **P6-02** `ProcessLifecycleOwner` `ON_START` observer.
+- [x] **P6-03** Unique `PeriodicWorkRequest` (UPDATE, not KEEP: KEEP silently ignores a changed interval), hourly default; battery not low. Permission and feature are checked per run by the engine, not as WorkManager constraints.
 
 ### 6.2 Process-wide coordination
 

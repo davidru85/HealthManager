@@ -1,10 +1,12 @@
 # HealthManager
 
+[English](README.md) · **Español (España)**
+
 Aplicación Android que lee seis tipos de datos de **Health Connect** (pasos, ejercicio, sueño, peso, frecuencia cardíaca y calorías quemadas), los guarda en **Room** y los mantiene al día mediante la **API de cambios de Health Connect**.
 
 La interfaz nunca consulta Health Connect: Room es su única fuente de verdad, así que el panel muestra de inmediato los datos en caché y los actualiza en el sitio cuando termina una sincronización.
 
-> Estado: **la fase 1 (esqueleto del proyecto) está terminada**; lo siguiente es el corte vertical de pasos (fase 2 en adelante). El motor de sincronización —la parte que falló en la app anterior— se valida primero con ese corte.
+> Estado: **el motor de sincronización está terminado para los seis tipos de datos** (fases 0–6), validado en un dispositivo con el corte de pasos. Lo siguiente son las pantallas: onboarding, panel y las seis tarjetas (fases 7–9). El motor —la parte que falló en la app anterior— es justo la que ya existe y está probada.
 
 ## Por qué existe este proyecto
 
@@ -36,6 +38,7 @@ flowchart LR
 - Ningún tipo de `androidx.health.connect` sale de `:core:healthconnect`; `:core:domain`, `:core:model` y `:core:testing` son Kotlin puro.
 - `Clock`, `ZoneId` y los dispatchers siempre se inyectan.
 - Una tarea raíz `verifyProjectRules` rompe el build si una dependencia, un import o un patrón prohibido incumple esas reglas.
+- Todo disparador pasa por un único `SyncCoordinator`: una ejecución a la vez, y un disparador que llega durante una ejecución se une a ella en lugar de lanzar otra. La petición periódica es única; un cambio de intervalo la actualiza en vez de ignorarse.
 
 ## Tecnologías
 

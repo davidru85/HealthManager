@@ -13,6 +13,15 @@ class HealthManagerApplication :
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
+    @Inject
+    lateinit var foregroundSync: com.ruizurraca.healthmanager.sync.ForegroundSyncRegistration
+
+    override fun onCreate() {
+        super.onCreate()
+        // The process-level trigger: the first foreground entry starts the sync, never a screen.
+        foregroundSync.register()
+    }
+
     override val workManagerConfiguration: Configuration
         get() =
             Configuration

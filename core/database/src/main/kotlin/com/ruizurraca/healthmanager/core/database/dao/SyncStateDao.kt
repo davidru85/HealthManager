@@ -32,4 +32,8 @@ interface SyncStateDao {
 
     @Query("DELETE FROM sync_state")
     suspend fun deleteAll()
+
+    /** The newest success across every type: the throttle reads this, not a per-type value. */
+    @Query("SELECT MAX(last_success_at_epoch_ms) FROM sync_state")
+    suspend fun latestSuccessAtEpochMs(): Long?
 }
