@@ -1,10 +1,12 @@
 # HealthManager
 
+**English** · [Español (España)](README.es.md)
+
 Android app that reads six data types from **Health Connect** (steps, exercise, sleep, weight, heart rate and calories burned), stores them in **Room** and keeps them current through the **Health Connect Changes API**.
 
 The UI never queries Health Connect: Room is its single source of truth, so the dashboard renders cached data immediately and updates in place when a sync finishes.
 
-> Status: **Phase 1 (project skeleton) is complete**; the steps vertical slice (Phase 2 onward) is next. The sync engine — the part the previous app failed at — is validated first through that slice.
+> Status: **the sync engine is complete for all six data types** (phases 0–6), validated on a device through the steps slice. The screens are next: onboarding, dashboard and the six cards (phases 7–9). The engine — the part the previous app failed at — is the part that exists and is tested.
 
 ## Why this project exists
 
@@ -36,6 +38,7 @@ flowchart LR
 - No `androidx.health.connect` type leaves `:core:healthconnect`; `:core:domain`, `:core:model` and `:core:testing` are pure Kotlin.
 - `Clock`, `ZoneId` and dispatchers are always injected.
 - A root `verifyProjectRules` task fails the build when a dependency, an import or a forbidden pattern breaks those rules.
+- Every trigger goes through one `SyncCoordinator`: one run at a time, and a trigger that arrives during a run joins it instead of starting a second. The periodic request is unique; a changed interval updates it instead of being ignored.
 
 ## Tech stack
 
