@@ -41,17 +41,26 @@ class OnboardingViewModel
             if (initialized) return
             initialized = true
             viewModelScope.launch {
-                val availability = healthAccess.availability()
+                // A device without a usable Health Connect service throws here. Without this guard the
+                // launch dies and the screen keeps whatever it had: the user sees a step that can
+                // never finish, with no message. The exception is reported as "unavailable" instead.
+                val availability =
+                    runCatching { healthAccess.availability() }
+                        .getOrDefault(com.ruizurraca.healthmanager.core.model.HealthAvailability.UNAVAILABLE)
                 _availability.value = AvailabilityUiState(checking = false, availability = availability)
-                healthAccess.refreshPermissionState()
-                val state = healthAccess.permissionState()
-                _permissions.value = OnboardingMappers.permissions(state)
+                val state = runCatching { healthAccess.permissionState() }.getOrNull()
+                _permissions.value =
+                    if (state == null) {
+                        PermissionUiState()
+                    } else {
+                        OnboardingMappers.permissions(state)
+                    }
                 _step.value =
                     OnboardingStartPolicy.resolve(
                         available =
                             availability ==
                                 com.ruizurraca.healthmanager.core.model.HealthAvailability.AVAILABLE,
-                        grantedTypeCount = state.grantedTypes.size,
+                        grantedTypeCount = state?.grantedTypes?.size ?: 0,
                         totalTypes = com.ruizurraca.healthmanager.core.model.DATA_TYPE_ORDER.size,
                     )
             }

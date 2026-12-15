@@ -10,7 +10,9 @@ import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
 import com.ruizurraca.healthmanager.core.model.PermissionState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 /**
@@ -37,7 +39,16 @@ class HealthAccessRepositoryImpl
 
         override suspend fun availability(): HealthAvailability = dataSource.availability().toDomain()
 
-        override fun observePermissionState(): Flow<PermissionState> = snapshot.filterNotNull()
+        /**
+         * Seeds itself: a returning user who never opens onboarding would otherwise see no emission
+         * at all, so the periodic worker and the expiry reminder were never scheduled after a cold
+         * start and a revocation was never noticed.
+         */
+        override fun observePermissionState(): Flow<PermissionState> =
+            flow {
+                refreshPermissionState()
+                emitAll(snapshot.filterNotNull())
+            }
 
         override suspend fun permissionState(): PermissionState {
             snapshot.value?.let { return it }

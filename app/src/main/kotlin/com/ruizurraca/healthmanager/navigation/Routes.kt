@@ -23,7 +23,7 @@ object Routes {
 @Suppress("FunctionNaming")
 fun HmApp(
     navController: NavHostController = rememberNavController(),
-    start: StartDestination = StartDestination.ONBOARDING,
+    start: StartDestination,
 ) {
     HmTheme {
         NavHost(
