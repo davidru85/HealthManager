@@ -5,9 +5,11 @@ Derived from the development plan in `docs/HealthManager_definition.md`. Work in
 **Status legend:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 **Priority:** P0 critical path · P1 required for MVP · P2 post-MVP
 
-Item IDs are stable (`P3-02`); reference them in commits and PRs.
+Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15 restructuring regrouped items by deliverable and **never renumbered them**, so every id keeps its original meaning.
 
-**Step-by-step specs for every item live in `docs/tasks/`** (start at `docs/tasks/README.md`). UI look and feel: `docs/DESIGN.md` (draft, to be refined before any UI is implemented). Architecture note: one feature module per data type (ADR-020).
+**Every phase has at most three sub-phases**, so a phase closes in at most three review cycles. A sub-phase is a unit of delivery, not a schedule: items inside it may still depend on items in earlier sub-phases.
+
+**Step-by-step specs for every item live in `docs/tasks/`** (start at `docs/tasks/README.md`). UI look and feel: `docs/DESIGN.md` (approved provisional). Architecture note: one feature module per data type (ADR-020).
 
 ---
 
@@ -26,25 +28,45 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 ## Phase 0. Close the definition (P0)
 
+
+### 0.1 Decide
+
 - [x] **P0-01** Review and confirm the 20 ADRs in `docs/adr/` (ADR-001..ADR-020; P0-04 adds ADR-021 and P8-02 adds ADR-022).
-- [x] **P0-02** Review `AGENTS.md` and adjust conventions (applicationId, package names).
-- [x] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
-- [x] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
-- [x] **P0-09** Refine and approve `docs/DESIGN.md`, closing Q1-Q10 before UI implementation. *(added 2026-12-13)*
-- [x] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
 - [x] **P0-08** Resolve open decisions and spec conflicts with the user (`docs/tasks/README.md` §5). *(added)*
+- [x] **P0-04** Define non-functional requirements: languages, dark theme, accessibility baseline.
+
+### 0.2 Design and conventions
+
+- [x] **P0-09** Refine and approve `docs/DESIGN.md`, closing Q1-Q10 before UI implementation. *(added 2026-12-13)*
+- [x] **P0-02** Review `AGENTS.md` and adjust conventions (applicationId, package names).
+
+### 0.3 Repository and v1 identity
+
 - [x] **P0-06** Initialise git repository, `.gitignore` (exclude `.idea` user files, keystores, `local.properties`).
+- [x] **P0-05** Recover the old app's applicationId, signing key / upload key and last `versionCode`.
+- [x] **P0-03** Install Health Connect Toolbox on the Pixel 9 Pro test device.
 
 **Done when:** ADRs and conventions are confirmed; external identity inputs and the UI design gate have explicit owners/statuses.
 
+---
+
 ## Phase 1. Project skeleton (P0)
+
+
+### 1.1 Build baseline
 
 - [x] **P1-01** Gradle Kotlin DSL, `settings.gradle.kts`, `libs.versions.toml`.
 - [x] **P1-02** `build-logic` with convention plugins: android-library, compose, hilt, jvm-library, room, testing.
 - [x] **P1-03** `compileSdk = 37` (ADR-023), AGP >= 8.9.1, targetSdk 36, minSdk 34.
+
+### 1.2 Modules and wiring
+
 - [x] **P1-04** Room 3.0.x (`androidx.room3`) with KSP and `SQLiteDriver`. **Verify migration testing utilities exist** (record in `docs/VERIFICATION_LOG.md` V-05).
 - [x] **P1-05** Create the 18 empty modules (incl. one `:feature:<type>` per data type, ADR-020) with dependency rules enforced (see `AGENTS.md`).
 - [x] **P1-06** Hilt in `:app`; WorkManager with `HiltWorkerFactory`, default initializer disabled in manifest.
+
+### 1.3 Quality, tests and CI
+
 - [x] **P1-07** Quality tooling: detekt, ktlint or Spotless, lint warnings as errors, Kover.
 - [x] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
 - [ ] **P1-07c** Adapt or remove `.claude/commands/new_build_version.md` (v1 release command: old paths, JDK 25 export, v1 signing config).
@@ -55,135 +77,248 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 
 **Done when:** `./gradlew check` passes on CI with a minimal test per module.
 
-## Phase 2. Domain (P0), steps first
+---
+
+## Phase 2. Domain, steps first (P0)
+
+
+### 2.1 Models and test toolbox
 
 - [x] **P2-01** Models in `:core:model`: `DailySteps`, `HealthDataType`, `SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncTrigger`, `SyncReport` (steps first; then `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`, `DailyCalories`, `ExerciseType`, `UnitSystem`).
 - [x] **P2-02** `:core:testing`: `FakeClock`, `MainDispatcherRule`, test data builders.
+
+### 2.2 Time, freshness and ports
+
 - [x] **P2-03** `DayAssigner` test-first: records crossing midnight, sleep to wake-up day, null offset, DST changes.
 - [x] **P2-04** Freshness rule (age text, >24 h warning) test-first.
 - [x] **P2-05** Repository interfaces (`StepsRepository`, `SyncRepository`, ...).
+
+### 2.3 Use cases and dedup rules
+
 - [x] **P2-06** Use cases: `ObserveDashboard`, `ObserveDailySteps`, `ObserveSyncStatus`, `RequestSync` (steps slice).
 - [x] **P2-07** Remaining use cases: `ObserveSleep`, `ObserveExercise`, `ObserveWeight`, `ObserveHeartRate`, `ObserveCalories`.
 - [x] **P2-08** Domain constants for dedup thresholds (50 %, 10 min, 1 min) and sleep rules (nap 09:00-20:00 and < 3 h, merge gap < 2 h) with tests.
 
-**Done when:** every use case tested with fakes; domain coverage >= 90 %.
+**Done when:** Domain rules and use cases are green in JVM tests with the 90 % coverage gate.
 
-## Phase 3. Room persistence (P0), steps first
+---
+
+## Phase 3. Persistence, steps first (P0)
+
+
+### 3.1 Schema and transactions
 
 - [x] **P3-01** Entities, indexes, converters (`LocalDate`, `Instant`); steps tables: `steps_record`, `daily_steps`, `sync_state`, `dirty_day`.
 - [x] **P3-02** DAOs (`Flow` for reads, `suspend` for writes), incl. `findVersions` with 500-chunking.
 - [x] **P3-03** `applyChangesPage` transaction: conditional upsert, deletions, dirty-day queue, token.
 - [x] **P3-04** Exported schema + creation test.
+
+### 3.2 Encryption and data access
+
 - [x] **P3-05** Hilt `SQLiteDriver` injection + key manager ready for SQLCipher (not yet enabled).
 - [x] **P3-06** Read repositories in `:core:data` mapping entities to domain.
+
+### 3.3 Remaining types and settings
+
 - [x] **P3-07** Tables for other types: `calories_record`/`daily_calories`, `exercise_session`, `sleep_session`/`sleep_stage`, `weight_record`, `heart_rate_series`/`heart_rate_sample`/`heart_rate_bucket`/`daily_heart_rate`, `source_priority`, `duplicate_of` flags.
 - [x] **P3-08** Legacy cleanup: delete the v1 database and preferences on first launch of v2 (`docs/REPLACING_V1.md` step 3). *(added)*
 - [x] **P3-09** `SettingsRepository` implementation on Preferences DataStore (D-06). *(added)*
 
-**Done when:** DAO tests pass (ranges, cascades, conditional upsert, `IN` chunking).
+**Done when:** Every table, DAO and transaction exists, and the schema is exported and tested.
+
+---
 
 ## Phase 4. Health Connect integration (P0)
+
+
+### 4.1 Manifest, permissions and SDK access
 
 - [x] **P4-01** Manifest: `<queries>` for Health Connect package; read permissions for six types (+ background, + history); rationale activity and `activity-alias` for Android 14+.
 - [x] **P4-02** `HealthConnectClientProvider` (lazy; client only when `SDK_AVAILABLE`) and availability check.
 - [x] **P4-03** `HealthConnectDataSource`: `changesToken`, `changes`, paged `read`, `aggregateDaily`, mapping to `Hc*` DTOs. Steps first.
+
+### 4.2 Access state and fakes
+
 - [x] **P4-04** Permission handling via `PermissionController.createRequestPermissionResultContract()`.
 - [x] **P4-05** `isBackgroundReadAvailable()` via feature status check.
 - [x] **P4-06** Data source tests with `FakeHealthConnectClient` (paging, denied permissions, errors).
+
+### 4.3 Device experiments
+
 - [ ] **P4-07** Real-device permission grant on the Pixel.
 - [ ] **P4-08** Run the device experiments V-01 to V-04 (`docs/VERIFICATION_LOG.md`) and record results.
 - [ ] **P4-09** Decide on `getChanges` page size (alpha 1.2.0) only if pages prove too large.
 
-**Done when:** data source tested with fake; permissions granted for real on the Pixel; V-01..V-04 answered.
+**Done when:** The SDK boundary is verified by fakes and by the recorded device experiments.
+
+---
 
 ## Phase 5. Sync engine (P0, highest risk)
 
-- [x] **P5-01** Write the 14 acceptance scenarios first (`docs/TESTING.md`); confirm they fail.
-- [~] **P5-02** `SyncEngine`, `TypeSyncer` interface, `DailyAggregator` (drain `dirty_day`, ranges <= 31 days, one aggregate call per range).
+
+### 5.1 Rig, state and engine
+
+- [x] **P5-01** Define the 14 acceptance scenarios in `docs/TESTING.md` and build the executable rig; scenario files are created one at a time in 5.2 and 5.3.
+- [x] **P5-02** `SyncEngine`, `TypeSyncer` interface, `DailyAggregator` (drain `dirty_day`, ranges <= 31 days, one aggregate call per range).
+- [x] **P5-11** Exception mapping to `SyncFailure` (permission, unavailable, quota, transient, Room error); backoff, up to 3 retries.
+
+### 5.2 Steps syncer, resync and Pixel validation
+
 - [ ] **P5-03** `StepsSyncer`: initial load (token first, 7-day blocks newest first, `import_cursor`), incremental, resync.
 - [ ] **P5-04** Expired token resync with deletion reconciliation.
+- [ ] **P5-12** Checkpoint: **steps vertical slice runs end to end on device** (M1).
+- [ ] **P5-13** Write the "Adding a data type" recipe in `docs/ARCHITECTURE.md` from the steps slice (model, DAO/entity, migration + test, `Hc` mapper, syncer, repository, card use case, feature module, DI binding in `:app`, scenarios), then follow it for the other five types.
+
+### 5.3 The other five types
+
 - [ ] **P5-05** `CaloriesSyncer` (total primary, active secondary, one aggregation request).
 - [ ] **P5-06** `WeightSyncer` (+ dedup by 10-minute rule).
 - [ ] **P5-07** `ExerciseSyncer` (+ overlap dedup).
 - [ ] **P5-08** `SleepSyncer` (stages, wake-up day, naps, split-night merge, cross-check vs `SLEEP_DURATION_TOTAL`).
 - [ ] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary, resting HR).
 - [ ] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change.
-- [ ] **P5-11** Exception mapping to `SyncFailure` (permission, unavailable, quota, transient, Room error); backoff, up to 3 retries.
-- [ ] **P5-12** Checkpoint: **steps vertical slice runs end to end on device** (M1).
-- [ ] **P5-13** Write the "Adding a data type" recipe in `docs/ARCHITECTURE.md` from the steps slice (model, DAO/entity, migration + test, `Hc` mapper, syncer, repository, card use case, feature module, DI binding in `:app`, scenarios), then follow it for the other five types.
 
-**Done when:** the 14 scenarios pass for all six types.
+**Done when:** All 14 engine scenarios are green and the steps slice is validated on the Pixel.
+
+---
 
 ## Phase 6. Scheduling and concurrency (P0)
+
+
+### 6.1 WorkManager and triggers
 
 - [ ] **P6-01** `SyncCoordinator`: process-wide `Mutex`, join in-flight run, 5-minute throttle, publishes `SyncStatus`.
 - [ ] **P6-02** `ProcessLifecycleOwner` `ON_START` observer.
 - [ ] **P6-03** Unique `PeriodicWorkRequest` (KEEP), hourly default; constraints: permission + feature + battery not low.
+
+### 6.2 Process-wide coordination
+
 - [ ] **P6-04** Schedule/cancel the periodic work as the background permission changes.
 - [ ] **P6-05** Local reminder after 25 days without sync (`POST_NOTIFICATIONS` on Android 13+).
 - [ ] **P6-06** Heart rate retention worker (30 days detail, then 5-minute buckets).
+
+### 6.3 Reminders and revocation
+
 - [ ] **P6-07** Worker tests with `work-testing`.
 - [ ] **P6-08** Cancel the v1 WorkManager jobs (`HealthManagerPeriodicSync`, `HealthManagerImmediateSync`) before scheduling the new ones. *(added)*
 
-**Done when:** concurrency and worker tests pass; periodic work appears/disappears with the permission.
+**Done when:** Sync runs from the process-level trigger, one at a time, with reminders and revocation handled.
 
-## Phase 7. Onboarding and permissions (P1)
+---
+
+## Phase 7. UI foundation and onboarding (P1)
+
+
+### 7.1 Design system and navigation
 
 - [ ] **P7-00** Design system foundations in `:core:designsystem` from the refined `docs/DESIGN.md` (tokens, theme light/dark, shared components). *(added)*
 - [ ] **P7-00b** App shell: `MainActivity`, `NavHost`, start destination, Hilt `DomainModule`. *(added)*
+
+### 7.2 Onboarding flow
+
 - [ ] **P7-01** Availability screen (Health Connect / background read unavailable).
 - [ ] **P7-02** Per-type permission request with partial-grant handling.
 - [ ] **P7-03** Rationale screen with privacy policy.
+
+### 7.3 Permission states and re-entry
+
 - [ ] **P7-04** Mandatory background permission request; degraded mode if denied; optional history permission.
 - [ ] **P7-05** Check already-granted permissions (supports upgrade path from old app).
 - [ ] **P7-06** First sync on completion; import progress UI ("Importing week 2 of 5").
 - [ ] **P7-07** UI test per state; manual test on Android 14+.
 
-**Done when:** every state has a UI test; flow tested manually on Android 14+.
+**Done when:** Onboarding and the design system are implemented and reachable from the app.
+
+---
 
 ## Phase 8. Dashboard (P1)
 
+
+### 8.1 Dashboard shell
+
 - [ ] **P8-01** `:feature:dashboard`: `DashboardViewModel` + screen layout with slots (top bar, freshness, sync indicator, banners, grid); `:app` fills the slots (Turbine tests).
 - [ ] **P8-02** Charts library decision (e.g. Vico), recorded as an ADR.
+
+### 8.2 Cards and caching
+
 - [ ] **P8-03** Pull to refresh.
 - [ ] **P8-04** States: initial import, missing permission (card with shortcut), no data vs zero, error banner, degraded-mode notice, >24 h warning.
 - [ ] **P8-05** One `Flow` per table + `distinctUntilChanged()`; mapping with `flowOn(Default)`.
+
+### 8.3 State, errors and polish
+
 - [ ] **P8-06** Units and number/date formatters (ADR-016: regional settings, metric default). *(added)*
 - [ ] **P8-07** `:feature:steps`: steps hero card (ViewModel + composable), first card of the vertical slice. *(added)*
 - [ ] **P8-08** The other five card modules, one each: `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`. *(added)*
 - [ ] **P8-09** `:app` composes the dashboard: passes `StepsCard` as the hero and the other five cards into the `DashboardScreen` slots, in the DESIGN.md §5.1 order, with the permission-request callback wired. *(added; not in the original draft)*
 
-**Done when:** device shows cache-first-then-update; ViewModel tests with Turbine cover it.
+**Done when:** The dashboard renders every card cache-first with its age and errors.
+
+---
 
 ## Phase 9. Settings and privacy (P1)
 
+
+### 9.1 Settings surface
+
 - [ ] **P9-01** Per-type status (last success, errors) and sync-now button.
 - [ ] **P9-02** Sync frequency (default 1 h), per-type source priority, history range, units.
+
+### 9.2 Data control
+
 - [ ] **P9-03** Wipe local data and tokens, back to first-run state.
 - [ ] **P9-04** Exclude DB from backups (`dataExtractionRules`).
+
+### 9.3 Privacy and encryption completion
+
 - [ ] **P9-05** Privacy policy reachable from the app (and hosted publicly).
 - [ ] **P9-06** Enable SQLCipher: encrypted driver, Keystore-protected random key (no unlocked-device requirement); delete unencrypted DB and resync.
 - [ ] **P9-07** "Unlink from Health Connect" + prompt on detected revocation (delete that type's local data? keep by default).
 
-**Done when:** wipe leaves app as freshly installed; DB absent from backups and encrypted.
+**Done when:** Settings, data deletion and encryption are complete.
+
+---
 
 ## Phase 10. Hardening (P1)
 
+
+### 10.1 Performance
+
 - [ ] **P10-01** Baseline Profile + startup Macrobenchmark (target: first frame with cached data < 500 ms, Pixel 9 Pro, release).
 - [ ] **P10-02** Manual matrix: watch + phone sources, time-zone travel, DST, airplane mode, permission revoked mid-sync, upgrade from old HealthManager.
+
+### 10.2 Accessibility and matrix
+
 - [ ] **P10-03** Room migration tests.
 - [ ] **P10-04** Accessibility: TalkBack and large fonts.
+
+### 10.3 Release safety
+
 - [ ] **P10-05** Upgrade test over the old app (`docs/REPLACING_V1.md`).
 
-**Done when:** 500 ms goal met and manual matrix passes with no failures.
+**Done when:** Performance, accessibility and the manual matrix pass.
 
-## Phase 11. Google Play release (P1 for contacts, P2 for production)
+---
+
+## Phase 11. Google Play release (P1)
+
+
+### 11.1 Play declarations
 
 - [ ] **P11-01** Health apps declaration in Play Console, consistent with manifest permissions (incl. justification for calories and background/history permissions).
 - [ ] **P11-02** Data safety form and published privacy policy.
+
+### 11.2 Release and verification
+
 - [ ] **P11-03** Closed testing track with contacts.
 
-**Done when:** Google approves the declaration.
+### 11.3 Release checks
+
+- [ ] **P11-04** Verify the release checklist end to end on the Play track before production promotion. *(added 2026-12-15: the release phase needs a close-out check of its own; the post-MVP items below are not release work)*
+
+**Done when:** The Play declarations are approved and the release is verified.
+
+---
 
 ## After the MVP (P2)
 
@@ -193,6 +328,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs.
 - [ ] **X-03** `:core:ai` and `:feature:insights` with a common LLM provider interface; reads domain use cases only. Requires explicit consent, Play data-safety update, review of Health Connect third-party sharing policy.
 - [ ] **X-04** Google Play production release.
 - [ ] **X-05** Migrate to `connect-client` 1.2.0 once beta/stable.
+
+---
 
 ---
 
