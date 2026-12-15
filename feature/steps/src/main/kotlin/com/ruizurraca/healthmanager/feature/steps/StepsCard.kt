@@ -1,0 +1,154 @@
+package com.ruizurraca.healthmanager.feature.steps
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmAccents
+import com.ruizurraca.healthmanager.core.designsystem.HmShape
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.designsystem.HmType
+
+/**
+ * The steps hero card. Stateless: every value comes from the mapper, and the only outbound action is
+ * the grant request.
+ *
+ * The seven-day strip is a `Canvas` rather than Vico: ADR-022 decided Vico, but the strip is 7 bars
+ * with no axes, and adding the dependency before a chart that needs it would be weight for nothing.
+ * The decision still stands for the richer charts; this is the simple case the design shows.
+ */
+@Composable
+@Suppress("FunctionNaming")
+fun StepsCard(
+    state: StepsCardUiState,
+    onGrant: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp)) {
+            when (state) {
+                StepsCardUiState.Loading -> LoadingBody()
+                is StepsCardUiState.Content -> ContentBody(state.content)
+                StepsCardUiState.NoData -> Text(text = stringResource(R.string.steps_no_data), style = HmType.body)
+                is StepsCardUiState.Importing -> ImportingBody(state)
+                is StepsCardUiState.PermissionMissing -> PermissionBody(state, onGrant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadingBody() {
+    // A skeleton, not a spinner: the design forbids an all-screen loader and a card is small.
+    Row(modifier = Modifier.height(HmShape.MIN_TOUCH_TARGET.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text = stringResource(R.string.steps_loading), style = HmType.caption)
+    }
+}
+
+@Composable
+private fun ContentBody(content: StepsContent) {
+    Text(
+        text = stringResource(R.string.steps_caption),
+        style = HmType.cardLabel,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+        text = content.value,
+        style = HmType.heroValue,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier =
+            Modifier.testTag("steps.value").clearAndSetSemantics {
+                contentDescription =
+                    content.accessibilityValue
+            },
+    )
+    Text(
+        text = stringResource(R.string.steps_unit),
+        style = HmType.unit,
+        color = HmAccents.dark(AccentKey.STEPS),
+    )
+    WeekChart(days = content.week)
+}
+
+@Composable
+private fun ImportingBody(state: StepsCardUiState.Importing) {
+    Text(text = stringResource(R.string.steps_importing), style = HmType.caption)
+    LinearProgressIndicator(
+        progress = {
+            state.progress.completedBlocks.toFloat() / state.progress.totalBlocks.toFloat()
+        },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(top = HmSpacing.GRID.dp)
+                .testTag("steps.progress"),
+    )
+    state.content?.let { ContentBody(it) }
+}
+
+@Composable
+private fun PermissionBody(
+    state: StepsCardUiState.PermissionMissing,
+    onGrant: () -> Unit,
+) {
+    Text(text = stringResource(R.string.steps_permission_missing), style = HmType.body)
+    TextButton(onClick = onGrant, modifier = Modifier.testTag("steps.grant_button")) {
+        Text(stringResource(R.string.steps_grant))
+    }
+    // Cached content stays visible: losing a permission is not a reason to hide what is already read.
+    state.cached?.let { ContentBody(it) }
+}
+
+private fun sampleWeek() =
+    listOf(
+        StepsWeekDay("Wed", "3,100", false),
+        StepsWeekDay("Thu", null, false),
+        StepsWeekDay("Fri", "9,800", false),
+        StepsWeekDay("Sat", "0", false),
+        StepsWeekDay("Sun", "4,020", false),
+        StepsWeekDay("Mon", "7,400", false),
+        StepsWeekDay("Tue", "12,345", true),
+    )
+
+private fun sampleContent() =
+    StepsContent(value = "12,345", caption = "Today", week = sampleWeek(), accessibilityValue = "12,345")
+
+@Preview(name = "Steps content", showBackground = true)
+@Composable
+private fun StepsCardContentPreview() {
+    HmTheme { StepsCard(state = StepsCardUiState.Content(sampleContent()), onGrant = {}) }
+}
+
+@Preview(name = "Steps no data", showBackground = true)
+@Composable
+private fun StepsCardNoDataPreview() {
+    HmTheme { StepsCard(state = StepsCardUiState.NoData, onGrant = {}) }
+}
+
+@Preview(name = "Steps permission missing", showBackground = true)
+@Composable
+private fun StepsCardPermissionPreview() {
+    HmTheme { StepsCard(state = StepsCardUiState.PermissionMissing(sampleContent()), onGrant = {}) }
+}
