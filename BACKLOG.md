@@ -216,9 +216,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 7.2 Onboarding flow
 
-- [ ] **P7-01** Availability screen (Health Connect / background read unavailable).
-- [ ] **P7-02** Per-type permission request with partial-grant handling.
-- [ ] **P7-03** Rationale screen with privacy policy.
+- [x] **P7-01** Availability screen (Health Connect / background read unavailable). Background-read availability is reported by the engine, not on this screen.
+- [x] **P7-02** Per-type permission request with partial-grant handling.
+- [x] **P7-03** Rationale screen with privacy policy. The policy link currently finishes onboarding; the hosted policy is part of the Play release checklist.
 
 ### 7.3 Permission states and re-entry
 
