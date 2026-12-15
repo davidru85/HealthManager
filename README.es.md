@@ -39,6 +39,7 @@ flowchart LR
 - `Clock`, `ZoneId` y los dispatchers siempre se inyectan.
 - Una tarea raíz `verifyProjectRules` rompe el build si una dependencia, un import o un patrón prohibido incumple esas reglas.
 - Todo disparador pasa por un único `SyncCoordinator`: una ejecución a la vez, y un disparador que llega durante una ejecución se une a ella en lugar de lanzar otra. La petición periódica es única; un cambio de intervalo la actualiza en vez de ignorarse.
+- El gesto de tirar para actualizar y el botón de la cabecera comparten un único camino al ViewModel; el panel no limita la frecuencia, porque unirse a una ejecución en curso es trabajo del coordinador.
 - El marco del panel es de ranuras: `:feature:dashboard` posee la cabecera, la frescura, los avisos y la rejilla, y `:app` aporta el hero y las tarjetas, de modo que el panel nunca depende de otra feature.
 - La sincronización periódica sigue al permiso de segundo plano: concedido, la programa; revocado, la cancela y activa un recordatorio diario. El detalle de frecuencia cardíaca de más de 30 días se condensa en tramos de 5 minutos con un worker local que se ejecuta con independencia de ese permiso.
 - En el primer arranque se cancela la cadena de WorkManager de la v1 y se **espera** a que termine antes de programar nada de la v2: dos motores de sincronización a la vez es justo el problema de datos duplicados que la reescritura evita.

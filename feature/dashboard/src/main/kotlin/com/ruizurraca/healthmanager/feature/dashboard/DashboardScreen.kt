@@ -67,48 +67,63 @@ fun DashboardScreen(
             state.banners.forEach { banner ->
                 DashboardBannerRow(banner = banner, onAction = { banner.action?.let(onBannerAction) })
             }
-            androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+            PullToRefresh(
                 isRefreshing = state.isRefreshing,
                 onRefresh = onRefresh,
-                modifier = Modifier.testTag("dashboard.pull_to_refresh"),
-            ) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    state = rememberLazyGridState(),
-                    contentPadding =
-                        androidx.compose.foundation.layout
-                            .PaddingValues(HmSpacing.SCREEN_MARGIN.dp),
-                    horizontalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
-                    verticalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
+                hero = hero,
+                cards = cards,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PullToRefresh(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    hero: @Composable () -> Unit,
+    cards: List<@Composable () -> Unit>,
+) {
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = Modifier.testTag("dashboard.pull_to_refresh"),
+    ) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            state = rememberLazyGridState(),
+            contentPadding =
+                androidx.compose.foundation.layout
+                    .PaddingValues(HmSpacing.SCREEN_MARGIN.dp),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(modifier = Modifier.testTag("dashboard.hero_slot")) { hero() }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    text = stringResource(R.string.dashboard_cards),
+                    style = HmType.eyebrow,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            val spans = GridLayoutPolicy.spans(cards.size)
+            itemsIndexed(cards) { index, card ->
+                Column(
+                    modifier =
+                        Modifier
+                            .testTag("dashboard.card_slot.$index")
+                            .then(
+                                if (spans.getOrNull(index) == 2) {
+                                    Modifier.fillMaxWidth()
+                                } else {
+                                    Modifier
+                                },
+                            ),
                 ) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Column(modifier = Modifier.testTag("dashboard.hero_slot")) { hero() }
-                    }
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(
-                            text = stringResource(R.string.dashboard_cards),
-                            style = HmType.eyebrow,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                    }
-                    val spans = GridLayoutPolicy.spans(cards.size)
-                    itemsIndexed(cards) { index, card ->
-                        Column(
-                            modifier =
-                                Modifier
-                                    .testTag("dashboard.card_slot.$index")
-                                    .then(
-                                        if (spans.getOrNull(index) == 2) {
-                                            Modifier.fillMaxWidth()
-                                        } else {
-                                            Modifier
-                                        },
-                                    ),
-                        ) {
-                            card()
-                        }
-                    }
+                    card()
                 }
             }
         }
