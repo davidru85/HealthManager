@@ -46,10 +46,10 @@ enum class AccentKey { STEPS, HEART_RATE, SLEEP, WEIGHT, CALORIES, EXERCISE }
 
 object HmAccents {
     /** Card border = accent at 30 % alpha; badge fill 16 % dark / 10 % light; badge ring 45 %. */
-    const val cardBorderAlpha: Float = 0.30f
-    const val badgeFillAlphaDark: Float = 0.16f
-    const val badgeFillAlphaLight: Float = 0.10f
-    const val badgeRingAlpha: Float = 0.45f
+    const val CARD_BORDER_ALPHA: Float = 0.30f
+    const val BADGE_FILL_ALPHA_DARK: Float = 0.16f
+    const val BADGE_FILL_ALPHA_LIGHT: Float = 0.10f
+    const val BADGE_RING_ALPHA: Float = 0.45f
 
     fun dark(key: AccentKey): Color =
         when (key) {
@@ -74,18 +74,18 @@ object HmAccents {
 
 /** 4 dp grid and the measured spacing from §3.5. */
 object HmSpacing {
-    const val grid = 4
-    const val screenMargin = 16
-    const val cardGap = 12
-    const val cardPadding = 16
+    const val GRID = 4
+    const val SCREEN_MARGIN = 16
+    const val CARD_GAP = 12
+    const val CARD_PADDING = 16
 }
 
 /** Shape tokens: a 28 dp card radius, a 40 dp badge and a 48 dp minimum touch target. */
 object HmShape {
-    const val cardRadius = 28
-    const val iconBadgeSize = 40
-    const val iconBadgeRing = 1.5f
-    const val iconSize = 20
-    const val cardBorder = 1.5f
-    const val minTouchTarget = 48
+    const val CARD_RADIUS = 28
+    const val ICON_BADGE_SIZE = 40
+    const val ICON_BADGE_RING = 1.5f
+    const val ICON_SIZE = 20
+    const val CARD_BORDER = 1.5f
+    const val MIN_TOUCH_TARGET = 48
 }

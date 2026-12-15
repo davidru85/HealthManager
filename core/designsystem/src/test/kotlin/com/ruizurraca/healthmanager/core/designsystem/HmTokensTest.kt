@@ -71,20 +71,20 @@ class HmTokensTest {
         val accent = HmAccents.dark(AccentKey.STEPS)
 
         // 30 % border, 16 % badge fill, 45 % badge ring, from the design table.
-        assertEquals(0.30f, HmAccents.cardBorderAlpha)
-        assertEquals(0.16f, HmAccents.badgeFillAlphaDark)
-        assertEquals(0.10f, HmAccents.badgeFillAlphaLight)
-        assertEquals(0.45f, HmAccents.badgeRingAlpha)
+        assertEquals(0.30f, HmAccents.CARD_BORDER_ALPHA)
+        assertEquals(0.16f, HmAccents.BADGE_FILL_ALPHA_DARK)
+        assertEquals(0.10f, HmAccents.BADGE_FILL_ALPHA_LIGHT)
+        assertEquals(0.45f, HmAccents.BADGE_RING_ALPHA)
     }
 
     @Test
     fun `given the grid then spacing follows the four dp scale`() {
-        assertEquals(4, HmSpacing.grid)
-        assertEquals(16, HmSpacing.screenMargin)
-        assertEquals(12, HmSpacing.cardGap)
-        assertEquals(16, HmSpacing.cardPadding)
-        assertEquals(28, HmShape.cardRadius)
-        assertEquals(40, HmShape.iconBadgeSize)
-        assertEquals(48, HmShape.minTouchTarget)
+        assertEquals(4, HmSpacing.GRID)
+        assertEquals(16, HmSpacing.SCREEN_MARGIN)
+        assertEquals(12, HmSpacing.CARD_GAP)
+        assertEquals(16, HmSpacing.CARD_PADDING)
+        assertEquals(28, HmShape.CARD_RADIUS)
+        assertEquals(40, HmShape.ICON_BADGE_SIZE)
+        assertEquals(48, HmShape.MIN_TOUCH_TARGET)
     }
 }
