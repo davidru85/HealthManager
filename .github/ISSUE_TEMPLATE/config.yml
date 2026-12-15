@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/davidru85/HealthManager/blob/main/SECURITY.md
+    about: Do not open a public issue. Follow the security policy.
+  - name: Working agreement
+    url: https://github.com/davidru85/HealthManager/blob/main/AGENTS.md
+    about: TDD, commit and review rules that apply to every change.

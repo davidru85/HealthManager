@@ -1,0 +1,49 @@
+name: Feature or task proposal
+description: Propose a change in behaviour, architecture or tooling.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This project is driven by `BACKLOG.md` and the definition in `docs/`. A proposal that
+        contradicts a closed decision needs an ADR, not only an issue — say so below if that is the
+        case.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is wrong or missing today. Concrete, not "it would be nicer".
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The behaviour, the module it belongs to, and the test that would prove it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Including doing nothing. If a decision in `docs/adr/` applies, name it.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - Documentation only
+        - Tests or tooling only
+        - One module, no contract change
+        - Changes a contract or a module boundary (needs an ADR)
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before submitting
+      options:
+        - label: I read the relevant section of `BACKLOG.md` and `docs/`.
+          required: true
+        - label: I am not asking for post-MVP scope disguised as a fix.
+          required: true
