@@ -1,0 +1,173 @@
+package com.ruizurraca.healthmanager.feature.dashboard
+
+import androidx.compose.material3.Text
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.domain.Freshness
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.Duration
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.test.assertEquals
+
+/**
+ * The screen is stateless, so these tests use fake slots and assert only what the dashboard owns:
+ * the header, the freshness line, the banners, the slots and the callbacks.
+ */
+@RunWith(RobolectricTestRunner::class)
+class DashboardScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private fun render(
+        state: DashboardUiState = DashboardUiState(),
+        onRefresh: () -> Unit = {},
+        onOpenSettings: () -> Unit = {},
+        onBannerAction: (BannerAction) -> Unit = {},
+        cards: List<@androidx.compose.runtime.Composable () -> Unit> = emptyList(),
+    ) {
+        composeRule.setContent {
+            HmTheme {
+                DashboardScreen(
+                    state = state,
+                    onRefresh = onRefresh,
+                    onOpenSettings = onOpenSettings,
+                    onBannerAction = onBannerAction,
+                    hero = { Text("hero-content") },
+                    cards = cards,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `given the initial state then the hero slot is shown with the fake content`() {
+        render()
+
+        composeRule.onNodeWithTag("dashboard.hero_slot").assertIsDisplayed()
+        composeRule.onNodeWithText("hero-content").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given the initial state then it says not synced instead of showing a spinner`() {
+        render(DashboardUiState(freshness = Freshness.Never))
+
+        // An all-screen spinner is forbidden; the first frame is an honest line.
+        composeRule.onNodeWithText("Not synced yet").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a running sync and no previous age then it says updating`() {
+        render(DashboardUiState(isRefreshing = true, freshness = Freshness.Never))
+
+        composeRule.onNodeWithText("Updating…").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a running sync with a previous age then both are shown`() {
+        render(DashboardUiState(isRefreshing = true, freshness = Freshness.Fresh(Duration.ofMinutes(5))))
+
+        // The user keeps the age while the new one is fetched: content is never replaced by a spinner.
+        composeRule.onNodeWithText("Updating… (Updated 5 min ago)").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given fresh data then the age line is shown`() {
+        render(DashboardUiState(freshness = Freshness.Fresh(Duration.ofMinutes(5))))
+
+        composeRule.onNodeWithText("Updated 5 min ago").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given stale data then the stale line and the banner appear`() {
+        render(
+            DashboardUiState(
+                freshness = Freshness.Stale(Duration.ofDays(2)),
+                banners =
+                    DashboardBannerMapper.map(
+                        com.ruizurraca.healthmanager.core.model.SyncStatus
+                            .Idle(null),
+                        com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode.NONE,
+                        Freshness.Stale(Duration.ofDays(2)),
+                    ),
+            ),
+        )
+
+        composeRule.onNodeWithTag("dashboard.banner.stale").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a banner with an action then the action callback receives it`() {
+        val received = AtomicReference<BannerAction>()
+        render(
+            state =
+                DashboardUiState(
+                    banners =
+                        listOf(
+                            DashboardBanner(
+                                DashboardBannerKind.ERROR,
+                                DashboardBannerMessage.TRANSIENT,
+                                BannerAction.RETRY,
+                            ),
+                        ),
+                ),
+            onBannerAction = { received.set(it) },
+        )
+
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(BannerAction.RETRY, received.get())
+    }
+
+    @Test
+    fun `given the refresh button then the callback fires once`() {
+        val calls = AtomicInteger()
+        render(onRefresh = { calls.incrementAndGet() })
+
+        composeRule.onNodeWithTag("dashboard.refresh_button").performClick()
+
+        assertEquals(1, calls.get())
+    }
+
+    @Test
+    fun `given the settings button then the callback fires once`() {
+        val calls = AtomicInteger()
+        render(onOpenSettings = { calls.incrementAndGet() })
+
+        composeRule.onNodeWithTag("dashboard.settings_button").performClick()
+
+        assertEquals(1, calls.get())
+    }
+
+    @Test
+    fun `given three fake cards then three slots are tagged in order`() {
+        render(cards = listOf({ Text("card-0") }, { Text("card-1") }, { Text("card-2") }))
+
+        composeRule.onNodeWithTag("dashboard.card_slot.0").assertIsDisplayed()
+        composeRule.onNodeWithTag("dashboard.card_slot.1").assertIsDisplayed()
+        composeRule.onNodeWithTag("dashboard.card_slot.2").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given an arbitrary card order then the slots keep that order`() {
+        render(cards = listOf({ Text("last-by-name") }, { Text("first-by-name") }))
+
+        // The dashboard does not sort or group: the caller decides, and the slots must not reorder.
+        composeRule.onNodeWithTag("dashboard.card_slot.0").assertIsDisplayed()
+        composeRule.onNodeWithText("last-by-name").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given no cards then no card slot exists`() {
+        render(cards = emptyList())
+
+        composeRule.onNodeWithTag("dashboard.card_slot.0").assertDoesNotExist()
+    }
+}

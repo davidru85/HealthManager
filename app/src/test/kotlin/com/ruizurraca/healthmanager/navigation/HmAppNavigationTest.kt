@@ -47,7 +47,18 @@ class HmAppNavigationTest {
 
     @Test
     fun `given the dashboard then it says it has never synced instead of showing zeros`() {
-        composeRule.setContent { HmTheme { DashboardScreen(freshness = "Not synced yet") } }
+        composeRule.setContent {
+            HmTheme {
+                DashboardScreen(
+                    state = com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState.initial,
+                    onRefresh = {},
+                    onOpenSettings = {},
+                    onBannerAction = {},
+                    hero = {},
+                    cards = emptyList(),
+                )
+            }
+        }
 
         // "No data yet" and "0 steps" must never look the same.
         composeRule.onNodeWithText("Not synced yet").assertIsDisplayed()

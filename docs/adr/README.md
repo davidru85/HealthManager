@@ -34,3 +34,5 @@ ADR-001..ADR-020 were reviewed decision by decision against `docs/HealthManager_
 Copy any ADR above. Sections: Context, Decision, Rationale, Consequences. Statuses: Proposed, Accepted, Superseded by ADR-NNN.
 
 Note: references like `ADR-8` in the text mean ADR-008 (numbers match the decision No. in the definition).
+
+| ADR-022 | [Charts library: Vico 3.2.0](022-charts-library.md) | P8-02 |

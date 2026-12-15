@@ -37,8 +37,15 @@ fun HmApp(
                 )
             }
             composable(Routes.DASHBOARD) {
+                // The stateful dashboard route is P8-09; here the frame is composed with the header's
+                // initial state and empty slots so the graph is complete without inventing cards.
                 com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen(
-                    freshness = stringResource(R.string.dashboard_never_synced),
+                    state = com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState.initial,
+                    onRefresh = { },
+                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                    onBannerAction = { },
+                    hero = { },
+                    cards = emptyList(),
                 )
             }
             composable(Routes.SETTINGS) {
@@ -46,7 +53,12 @@ fun HmApp(
                 // and the graph is complete. It renders the same honest "not synced" line and no fake
                 // switches, which will be replaced when P9 lands.
                 com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen(
-                    freshness = stringResource(R.string.dashboard_never_synced),
+                    state = com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState.initial,
+                    onRefresh = { },
+                    onOpenSettings = { },
+                    onBannerAction = { },
+                    hero = { },
+                    cards = emptyList(),
                 )
             }
         }
