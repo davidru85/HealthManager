@@ -55,15 +55,6 @@ interface HeartRateDao {
     @Query("UPDATE heart_rate_sample SET is_duplicate = 0 WHERE local_date IN (:dates)")
     suspend fun clearDuplicateFlags(dates: List<LocalDate>)
 
-    @Query("DELETE FROM heart_rate_sample WHERE time_epoch_ms < :epochMs")
-    suspend fun deleteSamplesOlderThan(epochMs: Long)
-
-    @Upsert
-    suspend fun insertBuckets(buckets: List<HeartRateBucketEntity>)
-
-    @Query("SELECT * FROM heart_rate_bucket WHERE local_date < :fromDate")
-    suspend fun bucketsOlderThan(fromDate: LocalDate): List<HeartRateBucketEntity>
-
     @Query(
         "SELECT hc_id, local_date_start, local_date_end FROM heart_rate_series WHERE hc_id IN (:ids)",
     )

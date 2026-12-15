@@ -39,6 +39,7 @@ flowchart LR
 - `Clock`, `ZoneId` and dispatchers are always injected.
 - A root `verifyProjectRules` task fails the build when a dependency, an import or a forbidden pattern breaks those rules.
 - Every trigger goes through one `SyncCoordinator`: one run at a time, and a trigger that arrives during a run joins it instead of starting a second. The periodic request is unique; a changed interval updates it instead of being ignored.
+- The periodic sync follows the background permission: granted schedules it, revoked cancels it and enables a daily reminder instead. Heart-rate detail older than 30 days is condensed into 5-minute buckets by a local-only worker that runs regardless of that permission.
 
 ## Tech stack
 

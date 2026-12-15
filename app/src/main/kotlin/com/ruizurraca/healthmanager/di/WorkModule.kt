@@ -36,4 +36,64 @@ object WorkModule {
     @Singleton
     fun syncLogger(recorder: com.ruizurraca.healthmanager.sync.SyncLogRecorder): SyncLogger =
         SyncLogger { line -> recorder.record(line) }
+
+    @Provides
+    @Singleton
+    fun reminderScheduler(workManager: WorkManager): com.ruizurraca.healthmanager.core.data.work.ReminderScheduler =
+        com.ruizurraca.healthmanager.core.data.work
+            .WorkManagerReminderScheduler(workManager)
+
+    @Provides
+    @Singleton
+    fun reminderNotifier(
+        @ApplicationContext context: Context,
+    ): com.ruizurraca.healthmanager.core.data.notification.ReminderNotifier =
+        com.ruizurraca.healthmanager.notification
+            .ReminderNotifierImpl(context)
+
+    @Provides
+    @Singleton
+    fun lastSyncSuccessReader(
+        database: com.ruizurraca.healthmanager.core.database.HealthDatabase,
+    ): com.ruizurraca.healthmanager.core.data.work.LastSyncSuccessReader =
+        com.ruizurraca.healthmanager.core.data.work
+            .RoomLastSyncSuccessReader(database.syncStateDao())
+
+    @Provides
+    @Singleton
+    fun retentionScheduler(workManager: WorkManager): com.ruizurraca.healthmanager.core.data.work.RetentionScheduler =
+        com.ruizurraca.healthmanager.core.data.work
+            .WorkManagerRetentionScheduler(workManager)
+
+    @Provides
+    @Singleton
+    fun heartRateRetention(
+        database: com.ruizurraca.healthmanager.core.database.HealthDatabase,
+        transactionRunner: com.ruizurraca.healthmanager.core.database.TransactionRunner,
+        clock: java.time.Clock,
+    ): com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateRetention =
+        com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateRetention(
+            heartRateDao = database.heartRateRetentionDao(),
+            transactionRunner = transactionRunner,
+            clock = clock,
+        )
+
+    @Provides
+    @Singleton
+    fun backgroundSyncController(
+        healthAccess: com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository,
+        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
+        scheduler: SyncScheduler,
+        reminderScheduler: com.ruizurraca.healthmanager.core.data.work.ReminderScheduler,
+        retentionScheduler: com.ruizurraca.healthmanager.core.data.work.RetentionScheduler,
+        @com.ruizurraca.healthmanager.core.data.di.ApplicationScope scope: kotlinx.coroutines.CoroutineScope,
+    ): com.ruizurraca.healthmanager.core.data.work.BackgroundSyncController =
+        com.ruizurraca.healthmanager.core.data.work.BackgroundSyncController(
+            healthAccess = healthAccess,
+            settings = settings,
+            scheduler = scheduler,
+            reminderScheduler = reminderScheduler,
+            retentionScheduler = retentionScheduler,
+            scope = scope,
+        )
 }
