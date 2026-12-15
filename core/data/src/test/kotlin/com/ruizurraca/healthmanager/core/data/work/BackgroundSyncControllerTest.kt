@@ -96,13 +96,27 @@ class BackgroundSyncControllerTest {
         }
     }
 
+    private class RecordingRetention : RetentionScheduler {
+        var scheduled = 0
+        var cancelled = 0
+
+        override fun scheduleDaily() {
+            scheduled += 1
+        }
+
+        override fun cancel() {
+            cancelled += 1
+        }
+    }
+
     private fun controller(
         access: FakeAccess,
         settings: FakeSettings,
         sync: RecordingScheduler,
         reminder: RecordingReminder,
         scope: TestScope,
-    ) = BackgroundSyncController(access, settings, sync, reminder, scope)
+        retention: RecordingRetention = RecordingRetention(),
+    ) = BackgroundSyncController(access, settings, sync, reminder, retention, scope)
 
     @Test
     fun `given background granted then the periodic sync is scheduled once`() =

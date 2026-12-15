@@ -22,6 +22,7 @@ class BackgroundSyncController(
     private val settings: SettingsRepository,
     private val scheduler: SyncScheduler,
     private val reminderScheduler: ReminderScheduler,
+    private val retentionScheduler: RetentionScheduler,
     private val scope: CoroutineScope,
 ) {
     private data class Decision(
@@ -30,8 +31,17 @@ class BackgroundSyncController(
         val onboardingCompleted: Boolean,
     )
 
-    /** Returns the collector's job so a caller (or a test) can stop it deterministically. */
-    fun start(): kotlinx.coroutines.Job =
+    /**
+     * Returns the collector's job so a caller (or a test) can stop it deterministically. Retention is
+     * scheduled before the collector starts and unconditionally: it is a local-only pass, so neither
+     * the background permission nor onboarding has any bearing on it.
+     */
+    fun start(): kotlinx.coroutines.Job {
+        retentionScheduler.scheduleDaily()
+        return collect()
+    }
+
+    private fun collect(): kotlinx.coroutines.Job =
         scope.launch {
             combine(
                 healthAccess.observePermissionState(),

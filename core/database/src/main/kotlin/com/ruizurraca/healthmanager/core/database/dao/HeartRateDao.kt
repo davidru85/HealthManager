@@ -75,6 +75,40 @@ interface HeartRateDao {
     @Query("SELECT * FROM daily_heart_rate WHERE local_date IN (:dates)")
     suspend fun dailySnapshot(dates: List<LocalDate>): List<DailyHeartRateEntity>
 
+    @Query(
+        "SELECT s.time_epoch_ms AS timeEpochMs, s.local_date AS localDate, s.bpm AS bpm, " +
+            "s.is_duplicate AS isDuplicate, r.origin_package AS originPackage " +
+            "FROM heart_rate_sample s JOIN heart_rate_series r ON r.hc_id = s.series_hc_id " +
+            "WHERE s.time_epoch_ms < :cutoffEpochMs ORDER BY s.local_date, r.origin_package, s.time_epoch_ms",
+    )
+    suspend fun eligibleSamples(cutoffEpochMs: Long): List<RetentionSample>
+
+    @Query(
+        "SELECT s.time_epoch_ms AS timeEpochMs, s.local_date AS localDate, s.bpm AS bpm, " +
+            "s.is_duplicate AS isDuplicate, r.origin_package AS originPackage " +
+            "FROM heart_rate_sample s JOIN heart_rate_series r ON r.hc_id = s.series_hc_id " +
+            "WHERE s.local_date = :date AND s.time_epoch_ms < :cutoffEpochMs",
+    )
+    suspend fun eligibleSamplesOn(
+        date: LocalDate,
+        cutoffEpochMs: Long,
+    ): List<RetentionSample>
+
+    @Query("SELECT * FROM heart_rate_bucket WHERE local_date = :date ORDER BY bucket_start_epoch_ms")
+    suspend fun bucketsOn(date: LocalDate): List<HeartRateBucketEntity>
+
+    @Query("SELECT * FROM heart_rate_bucket WHERE origin_package = :origin AND bucket_start_epoch_ms = :start")
+    suspend fun bucket(
+        origin: String,
+        start: Long,
+    ): HeartRateBucketEntity?
+
+    @Query("DELETE FROM heart_rate_sample WHERE local_date = :date AND time_epoch_ms < :cutoffEpochMs")
+    suspend fun deleteSamplesOn(
+        date: LocalDate,
+        cutoffEpochMs: Long,
+    )
+
     @Query("SELECT COUNT(*) FROM heart_rate_bucket")
     suspend fun countBuckets(): Int
 }

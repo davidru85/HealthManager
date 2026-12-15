@@ -1,0 +1,85 @@
+package com.ruizurraca.healthmanager.core.data.sync.heartrate
+
+import com.ruizurraca.healthmanager.core.database.TransactionRunner
+import com.ruizurraca.healthmanager.core.database.dao.HeartRateDao
+import com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity
+import com.ruizurraca.healthmanager.core.domain.DomainConstants
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+
+/**
+ * Condenses heart-rate detail older than the retention window into 5-minute buckets, one
+ * transaction per local date. A failure on date 2 leaves date 1 committed: the next run resumes from
+ * the remaining eligible samples, so a partial run is always safe.
+ */
+class HeartRateRetention(
+    private val heartRateDao: HeartRateDao,
+    private val transactionRunner: TransactionRunner,
+    private val clock: Clock,
+) {
+    /** Returns the number of dates processed. */
+    suspend fun run(): Int {
+        val cutoff = clock.instant().minus(DomainConstants.HR_DETAIL_RETENTION)
+        val eligible = heartRateDao.eligibleSamples(cutoff.toEpochMilli())
+        if (eligible.isEmpty()) return 0
+        val dates = eligible.map { it.localDate }.distinct().sorted()
+        dates.forEach { date -> condense(date, cutoff) }
+        return dates.size
+    }
+
+    private suspend fun condense(
+        date: LocalDate,
+        cutoff: Instant,
+    ) {
+        transactionRunner.run {
+            // Re-read inside the transaction: an outer snapshot could be stale by the time we write.
+            val samples = heartRateDao.eligibleSamplesOn(date, cutoff.toEpochMilli())
+            if (samples.isEmpty()) return@run
+            val buckets =
+                samples
+                    .filterNot { it.isDuplicate }
+                    .groupBy { it.originPackage to BucketMerge.bucketStartFor(it.timeEpochMs, BUCKET_MS) }
+                    .map { (key, rows) ->
+                        val (origin, start) = key
+                        val merged =
+                            BucketMerge.of(rows.map { it.bpm }, BUCKET_MS, origin, start)
+                        val existing = heartRateDao.bucket(origin, start)?.toRetained()
+                        merged to BucketMerge.merge(existing ?: merged, if (existing == null) null else merged)
+                    }
+            buckets.forEach { (_, merged) ->
+                heartRateDao.insertBuckets(
+                    listOf(
+                        HeartRateBucketEntity(
+                            originPackage = merged.origin,
+                            bucketStartEpochMs = merged.bucketStartEpochMs,
+                            localDate = date,
+                            minBpm = merged.minBpm,
+                            bpmSum = merged.bpmSum,
+                            avgBpm = merged.avgBpm,
+                            maxBpm = merged.maxBpm,
+                            samplesCount = merged.samplesCount,
+                        ),
+                    ),
+                )
+            }
+            // Duplicates are deleted without being bucketed: they were never part of a real series.
+            heartRateDao.deleteSamplesOn(date, cutoff.toEpochMilli())
+        }
+    }
+
+    private fun HeartRateBucketEntity.toRetained() =
+        RetainedBucket(
+            origin = originPackage,
+            bucketStartEpochMs = bucketStartEpochMs,
+            minBpm = minBpm,
+            maxBpm = maxBpm,
+            bpmSum = bpmSum,
+            samplesCount = samplesCount,
+            avgBpm = avgBpm,
+        )
+
+    private companion object {
+        val BUCKET_MS: Long = DomainConstants.HR_BUCKET.toMillis()
+    }
+}
