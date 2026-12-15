@@ -119,3 +119,13 @@ Written from the steps vertical slice in P5-13. Every new type repeats this list
 9. **Binding and slot** — the Hilt binding in `:app/di`, the engine runner registered in `:app`, and the card slotted into `:feature:dashboard`. Then the scenarios that belong to the type, one at a time, red before green.
 
 Two invariants that the steps slice learned the hard way: the cursor is stored only after a successful drain, and a record spanning midnight dirties both days.
+
+## ViewModels and Hilt
+
+Every `@HiltViewModel` is obtained with `hiltViewModel()` (`androidx.hilt.navigation.compose`), never
+with the plain Compose `viewModel()`. `viewModel()` has no Hilt factory and falls back to
+`SavedStateViewModelFactory`, which requires a no-arg constructor; a Hilt ViewModel has none, so the
+process dies with `Cannot create an instance of class …` during the first composition. Inside a
+`NavHost` the `ViewModelStoreOwner` is the `NavBackStackEntry`, which has no Hilt factory unless the
+call is `hiltViewModel()`. The regression test launches the real `MainActivity`: composing a route
+directly can pass even with the defect.

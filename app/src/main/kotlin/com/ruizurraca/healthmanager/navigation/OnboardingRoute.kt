@@ -3,8 +3,8 @@ package com.ruizurraca.healthmanager.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
 import com.ruizurraca.healthmanager.feature.onboarding.BackgroundDecision
 import com.ruizurraca.healthmanager.feature.onboarding.BackgroundStepScreen
@@ -30,7 +30,7 @@ fun OnboardingRoute(
     requestPermissions: () -> Unit,
     permissionState: com.ruizurraca.healthmanager.core.model.PermissionState? = null,
 ) {
-    val viewModel: OnboardingViewModel = viewModel()
+    val viewModel: OnboardingViewModel = hiltViewModel()
     val step by viewModel.step.collectAsStateWithLifecycle()
     val availability by viewModel.availability.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
