@@ -27,16 +27,24 @@ class HealthManagerApplication :
     @com.ruizurraca.healthmanager.core.data.di.ApplicationScope
     lateinit var scope: kotlinx.coroutines.CoroutineScope
 
+    @Inject
+    lateinit var logger: com.ruizurraca.healthmanager.core.data.sync.SyncLogger
+
     override fun onCreate() {
         super.onCreate()
         // The process-level trigger: the first foreground entry starts the sync, never a screen.
         foregroundSync.register()
         // The v1 cleanup runs first and is awaited: scheduling v2 work while a v1 chain can still
-        // fire is the duplicate-sync problem the cleanup exists to prevent. If it throws, the flag
-        // stays unset and the next launch retries; the controller is not started this time.
+        // fire is the duplicate-sync problem the cleanup exists to prevent. A failure here is
+        // guarded: an exception escaping this launch reaches the thread handler and kills the app,
+        // and because the flag stays unset that would be a crash loop on every launch. The controller
+        // is not started when the cleanup failed.
         scope.launch {
-            legacyCleanup.runOnce()
-            backgroundSync.start()
+            val cleanupSucceeded =
+                com.ruizurraca.healthmanager.core.data.sync.guardedSuspend(logger, "legacy cleanup") {
+                    legacyCleanup.runOnce()
+                }
+            if (cleanupSucceeded) backgroundSync.start()
         }
     }
 
