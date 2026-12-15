@@ -199,8 +199,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 6.3 Reminders and revocation
 
-- [ ] **P6-07** Worker tests with `work-testing`.
-- [ ] **P6-08** Cancel the v1 WorkManager jobs (`HealthManagerPeriodicSync`, `HealthManagerImmediateSync`) before scheduling the new ones. *(added)*
+- [x] **P6-07** Worker tests with `work-testing`.
+- [x] **P6-08** Cancel the v1 WorkManager jobs (`HealthManagerPeriodicSync`, `HealthManagerImmediateSync`) before scheduling the new ones. *(added)* Awaited sequentially; the cleanup flag is set last so a failure retries next launch.
 
 **Done when:** Sync runs from the process-level trigger, one at a time, with reminders and revocation handled.
 
