@@ -10,6 +10,7 @@ class HealthConnectClientProvider(
     private val sdkStatus: () -> Int,
     private val clientFactory: () -> HealthConnectClient,
 ) {
+    @Volatile
     private var cached: HealthConnectClient? = null
 
     fun availability(): HcAvailability =

@@ -25,7 +25,9 @@ object StepsPageMapping {
     ): StepsChangePage {
         require(type == HealthDataType.STEPS) { "steps mapping received $type" }
         val upserts = page.records.filterIsInstance<HcStepsRecord>().map { it.toEntity(zone) }
-        val deletions = page.records.filterNot { it is HcStepsRecord }.map(HcRecord::id)
+        // A record page never carries deletions: an unexpected class is a defect, not a delete.
+        require(page.records.all { it is HcStepsRecord }) { "a steps record page contained another class" }
+        val deletions = emptyList<String>()
         return StepsChangePage(
             upserts = upserts,
             deletedIds = deletions,

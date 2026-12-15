@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.database.StepsChangeApplier
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -89,7 +90,7 @@ object SyncModule {
             clock = time.clock,
             zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.isHistoryReadAvailable() },
+            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -147,7 +148,7 @@ object SyncModule {
             clock = time.clock,
             zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.isHistoryReadAvailable() },
+            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
             grantedPermissions = { dataSource.grantedPermissions() },
         )
 

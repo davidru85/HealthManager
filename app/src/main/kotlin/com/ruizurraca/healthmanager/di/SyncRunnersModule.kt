@@ -5,6 +5,7 @@ import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -70,7 +71,7 @@ object SyncRunnersModule {
             clock = time.clock,
             zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.isHistoryReadAvailable() },
+            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -123,7 +124,7 @@ object SyncRunnersModule {
             clock = time.clock,
             zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.isHistoryReadAvailable() },
+            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -162,7 +163,7 @@ object SyncRunnersModule {
             clock = time.clock,
             zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.isHistoryReadAvailable() },
+            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -200,6 +201,6 @@ object SyncRunnersModule {
                     .SyncExceptionMapper { },
             clock = clock,
             historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.isHistoryReadAvailable() },
+            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 }

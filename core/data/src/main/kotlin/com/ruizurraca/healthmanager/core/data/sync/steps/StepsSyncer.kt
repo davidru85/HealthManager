@@ -66,7 +66,9 @@ class StepsSyncer
 
         private suspend fun initialImport() {
             // Token first: a read that happens before the token would be lost to the next change page.
-            val token = dataSource.changesToken(type, CLASSES)
+            // On a resume the stored token is the one that covers the blocks already imported;
+            // requesting a new one would drop every change made between the two requests.
+            val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, CLASSES)
             val now = clock.instant()
             val windowEnd = now
             // Read once: the settings snapshot must not change under the import.
