@@ -31,7 +31,10 @@ JOBS=(
 # KSP writes a snapshot per compilation; running twelve jobs back to back against one shared
 # transform cache makes unrelated jobs fail with "Number of loaded files in snapshots differs".
 # A private Gradle user home per run keeps the CI simulation deterministic.
-export GRADLE_USER_HOME="${CI_LOCAL_GRADLE_HOME:-$PWD/.gradle/ci-local-home}"
+# Reuse the real Gradle home by default: a private one re-downloads every artifact, and Maven
+# Central answers shared IPs with HTTP 429, which is not a code failure. `CI_LOCAL_GRADLE_HOME`
+# still allows an isolated home when a clean cache is what is being tested.
+export GRADLE_USER_HOME="${CI_LOCAL_GRADLE_HOME:-$HOME/.gradle}"
 mkdir -p "$GRADLE_USER_HOME"
 # The poisoned KSP snapshot lives inside the transform cache and survives `clean`. Purge it only on
 # first use of this Gradle home: purging on every run invalidates a half-written APK and makes
