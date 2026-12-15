@@ -165,9 +165,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 ### 5.2 Steps syncer, resync and Pixel validation
 
 - [x] **P5-03** `StepsSyncer`: initial load (token first, 7-day blocks newest first, `import_cursor`), incremental, resync.
-- [ ] **P5-04** Expired token resync with deletion reconciliation.
+- [x] **P5-04** Expired token resync with deletion reconciliation.
 - [ ] **P5-12** Checkpoint: **steps vertical slice runs end to end on device** (M1).
-- [ ] **P5-13** Write the "Adding a data type" recipe in `docs/ARCHITECTURE.md` from the steps slice (model, DAO/entity, migration + test, `Hc` mapper, syncer, repository, card use case, feature module, DI binding in `:app`, scenarios), then follow it for the other five types.
+- [x] **P5-13** Write the "Adding a data type" recipe in `docs/ARCHITECTURE.md` from the steps slice (model, DAO/entity, migration + test, `Hc` mapper, syncer, repository, card use case, feature module, DI binding in `:app`, scenarios), then follow it for the other five types.
 
 ### 5.3 The other five types
 

@@ -106,7 +106,16 @@ Primary key is the Health Connect id (`hc_id`). Daily totals are precomputed. Se
 
 ## Adding a data type
 
-To be written in backlog item P5-13, from the steps vertical slice. Until then, use the steps slice as the template and follow the rules in `AGENTS.md` ("Where new code goes"). Each new data type also adds its own `:feature:<type>` module (ADR-020) and one slot filled by `:app`.
+Written from the steps vertical slice in P5-13. Every new type repeats this list in order, **one commit per type**, and nothing here may be skipped because a type "looks simpler".
 
-The recipe is the checklist of P5-13 step 1..9; every new type repeats it
-verbatim and one commit per type.
+1. **Model** — `:core:model/<Type>.kt`, immutable, epoch millis plus `Int?` offset exactly as the SDK returns them, and a `localDate` for the day the UI groups by. No Android types.
+2. **Entity and DAO** — `:core:database/entity/<Type>Entity.kt` with `hc_id` as the primary key, `origin_package`, `last_modified_epoch_ms` and an indexed `local_date`; the DAO exposes upsert, version lookup, delete-by-id, dates-by-id and an interval query for reconciliation. Chunk every `IN (:ids)` at 500.
+3. **Migration and its test** — bump the version, add the migration, export the schema and write its own migration test. A schema change without all four is not a change.
+4. **`Hc` mapper** — `:core:healthconnect/mapping/<Type>Mapper.kt` turns SDK records into the entity; the SDK type never leaves that module.
+5. **Syncer** — `:core:data/sync/<type>/<Type>Syncer.kt` implementing `TypeSyncer`: token before any read, fixed blocks newest first, `TypeSyncRunner` for the order, `OrphanReconciliation` for what a resync may delete.
+6. **Repository** — interface in `:core:domain`, implementation in `:core:data`, reading only Room, emitting flows that omit days without data instead of zero.
+7. **Card use case** — `:core:domain/usecase/Observe<Type>CardUseCase.kt` on top of `typeCardFlow`, so the dashboard card and the engine share one state shape.
+8. **Feature module** — `:feature:<type>` with the card composable, depending only on `:core:model`, `:core:domain` and `:core:designsystem`.
+9. **Binding and slot** — the Hilt binding in `:app/di`, the engine runner registered in `:app`, and the card slotted into `:feature:dashboard`. Then the scenarios that belong to the type, one at a time, red before green.
+
+Two invariants that the steps slice learned the hard way: the cursor is stored only after a successful drain, and a record spanning midnight dirties both days.
