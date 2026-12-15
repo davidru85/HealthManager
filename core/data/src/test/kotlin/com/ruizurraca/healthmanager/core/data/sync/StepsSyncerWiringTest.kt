@@ -76,7 +76,8 @@ class StepsSyncerWiringTest {
     fun `given the syncer then it declares the steps type and its read permission`() {
         val store = stateStore()
         val syncer =
-            StepsSyncer(Source(), store, {}, {}, SyncExceptionMapper { }, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
+            StepsSyncer(Source(), store, { _, _ -> emptySet() }, {
+            }, SyncExceptionMapper { }, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
 
         assertEquals(HealthDataType.STEPS, syncer.type)
         assertTrue(syncer.requiredPermissions.single().endsWith("READ_STEPS"))
@@ -90,7 +91,7 @@ class StepsSyncerWiringTest {
                 StepsSyncer(
                     source,
                     stateStore(),
-                    {},
+                    { _, _ -> emptySet() },
                     {},
                     SyncExceptionMapper { },
                     Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
@@ -150,7 +151,8 @@ class StepsSyncerWiringTest {
             val store = SyncStateStore(access)
             val source = Source().apply { failToken = true }
             val syncer =
-                StepsSyncer(source, store, {}, {}, SyncExceptionMapper { }, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
+                StepsSyncer(source, store, { _, _ -> emptySet() }, {
+                }, SyncExceptionMapper { }, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
 
             runCatching { syncer.sync("manual") }
 
@@ -192,7 +194,10 @@ class StepsSyncerWiringTest {
                 StepsSyncer(
                     source,
                     store,
-                    applyPage = { applied += 1 },
+                    applyPage = { _, _ ->
+                        applied += 1
+                        emptySet()
+                    },
                     drainDays = { drained += it.size },
                     mapper = SyncExceptionMapper { },
                     clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
@@ -257,7 +262,10 @@ class StepsSyncerWiringTest {
                 StepsSyncer(
                     Source(),
                     store,
-                    applyPage = { applied += 1 },
+                    applyPage = { _, _ ->
+                        applied += 1
+                        emptySet()
+                    },
                     drainDays = { },
                     mapper = SyncExceptionMapper { },
                     clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
@@ -266,6 +274,73 @@ class StepsSyncerWiringTest {
             syncer.sync("manual")
 
             assertTrue(applied.isNotEmpty(), "incremental must apply the changes page")
+            db.close()
+        }
+
+    @Test
+    fun `given an interrupted import when syncing again then it resumes without rereading applied blocks`() =
+        runTest {
+            val source = Source()
+            val db =
+                androidx.room3.Room
+                    .inMemoryDatabaseBuilder<com.ruizurraca.healthmanager.core.database.HealthDatabase>()
+                    .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+                    .allowMainThreadQueries()
+                    .build()
+            val access =
+                object : com.ruizurraca.healthmanager.core.database.access.DatabaseAccess {
+                    override suspend fun <T> read(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override suspend fun <T> write(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override fun <T> observe(
+                        query: (
+                            com.ruizurraca.healthmanager.core.database.HealthDatabase,
+                        ) -> kotlinx.coroutines.flow.Flow<T>,
+                    ) = query(db)
+                }
+            val store = SyncStateStore(access)
+            val appliedBlocks = mutableListOf<Int>()
+            val syncer =
+                StepsSyncer(
+                    source,
+                    store,
+                    applyPage = { _, cursor ->
+                        cursor?.let { appliedBlocks += it.completedBlocks }
+                        emptySet()
+                    },
+                    drainDays = { },
+                    mapper = SyncExceptionMapper { },
+                    clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
+                )
+
+            syncer.sync("manual")
+            val firstPass = appliedBlocks.toList()
+            appliedBlocks.clear()
+            // Simulate a crash right after the first block: the window and its counter are durable,
+            // but the import never reached completion, so the next run must resume, not restart.
+            db
+                .syncStateDao()
+                .upsert(
+                    db.syncStateDao().get(HealthDataType.STEPS)!!.copy(
+                        importCompletedBlocks = 1,
+                        initialSyncCompletedAtEpochMs = null,
+                    ),
+                )
+
+            syncer.sync("manual")
+
+            // The second pass starts at block 2: blocks 0 and 1 were already applied and are not
+            // re-read, which is what proves the resume uses the persisted boundaries.
+            assertEquals(listOf(2, 3, 4, 5), appliedBlocks.distinct())
+            assertTrue(firstPass.contains(1), "the first pass records its progress block by block")
+            // The fake applier does not write the database; the persistence itself is covered by
+            // StepsChangeApplierTest. Here the asserted behaviour is the resume offset.
+            assertEquals(4, appliedBlocks.distinct().size)
             db.close()
         }
 }

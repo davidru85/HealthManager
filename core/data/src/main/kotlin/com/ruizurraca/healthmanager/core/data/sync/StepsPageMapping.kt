@@ -21,6 +21,7 @@ object StepsPageMapping {
         nextToken: String?,
         now: Instant,
         zone: ZoneId,
+        recordClasses: Set<String> = setOf("STEPS"),
     ): StepsChangePage {
         require(type == HealthDataType.STEPS) { "steps mapping received $type" }
         val upserts = page.records.filterIsInstance<HcStepsRecord>().map { it.toEntity(zone) }
@@ -30,6 +31,31 @@ object StepsPageMapping {
             deletedIds = deletions,
             nextToken = nextToken,
             tokenObtainedAtEpochMs = now.toEpochMilli(),
+            // The token is only usable if its record-class signature is stored with it; the applier
+            // rejects a token that does not say which classes it covers.
+            tokenRecordClasses = recordClasses,
+        )
+    }
+
+    /**
+     * Changes pages carry both upserts and deletions, and an expired token is not a page: it means
+     * the caller must resync from scratch, so it fails loudly instead of applying a partial list.
+     */
+    fun changesToPage(
+        page: com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage,
+        type: HealthDataType,
+        now: Instant,
+        zone: ZoneId,
+        recordClasses: Set<String> = setOf("STEPS"),
+    ): StepsChangePage {
+        require(type == HealthDataType.STEPS) { "steps mapping received $type" }
+        require(!page.tokenExpired) { "steps changes token expired: resync required" }
+        return StepsChangePage(
+            upserts = page.upserts.filterIsInstance<HcStepsRecord>().map { it.toEntity(zone) },
+            deletedIds = page.deletedIds,
+            nextToken = page.nextToken,
+            tokenObtainedAtEpochMs = now.toEpochMilli(),
+            tokenRecordClasses = recordClasses,
         )
     }
 

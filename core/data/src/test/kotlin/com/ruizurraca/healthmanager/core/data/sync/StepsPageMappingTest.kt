@@ -126,4 +126,56 @@ class StepsPageMappingTest {
 
         assertTrue(outcome.isFailure)
     }
+
+    @Test
+    fun `given a changes page when mapping then upserts and deletions are both carried`() {
+        val page =
+            com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage(
+                upserts =
+                    listOf(
+                        record("a", "2026-12-14T08:00:00Z", "2026-12-14T09:00:00Z"),
+                    ),
+                deletedIds = listOf("gone"),
+                nextToken = "t2",
+                hasMore = false,
+                tokenExpired = false,
+            )
+
+        val mapped =
+            StepsPageMapping.changesToPage(page, HealthDataType.STEPS, now, ZoneOffset.UTC)
+
+        assertEquals(1, mapped.upserts.size)
+        assertEquals(listOf("gone"), mapped.deletedIds)
+        assertEquals("t2", mapped.nextToken)
+    }
+
+    @Test
+    fun `given an expired token when mapping then the caller is told to resync`() {
+        val page =
+            com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage(
+                upserts = emptyList(),
+                deletedIds = emptyList(),
+                nextToken = "t2",
+                hasMore = false,
+                tokenExpired = true,
+            )
+
+        val outcome =
+            runCatching {
+                StepsPageMapping.changesToPage(page, HealthDataType.STEPS, now, ZoneOffset.UTC)
+            }
+
+        assertTrue(outcome.isFailure)
+    }
+
+    @Test
+    fun `given a page with a token then its record-class signature is carried`() {
+        val page = HcRecordsPage(emptyList(), "t1")
+
+        val mapped = StepsPageMapping.toChangePage(page, HealthDataType.STEPS, "t1", now, ZoneOffset.UTC)
+
+        // The applier refuses a token without its signature; dropping it here fails at runtime only.
+        assertTrue(mapped.tokenRecordClasses.isNotEmpty())
+        assertEquals("t1", mapped.nextToken)
+    }
 }

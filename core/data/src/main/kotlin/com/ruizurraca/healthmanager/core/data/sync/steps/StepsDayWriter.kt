@@ -1,0 +1,49 @@
+package com.ruizurraca.healthmanager.core.data.sync.steps
+
+import com.ruizurraca.healthmanager.core.data.sync.DailyAggregator
+import com.ruizurraca.healthmanager.core.database.HealthDatabase
+import com.ruizurraca.healthmanager.core.database.TransactionRunner
+import com.ruizurraca.healthmanager.core.database.entity.DailyStepsEntity
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcMetric
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import java.time.Clock
+import java.time.LocalDate
+
+/**
+ * Turns a dirty day into a stored total. One aggregate call per contiguous group; a day whose
+ * records are gone loses its row, so the screen never shows steps that no longer exist.
+ */
+class StepsDayWriter(
+    private val aggregator: DailyAggregator,
+    private val transactionRunner: TransactionRunner,
+    private val database: HealthDatabase,
+    private val clock: Clock,
+) {
+    suspend fun drain(pending: List<LocalDate>) {
+        aggregator.drain(
+            type = HealthDataType.STEPS,
+            pending = pending,
+            recordClasses = setOf(HcRecordClass.STEPS),
+            clear = { range -> transactionRunner.run { database.stepsDao().deleteDaily(daysOf(range)) } },
+            write = { _, rows ->
+                transactionRunner.run {
+                    database.stepsDao().upsertDaily(
+                        rows.map {
+                            DailyStepsEntity(
+                                localDate = it.date,
+                                total = it.values[HcMetric.STEPS_COUNT]?.toLong() ?: 0L,
+                                computedAtEpochMs = clock.millis(),
+                            )
+                        },
+                    )
+                }
+            },
+        )
+    }
+
+    private fun daysOf(range: ClosedRange<LocalDate>): List<LocalDate> =
+        generateSequence(range.start) { it.plusDays(1) }
+            .takeWhile { it <= range.endInclusive }
+            .toList()
+}

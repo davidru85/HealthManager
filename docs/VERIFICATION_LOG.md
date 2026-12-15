@@ -41,6 +41,34 @@ The physical Pixel 9 Pro is not attached to this workstation; the recorded devic
 
 Consequences for later items: the AVD can seed and remove Health Connect data, so P4-07/P4-08/P5-12 can run on it once the user authorizes the install; the Toolbox 2.3.5 has **no delete action on the read screen**, deletion goes through the Health Connect app data page (recorded here so the device protocol does not rediscover it).
 
+## V-12 — P5-12 steps vertical slice on device
+
+- **Device:** `emulator-5554`, Android 16 (API 36), Health Connect Toolbox 2.3.5, debug build `com.ruizurraca.healthmanager.debug`.
+- **Date:** 2026-12-15. **Status:** Closed.
+- **How:** permissions granted with `pm grant`; every Health Connect change made through the Toolbox or the Health Connect app; agent built and installed the APK.
+
+| Step | Protocol | Observed |
+| --- | --- | --- |
+| a | initial sync, compare the total | `remote30=1 localRecords=1 dailyRows=1`; aggregate `COUNT_TOTAL = 2011` matched the Toolbox's `777 + 1234` |
+| b | second sync, zero upserts | counters unchanged after the second run: `localRecords=1 dailyRows=1` |
+| c | insert a 3-day-old record, sync | `remote30 1→2`, `localRecords 1→2`, `dailyRows 1→2`: the backdated record created its own day |
+| d | delete, sync | `remote30 2→1`, `localRecords 2→1`, **and `dailyRows` had to go 2→1** |
+| e | revoke steps, sync | engine reported `ran=0 skipped=1`; `state: remote30=denied localRecords=1 dailyRows=1` — the cache survived |
+| f | kill during a long import | process killed 350 ms into the run; the next run resumed and ended with `localRecords=1 dailyRows=1`, no duplicates |
+
+**Defects this protocol found, all fixed in the same PR:**
+
+1. `SyncModule` hardcoded `permissions = { emptySet() }`, so every runner looked unauthorised: `ran=0 skipped=1` on a device with every permission granted.
+2. The drain was `drainDays = { }`: dirty days were enqueued and never aggregated, so no daily total was ever written.
+3. `StepsPageMapping` dropped the token's record-class signature, which the applier requires: `IllegalArgumentException: a token needs its record-class signature`.
+4. **A deleted day kept its stored total.** `dailyRows` stayed at 2 after the record was deleted, showing steps that no longer existed. The aggregator now clears a day with no data.
+5. **Nothing read the durable `dirty_day` queue.** Only tests queried it; the syncer drained its own in-memory result, so a day enqueued by an interrupted transaction was never recomputed.
+6. **The initial import did not resume.** It recomputed the window from a new clock every run and ignored `ImportPlanner.remaining`; a kill restarted the whole import. It now persists the window and the block counter and resumes from the exact boundaries.
+7. The import window was hardcoded to 30 days. The design requires the configured range (365 by default), capped at 30 only when history is not granted.
+8. `Show state` crashed with `SecurityException` after a revoke, hiding exactly the cache the step must prove. It now reports `remote30=denied` and keeps the local counts.
+
+**Note for later protocol runs:** the Toolbox read screen shows aggregates only; deleting goes through Health Connect → Data and access → Steps → the bin icon. The `SAVE` button does not close the form even when the insert succeeded — verify by syncing, not by the screen.
+
 ## How to record a result
 
 1. Describe the experiment (device, Android build, Health Connect version, steps).

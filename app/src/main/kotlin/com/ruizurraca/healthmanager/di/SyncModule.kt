@@ -7,6 +7,7 @@ import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.StepsChangeApplier
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
+import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import dagger.Binds
 import dagger.Module
@@ -15,6 +16,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
+import kotlinx.coroutines.flow.first
 import javax.inject.Singleton
 
 /**
@@ -49,6 +51,21 @@ object SyncModule {
             nowEpochMs = { clock.millis() },
         )
 
+    @Provides
+    @Singleton
+    fun stepsDayWriter(
+        aggregator: DailyAggregator,
+        transactionRunner: TransactionRunner,
+        database: HealthDatabase,
+        clock: java.time.Clock,
+    ): com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter =
+        com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter(
+            aggregator = aggregator,
+            transactionRunner = transactionRunner,
+            database = database,
+            clock = clock,
+        )
+
     /** The steps runner, registered for real: it maps each SDK page and applies it in one transaction. */
     @Provides
     @Singleton
@@ -57,27 +74,36 @@ object SyncModule {
         dataSource: HealthConnectDataSource,
         stateStore: SyncStateStore,
         applier: StepsChangeApplier,
+        dayWriter: com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter,
+        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
         clock: java.time.Clock,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer(
             dataSource = dataSource,
             store = stateStore,
-            applyPage = { page -> applier.apply(page) },
-            drainDays = { },
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            drainDays = { pending -> dayWriter.drain(pending) },
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
             clock = clock,
             zone = { clock.zone },
+            historyRange = { settings.settings.first().historyRange },
+            historyGranted = { dataSource.isHistoryReadAvailable() },
         )
 
     @Provides
     @Singleton
-    fun syncEngine(syncers: Set<@JvmSuppressWildcards TypeSyncer>): SyncEngine =
+    fun syncEngine(
+        syncers: Set<@JvmSuppressWildcards TypeSyncer>,
+        dataSource: HealthConnectDataSource,
+    ): SyncEngine =
         SyncEngine(
             syncers = syncers.toList(),
-            permissions = { emptySet() },
-            availability = { true },
+            // The real grants: a runner is skipped exactly when Health Connect has not granted its
+            // permission. Hardcoding an empty set made every type look unauthorized on device.
+            permissions = { dataSource.grantedPermissions() },
+            availability = { dataSource.availability() == HcAvailability.AVAILABLE },
         )
 }
 
