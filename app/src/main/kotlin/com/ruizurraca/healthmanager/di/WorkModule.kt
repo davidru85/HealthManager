@@ -36,4 +36,26 @@ object WorkModule {
     @Singleton
     fun syncLogger(recorder: com.ruizurraca.healthmanager.sync.SyncLogRecorder): SyncLogger =
         SyncLogger { line -> recorder.record(line) }
+
+    @Provides
+    @Singleton
+    fun reminderScheduler(workManager: WorkManager): com.ruizurraca.healthmanager.core.data.work.ReminderScheduler =
+        com.ruizurraca.healthmanager.core.data.work
+            .WorkManagerReminderScheduler(workManager)
+
+    @Provides
+    @Singleton
+    fun reminderNotifier(
+        @ApplicationContext context: Context,
+    ): com.ruizurraca.healthmanager.core.data.notification.ReminderNotifier =
+        com.ruizurraca.healthmanager.notification
+            .ReminderNotifierImpl(context)
+
+    @Provides
+    @Singleton
+    fun lastSyncSuccessReader(
+        database: com.ruizurraca.healthmanager.core.database.HealthDatabase,
+    ): com.ruizurraca.healthmanager.core.data.work.LastSyncSuccessReader =
+        com.ruizurraca.healthmanager.core.data.work
+            .RoomLastSyncSuccessReader(database.syncStateDao())
 }

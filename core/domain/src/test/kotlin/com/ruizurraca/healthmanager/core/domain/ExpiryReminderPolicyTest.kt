@@ -37,7 +37,9 @@ class ExpiryReminderPolicyTest {
 
     @Test
     fun `given twenty six days then a reminder is due`() {
-        assertTrue(policy.shouldRemind(lastSuccessAt = now.minus(Duration.ofDays(26)), lastReminderAt = null, now = now))
+        assertTrue(
+            policy.shouldRemind(lastSuccessAt = now.minus(Duration.ofDays(26)), lastReminderAt = null, now = now),
+        )
     }
 
     @Test
@@ -62,7 +64,9 @@ class ExpiryReminderPolicyTest {
 
     @Test
     fun `given a fresh sync then no reminder even if one was never shown`() {
-        assertFalse(policy.shouldRemind(lastSuccessAt = now.minus(Duration.ofHours(1)), lastReminderAt = null, now = now))
+        assertFalse(
+            policy.shouldRemind(lastSuccessAt = now.minus(Duration.ofHours(1)), lastReminderAt = null, now = now),
+        )
     }
 
     @Test
