@@ -2,7 +2,9 @@ package com.ruizurraca.healthmanager.core.database
 
 import com.ruizurraca.healthmanager.core.database.dao.CaloriesDao
 import com.ruizurraca.healthmanager.core.database.dao.DirtyDayDao
+import com.ruizurraca.healthmanager.core.database.dao.SleepDao
 import com.ruizurraca.healthmanager.core.database.dao.StepsDao
+import com.ruizurraca.healthmanager.core.database.dao.WeightDao
 import com.ruizurraca.healthmanager.core.database.model.RecordDates
 import com.ruizurraca.healthmanager.core.database.model.RecordVersion
 import com.ruizurraca.healthmanager.core.model.HealthDataType

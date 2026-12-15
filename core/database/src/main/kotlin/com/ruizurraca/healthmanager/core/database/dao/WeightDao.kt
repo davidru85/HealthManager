@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Query
 import androidx.room3.Upsert
 import com.ruizurraca.healthmanager.core.database.entity.WeightRecordEntity
+import com.ruizurraca.healthmanager.core.database.model.RecordDates
 import com.ruizurraca.healthmanager.core.database.model.RecordVersion
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
@@ -31,6 +32,12 @@ interface WeightDao {
     @Upsert
     suspend fun upsertRecords(records: List<WeightRecordEntity>)
 
+    @Query(
+        "SELECT hc_id, local_date AS local_date_start, local_date AS local_date_end " +
+            "FROM weight_record WHERE hc_id IN (:ids)",
+    )
+    suspend fun findDates(ids: List<String>): List<RecordDates>
+
     @Query("DELETE FROM weight_record WHERE hc_id IN (:ids)")
     suspend fun deleteByIds(ids: List<String>)
 
@@ -48,4 +55,13 @@ interface WeightDao {
 
     @Query("SELECT COUNT(*) FROM weight_record")
     suspend fun countRecords(): Int
+
+    @Query("SELECT * FROM weight_record WHERE local_date BETWEEN :from AND :to")
+    suspend fun recordsBetween(
+        from: LocalDate,
+        to: LocalDate,
+    ): List<WeightRecordEntity>
+
+    @Query("UPDATE weight_record SET duplicate_of = NULL")
+    suspend fun clearAllDuplicates()
 }

@@ -3,9 +3,14 @@ package com.ruizurraca.healthmanager.core.healthconnect
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ChangesTokenRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -18,7 +23,12 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.mapChanges
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcCaloriesRecord
+import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcExerciseRecord
+import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcHeartRateRecord
+import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcRestingHeartRateRecord
+import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcSleepRecord
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcStepsRecord
+import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcWeightRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -106,6 +116,11 @@ class HealthConnectDataSourceImpl(
                             is StepsRecord -> record.toHcStepsRecord()
                             is TotalCaloriesBurnedRecord -> record.toHcCaloriesRecord()
                             is ActiveCaloriesBurnedRecord -> record.toHcCaloriesRecord()
+                            is WeightRecord -> record.toHcWeightRecord()
+                            is ExerciseSessionRecord -> record.toHcExerciseRecord()
+                            is SleepSessionRecord -> record.toHcSleepRecord()
+                            is HeartRateRecord -> record.toHcHeartRateRecord()
+                            is RestingHeartRateRecord -> record.toHcRestingHeartRateRecord()
                             else -> null
                         }
                     },
