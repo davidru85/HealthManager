@@ -1,0 +1,130 @@
+package com.ruizurraca.healthmanager.core.data.sync.sleep
+
+import android.database.sqlite.SQLiteFullException
+import android.os.RemoteException
+import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
+import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
+import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
+import com.ruizurraca.healthmanager.core.database.model.SleepChangePage
+import com.ruizurraca.healthmanager.core.domain.DayAssigner
+import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
+import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
+import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import java.io.IOException
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+
+/**
+ * Sleep sync: sessions and their stages replace each other as a block, and the wake date is the
+ * session end's local date. The cross-check against Health Connect's own duration is a log line,
+ * never a correction: the local stages are the source of what the screen shows.
+ */
+class SleepSyncer(
+    private val dataSource: HealthConnectDataSource,
+    private val store: SyncStateStore,
+    private val applyPage: suspend (SleepChangePage, CursorUpdate?) -> Set<java.time.LocalDate>,
+    private val mapper: SyncExceptionMapper,
+    private val clock: Clock,
+    private val zone: () -> java.time.ZoneId = { clock.zone },
+    private val historyRange: suspend () -> Duration = { DEFAULT_HISTORY },
+    private val historyGranted: suspend () -> Boolean = { false },
+) : TypeSyncer {
+    override val type: HealthDataType = HealthDataType.SLEEP
+
+    override val requiredPermissions: Set<String> = setOf(PERMISSION_READ_SLEEP)
+
+    override suspend fun sync(trigger: String) {
+        try {
+            val stored = store.get(type)
+            if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+            store.markSuccess(type, clock.instant())
+        } catch (error: SecurityException) {
+            store.markPermissionMissing(type, missing = true)
+            throw error
+        } catch (error: IOException) {
+            store.markFailure(type, mapper.map(error))
+            throw error
+        } catch (error: RemoteException) {
+            store.markFailure(type, mapper.map(error))
+            throw error
+        } catch (error: SQLiteFullException) {
+            store.markFailure(type, mapper.map(error))
+            throw error
+        }
+    }
+
+    private fun mapping() = SleepPageMapping(DayAssigner(zone))
+
+    private suspend fun initialImport() {
+        val classes = setOf(HcRecordClass.SLEEP)
+        val token = dataSource.changesToken(type, classes)
+        val now = clock.instant()
+        val range = effectiveWindow(historyRange(), historyGranted())
+        val windowEnd = now
+        val windowStart = windowEnd.minus(range)
+        val total = ImportPlanner.totalBlocks(range)
+
+        val stored = store.get(type)
+        val resumedStart = stored?.importWindowStartEpochMs?.let { Instant.ofEpochMilli(it) } ?: windowStart
+        val resumedEnd = stored?.importWindowEndEpochMs?.let { Instant.ofEpochMilli(it) } ?: windowEnd
+        val resumedTotal = stored?.importTotalBlocks ?: total
+        val completed = stored?.importCompletedBlocks ?: 0
+
+        ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal).forEachIndexed { offset, block ->
+            val page = dataSource.read(type, TimeWindow(block.start, block.end), null, classes)
+            applyPage(
+                mapping().toChangePage(
+                    page = page,
+                    type = type,
+                    nextToken = token,
+                    now = now,
+                    recordClasses = classes.map { it.name }.toSet(),
+                ),
+                CursorUpdate(
+                    cursorStart = block.end,
+                    windowStart = resumedStart,
+                    windowEnd = resumedEnd,
+                    completedBlocks = completed + offset + 1,
+                    totalBlocks = resumedTotal,
+                ),
+            )
+        }
+        store.markInitialCompleted(type, clock.instant())
+    }
+
+    private suspend fun incremental() {
+        val token = store.get(type)?.changesToken ?: return
+        val classes = setOf(HcRecordClass.SLEEP)
+        var current = token
+        var more = true
+        while (more) {
+            val page = dataSource.changes(type, current)
+            applyPage(
+                mapping().changesToPage(
+                    page = page,
+                    type = type,
+                    now = clock.instant(),
+                    recordClasses = classes.map { it.name }.toSet(),
+                ),
+                null,
+            )
+            current = page.nextToken
+            more = page.hasMore
+        }
+    }
+
+    companion object {
+        const val PERMISSION_READ_SLEEP: String = "android.permission.health.READ_SLEEP"
+
+        private val DEFAULT_HISTORY: Duration = Duration.ofDays(30)
+
+        fun effectiveWindow(
+            configured: Duration,
+            historyGranted: Boolean,
+        ): Duration = if (historyGranted) configured else minOf(configured, DEFAULT_HISTORY)
+    }
+}

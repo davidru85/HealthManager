@@ -121,4 +121,41 @@ object SyncRunnersModule {
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
         )
+
+    @Provides
+    @Singleton
+    fun sleepChangeApplier(
+        transactionRunner: TransactionRunner,
+        database: HealthDatabase,
+        clock: java.time.Clock,
+    ): com.ruizurraca.healthmanager.core.database.SleepChangeApplier =
+        com.ruizurraca.healthmanager.core.database.SleepChangeApplier(
+            transactionRunner = transactionRunner,
+            sleepDao = database.sleepDao(),
+            dirtyDayDao = database.dirtyDayDao(),
+            syncStateDao = database.syncStateDao(),
+            nowEpochMs = { clock.millis() },
+        )
+
+    /** Sleep: sessions and stages are replaced as a block; the wake date is the session end. */
+    @Provides
+    @Singleton
+    @IntoSet
+    fun sleepSyncer(
+        dataSource: HealthConnectDataSource,
+        stateStore: SyncStateStore,
+        applier: com.ruizurraca.healthmanager.core.database.SleepChangeApplier,
+        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
+        clock: java.time.Clock,
+    ): TypeSyncer =
+        com.ruizurraca.healthmanager.core.data.sync.sleep.SleepSyncer(
+            dataSource = dataSource,
+            store = stateStore,
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            mapper = com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper { },
+            clock = clock,
+            zone = { clock.zone },
+            historyRange = { settings.settings.first().historyRange },
+            historyGranted = { dataSource.isHistoryReadAvailable() },
+        )
 }
