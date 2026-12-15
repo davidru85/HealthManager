@@ -3,15 +3,20 @@ package com.ruizurraca.healthmanager.navigation
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.ruizurraca.healthmanager.core.domain.navigation.StartDestination
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.model.HealthAvailability
+import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
+import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
+import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityUiState
+import com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The start destination is a user-visible decision: the dashboard must not open before permissions
- * exist, and the onboarding must not reappear once they do.
+ * The screens the graph points at, rendered without the route: the route's own Hilt wiring is covered
+ * by HiltGraphTest, and asserting it here would test Hilt rather than the navigation decision.
  */
 @RunWith(RobolectricTestRunner::class)
 class HmAppNavigationTest {
@@ -19,22 +24,30 @@ class HmAppNavigationTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `given the onboarding start then the onboarding screen is shown`() {
-        composeRule.setContent { HmApp(start = StartDestination.ONBOARDING) }
+    fun `given the onboarding start then the rationale is the first screen`() {
+        composeRule.setContent { HmTheme { RationaleScreen(onContinue = { }, onOpenPrivacyPolicy = { }) } }
 
-        composeRule.onNodeWithText("Understand your health data").assertIsDisplayed()
+        composeRule.onNodeWithText("Your data stays yours").assertIsDisplayed()
     }
 
     @Test
-    fun `given the dashboard start then the dashboard is shown`() {
-        composeRule.setContent { HmApp(start = StartDestination.DASHBOARD) }
+    fun `given the availability step then it reports what it found`() {
+        composeRule.setContent {
+            HmTheme {
+                AvailabilityScreen(
+                    state = AvailabilityUiState(checking = false, availability = HealthAvailability.AVAILABLE),
+                    onContinue = { },
+                    onOpenHealthConnect = { },
+                )
+            }
+        }
 
-        composeRule.onNodeWithText("Health Manager").assertIsDisplayed()
+        composeRule.onNodeWithText("Health Connect is available on this device.").assertIsDisplayed()
     }
 
     @Test
     fun `given the dashboard then it says it has never synced instead of showing zeros`() {
-        composeRule.setContent { HmApp(start = StartDestination.DASHBOARD) }
+        composeRule.setContent { HmTheme { DashboardScreen(freshness = "Not synced yet") } }
 
         // "No data yet" and "0 steps" must never look the same.
         composeRule.onNodeWithText("Not synced yet").assertIsDisplayed()

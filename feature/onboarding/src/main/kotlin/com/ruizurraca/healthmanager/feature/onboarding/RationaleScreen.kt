@@ -1,0 +1,70 @@
+package com.ruizurraca.healthmanager.feature.onboarding
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.designsystem.HmType
+
+/**
+ * Why the app reads what it reads, and what it does with it. Every claim here is a property the code
+ * enforces, not a promise: read-only access, no INTERNET permission, data stays in Room on the device.
+ * That is why the privacy text lives in this module and not in a web page the user cannot verify.
+ */
+@Composable
+@Suppress("FunctionNaming")
+fun RationaleScreen(
+    onContinue: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(modifier = Modifier.padding(HmSpacing.SCREEN_MARGIN.dp)) {
+            Text(
+                text = stringResource(R.string.onboarding_rationale_title),
+                style = HmType.title,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+            listOf(
+                R.string.onboarding_rationale_read_only,
+                R.string.onboarding_rationale_on_device,
+                R.string.onboarding_rationale_no_internet,
+                R.string.onboarding_rationale_revocable,
+            ).forEach { line ->
+                Text(
+                    text = stringResource(line),
+                    style = HmType.body,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                )
+            }
+            Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.SCREEN_MARGIN.dp)) {
+                Text(stringResource(R.string.onboarding_continue))
+            }
+            TextButton(onClick = onOpenPrivacyPolicy, modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
+                Text(stringResource(R.string.onboarding_privacy_policy))
+            }
+        }
+    }
+}
+
+@Preview(name = "Rationale, light", showBackground = true)
+@Preview(name = "Rationale, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun RationaleScreenPreview() {
+    HmTheme { RationaleScreen(onContinue = { }, onOpenPrivacyPolicy = { }) }
+}

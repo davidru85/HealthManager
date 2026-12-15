@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * The single theme source (ADR-021). It follows the system setting; there is no in-app override.
@@ -48,4 +49,19 @@ fun HmTheme(
             )
         }
     MaterialTheme(colorScheme = colors, typography = HmType.typography(), content = content)
+}
+
+/** The theme itself, shown as a token board: the only way to see a palette without a screen. */
+@Preview(name = "Tokens, light", showBackground = true)
+@Preview(name = "Tokens, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun HmThemePreview() {
+    HmTheme {
+        androidx.compose.foundation.layout.Column {
+            androidx.compose.material3.Text("Health Manager", style = HmType.title)
+            androidx.compose.material3.Text("STEPS", style = HmType.eyebrow)
+            androidx.compose.material3.Text("8,432 steps", style = HmType.heroValue)
+            androidx.compose.material3.Text("Not synced yet", style = HmType.caption)
+        }
+    }
 }

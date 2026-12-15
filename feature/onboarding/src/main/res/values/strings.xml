@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_availability_title">Before we start</string>
+    <string name="onboarding_availability_ok">Health Connect is available on this device.</string>
+    <string name="onboarding_availability_update">Health Connect needs an update before HealthManager can read from it.</string>
+    <string name="onboarding_availability_missing">Health Connect is not available on this device.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_open_health_connect">Open Health Connect</string>
+    <string name="onboarding_permissions_title">What HealthManager can read</string>
+    <string name="onboarding_permissions_body">Choose which data types to share. Health Connect keeps a record of every app that reads your data.</string>
+    <string name="onboarding_granted">Granted</string>
+    <string name="onboarding_not_granted">Not granted</string>
+    <string name="onboarding_permissions_denied">No access was granted. You can allow it in Health Connect settings.</string>
+    <string name="onboarding_allow_access">Allow access</string>
+    <string name="onboarding_open_settings">Open settings</string>
+    <string name="type_steps">Steps</string>
+    <string name="type_calories">Calories burned</string>
+    <string name="type_weight">Weight</string>
+    <string name="type_exercise">Exercise</string>
+    <string name="type_sleep">Sleep</string>
+    <string name="type_heart_rate">Heart rate</string>
+    <string name="onboarding_rationale_title">Your data stays yours</string>
+    <string name="onboarding_rationale_read_only">HealthManager only reads from Health Connect. It never writes to it.</string>
+    <string name="onboarding_rationale_on_device">Everything it reads stays in a database on this device.</string>
+    <string name="onboarding_rationale_no_internet">The app has no internet permission, so it cannot send your data anywhere.</string>
+    <string name="onboarding_rationale_revocable">You can revoke access at any time in Health Connect settings.</string>
+    <string name="onboarding_privacy_policy">Privacy policy</string>
+</resources>

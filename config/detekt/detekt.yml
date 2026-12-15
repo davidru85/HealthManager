@@ -754,7 +754,9 @@ style:
     active: true
   UnusedPrivateMember:
     active: true
-    allowedNames: ''
+    # A @Preview function is private and called by the Compose tooling, not by code, so detekt cannot
+    # see its use. Allowing the naming convention is narrower than disabling the rule.
+    allowedNames: '.*Preview'
   UnusedPrivateProperty:
     active: true
     allowedNames: '_|ignored|expected|serialVersionUID'
