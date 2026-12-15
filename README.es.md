@@ -40,6 +40,7 @@ flowchart LR
 - Una tarea raíz `verifyProjectRules` rompe el build si una dependencia, un import o un patrón prohibido incumple esas reglas.
 - Todo disparador pasa por un único `SyncCoordinator`: una ejecución a la vez, y un disparador que llega durante una ejecución se une a ella en lugar de lanzar otra. La petición periódica es única; un cambio de intervalo la actualiza en vez de ignorarse.
 - La sincronización periódica sigue al permiso de segundo plano: concedido, la programa; revocado, la cancela y activa un recordatorio diario. El detalle de frecuencia cardíaca de más de 30 días se condensa en tramos de 5 minutos con un worker local que se ejecuta con independencia de ese permiso.
+- En el primer arranque se cancela la cadena de WorkManager de la v1 y se **espera** a que termine antes de programar nada de la v2: dos motores de sincronización a la vez es justo el problema de datos duplicados que la reescritura evita.
 
 ## Tecnologías
 
