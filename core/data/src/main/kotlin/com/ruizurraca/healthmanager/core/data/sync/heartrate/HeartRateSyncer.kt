@@ -5,6 +5,7 @@ import android.os.RemoteException
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
@@ -63,8 +64,10 @@ class HeartRateSyncer(
 
         val dirty = mutableSetOf<java.time.LocalDate>()
         ImportPlanner.blocks(windowStart, windowEnd, ImportPlanner.totalBlocks(range)).forEach { block ->
-            val page = dataSource.read(type, TimeWindow(block.start, block.end), null, classes)
-            dirty += applySamples(page)
+            // Every page of the block: the series and samples would otherwise stop at 1000.
+            dataSource.readAll(type, TimeWindow(block.start, block.end), classes) { page ->
+                dirty += applySamples(page)
+            }
         }
         resolveAndClear(dirty)
         store.markInitialCompleted(type, clock.instant())

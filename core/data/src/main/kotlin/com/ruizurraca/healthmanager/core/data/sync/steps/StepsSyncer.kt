@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.data.sync.StepsPageMapping
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.StepsChangePage
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
@@ -91,18 +92,26 @@ class StepsSyncer
             remaining.forEachIndexed { offset, block ->
                 // The first block of this run writes the bounds and the token together, in one
                 // transaction, so an interruption always leaves a resumable window behind.
-                val page = dataSource.read(type, TimeWindow(block.start, block.end), null, CLASSES)
-                dirty +=
-                    applyPage(
-                        StepsPageMapping.toChangePage(page, type, token, now, zone()),
-                        com.ruizurraca.healthmanager.core.database.model.CursorUpdate(
-                            cursorStart = block.end,
-                            windowStart = resumedStart,
-                            windowEnd = resumedEnd,
-                            completedBlocks = completed + offset + 1,
-                            totalBlocks = resumedTotal,
-                        ),
-                    )
+                // Every page of the block, cursor only on the last one: advancing the import cursor
+                // before the block is fully read would skip the rest of it after an interruption.
+                dataSource.readAll(type, TimeWindow(block.start, block.end), CLASSES) { page ->
+                    val isLast = page.nextPageToken == null
+                    dirty +=
+                        applyPage(
+                            StepsPageMapping.toChangePage(page, type, token, now, zone()),
+                            if (isLast) {
+                                com.ruizurraca.healthmanager.core.database.model.CursorUpdate(
+                                    cursorStart = block.end,
+                                    windowStart = resumedStart,
+                                    windowEnd = resumedEnd,
+                                    completedBlocks = completed + offset + 1,
+                                    totalBlocks = resumedTotal,
+                                )
+                            } else {
+                                null
+                            },
+                        )
+                }
             }
             // The days the applier marked dirty are the only ones whose totals are recomputed.
             drainPendingDays(dirty.toList())
