@@ -169,6 +169,33 @@ class ExperimentsViewModel
                 "ran=${report.ran.size} skipped=${report.skippedForPermission.size} unavailable=${report.skippedUnavailable}"
             }
 
+        /** P5-05: calories go through the same engine; the button only changes the trigger. */
+        fun syncCalories() =
+            run("sync calories") {
+                val report = engine.syncAll("manual")
+                "ran=${report.ran.map {
+                    it.name
+                }.sorted()} skipped=${report.skippedForPermission.map { it.name }.sorted()}"
+            }
+
+        fun showCaloriesState() =
+            run("calories state") {
+                val state = stateStore.get(HealthDataType.CALORIES)
+                val local = database.caloriesDao().countRecords()
+                val days =
+                    database.caloriesDao().observeDailySnapshot(
+                        listOf(
+                            LocalDate.now(clock).minusDays(30),
+                            LocalDate.now(clock),
+                        ),
+                    )
+                val withTotal = days.count { it.totalKcal != null }
+                val withActive = days.count { it.activeKcal != null }
+                "tokenPresent=${state?.changesToken != null} lastSuccess=${state?.lastSuccessAtEpochMs != null} " +
+                    "failures=${state?.consecutiveFailures ?: 0} localRecords=$local " +
+                    "dailyRows=${days.size} withTotal=$withTotal withActive=$withActive"
+            }
+
         /** P5-12: the stored state, as booleans and counts; never the token text. */
         fun showState() =
             run("state") {

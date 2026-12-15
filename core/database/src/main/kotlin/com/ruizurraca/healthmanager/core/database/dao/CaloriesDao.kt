@@ -50,4 +50,7 @@ interface CaloriesDao {
 
     @Query("SELECT COUNT(*) FROM calories_record")
     suspend fun countRecords(): Int
+
+    @Query("SELECT * FROM daily_calories WHERE local_date IN (:dates)")
+    suspend fun observeDailySnapshot(dates: List<LocalDate>): List<DailyCaloriesEntity>
 }

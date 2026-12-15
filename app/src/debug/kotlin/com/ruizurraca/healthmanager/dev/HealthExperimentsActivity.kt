@@ -67,6 +67,8 @@ private fun ExperimentsScreen(viewModel: ExperimentsViewModel) {
             Button(onClick = viewModel::syncStepsNow) { Text("Sync steps now") }
             Button(onClick = viewModel::showState) { Text("Show state") }
             Button(onClick = viewModel::wipeLocalSteps) { Text("Wipe local steps") }
+            Button(onClick = viewModel::syncCalories) { Text("Sync calories now") }
+            Button(onClick = viewModel::showCaloriesState) { Text("Show calories state") }
             Button(onClick = viewModel::readInBackgroundAfter15s) { Text("Read in 15 s (go to background)") }
             Button(onClick = viewModel::quotaLoop) { Text("Quota loop") }
             Button(onClick = viewModel::armSyncFailure) { Text("Inject next sync IOException") }
