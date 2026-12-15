@@ -68,8 +68,6 @@ class HmTokensTest {
 
     @Test
     fun `given a type accent then the derived tints keep the design alpha`() {
-        val accent = HmAccents.dark(AccentKey.STEPS)
-
         // 30 % border, 16 % badge fill, 45 % badge ring, from the design table.
         assertEquals(0.30f, HmAccents.CARD_BORDER_ALPHA)
         assertEquals(0.16f, HmAccents.BADGE_FILL_ALPHA_DARK)

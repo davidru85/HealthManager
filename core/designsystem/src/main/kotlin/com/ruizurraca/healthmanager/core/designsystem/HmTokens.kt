@@ -46,30 +46,50 @@ enum class AccentKey { STEPS, HEART_RATE, SLEEP, WEIGHT, CALORIES, EXERCISE }
 
 object HmAccents {
     /** Card border = accent at 30 % alpha; badge fill 16 % dark / 10 % light; badge ring 45 %. */
-    const val CARD_BORDER_ALPHA: Float = 0.30f
-    const val BADGE_FILL_ALPHA_DARK: Float = 0.16f
-    const val BADGE_FILL_ALPHA_LIGHT: Float = 0.10f
-    const val BADGE_RING_ALPHA: Float = 0.45f
+    private const val BORDER_PERCENT = 30
+    private const val BADGE_DARK_PERCENT = 16
+    private const val BADGE_LIGHT_PERCENT = 10
+    private const val RING_PERCENT = 45
+    private const val PERCENT = 100f
+
+    const val CARD_BORDER_ALPHA: Float = BORDER_PERCENT / PERCENT
+    const val BADGE_FILL_ALPHA_DARK: Float = BADGE_DARK_PERCENT / PERCENT
+    const val BADGE_FILL_ALPHA_LIGHT: Float = BADGE_LIGHT_PERCENT / PERCENT
+    const val BADGE_RING_ALPHA: Float = RING_PERCENT / PERCENT
 
     fun dark(key: AccentKey): Color =
         when (key) {
-            AccentKey.STEPS -> Color(0xFF38BDF8)
-            AccentKey.HEART_RATE -> Color(0xFFF87171)
-            AccentKey.SLEEP -> Color(0xFF8B8CF8)
-            AccentKey.WEIGHT -> Color(0xFF34D399)
-            AccentKey.CALORIES -> Color(0xFFFBBF24)
-            AccentKey.EXERCISE -> Color(0xFFF472B6)
+            AccentKey.STEPS -> STEPS_DARK
+            AccentKey.HEART_RATE -> HEART_DARK
+            AccentKey.SLEEP -> SLEEP_DARK
+            AccentKey.WEIGHT -> WEIGHT_DARK
+            AccentKey.CALORIES -> CALORIES_DARK
+            AccentKey.EXERCISE -> EXERCISE_DARK
         }
 
     fun light(key: AccentKey): Color =
         when (key) {
-            AccentKey.STEPS -> Color(0xFF0369A1)
-            AccentKey.HEART_RATE -> Color(0xFFDC2626)
-            AccentKey.SLEEP -> Color(0xFF4F46E5)
-            AccentKey.WEIGHT -> Color(0xFF047857)
-            AccentKey.CALORIES -> Color(0xFFB45309)
-            AccentKey.EXERCISE -> Color(0xFFBE185D)
+            AccentKey.STEPS -> STEPS_LIGHT
+            AccentKey.HEART_RATE -> HEART_LIGHT
+            AccentKey.SLEEP -> SLEEP_LIGHT
+            AccentKey.WEIGHT -> WEIGHT_LIGHT
+            AccentKey.CALORIES -> CALORIES_LIGHT
+            AccentKey.EXERCISE -> EXERCISE_LIGHT
         }
+
+    /** The six accents, named so a value has one home and detekt does not read it as a magic number. */
+    internal val STEPS_DARK = Color(0xFF38BDF8)
+    internal val HEART_DARK = Color(0xFFF87171)
+    internal val SLEEP_DARK = Color(0xFF8B8CF8)
+    internal val WEIGHT_DARK = Color(0xFF34D399)
+    internal val CALORIES_DARK = Color(0xFFFBBF24)
+    internal val EXERCISE_DARK = Color(0xFFF472B6)
+    internal val STEPS_LIGHT = Color(0xFF0369A1)
+    internal val HEART_LIGHT = Color(0xFFDC2626)
+    internal val SLEEP_LIGHT = Color(0xFF4F46E5)
+    internal val WEIGHT_LIGHT = Color(0xFF047857)
+    internal val CALORIES_LIGHT = Color(0xFFB45309)
+    internal val EXERCISE_LIGHT = Color(0xFFBE185D)
 }
 
 /** 4 dp grid and the measured spacing from §3.5. */
