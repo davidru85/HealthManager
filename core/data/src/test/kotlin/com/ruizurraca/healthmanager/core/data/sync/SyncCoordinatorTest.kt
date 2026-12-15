@@ -8,6 +8,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.Test
 import java.time.Clock
 import java.time.Duration
@@ -128,6 +129,73 @@ class SyncCoordinatorTest {
 
             // A user who taps "sync now" gets a sync; the throttle is for automatic triggers.
             assertThat(engine.runs).isEqualTo(1)
+        }
+
+    @Test
+    fun `given an IOException in the run then joiners receive it instead of hanging`() =
+        runTest {
+            val started = CompletableDeferred<Unit>()
+            val gate = CompletableDeferred<Unit>()
+            val failure = java.io.IOException("boom")
+            val throwing =
+                object : SyncRunner {
+                    override suspend fun run(
+                        trigger: SyncTrigger,
+                        status: (Set<HealthDataType>) -> Unit,
+                    ): SyncReport {
+                        started.complete(Unit)
+                        gate.await()
+                        throw failure
+                    }
+                }
+            val coordinator =
+                SyncCoordinator(
+                    runner = throwing,
+                    clock = Clock.fixed(start, ZoneOffset.UTC),
+                    throttleWindow = Duration.ofMinutes(5),
+                    lastRunAtEpochMs = { null },
+                )
+
+            val owner = async { runCatching { coordinator.sync(SyncTrigger.MANUAL) } }
+            started.await()
+            val joiner = async { runCatching { coordinator.sync(SyncTrigger.FOREGROUND) } }
+            gate.complete(Unit)
+
+            // The joiner must not hang: it receives the owner's failure, already classified. The
+            // contract is that callers handle one type, SyncRunFailure, not every exception class.
+            val joined = withTimeout(2_000) { joiner.await() }
+            assertThat(joined.exceptionOrNull() is SyncRunFailure).isEqualTo(true)
+            val classified = (joined.exceptionOrNull() as SyncRunFailure).failure
+            assertThat(classified is com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
+                .isEqualTo(true)
+            owner.await()
+        }
+
+    @Test
+    fun `given a classified failure then the status is published as Failed`() =
+        runTest {
+            val throwing =
+                object : SyncRunner {
+                    override suspend fun run(
+                        trigger: SyncTrigger,
+                        status: (Set<HealthDataType>) -> Unit,
+                    ): SyncReport = throw SyncRunFailure(com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
+                }
+            val statuses = mutableListOf<com.ruizurraca.healthmanager.core.model.SyncStatus>()
+            val coordinator =
+                SyncCoordinator(
+                    runner = throwing,
+                    clock = Clock.fixed(start, ZoneOffset.UTC),
+                    throttleWindow = Duration.ofMinutes(5),
+                    lastRunAtEpochMs = { null },
+                )
+
+            runCatching { coordinator.sync(SyncTrigger.MANUAL) { statuses += it } }
+
+            // Nothing in production throws SyncRunFailure, so the coordinator must classify the real
+            // exception itself; otherwise the dashboard banner can never appear.
+            assertThat(statuses.last() is com.ruizurraca.healthmanager.core.model.SyncStatus.Failed)
+                .isEqualTo(true)
         }
 
     @Test

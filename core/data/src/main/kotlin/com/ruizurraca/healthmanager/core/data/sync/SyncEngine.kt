@@ -9,6 +9,8 @@ data class SyncReport(
     val ran: List<HealthDataType>,
     val skippedForPermission: List<HealthDataType>,
     val skippedUnavailable: Boolean,
+    /** Types whose own run failed. The rest still ran: one failure does not abort the others. */
+    val failed: List<HealthDataType> = emptyList(),
 )
 
 /**
@@ -31,22 +33,42 @@ class SyncEngine(
             val granted = permissions()
             val ran = mutableListOf<HealthDataType>()
             val skipped = mutableListOf<HealthDataType>()
+            val failures = mutableListOf<HealthDataType>()
             order.mapNotNull { type -> syncers.firstOrNull { it.type == type } }.forEach { syncer ->
-                if (granted.containsAll(syncer.requiredPermissions)) {
-                    syncer.sync(trigger)
+                if (!granted.containsAll(syncer.requiredPermissions)) {
+                    skipped += syncer.type
+                    return@forEach
+                }
+                // One type failing must not stop the rest: "sequential per type" is not "stop at the
+                // first failure", and a broken calories syncer should not cost the user their steps.
+                val failure =
+                    try {
+                        syncer.sync(trigger)
+                        null
+                    } catch (cancellation: kotlinx.coroutines.CancellationException) {
+                        throw cancellation
+                    } catch (error: SyncRunFailure) {
+                        // The classified failure the syncers raise; anything else is a defect and must
+                        // not be silently turned into "this type failed".
+                        error
+                    }
+                if (failure == null) {
                     ran += syncer.type
                 } else {
-                    skipped += syncer.type
+                    failures += syncer.type
                 }
             }
-            SyncReport(ran, skipped, skippedUnavailable = false)
+            SyncReport(ran, skipped, skippedUnavailable = false, failed = failures)
         }
 
     /** Recomputes one type's local days only; exactly one syncer must own it. */
-    suspend fun recompute(type: HealthDataType) {
-        val syncer =
-            syncers.singleOrNull { it.type == type }
-                ?: throw IllegalArgumentException("No single syncer registered for $type")
-        syncer.sync("recompute")
-    }
+    suspend fun recompute(type: HealthDataType) =
+        // Under the same lock as syncAll: a recompute running beside a full sync would double-drain
+        // the same dirty days and interleave their clearing.
+        mutex.withLock {
+            val syncer =
+                syncers.singleOrNull { it.type == type }
+                    ?: throw IllegalArgumentException("No single syncer registered for $type")
+            syncer.sync("recompute")
+        }
 }
