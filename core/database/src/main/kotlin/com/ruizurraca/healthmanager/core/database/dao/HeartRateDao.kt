@@ -38,6 +38,14 @@ interface HeartRateDao {
     @Query("SELECT * FROM heart_rate_sample WHERE local_date IN (:dates) AND is_duplicate = 0")
     suspend fun samplesForDates(dates: List<LocalDate>): List<HeartRateSampleEntity>
 
+    @Query(
+        "SELECT s.series_hc_id AS seriesHcId, s.time_epoch_ms AS timeEpochMs, s.local_date AS localDate, " +
+            "s.bpm AS bpm, r.origin_package AS originPackage FROM heart_rate_sample s " +
+            "JOIN heart_rate_series r ON r.hc_id = s.series_hc_id " +
+            "WHERE s.local_date IN (:dates)",
+    )
+    suspend fun samplesWithOrigin(dates: List<LocalDate>): List<HeartRateSampleWithOrigin>
+
     @Query("UPDATE heart_rate_sample SET is_duplicate = 1 WHERE series_hc_id = :seriesId AND time_epoch_ms IN (:times)")
     suspend fun markDuplicateSamples(
         seriesId: String,
@@ -63,6 +71,9 @@ interface HeartRateDao {
 
     @Query("SELECT COUNT(*) FROM heart_rate_sample")
     suspend fun countSamples(): Int
+
+    @Query("SELECT * FROM daily_heart_rate WHERE local_date IN (:dates)")
+    suspend fun dailySnapshot(dates: List<LocalDate>): List<DailyHeartRateEntity>
 
     @Query("SELECT COUNT(*) FROM heart_rate_bucket")
     suspend fun countBuckets(): Int

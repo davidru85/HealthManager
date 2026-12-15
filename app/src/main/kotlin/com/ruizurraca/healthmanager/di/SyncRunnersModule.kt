@@ -158,4 +158,40 @@ object SyncRunnersModule {
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
         )
+
+    @Provides
+    @Singleton
+    fun heartRateDayResolver(
+        database: HealthDatabase,
+        transactionRunner: TransactionRunner,
+        clock: java.time.Clock,
+    ): com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver =
+        com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver(
+            heartRateDao = database.heartRateDao(),
+            sourcePriorityDao = database.sourcePriorityDao(),
+            transactionRunner = transactionRunner,
+            clock = clock,
+        )
+
+    /** Heart rate: dedup per UTC minute, then the daily summary from the survivors. */
+    @Provides
+    @Singleton
+    @IntoSet
+    fun heartRateSyncer(
+        dataSource: HealthConnectDataSource,
+        stateStore: SyncStateStore,
+        resolver: com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver,
+        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
+        clock: java.time.Clock,
+    ): TypeSyncer =
+        com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer(
+            dataSource = dataSource,
+            store = stateStore,
+            applySamples = { emptySet() },
+            resolveDays = { days -> resolver.resolve(days) },
+            mapper = com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper { },
+            clock = clock,
+            historyRange = { settings.settings.first().historyRange },
+            historyGranted = { dataSource.isHistoryReadAvailable() },
+        )
 }
