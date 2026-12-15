@@ -7,6 +7,7 @@ import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.database.access.DatabaseOpener
 import com.ruizurraca.healthmanager.core.database.access.LazyDatabaseAccess
 import com.ruizurraca.healthmanager.core.database.entity.DailyStepsEntity
+import com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
@@ -14,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class StepsRepositoryImplTest {
@@ -76,6 +78,70 @@ class StepsRepositoryImplTest {
                 expectNoEvents()
                 cancelAndIgnoreRemainingEvents()
             }
+            db.close()
+        }
+
+    @Test
+    fun `given an unrelated table changes then the steps flow does not re-emit`() =
+        runTest {
+            val db = database()
+            val repository = repository(db)
+
+            repository.observeDaily(day13..day15).test {
+                assertEquals(emptyList(), awaitItem())
+                db.stepsDao().upsertDaily(listOf(DailyStepsEntity(day13, 10, 1)))
+                assertEquals(1, awaitItem().size)
+
+                // A write to another type must not wake this card: each DAO has its own focused flow.
+                db.sleepDao().upsertSessions(
+                    listOf(
+                        SleepSessionEntity(
+                            hcId = "s1",
+                            startEpochMs = 1,
+                            startOffsetSeconds = 0,
+                            endEpochMs = 2,
+                            endOffsetSeconds = 0,
+                            title = null,
+                            originPackage = "com.test",
+                            lastModifiedEpochMs = 1,
+                            wakeDate = day13,
+                            duplicateOf = null,
+                        ),
+                    ),
+                )
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+            db.close()
+        }
+
+    @Test
+    fun `given a mapped emission then the mapping ran on the injected dispatcher`() =
+        runTest {
+            val db = database()
+            val used =
+                java.util.concurrent.atomic
+                    .AtomicInteger()
+            val recording =
+                object : kotlinx.coroutines.CoroutineDispatcher() {
+                    override fun dispatch(
+                        context: kotlin.coroutines.CoroutineContext,
+                        block: Runnable,
+                    ) {
+                        used.incrementAndGet()
+                        // Run immediately so the assertion is about the call, not about scheduling.
+                        block.run()
+                    }
+                }
+            val repository = StepsRepositoryImpl(LazyDatabaseAccess(DatabaseOpener { db }), recording)
+
+            repository.observeDaily(day13..day15).test {
+                awaitItem()
+                cancelAndIgnoreRemainingEvents()
+            }
+
+            // `flowOn(default)` must be the injected dispatcher, never Dispatchers.IO read statically.
+            assertTrue(used.get() > 0)
             db.close()
         }
 }

@@ -241,9 +241,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 8.2 Cards and caching
 
-- [ ] **P8-03** Pull to refresh.
-- [ ] **P8-04** States: initial import, missing permission (card with shortcut), no data vs zero, error banner, degraded-mode notice, >24 h warning.
-- [ ] **P8-05** One `Flow` per table + `distinctUntilChanged()`; mapping with `flowOn(Default)`.
+- [x] **P8-03** Pull to refresh.
+- [x] **P8-04** States: initial import, missing permission (card with shortcut), no data vs zero, error banner, degraded-mode notice, >24 h warning. The dashboard-owned rows are covered; the per-card rows and the manual device matrix need P8-07/P8-08 and an authorized device, and stay open there.
+- [x] **P8-05** One `Flow` per table + `distinctUntilChanged()`; mapping with `flowOn(Default)`. Proven for steps; the other five types repeat it in P8-08.
 
 ### 8.3 State, errors and polish
 
