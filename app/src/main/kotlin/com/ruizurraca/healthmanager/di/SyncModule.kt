@@ -94,6 +94,65 @@ object SyncModule {
 
     @Provides
     @Singleton
+    fun caloriesDayWriter(
+        aggregator: DailyAggregator,
+        transactionRunner: TransactionRunner,
+        database: HealthDatabase,
+        dataSource: HealthConnectDataSource,
+        clock: java.time.Clock,
+    ): com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter =
+        com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter(
+            aggregator = aggregator,
+            transactionRunner = transactionRunner,
+            database = database,
+            clock = clock,
+            grantedPermissions = { dataSource.grantedPermissions() },
+        )
+
+    @Provides
+    @Singleton
+    fun caloriesChangeApplier(
+        transactionRunner: TransactionRunner,
+        database: HealthDatabase,
+        clock: java.time.Clock,
+    ): com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier =
+        com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier(
+            transactionRunner = transactionRunner,
+            caloriesDao = database.caloriesDao(),
+            dirtyDayDao = database.dirtyDayDao(),
+            syncStateDao = database.syncStateDao(),
+            nowEpochMs = { clock.millis() },
+        )
+
+    /** Calories: total is required, active is optional and its permission is checked per run. */
+    @Provides
+    @Singleton
+    @IntoSet
+    fun caloriesSyncer(
+        dataSource: HealthConnectDataSource,
+        stateStore: SyncStateStore,
+        applier: com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier,
+        dayWriter: com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter,
+        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
+        clock: java.time.Clock,
+    ): TypeSyncer =
+        com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesSyncer(
+            dataSource = dataSource,
+            store = stateStore,
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            drainDays = { pending -> dayWriter.drain(pending) },
+            mapper =
+                com.ruizurraca.healthmanager.core.data.sync
+                    .SyncExceptionMapper { },
+            clock = clock,
+            zone = { clock.zone },
+            historyRange = { settings.settings.first().historyRange },
+            historyGranted = { dataSource.isHistoryReadAvailable() },
+            grantedPermissions = { dataSource.grantedPermissions() },
+        )
+
+    @Provides
+    @Singleton
     fun syncEngine(
         syncers: Set<@JvmSuppressWildcards TypeSyncer>,
         dataSource: HealthConnectDataSource,

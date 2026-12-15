@@ -2,8 +2,10 @@ package com.ruizurraca.healthmanager.core.healthconnect
 
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ChangesTokenRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -15,6 +17,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.mapChanges
+import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcCaloriesRecord
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcStepsRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import kotlinx.coroutines.CoroutineDispatcher
@@ -101,6 +104,8 @@ class HealthConnectDataSourceImpl(
                     response.records.mapNotNull { record ->
                         when (record) {
                             is StepsRecord -> record.toHcStepsRecord()
+                            is TotalCaloriesBurnedRecord -> record.toHcCaloriesRecord()
+                            is ActiveCaloriesBurnedRecord -> record.toHcCaloriesRecord()
                             else -> null
                         }
                     },
@@ -186,6 +191,22 @@ class HealthConnectDataSourceImpl(
             HealthDataType.STEPS -> {
                 require(HcRecordClass.STEPS in recordClasses) { "steps requires the steps class" }
                 mapOf(StepsRecord.COUNT_TOTAL to HcMetric.STEPS_COUNT)
+            }
+
+            HealthDataType.CALORIES -> {
+                require(
+                    HcRecordClass.CALORIES_TOTAL in recordClasses || HcRecordClass.CALORIES_ACTIVE in recordClasses,
+                ) { "calories requires at least one calorie class" }
+                buildMap {
+                    // The request carries only the classes that are actually granted: asking for an
+                    // ungranted metric makes the whole call fail, losing the one we do have.
+                    if (HcRecordClass.CALORIES_TOTAL in recordClasses) {
+                        put(TotalCaloriesBurnedRecord.ENERGY_TOTAL, HcMetric.ENERGY_TOTAL_KCAL)
+                    }
+                    if (HcRecordClass.CALORIES_ACTIVE in recordClasses) {
+                        put(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, HcMetric.ENERGY_ACTIVE_KCAL)
+                    }
+                }
             }
 
             else -> throw IllegalArgumentException("daily aggregation is not implemented for $type yet")
