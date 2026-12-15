@@ -24,6 +24,7 @@ class SyncWorker
         @Assisted context: Context,
         @Assisted params: WorkerParameters,
         private val coordinator: SyncCoordinator,
+        private val logger: com.ruizurraca.healthmanager.core.data.sync.SyncLogger,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result =
             try {
@@ -31,10 +32,16 @@ class SyncWorker
                 Result.success()
             } catch (error: SecurityException) {
                 // A missing permission is a UI state; retrying cannot fix it and would burn quota.
+                // The class is logged, never the health data: logs carry counts and types only.
+                logger.logFailure("periodic sync: permission missing (${error.javaClass.simpleName})")
                 Result.success()
             } catch (error: java.io.IOException) {
+                logger.logFailure("periodic sync: transient (${error.javaClass.simpleName})")
                 Result.retry()
-            } catch (error: IllegalStateException) {
-                Result.retry()
+            } catch (error: IllegalArgumentException) {
+                // An unusable request (for example an expired token that needs a resync) is not
+                // fixed by an immediate retry; the next periodic run resolves it.
+                logger.logFailure("periodic sync: unusable state (${error.javaClass.simpleName})")
+                Result.success()
             }
     }

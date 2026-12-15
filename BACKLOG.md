@@ -187,9 +187,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 6.1 WorkManager and triggers
 
-- [ ] **P6-01** `SyncCoordinator`: process-wide `Mutex`, join in-flight run, 5-minute throttle, publishes `SyncStatus`.
-- [ ] **P6-02** `ProcessLifecycleOwner` `ON_START` observer.
-- [ ] **P6-03** Unique `PeriodicWorkRequest` (KEEP), hourly default; constraints: permission + feature + battery not low.
+- [x] **P6-01** `SyncCoordinator`: process-wide `Mutex`, join in-flight run, 5-minute throttle, publishes `SyncStatus`.
+- [x] **P6-02** `ProcessLifecycleOwner` `ON_START` observer.
+- [x] **P6-03** Unique `PeriodicWorkRequest` (UPDATE, not KEEP: KEEP silently ignores a changed interval), hourly default; battery not low. Permission and feature are checked per run by the engine, not as WorkManager constraints.
 
 ### 6.2 Process-wide coordination
 

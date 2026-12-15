@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.core.data.sync
 
 import com.ruizurraca.healthmanager.core.domain.sync.SyncThrottle
+import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectUnavailableException
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.SyncStatus
@@ -12,6 +13,15 @@ import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+
+/**
+ * A run that failed with a failure the engine has already classified. The coordinator publishes it
+ * and rethrows it untouched; wrapping it in a generic exception would lose the reason.
+ */
+class SyncRunFailure(
+    val failure: SyncFailure,
+    cause: Throwable? = null,
+) : Exception(cause?.message, cause)
 
 /** What one run does, with the coordinator owning the locking: the engine stays a plain list walk. */
 fun interface SyncRunner {
@@ -62,7 +72,7 @@ class SyncCoordinator(
             val report = execute(trigger, onStatus)
             claim.complete(report)
             return report
-        } catch (error: Throwable) {
+        } catch (error: SyncRunFailure) {
             claim.completeExceptionally(error)
             throw error
         } finally {
@@ -82,23 +92,26 @@ class SyncCoordinator(
         }
 
         onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = emptySet()))
-        return try {
-            val report =
+        val report =
+            try {
                 runner.run(trigger) { pending ->
                     onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = pending))
                 }
-            onStatus(SyncStatus.Idle(clock.instant()))
-            report
-        } catch (error: Throwable) {
-            if (error is kotlinx.coroutines.CancellationException) throw error
-            onStatus(SyncStatus.Failed(lastRun, failureFor(error)))
-            throw error
-        }
+            } catch (failure: SyncRunFailure) {
+                onStatus(SyncStatus.Failed(lastRun, failure.failure))
+                throw failure
+            }
+        onStatus(SyncStatus.Idle(clock.instant()))
+        return report
     }
 
-    private fun failureFor(error: Throwable): SyncFailure =
+    /** The failure classes the engine surfaces, mapped to the reason the UI shows. */
+    fun classify(error: Throwable): SyncFailure =
         when (error) {
             is SecurityException -> SyncFailure.PermissionMissing
+            is HealthConnectUnavailableException -> SyncFailure.Unavailable
+            is SyncRunFailure -> error.failure
+            is java.io.IOException -> SyncFailure.Transient
             else -> SyncFailure.Unexpected(error::class.java.simpleName)
         }
 }

@@ -138,7 +138,7 @@ class SyncCoordinatorTest {
                     override suspend fun run(
                         trigger: SyncTrigger,
                         status: (Set<HealthDataType>) -> Unit,
-                    ): SyncReport = throw IllegalStateException("boom")
+                    ): SyncReport = throw SyncRunFailure(com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
                 }
             val seen = mutableListOf<String>()
             val coordinator =
