@@ -64,7 +64,9 @@ object SyncRunnersModule {
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
             resolveDuplicates = { days -> resolver.resolve(days) },
-            mapper = com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper { },
+            mapper =
+                com.ruizurraca.healthmanager.core.data.sync
+                    .SyncExceptionMapper { },
             clock = clock,
             zone = { clock.zone },
             historyRange = { settings.settings.first().historyRange },
@@ -115,7 +117,9 @@ object SyncRunnersModule {
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
             resolveDuplicates = { days -> resolver.resolve(days) },
-            mapper = com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper { },
+            mapper =
+                com.ruizurraca.healthmanager.core.data.sync
+                    .SyncExceptionMapper { },
             clock = clock,
             zone = { clock.zone },
             historyRange = { settings.settings.first().historyRange },
@@ -152,7 +156,9 @@ object SyncRunnersModule {
             dataSource = dataSource,
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
-            mapper = com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper { },
+            mapper =
+                com.ruizurraca.healthmanager.core.data.sync
+                    .SyncExceptionMapper { },
             clock = clock,
             zone = { clock.zone },
             historyRange = { settings.settings.first().historyRange },
@@ -189,20 +195,11 @@ object SyncRunnersModule {
             store = stateStore,
             applySamples = { emptySet() },
             resolveDays = { days -> resolver.resolve(days) },
-            mapper = com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper { },
+            mapper =
+                com.ruizurraca.healthmanager.core.data.sync
+                    .SyncExceptionMapper { },
             clock = clock,
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
-        )
-
-    @Provides
-    @Singleton
-    fun sourcePriorityStore(
-        database: HealthDatabase,
-        transactionRunner: TransactionRunner,
-    ): com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore =
-        com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore(
-            sourcePriorityDao = database.sourcePriorityDao(),
-            transactionRunner = transactionRunner,
         )
 }
