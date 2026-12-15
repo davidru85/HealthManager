@@ -32,7 +32,13 @@ fun HmApp(
         ) {
             composable(Routes.ONBOARDING) {
                 OnboardingRoute(
-                    onFinished = { navController.navigate(Routes.DASHBOARD) },
+                    onFinished = {
+                        // popUpTo: otherwise Back returns to the onboarding the user just finished.
+                        navController.navigate(Routes.DASHBOARD) {
+                            popUpTo(Routes.ONBOARDING) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
                     requestPermissions = { },
                 )
             }
