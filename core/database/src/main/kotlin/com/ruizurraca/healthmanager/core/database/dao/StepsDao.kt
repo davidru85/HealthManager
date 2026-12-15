@@ -50,4 +50,10 @@ interface StepsDao {
 
     @Query("SELECT COUNT(*) FROM steps_record")
     suspend fun countRecords(): Int
+
+    @Query("SELECT COUNT(*) FROM daily_steps WHERE local_date BETWEEN :from AND :to")
+    suspend fun countDaily(
+        from: LocalDate,
+        to: LocalDate,
+    ): Int
 }

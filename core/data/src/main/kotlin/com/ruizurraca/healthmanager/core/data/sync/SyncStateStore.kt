@@ -51,6 +51,15 @@ class SyncStateStore(
         missing: Boolean,
     ) = mutate(type) { it.copy(permissionMissing = missing) }
 
+    /** The durable dirty-day queue: written by the applier, drained by the syncer after each run. */
+    suspend fun pendingDirtyDays(type: HealthDataType): List<java.time.LocalDate> =
+        databaseAccess.read { it.dirtyDayDao().pending(type) }
+
+    suspend fun clearDirtyDays(
+        type: HealthDataType,
+        days: List<java.time.LocalDate>,
+    ) = databaseAccess.write { it.dirtyDayDao().remove(type, days) }
+
     suspend fun clear(type: HealthDataType) {
         databaseAccess.write { it.syncStateDao().delete(type) }
     }

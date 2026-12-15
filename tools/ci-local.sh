@@ -22,9 +22,7 @@ JOBS=(
   "test (data)|:core:data:testDebugUnitTest"
   "test (features)|:feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest"
   "test (app)|:app:testDebugUnitTest"
-  # Kover caches an aggregate binary per module; a stale one reports a percentage that has nothing
-  # to do with the current tests, so the local run clears them first.
-  "coverage|$(find . -path '*/build/kover' -o -path '*/tmp/koverCachedVerify' | grep -v '/.gradle/' | xargs rm -rf; echo koverVerify koverHtmlReport)"
+  "coverage|koverVerify koverHtmlReport"
   "build|:app:assembleDebug :app:assembleRelease"
 )
 
@@ -77,6 +75,14 @@ for entry in "${JOBS[@]:1}"; do
   name="${entry%%|*}"
   cmd="${entry#*|}"
   printf '== %-22s ' "$name"
+  # Kover reuses a per-module aggregate binary whenever its inputs look unchanged, and that binary
+  # survives `clean`. It then reports a percentage that has nothing to do with the current tests,
+  # which is worse than no gate because the number looks authoritative. Clear it right before the
+  # job that reads it, not once at startup.
+  if [ "$name" = "coverage" ]; then
+    find . -path '*/build/kover' -o -path '*/tmp/koverCachedVerify' 2>/dev/null |
+      grep -v '/.gradle/' | xargs rm -rf 2>/dev/null || true
+  fi
   if ./gradlew --quiet $cmd > "/tmp/ci-local-${name// /_}.log" 2>&1; then
     echo "PASS"
   else

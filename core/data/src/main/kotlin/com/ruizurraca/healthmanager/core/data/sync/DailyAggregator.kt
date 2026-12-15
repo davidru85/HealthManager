@@ -18,10 +18,20 @@ class DailyAggregator(
         type: HealthDataType,
         pending: List<LocalDate>,
         recordClasses: Set<HcRecordClass>,
+        clear: suspend (ClosedRange<LocalDate>) -> Unit = {},
         write: suspend (ClosedRange<LocalDate>, List<HcDailyAggregate>) -> Unit,
     ) {
         groupContiguousDays(pending, MAX_RANGE_DAYS).forEach { group ->
             val aggregates = dataSource.aggregateDaily(type, group, recordClasses)
+            // Days in the group that no longer have data must lose their stored total: otherwise a
+            // deleted record leaves its day behind showing steps that no longer exist.
+            val present = aggregates.map { it.date }.toSet()
+            val empty =
+                generateSequence(group.start) { it.plusDays(1) }
+                    .takeWhile { it <= group.endInclusive }
+                    .filterNot { it in present }
+                    .toList()
+            if (empty.isNotEmpty()) clear(empty.first()..empty.last())
             write(group, aggregates)
         }
     }

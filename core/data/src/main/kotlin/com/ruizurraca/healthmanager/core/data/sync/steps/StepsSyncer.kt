@@ -28,11 +28,16 @@ class StepsSyncer
     constructor(
         private val dataSource: HealthConnectDataSource,
         private val store: SyncStateStore,
-        private val applyPage: suspend (StepsChangePage) -> Unit,
+        private val applyPage: suspend (
+            StepsChangePage,
+            com.ruizurraca.healthmanager.core.database.model.CursorUpdate?,
+        ) -> Set<java.time.LocalDate>,
         private val drainDays: suspend (List<java.time.LocalDate>) -> Unit,
         private val mapper: SyncExceptionMapper,
         private val clock: Clock,
         private val zone: () -> java.time.ZoneId = { clock.zone },
+        private val historyRange: suspend () -> Duration = { HISTORY_WINDOW },
+        private val historyGranted: suspend () -> Boolean = { false },
     ) : TypeSyncer {
         override val type: HealthDataType = HealthDataType.STEPS
 
@@ -63,12 +68,44 @@ class StepsSyncer
             val token = dataSource.changesToken(type, CLASSES)
             val now = clock.instant()
             val windowEnd = now
-            val windowStart = windowEnd.minus(HISTORY_WINDOW)
+            // Read once: the settings snapshot must not change under the import.
+            val range = effectiveWindow(historyRange(), historyGranted())
+            val windowStart = windowEnd.minus(range)
+            val total = ImportPlanner.totalBlocks(range)
 
-            for (block in ImportPlanner.blocks(windowStart, windowEnd, ImportPlanner.totalBlocks(HISTORY_WINDOW))) {
+            // Reuse the persisted window when a previous run was interrupted: recomputing it from a
+            // new clock would shift every boundary and re-read blocks that had already been applied.
+            val stored = store.get(type)
+            val resumedStart =
+                stored?.importWindowStartEpochMs?.let { java.time.Instant.ofEpochMilli(it) } ?: windowStart
+            val resumedEnd =
+                stored?.importWindowEndEpochMs?.let { java.time.Instant.ofEpochMilli(it) } ?: windowEnd
+            val resumedTotal = stored?.importTotalBlocks ?: total
+            val completed = stored?.importCompletedBlocks ?: 0
+
+            // Persisting the window happens with the first block's page; the cursor carries the
+            // exact bounds, so a resume never recomputes them from a new clock.
+            val dirty = mutableSetOf<java.time.LocalDate>()
+            val remaining =
+                ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal)
+            remaining.forEachIndexed { offset, block ->
+                // The first block of this run writes the bounds and the token together, in one
+                // transaction, so an interruption always leaves a resumable window behind.
                 val page = dataSource.read(type, TimeWindow(block.start, block.end), null, CLASSES)
-                applyPage(StepsPageMapping.toChangePage(page, type, token, now, zone()))
+                dirty +=
+                    applyPage(
+                        StepsPageMapping.toChangePage(page, type, token, now, zone()),
+                        com.ruizurraca.healthmanager.core.database.model.CursorUpdate(
+                            cursorStart = block.end,
+                            windowStart = resumedStart,
+                            windowEnd = resumedEnd,
+                            completedBlocks = completed + offset + 1,
+                            totalBlocks = resumedTotal,
+                        ),
+                    )
             }
+            // The days the applier marked dirty are the only ones whose totals are recomputed.
+            drainPendingDays(dirty.toList())
             store.markInitialCompleted(type, clock.instant())
         }
 
@@ -76,43 +113,44 @@ class StepsSyncer
             val stored = store.get(type)?.changesToken ?: return
             var token = stored
             var more = true
+            val dirty = mutableSetOf<java.time.LocalDate>()
             while (more) {
                 val page = dataSource.changes(type, token)
-                applyPage(page.toChangePage(page.nextToken, clock.instant()))
+                dirty += applyPage(StepsPageMapping.changesToPage(page, type, clock.instant(), zone()), null)
                 token = page.nextToken
                 more = page.hasMore
             }
-            drainPendingDays(emptyList())
+            drainPendingDays(dirty.toList())
         }
 
-        /** Drains whatever the applier marked dirty; the aggregate call is the only source of totals. */
+        /**
+         * Drains the days the applier marked dirty. The queue is durable and is always the source:
+         * a page that committed but whose drain was interrupted still leaves its days enqueued, so
+         * reading the queue (not just this page's result) is what makes a deleted day lose its total.
+         */
         suspend fun drainPendingDays(pending: List<java.time.LocalDate>) {
-            if (pending.isNotEmpty()) drainDays(pending)
+            val queued = store.pendingDirtyDays(type)
+            val days = (pending + queued).distinct().sorted()
+            if (days.isNotEmpty()) {
+                drainDays(days)
+                store.clearDirtyDays(type, days)
+            }
         }
 
-        private fun HcChangesPage.toChangePage(
-            nextToken: String?,
-            at: Instant,
-        ): StepsChangePage =
-            StepsChangePage(
-                upserts = emptyList(),
-                deletedIds = emptyList(),
-                nextToken = nextToken,
-                tokenObtainedAtEpochMs = at.toEpochMilli(),
-            )
+        companion object {
+            /**
+             * The import window the design mandates: the configured range (365 days by default) when
+             * history is granted, capped at 30 days otherwise. A narrower configured range always wins.
+             */
+            fun effectiveWindow(
+                configured: Duration,
+                historyGranted: Boolean,
+            ): Duration = if (historyGranted) configured else minOf(configured, NO_HISTORY_WINDOW)
 
-        private fun com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage.toChangePage(
-            nextToken: String?,
-            at: Instant,
-        ): StepsChangePage =
-            StepsChangePage(
-                upserts = emptyList(),
-                deletedIds = emptyList(),
-                nextToken = nextToken,
-                tokenObtainedAtEpochMs = at.toEpochMilli(),
-            )
+            const val NO_HISTORY_WINDOW_DAYS: Long = 30
 
-        private companion object {
+            private val NO_HISTORY_WINDOW: Duration = Duration.ofDays(NO_HISTORY_WINDOW_DAYS)
+
             const val PERMISSION_READ_STEPS = "android.permission.health.READ_STEPS"
             val CLASSES: Set<HcRecordClass> = setOf(HcRecordClass.STEPS)
             val HISTORY_WINDOW: Duration = Duration.ofDays(30)

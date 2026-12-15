@@ -30,6 +30,7 @@ class ExperimentsViewModel
         private val engine: com.ruizurraca.healthmanager.core.data.sync.SyncEngine,
         private val stateStore: com.ruizurraca.healthmanager.core.data.sync.SyncStateStore,
         private val clock: Clock,
+        private val database: com.ruizurraca.healthmanager.core.database.HealthDatabase,
     ) : ViewModel() {
         private val _log = MutableStateFlow<List<String>>(emptyList())
         val log: StateFlow<List<String>> = _log
@@ -51,7 +52,10 @@ class ExperimentsViewModel
                         "$label: ${block()}"
                     } catch (t: Throwable) {
                         if (t is kotlinx.coroutines.CancellationException) throw t
-                        "$label: ${t::class.java.simpleName}"
+                        // A bench that swallows the message cannot diagnose anything: the type plus
+                        // the message, never the stack, and only in the debug-only screen.
+                        val detail = t.message?.take(180)?.replace('\n', ' ')
+                        "$label: ${t::class.java.simpleName}" + (detail?.let { " — $it" } ?: "")
                     }
                 append(line)
             }
@@ -169,10 +173,23 @@ class ExperimentsViewModel
         fun showState() =
             run("state") {
                 val state = stateStore.get(HealthDataType.STEPS)
-                val daily =
-                    dataSource.read(HealthDataType.STEPS, window(30), null, setOf(HcRecordClass.STEPS)).records.size
+                // The remote read needs the permission; the local counts are exactly what must still
+                // be readable after a revoke, so a failed read is reported as unknown, not as a crash.
+                val remote =
+                    runCatching {
+                        dataSource.read(HealthDataType.STEPS, window(30), null, setOf(HcRecordClass.STEPS)).records.size
+                    }.getOrNull()
+                // Local counts, not remote ones: idempotence is a property of the local tables.
+                val local = database.stepsDao().countRecords()
+                val dailyRows =
+                    database.stepsDao().countDaily(
+                        window(30).start.atZone(clock.zone).toLocalDate(),
+                        LocalDate.now(clock),
+                    )
+                val remoteLabel = remote?.toString() ?: "denied"
                 "tokenPresent=${state?.changesToken != null} lastSuccess=${state?.lastSuccessAtEpochMs != null} " +
-                    "failures=${state?.consecutiveFailures ?: 0} dailyRows=$daily"
+                    "failures=${state?.consecutiveFailures ?: 0} remote30=$remoteLabel localRecords=$local " +
+                    "dailyRows=$dailyRows"
             }
 
         /** P5-12: wipes the local steps cache so the next run is an initial sync again. */
