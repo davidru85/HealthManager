@@ -194,4 +194,15 @@ object SyncRunnersModule {
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
         )
+
+    @Provides
+    @Singleton
+    fun sourcePriorityStore(
+        database: HealthDatabase,
+        transactionRunner: TransactionRunner,
+    ): com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore =
+        com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore(
+            sourcePriorityDao = database.sourcePriorityDao(),
+            transactionRunner = transactionRunner,
+        )
 }
