@@ -4,4 +4,7 @@
     <string name="sync_reminder_title">Keep your data up to date</string>
     <string name="sync_reminder_text">Open HealthManager to sync with Health Connect.</string>
     <string name="sync_reminder_channel">Sync reminders</string>
+    <string name="onboarding_title">Understand your health data</string>
+    <string name="onboarding_body">HealthManager reads six data types from Health Connect and keeps them on this device. Nothing leaves your phone.</string>
+    <string name="dashboard_never_synced">Not synced yet</string>
 </resources>

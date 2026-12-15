@@ -211,8 +211,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 7.1 Design system and navigation
 
-- [ ] **P7-00** Design system foundations in `:core:designsystem` from the refined `docs/DESIGN.md` (tokens, theme light/dark, shared components). *(added)*
-- [ ] **P7-00b** App shell: `MainActivity`, `NavHost`, start destination, Hilt `DomainModule`. *(added)*
+- [x] **P7-00** Design system foundations in `:core:designsystem` from the refined `docs/DESIGN.md` (tokens, theme light/dark, shared components). *(added)* Tokens, theme, typography and contrast are in place; the 19 vector drawables land with the P8 screens that use them, because an unused resource is a lint error. Tokens, theme, typography, contrast and the icon licence are in place; the 19 vector drawables land with the P8 screens that use them, because an unused resource is a lint error.
+- [x] **P7-00b** App shell: `MainActivity`, `NavHost`, start destination, Hilt `DomainModule`. *(added)* `StartDestinationPolicy` in `:core:domain`; onboarding and dashboard screens are real (title, freshness, honest empty state), not placeholders.
 
 ### 7.2 Onboarding flow
 
