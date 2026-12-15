@@ -31,12 +31,17 @@ class ExpiryReminderWorker
         override suspend fun doWork(): Result {
             val now = clock.instant()
             val policy = ExpiryReminderPolicy(AFTER, MIN_INTERVAL)
-            if (!policy.shouldRemind(lastSuccess.latestSuccessAt(), settings.settings.first().lastReminderAt, now)) {
-                return Result.success()
+            val due =
+                policy.shouldRemind(
+                    lastSuccess.latestSuccessAt(),
+                    settings.settings.first().lastReminderAt,
+                    now,
+                )
+            if (due && notifier.areEnabled()) {
+                notifier.show()
+                settings.setLastReminderAt(now)
             }
-            if (!notifier.areEnabled()) return Result.success()
-            notifier.show()
-            settings.setLastReminderAt(now)
+            // "Nothing to remind" is not a failure, and a retry would only repeat the same read.
             return Result.success()
         }
 

@@ -80,7 +80,7 @@ class HeartRateDaoTest : TestDb() {
             db.heartRateDao().upsertSeries(listOf(series("s")))
             db.heartRateDao().upsertSamples(listOf(sample("s", 1_000), sample("s", 5_000)))
 
-            db.heartRateDao().deleteSamplesOlderThan(4_000)
+            db.heartRateRetentionDao().deleteSamplesOlderThan(4_000)
 
             assertEquals(1, db.heartRateDao().countSamples())
             db.close()
@@ -104,7 +104,7 @@ class HeartRateDaoTest : TestDb() {
     fun `given buckets per origin then each origin keeps its own bucket`() =
         runTest {
             val db = openDatabase()
-            db.heartRateDao().insertBuckets(
+            db.heartRateRetentionDao().insertBuckets(
                 listOf(
                     HeartRateBucketEntity("watch", 1_000, day, 50, 300, 60, 70, 5),
                     HeartRateBucketEntity("phone", 1_000, day, 55, 310, 62, 72, 5),
@@ -120,14 +120,14 @@ class HeartRateDaoTest : TestDb() {
         runTest {
             val db = openDatabase()
             val older = day.minusDays(40)
-            db.heartRateDao().insertBuckets(
+            db.heartRateRetentionDao().insertBuckets(
                 listOf(
                     HeartRateBucketEntity("watch", 1_000, older, 50, 300, 60, 70, 5),
                     HeartRateBucketEntity("watch", 2_000, day, 50, 300, 60, 70, 5),
                 ),
             )
 
-            val old = db.heartRateDao().bucketsOlderThan(day.minusDays(30))
+            val old = db.heartRateRetentionDao().bucketsOlderThan(day.minusDays(30))
 
             assertEquals(listOf(older), old.map { it.localDate })
             db.close()

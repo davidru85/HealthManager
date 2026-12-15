@@ -27,7 +27,6 @@ object BucketMerge {
 
     fun of(
         bpms: List<Int>,
-        bucketMillis: Long,
         origin: String,
         bucketStart: Long,
     ): RetainedBucket {

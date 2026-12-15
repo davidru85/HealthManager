@@ -24,9 +24,8 @@ class ExpiryReminderPolicy(
         lastReminderAt: Instant?,
         now: Instant,
     ): Boolean {
-        if (lastSuccessAt == null) return false
-        if (lastSuccessAt.plus(after).isAfter(now)) return false
-        if (lastReminderAt == null) return true
-        return !lastReminderAt.plus(minInterval).isAfter(now)
+        val stale = lastSuccessAt != null && !lastSuccessAt.plus(after).isAfter(now)
+        val notNagged = lastReminderAt == null || !lastReminderAt.plus(minInterval).isAfter(now)
+        return stale && notNagged
     }
 }

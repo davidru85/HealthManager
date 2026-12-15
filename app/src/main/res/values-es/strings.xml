@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">HealthManager</string>
     <string name="sync_reminder_title">Mantén tus datos al día</string>
     <string name="sync_reminder_text">Abre HealthManager para sincronizar con Health Connect.</string>
     <string name="sync_reminder_channel">Recordatorios de sincronización</string>

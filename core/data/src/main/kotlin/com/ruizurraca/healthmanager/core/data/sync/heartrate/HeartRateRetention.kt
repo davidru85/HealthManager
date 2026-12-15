@@ -1,7 +1,7 @@
 package com.ruizurraca.healthmanager.core.data.sync.heartrate
 
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
-import com.ruizurraca.healthmanager.core.database.dao.HeartRateDao
+import com.ruizurraca.healthmanager.core.database.dao.HeartRateRetentionDao
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity
 import com.ruizurraca.healthmanager.core.domain.DomainConstants
 import java.time.Clock
@@ -14,7 +14,7 @@ import java.time.LocalDate
  * the remaining eligible samples, so a partial run is always safe.
  */
 class HeartRateRetention(
-    private val heartRateDao: HeartRateDao,
+    private val heartRateDao: HeartRateRetentionDao,
     private val transactionRunner: TransactionRunner,
     private val clock: Clock,
 ) {
@@ -43,7 +43,7 @@ class HeartRateRetention(
                     .map { (key, rows) ->
                         val (origin, start) = key
                         val merged =
-                            BucketMerge.of(rows.map { it.bpm }, BUCKET_MS, origin, start)
+                            BucketMerge.of(rows.map { it.bpm }, origin, start)
                         val existing = heartRateDao.bucket(origin, start)?.toRetained()
                         merged to BucketMerge.merge(existing ?: merged, if (existing == null) null else merged)
                     }

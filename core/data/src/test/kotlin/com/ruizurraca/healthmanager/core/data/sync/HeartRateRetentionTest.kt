@@ -71,7 +71,7 @@ class HeartRateRetentionTest {
     }
 
     private fun retention(db: HealthDatabase) =
-        HeartRateRetention(db.heartRateDao(), RoomTransactionRunner(db), Clock.fixed(now, ZoneOffset.UTC))
+        HeartRateRetention(db.heartRateRetentionDao(), RoomTransactionRunner(db), Clock.fixed(now, ZoneOffset.UTC))
 
     @Test
     fun `given old non-duplicate samples then they become one bucket and the detail is gone`() =
@@ -85,7 +85,7 @@ class HeartRateRetentionTest {
 
             retention(db).run()
 
-            val buckets = db.heartRateDao().bucketsOn(old)
+            val buckets = db.heartRateRetentionDao().bucketsOn(old)
             assertThat(buckets.size).isEqualTo(1)
             assertThat(buckets.single().bpmSum).isEqualTo(186)
             assertThat(buckets.single().samplesCount).isEqualTo(3)
@@ -152,7 +152,7 @@ class HeartRateRetentionTest {
 
             retention(db).run()
 
-            val buckets = db.heartRateDao().bucketsOn(old)
+            val buckets = db.heartRateRetentionDao().bucketsOn(old)
             // The 200 was a duplicate: it must not raise the max.
             assertThat(buckets.single().maxBpm).isEqualTo(60)
             assertThat(buckets.single().samplesCount).isEqualTo(1)
@@ -168,11 +168,11 @@ class HeartRateRetentionTest {
             sample(db, base, 60)
             sample(db, base.plusSeconds(1), 62)
             retention(db).run()
-            val first = db.heartRateDao().bucketsOn(old).single()
+            val first = db.heartRateRetentionDao().bucketsOn(old).single()
 
             retention(db).run()
 
-            assertThat(db.heartRateDao().bucketsOn(old).single()).isEqualTo(first)
+            assertThat(db.heartRateRetentionDao().bucketsOn(old).single()).isEqualTo(first)
             db.close()
         }
 

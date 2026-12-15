@@ -73,7 +73,7 @@ object WorkModule {
         clock: java.time.Clock,
     ): com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateRetention =
         com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateRetention(
-            heartRateDao = database.heartRateDao(),
+            heartRateDao = database.heartRateRetentionDao(),
             transactionRunner = transactionRunner,
             clock = clock,
         )

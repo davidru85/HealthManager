@@ -19,6 +19,7 @@ class HeartRateRetentionWorker
         @Assisted context: Context,
         @Assisted params: WorkerParameters,
         private val retention: HeartRateRetention,
+        private val logger: com.ruizurraca.healthmanager.core.data.sync.SyncLogger,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result =
             try {
@@ -26,6 +27,9 @@ class HeartRateRetentionWorker
                 Result.success()
             } catch (error: android.database.sqlite.SQLiteException) {
                 // Only the storage failure class is retried; anything else is not this worker's.
+                // The class and the attempt count are enough to diagnose it; Room's message can
+                // carry a row, so it is deliberately not logged.
+                logger.logFailure("hr retention: ${error.javaClass.simpleName} attempt=$runAttemptCount")
                 if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
             }
 

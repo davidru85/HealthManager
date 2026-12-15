@@ -17,7 +17,7 @@ class HeartRateRetentionMathTest {
 
     @Test
     fun `given samples in one bucket then min max count and exact sum are kept`() {
-        val merged = BucketMerge.of(listOf(60, 62, 64), bucket.toMillis(), origin = "com.watch", bucketStart = 0)
+        val merged = BucketMerge.of(listOf(60, 62, 64), origin = "com.watch", bucketStart = 0)
 
         assertThat(merged.minBpm).isEqualTo(60)
         assertThat(merged.maxBpm).isEqualTo(64)
@@ -29,7 +29,7 @@ class HeartRateRetentionMathTest {
     @Test
     fun `given a fractional mean then the displayed average rounds half up`() {
         // 60 + 61 = 121, /2 = 60.5 -> 61
-        val merged = BucketMerge.of(listOf(60, 61), bucket.toMillis(), origin = "com.watch", bucketStart = 0)
+        val merged = BucketMerge.of(listOf(60, 61), origin = "com.watch", bucketStart = 0)
 
         assertThat(merged.avgBpm).isEqualTo(61)
     }
@@ -48,7 +48,7 @@ class HeartRateRetentionMathTest {
                 avgBpm = 61,
             )
 
-        val merged = BucketMerge.merge(existing, BucketMerge.of(listOf(62), bucket.toMillis(), "com.watch", 0))
+        val merged = BucketMerge.merge(existing, BucketMerge.of(listOf(62), "com.watch", 0))
 
         assertThat(merged.bpmSum).isEqualTo(183)
         assertThat(merged.samplesCount).isEqualTo(3)
@@ -88,8 +88,8 @@ class HeartRateRetentionMathTest {
 
     @Test
     fun `given two origins in the same bucket start then they stay separate`() {
-        val watch = BucketMerge.of(listOf(60), bucket.toMillis(), "com.watch", 0)
-        val phone = BucketMerge.of(listOf(90), bucket.toMillis(), "com.phone", 0)
+        val watch = BucketMerge.of(listOf(60), "com.watch", 0)
+        val phone = BucketMerge.of(listOf(90), "com.phone", 0)
 
         // Different composite keys: retention never sums origins.
         assertThat(watch.bucketStartEpochMs == phone.bucketStartEpochMs).isEqualTo(true)

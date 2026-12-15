@@ -193,9 +193,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 6.2 Process-wide coordination
 
-- [ ] **P6-04** Schedule/cancel the periodic work as the background permission changes.
-- [ ] **P6-05** Local reminder after 25 days without sync (`POST_NOTIFICATIONS` on Android 13+).
-- [ ] **P6-06** Heart rate retention worker (30 days detail, then 5-minute buckets).
+- [x] **P6-04** Schedule/cancel the periodic work as the background permission changes. Optional permissions (history, active calories, resting HR) deliberately do not affect scheduling.
+- [x] **P6-05** Local reminder after 25 days without sync (`POST_NOTIFICATIONS` on Android 13+).
+- [x] **P6-06** Heart rate retention worker (30 days detail, then 5-minute buckets). The per-bucket historical summary selector (best origin per bucket) is not implemented: it belongs to the repository read path, which is P7/P8.
 
 ### 6.3 Reminders and revocation
 

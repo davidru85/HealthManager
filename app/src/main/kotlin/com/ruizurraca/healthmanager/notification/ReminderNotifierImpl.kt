@@ -28,12 +28,12 @@ class ReminderNotifierImpl
         @ApplicationContext private val context: Context,
     ) : ReminderNotifier {
         override fun areEnabled(): Boolean {
-            if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
-            if (android.os.Build.VERSION.SDK_INT < 33) return true
-            return (
+            // minSdk is 34, so POST_NOTIFICATIONS is always a runtime grant here: no API check.
+            val systemEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+            val runtimeGranted =
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                     PackageManager.PERMISSION_GRANTED
-            )
+            return systemEnabled && runtimeGranted
         }
 
         override fun show() {
@@ -56,7 +56,14 @@ class ReminderNotifierImpl
                     .setContentIntent(intent)
                     .setAutoCancel(true)
                     .build()
-            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            // The permission can be revoked between `areEnabled` and this call, and showing without
+            // it throws. The inline check is what the lint rule recognises and what actually guards.
+            val granted =
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            }
         }
 
         private fun ensureChannel() {
