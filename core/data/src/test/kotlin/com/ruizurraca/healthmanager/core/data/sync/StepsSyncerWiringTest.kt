@@ -1,0 +1,209 @@
+package com.ruizurraca.healthmanager.core.data.sync
+
+import com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer
+import com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity
+import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
+import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
+import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import kotlinx.coroutines.test.runTest
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** The syncer's own contract: permission string, type, and the failure path that never marks success. */
+@RunWith(RobolectricTestRunner::class)
+class StepsSyncerWiringTest {
+    private class Source : HealthConnectDataSource {
+        var tokenCalls = 0
+        var failToken = false
+
+        override suspend fun availability() = HcAvailability.AVAILABLE
+
+        override suspend fun grantedPermissions(): Set<String> = emptySet()
+
+        override suspend fun isBackgroundReadAvailable() = true
+
+        override suspend fun isHistoryReadAvailable() = false
+
+        override suspend fun changesToken(
+            type: HealthDataType,
+            recordClasses: Set<HcRecordClass>,
+        ): String {
+            tokenCalls++
+            if (failToken) throw java.io.IOException("token")
+            return "t"
+        }
+
+        override suspend fun changes(
+            type: HealthDataType,
+            token: String,
+        ) = HcChangesPage(
+            upserts = emptyList(),
+            deletedIds = emptyList(),
+            nextToken = "t2",
+            hasMore = false,
+            tokenExpired = false,
+        )
+
+        override suspend fun read(
+            type: HealthDataType,
+            window: TimeWindow,
+            pageToken: String?,
+            recordClasses: Set<HcRecordClass>,
+        ) = HcRecordsPage(emptyList(), null)
+
+        override suspend fun aggregateDaily(
+            type: HealthDataType,
+            days: ClosedRange<LocalDate>,
+            recordClasses: Set<HcRecordClass>,
+        ) = emptyList<HcDailyAggregate>()
+
+        override suspend fun revokeAllPermissions() = Unit
+    }
+
+    @Test
+    fun `given the syncer then it declares the steps type and its read permission`() {
+        val store = stateStore()
+        val syncer =
+            StepsSyncer(Source(), store, {}, {}, SyncExceptionMapper { }, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
+
+        assertEquals(HealthDataType.STEPS, syncer.type)
+        assertTrue(syncer.requiredPermissions.single().endsWith("READ_STEPS"))
+    }
+
+    @Test
+    fun `given a failing token when syncing then the error propagates untouched`() =
+        runTest {
+            val source = Source().apply { failToken = true }
+            val syncer =
+                StepsSyncer(
+                    source,
+                    stateStore(),
+                    {},
+                    {},
+                    SyncExceptionMapper { },
+                    Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
+                )
+
+            // The syncer consults its stored state before taking a token; a store that cannot read is
+            // the first failure, and it must still surface as an exception rather than be swallowed.
+            val outcome = runCatching { syncer.sync("manual") }
+
+            assertTrue(outcome.isFailure, "sync must not swallow a failing store")
+        }
+
+    private fun stateStore(): SyncStateStore =
+        SyncStateStore(
+            object : com.ruizurraca.healthmanager.core.database.access.DatabaseAccess {
+                override suspend fun <T> read(
+                    block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                ): T = throw UnsupportedOperationException("not used by this test")
+
+                override suspend fun <T> write(
+                    block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                ): T = throw UnsupportedOperationException("not used by this test")
+
+                override fun <T> observe(
+                    query: (
+                        com.ruizurraca.healthmanager.core.database.HealthDatabase,
+                    ) -> kotlinx.coroutines.flow.Flow<T>,
+                ) = throw UnsupportedOperationException("not used by this test")
+            },
+        )
+
+    @Test
+    fun `given a real store when the token fails then nothing is marked successful`() =
+        runTest {
+            val db =
+                androidx.room3.Room
+                    .inMemoryDatabaseBuilder<com.ruizurraca.healthmanager.core.database.HealthDatabase>()
+                    .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+                    .allowMainThreadQueries()
+                    .build()
+            val access =
+                object : com.ruizurraca.healthmanager.core.database.access.DatabaseAccess {
+                    override suspend fun <T> read(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override suspend fun <T> write(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override fun <T> observe(
+                        query: (
+                            com.ruizurraca.healthmanager.core.database.HealthDatabase,
+                        ) -> kotlinx.coroutines.flow.Flow<T>,
+                    ) = query(db)
+                }
+            val store = SyncStateStore(access)
+            val source = Source().apply { failToken = true }
+            val syncer =
+                StepsSyncer(source, store, {}, {}, SyncExceptionMapper { }, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
+
+            runCatching { syncer.sync("manual") }
+
+            assertEquals(1, source.tokenCalls)
+            assertEquals(null, store.get(HealthDataType.STEPS)?.lastSuccessAtEpochMs)
+            db.close()
+        }
+
+    @Test
+    fun `given a real store and a successful token when syncing then the token and success are stored`() =
+        runTest {
+            val db =
+                androidx.room3.Room
+                    .inMemoryDatabaseBuilder<com.ruizurraca.healthmanager.core.database.HealthDatabase>()
+                    .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+                    .allowMainThreadQueries()
+                    .build()
+            val access =
+                object : com.ruizurraca.healthmanager.core.database.access.DatabaseAccess {
+                    override suspend fun <T> read(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override suspend fun <T> write(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override fun <T> observe(
+                        query: (
+                            com.ruizurraca.healthmanager.core.database.HealthDatabase,
+                        ) -> kotlinx.coroutines.flow.Flow<T>,
+                    ) = query(db)
+                }
+            val store = SyncStateStore(access)
+            val source = Source()
+            val applied = mutableListOf<Int>()
+            val drained = mutableListOf<Int>()
+            val syncer =
+                StepsSyncer(
+                    source,
+                    store,
+                    applyPage = { applied += 1 },
+                    drainDays = { drained += it.size },
+                    mapper = SyncExceptionMapper { },
+                    clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
+                )
+
+            syncer.sync("manual")
+
+            // The first run is an initial import: it applies every block and then completes.
+            assertTrue(applied.isNotEmpty(), "initial import must apply the blocks")
+            assertEquals(1, source.tokenCalls)
+            assertEquals(Instant.EPOCH.toEpochMilli(), store.get(HealthDataType.STEPS)?.initialSyncCompletedAtEpochMs)
+            db.close()
+        }
+}

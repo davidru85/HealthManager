@@ -64,6 +64,9 @@ private fun ExperimentsScreen(viewModel: ExperimentsViewModel) {
             Button(onClick = viewModel::readStepsLast30Days) { Text("Read steps last 30 days") }
             Button(onClick = viewModel::readStepsLast60Days) { Text("Read steps last 60 days") }
             Button(onClick = viewModel::aggregateStepsLast7Days) { Text("Aggregate steps last 7 days") }
+            Button(onClick = viewModel::syncStepsNow) { Text("Sync steps now") }
+            Button(onClick = viewModel::showState) { Text("Show state") }
+            Button(onClick = viewModel::wipeLocalSteps) { Text("Wipe local steps") }
             Button(onClick = viewModel::readInBackgroundAfter15s) { Text("Read in 15 s (go to background)") }
             Button(onClick = viewModel::quotaLoop) { Text("Quota loop") }
             Button(onClick = viewModel::armSyncFailure) { Text("Inject next sync IOException") }
