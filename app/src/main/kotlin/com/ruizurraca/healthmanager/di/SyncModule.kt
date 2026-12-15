@@ -8,10 +8,12 @@ import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.StepsChangeApplier
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
 import javax.inject.Singleton
 
@@ -45,6 +47,28 @@ object SyncModule {
             dirtyDayDao = database.dirtyDayDao(),
             syncStateDao = database.syncStateDao(),
             nowEpochMs = { clock.millis() },
+        )
+
+    /** The steps runner, registered for real: it maps each SDK page and applies it in one transaction. */
+    @Provides
+    @Singleton
+    @IntoSet
+    fun stepsSyncer(
+        dataSource: HealthConnectDataSource,
+        stateStore: SyncStateStore,
+        applier: StepsChangeApplier,
+        clock: java.time.Clock,
+    ): TypeSyncer =
+        com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer(
+            dataSource = dataSource,
+            store = stateStore,
+            applyPage = { page -> applier.apply(page) },
+            drainDays = { },
+            mapper =
+                com.ruizurraca.healthmanager.core.data.sync
+                    .SyncExceptionMapper { },
+            clock = clock,
+            zone = { clock.zone },
         )
 
     @Provides
