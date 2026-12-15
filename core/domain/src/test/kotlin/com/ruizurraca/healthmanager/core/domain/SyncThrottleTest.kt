@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.core.domain
 
 import com.ruizurraca.healthmanager.core.domain.sync.SyncThrottle
-
 import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test

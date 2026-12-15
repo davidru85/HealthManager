@@ -83,9 +83,10 @@ class SyncCoordinator(
 
         onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = emptySet()))
         return try {
-            val report = runner.run(trigger) { pending ->
-                onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = pending))
-            }
+            val report =
+                runner.run(trigger) { pending ->
+                    onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = pending))
+                }
             onStatus(SyncStatus.Idle(clock.instant()))
             report
         } catch (error: Throwable) {
