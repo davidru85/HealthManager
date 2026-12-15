@@ -108,4 +108,5 @@ object HmShape {
     const val ICON_SIZE = 20
     const val CARD_BORDER = 1.5f
     const val MIN_TOUCH_TARGET = 48
+    const val CHART_HEIGHT = 64
 }
