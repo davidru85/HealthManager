@@ -70,4 +70,55 @@ object SyncRunnersModule {
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
         )
+
+    @Provides
+    @Singleton
+    fun exerciseChangeApplier(
+        transactionRunner: TransactionRunner,
+        database: HealthDatabase,
+        clock: java.time.Clock,
+    ): com.ruizurraca.healthmanager.core.database.ExerciseChangeApplier =
+        com.ruizurraca.healthmanager.core.database.ExerciseChangeApplier(
+            transactionRunner = transactionRunner,
+            exerciseDao = database.exerciseDao(),
+            dirtyDayDao = database.dirtyDayDao(),
+            syncStateDao = database.syncStateDao(),
+            nowEpochMs = { clock.millis() },
+        )
+
+    @Provides
+    @Singleton
+    fun exerciseDuplicateResolver(
+        database: HealthDatabase,
+        transactionRunner: TransactionRunner,
+    ): com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseDuplicateResolver =
+        com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseDuplicateResolver(
+            exerciseDao = database.exerciseDao(),
+            sourcePriorityDao = database.sourcePriorityDao(),
+            transactionRunner = transactionRunner,
+        )
+
+    /** Exercise: sessions overlap-checked against their neighbours, flagged not dropped. */
+    @Provides
+    @Singleton
+    @IntoSet
+    fun exerciseSyncer(
+        dataSource: HealthConnectDataSource,
+        stateStore: SyncStateStore,
+        applier: com.ruizurraca.healthmanager.core.database.ExerciseChangeApplier,
+        resolver: com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseDuplicateResolver,
+        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
+        clock: java.time.Clock,
+    ): TypeSyncer =
+        com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseSyncer(
+            dataSource = dataSource,
+            store = stateStore,
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            resolveDuplicates = { days -> resolver.resolve(days) },
+            mapper = com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper { },
+            clock = clock,
+            zone = { clock.zone },
+            historyRange = { settings.settings.first().historyRange },
+            historyGranted = { dataSource.isHistoryReadAvailable() },
+        )
 }

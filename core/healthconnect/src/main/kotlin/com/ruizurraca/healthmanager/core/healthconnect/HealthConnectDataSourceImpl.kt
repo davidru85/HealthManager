@@ -4,6 +4,7 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
@@ -19,6 +20,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.mapChanges
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcCaloriesRecord
+import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcExerciseRecord
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcStepsRecord
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcWeightRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -109,6 +111,7 @@ class HealthConnectDataSourceImpl(
                             is TotalCaloriesBurnedRecord -> record.toHcCaloriesRecord()
                             is ActiveCaloriesBurnedRecord -> record.toHcCaloriesRecord()
                             is WeightRecord -> record.toHcWeightRecord()
+                            is ExerciseSessionRecord -> record.toHcExerciseRecord()
                             else -> null
                         }
                     },

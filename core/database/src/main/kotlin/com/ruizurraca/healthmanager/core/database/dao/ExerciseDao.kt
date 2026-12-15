@@ -61,6 +61,9 @@ interface ExerciseDao {
 
     @Query("SELECT COUNT(*) FROM exercise_session")
     suspend fun countRecords(): Int
+
+    @Query("SELECT duplicate_of FROM exercise_session WHERE hc_id = :id")
+    suspend fun duplicateOf(id: String): String?
 }
 
 data class ExerciseCandidate(

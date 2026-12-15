@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.core.healthconnect.mapping
 
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
@@ -18,6 +19,7 @@ internal object RecordMapping {
             is TotalCaloriesBurnedRecord -> toHcCaloriesRecord()
             is ActiveCaloriesBurnedRecord -> toHcCaloriesRecord()
             is WeightRecord -> toHcWeightRecord()
+            is ExerciseSessionRecord -> toHcExerciseRecord()
             else -> null
         }
 }
