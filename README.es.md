@@ -87,6 +87,8 @@ Acceso de solo lectura a Health Connect, sin permiso `INTERNET`, base de datos y
 
 `main` está protegida: todo cambio entra por una pull request con las conversaciones resueltas; squash y rebase están deshabilitados, así que el historial son solo merge commits, y no se permite push directo, force-push ni borrado. El acuerdo de trabajo (TDD, documentación y código en el mismo commit, protocolo de tareas) está en [`AGENTS.md`](AGENTS.md).
 
+Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) para el flujo de ramas, commits y comprobaciones, y [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) para saber cómo se revisa. Para comunicar una vulnerabilidad usa [`SECURITY.md`](SECURITY.md), nunca una incidencia pública.
+
 ## Licencia
 
-Aún no hay licencia elegida; todos los derechos reservados por el autor hasta que se añada una.
+[MIT](LICENSE) © 2026 David Ruiz.

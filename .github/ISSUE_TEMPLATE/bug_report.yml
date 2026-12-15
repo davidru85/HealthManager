@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in the app, the tests or CI behaves differently from what the documentation says.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste health data.** No step counts, weights, heart rates, sleep times, dates or
+        Health Connect tokens. Report counts, types and exception **classes** only.
+        For a security problem, close this and follow `SECURITY.md` instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The observed behaviour, verbatim where possible (exception class, failing assertion, exit code).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: Cite the document or test that states the expected behaviour, if one does.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Command or steps. `tools/ci-local.sh` output is ideal for a build or test failure.
+      placeholder: |
+        1. ./gradlew :core:data:testDebugUnitTest --tests '*StepsSyncerTest'
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Sync engine (:core:data)
+        - Database (:core:database)
+        - Health Connect access (:core:healthconnect)
+        - Domain (:core:domain, :core:model)
+        - UI (feature modules)
+        - Build, CI or tooling
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Commit SHA, JDK, and device or emulator if it is a device-only problem.
+      placeholder: "0a1b2c3 · JDK 21 · Pixel 9 Pro, Android 16"
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before submitting
+      options:
+        - label: This report contains no health data, tokens or dates.
+          required: true
+        - label: I checked whether an existing issue already covers it.
+          required: true

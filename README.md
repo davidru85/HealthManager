@@ -85,6 +85,8 @@ Read-only access to Health Connect, no `INTERNET` permission, database and setti
 
 `main` is protected: every change goes through a pull request with resolved conversations; squash and rebase merges are disabled, so history is merge commits only, and no direct push, force-push or deletion is allowed. The working agreement (TDD, docs and code in the same commit, task protocol) is in [`AGENTS.md`](AGENTS.md).
 
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the branch, commit and check workflow, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for how review is conducted. To report a vulnerability, use [`SECURITY.md`](SECURITY.md) — never a public issue.
+
 ## License
 
-No licence has been chosen yet; all rights reserved by the author until one is added.
+[MIT](LICENSE) © 2026 David Ruiz.
