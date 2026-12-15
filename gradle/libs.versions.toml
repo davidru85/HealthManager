@@ -2,6 +2,8 @@
 # Build tooling
 android-gradlePlugin = "9.5.3"
 kotlin = "2.3.21"
+# ADR-022: Vico 3.2.0 is the last release declaring kotlin-stdlib 2.3.21; 3.3.1 needs 2.4.10.
+vico = "3.2.0"
 ksp = "2.3.15"
 compose-bom = "2026.12.00"
 hilt = "2.61"
@@ -41,6 +43,7 @@ test-uiautomator = "2.3.0"
 baselineprofile = "1.4.1"
 
 [libraries]
+vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico" }
 # Kotlin and coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }

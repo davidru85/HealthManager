@@ -236,8 +236,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 8.1 Dashboard shell
 
-- [ ] **P8-01** `:feature:dashboard`: `DashboardViewModel` + screen layout with slots (top bar, freshness, sync indicator, banners, grid); `:app` fills the slots (Turbine tests).
-- [ ] **P8-02** Charts library decision (e.g. Vico), recorded as an ADR.
+- [x] **P8-01** `:feature:dashboard`: `DashboardViewModel` + screen layout with slots (top bar, freshness, sync indicator, banners, grid); `:app` fills the slots (Turbine tests). The `:app` slot-filling route is P8-09; here the frame exists with empty slots.
+- [x] **P8-02** Charts library decision (e.g. Vico), recorded as an ADR. ADR-022: Vico 3.2.0, chosen over 3.4.0 because of the Kotlin floor; the dependency is added with the card that uses it (P8-07).
 
 ### 8.2 Cards and caching
 
