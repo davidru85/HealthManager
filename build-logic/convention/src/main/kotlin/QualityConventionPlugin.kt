@@ -54,21 +54,38 @@ class QualityConventionPlugin : Plugin<Project> {
             }
         }
 
+        // Each module owns one rule: `:core:domain` gates domain coverage and `:core:data` gates the
+        // sync engine. Applying both everywhere made `:core:data` measure code it does not contain,
+        // so the domain rule failed on it with a number that had nothing to do with its tests.
         val domainMin = coverageMinimum("hm.coverage.domain.min")
         val engineMin = coverageMinimum("hm.coverage.engine.min")
-        extensions.configure<KoverProjectExtension> {
-            reports {
-                filters {
-                    includes {
-                        classes(
-                            "com.ruizurraca.healthmanager.core.domain.*",
-                            "com.ruizurraca.healthmanager.core.data.sync.*",
-                        )
-                    }
-                }
-                verify {
-                    rule("domain") { minBound(domainMin) }
-                    rule("engine") { minBound(engineMin) }
+        val domainClasses = "com.ruizurraca.healthmanager.core.domain.*"
+        val engineClasses = "com.ruizurraca.healthmanager.core.data.sync.*"
+        val ruleName: String?
+        val ruleMin: Int
+        val ruleClasses: String?
+        when (path) {
+            ":core:domain" -> {
+                ruleName = "domain"
+                ruleMin = domainMin
+                ruleClasses = domainClasses
+            }
+            ":core:data" -> {
+                ruleName = "engine"
+                ruleMin = engineMin
+                ruleClasses = engineClasses
+            }
+            else -> {
+                ruleName = null
+                ruleMin = 0
+                ruleClasses = null
+            }
+        }
+        if (ruleClasses != null) {
+            extensions.configure<KoverProjectExtension> {
+                reports {
+                    filters { includes { classes(ruleClasses) } }
+                    verify { rule(ruleName!!) { minBound(ruleMin) } }
                 }
             }
         }

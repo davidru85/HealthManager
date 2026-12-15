@@ -36,19 +36,34 @@ mkdir -p "$GRADLE_USER_HOME"
 # The poisoned KSP snapshot lives inside the transform cache and survives `clean`. Purge it only on
 # first use of this Gradle home: purging on every run invalidates a half-written APK and makes
 # `packageDebug` fail with an apksig error instead of a real problem.
-if [ ! -f "$GRADLE_USER_HOME/.ci-local-ready" ]; then
-  rm -rf "$GRADLE_USER_HOME"/caches/*/transforms
-  touch "$GRADLE_USER_HOME/.ci-local-ready"
-fi
+# KSP writes a snapshot that is invalidated by source changes; an interrupted run leaves it
+# inconsistent and every following job fails with "Number of loaded files in snapshots differs".
+# Stopping the daemons first (so nothing is mid-write) and dropping the transforms makes each run
+# start from a cache that matches the tree it is about to compile.
+./gradlew --stop >/dev/null 2>&1
+rm -rf "$GRADLE_USER_HOME"/caches/*/transforms
+# The per-project incremental state (build/ and .gradle/) carries the same KSP snapshot.
+rm -rf .gradle/configuration-cache build-logic/*/build build-logic/build
 
 # The warm-up job writes the transform cache the other jobs then read; running it once, alone and
 # to completion first removes the write/read race that made single jobs fail at random.
 warm="${JOBS[0]}"; warm_name="${warm%%|*}"; warm_cmd="${warm#*|}"
+run_warm() { ./gradlew --quiet $warm_cmd > "/tmp/ci-local-warm-up.log" 2>&1; }
 printf '== %-22s ' "$warm_name (warm-up)"
-if ! ./gradlew --quiet $warm_cmd > "/tmp/ci-local-warm-up.log" 2>&1; then
-  echo "FAIL   (log: /tmp/ci-local-warm-up.log)"
-  echo "Stopped: the warm-up job must pass before the rest can read its cache."
-  exit 1
+if ! run_warm; then
+  # KSP snapshot corruption is not a code failure and cannot be fixed by reading the log: the only
+  # reliable recovery is a from-scratch build. Retried once, then reported honestly.
+  if grep -q "Number of loaded files in snapshots differs" /tmp/ci-local-warm-up.log; then
+    echo "RETRY (stale KSP snapshot, rebuilding from scratch)"
+    ./gradlew --stop >/dev/null 2>&1
+    rm -rf .gradle "$GRADLE_USER_HOME"/caches/*/transforms build-logic/*/build 2>/dev/null || true
+    rm -rf core/*/build feature/*/build app/build 2>/dev/null || true
+    rm -rf build-logic/convention/build 2>/dev/null || true
+    run_warm || { echo "FAIL after retry (log: /tmp/ci-local-warm-up.log)"; exit 1; }
+  else
+    echo "FAIL   (log: /tmp/ci-local-warm-up.log)"
+    exit 1
+  fi
 fi
 echo "PASS"
 
