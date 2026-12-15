@@ -58,4 +58,21 @@ object WorkModule {
     ): com.ruizurraca.healthmanager.core.data.work.LastSyncSuccessReader =
         com.ruizurraca.healthmanager.core.data.work
             .RoomLastSyncSuccessReader(database.syncStateDao())
+
+    @Provides
+    @Singleton
+    fun backgroundSyncController(
+        healthAccess: com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository,
+        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
+        scheduler: SyncScheduler,
+        reminderScheduler: com.ruizurraca.healthmanager.core.data.work.ReminderScheduler,
+        @com.ruizurraca.healthmanager.core.data.di.ApplicationScope scope: kotlinx.coroutines.CoroutineScope,
+    ): com.ruizurraca.healthmanager.core.data.work.BackgroundSyncController =
+        com.ruizurraca.healthmanager.core.data.work.BackgroundSyncController(
+            healthAccess = healthAccess,
+            settings = settings,
+            scheduler = scheduler,
+            reminderScheduler = reminderScheduler,
+            scope = scope,
+        )
 }
