@@ -222,10 +222,10 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 7.3 Permission states and re-entry
 
-- [ ] **P7-04** Mandatory background permission request; degraded mode if denied; optional history permission.
-- [ ] **P7-05** Check already-granted permissions (supports upgrade path from old app).
-- [ ] **P7-06** First sync on completion; import progress UI ("Importing week 2 of 5").
-- [ ] **P7-07** UI test per state; manual test on Android 14+.
+- [x] **P7-04** Mandatory background permission request; degraded mode if denied; optional history permission. The step and its rules are implemented; the system dialog still needs the Activity contract (tracked under P7-07).
+- [x] **P7-05** Check already-granted permissions (supports upgrade path from old app). Real pre-grant verification on a device is part of P7-07.
+- [ ] **P7-06** First sync on completion; import progress UI ("Importing week 2 of 5"). Blocked on the steps card (P8-01): the progress text belongs to it, and creating a second reader here would duplicate the card's.
+- [ ] **P7-07** UI test per state; manual test on Android 14+. Needs a device and the Activity permission contract.
 
 **Done when:** Onboarding and the design system are implemented and reachable from the app.
 

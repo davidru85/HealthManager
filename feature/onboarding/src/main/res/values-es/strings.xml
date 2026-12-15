@@ -25,4 +25,16 @@
     <string name="onboarding_rationale_no_internet">La aplicación no tiene permiso de internet, así que no puede enviar tus datos a ningún sitio.</string>
     <string name="onboarding_rationale_revocable">Puedes revocar el acceso en cualquier momento en los ajustes de Health Connect.</string>
     <string name="onboarding_privacy_policy">Política de privacidad</string>
+    <string name="onboarding_background_title">Un par de permisos opcionales</string>
+    <string name="onboarding_background_body">La lectura en segundo plano permite que HealthManager se actualice mientras no usas la app. Sin ella, los datos se refrescan al abrirla.</string>
+    <string name="onboarding_background_allowed">Lectura en segundo plano permitida</string>
+    <string name="onboarding_background_allow">Permitir lectura en segundo plano</string>
+    <string name="onboarding_background_not_now">Ahora no</string>
+    <string name="onboarding_background_skipped">Lectura en segundo plano no activada. Puedes activarla más adelante en los ajustes de Health Connect.</string>
+    <string name="onboarding_history_body">El historial permite que HealthManager lea tus datos pasados para que el panel no esté vacío el primer día.</string>
+    <string name="onboarding_history_granted">Acceso al historial permitido</string>
+    <string name="onboarding_history_allow">Permitir acceso al historial</string>
+    <string name="onboarding_notifications_rationale">HealthManager puede recordarte que hace tiempo que no sincronizas. Nunca muestra valores de salud en una notificación.</string>
+    <string name="onboarding_finish">Terminar</string>
+    <string name="onboarding_back">Atrás</string>
 </resources>

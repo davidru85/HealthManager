@@ -81,6 +81,60 @@ class OnboardingViewModelTest {
     private fun grantedState(vararg types: HealthDataType) = PermissionState(types.toSet(), true, true, true, true)
 
     @Test
+    fun `given every type already granted then onboarding starts at the rationale`() =
+        runTest(dispatcher) {
+            val all = grantedState(*HealthDataType.entries.toTypedArray())
+            val vm = OnboardingViewModel(FakeAccess(state = all), FakeSettings())
+
+            vm.initialize()
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(OnboardingStep.RATIONALE, vm.step.value)
+        }
+
+    @Test
+    fun `given a partial grant then onboarding starts at permissions`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), FakeSettings())
+
+            vm.initialize()
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(OnboardingStep.PERMISSIONS, vm.step.value)
+        }
+
+    @Test
+    fun `given an unavailable engine then onboarding starts at availability`() =
+        runTest(dispatcher) {
+            val all = grantedState(*HealthDataType.entries.toTypedArray())
+            val vm =
+                OnboardingViewModel(
+                    FakeAccess(availability = HealthAvailability.UPDATE_REQUIRED, state = all),
+                    FakeSettings(),
+                )
+
+            vm.initialize()
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(OnboardingStep.AVAILABILITY, vm.step.value)
+        }
+
+    @Test
+    fun `given initialize twice then the step does not jump backwards`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), FakeSettings())
+            vm.initialize()
+            dispatcher.scheduler.advanceUntilIdle()
+            vm.goTo(OnboardingStep.BACKGROUND)
+
+            vm.initialize()
+            dispatcher.scheduler.advanceUntilIdle()
+
+            // Idempotent: a recomposition must not pull the user back to the permission step.
+            assertEquals(OnboardingStep.BACKGROUND, vm.step.value)
+        }
+
+    @Test
     fun `given available then the user can continue`() =
         runTest(dispatcher) {
             val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())

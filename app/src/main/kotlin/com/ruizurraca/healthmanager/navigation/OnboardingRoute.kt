@@ -1,64 +1,86 @@
 package com.ruizurraca.healthmanager.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
+import com.ruizurraca.healthmanager.feature.onboarding.BackgroundDecision
+import com.ruizurraca.healthmanager.feature.onboarding.BackgroundStepScreen
+import com.ruizurraca.healthmanager.feature.onboarding.BackgroundStepUiState
 import com.ruizurraca.healthmanager.feature.onboarding.OnboardingEvent
+import com.ruizurraca.healthmanager.feature.onboarding.OnboardingStep
 import com.ruizurraca.healthmanager.feature.onboarding.OnboardingViewModel
 import com.ruizurraca.healthmanager.feature.onboarding.PermissionScreen
-
-/** The three onboarding steps as one flow. Step is local: it is navigation, not persisted state. */
-private enum class Step { RATIONALE, AVAILABILITY, PERMISSIONS }
+import com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen
 
 /**
- * Wires the screens to the ViewModel and, in the app layer only, to the system permission dialog.
- * The ViewModel never asks: the Activity does, and reports the result back as an event.
+ * The onboarding flow. It renders whatever step the ViewModel resolved — which is what makes the
+ * upgrade path work: a user with everything granted lands on the rationale, not on the permission
+ * screens.
+ *
+ * The system dialogs belong to the Activity and arrive as [requestPermissions]; the ViewModel never
+ * touches Android.
  */
 @Composable
 @Suppress("FunctionNaming")
 fun OnboardingRoute(
     onFinished: () -> Unit,
     requestPermissions: () -> Unit,
+    permissionState: com.ruizurraca.healthmanager.core.model.PermissionState? = null,
 ) {
     val viewModel: OnboardingViewModel = viewModel()
+    val step by viewModel.step.collectAsStateWithLifecycle()
     val availability by viewModel.availability.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
-    var step by remember { mutableStateOf(Step.RATIONALE) }
+    LaunchedEffect(Unit) { viewModel.initialize() }
 
     when (step) {
-        Step.RATIONALE ->
-            com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen(
-                onContinue = { step = Step.AVAILABILITY },
+        OnboardingStep.RATIONALE ->
+            RationaleScreen(
+                onContinue = { viewModel.goTo(OnboardingStep.AVAILABILITY) },
                 onOpenPrivacyPolicy = { onFinished() },
             )
 
-        Step.AVAILABILITY ->
+        OnboardingStep.AVAILABILITY ->
             AvailabilityScreen(
                 state = availability,
-                onContinue = {
-                    viewModel.on(OnboardingEvent.CheckAvailability)
-                    step = Step.PERMISSIONS
-                },
+                onContinue = { viewModel.goTo(OnboardingStep.PERMISSIONS) },
                 onOpenHealthConnect = { onFinished() },
             )
 
-        Step.PERMISSIONS ->
+        OnboardingStep.PERMISSIONS ->
             PermissionScreen(
                 state = permissions,
                 onRequest = {
                     viewModel.on(OnboardingEvent.PermissionRequestStarted)
                     requestPermissions()
                 },
-                onContinue = {
+                onContinue = { viewModel.goTo(OnboardingStep.BACKGROUND) },
+                onOpenSettings = { onFinished() },
+            )
+
+        OnboardingStep.BACKGROUND ->
+            BackgroundStepScreen(
+                state =
+                    BackgroundStepUiState.derive(
+                        BackgroundStepUiState.Input(
+                            backgroundFeatureAvailable = permissionState?.backgroundFeatureAvailable ?: false,
+                            backgroundGranted = permissionState?.backgroundGranted ?: false,
+                            historyFeatureAvailable = permissionState?.historyFeatureAvailable ?: false,
+                            historyGranted = permissionState?.historyGranted ?: false,
+                            decision = BackgroundDecision.UNDECIDED,
+                        ),
+                    ),
+                onAllowBackground = requestPermissions,
+                onSkipBackground = { },
+                onAllowHistory = requestPermissions,
+                onFinish = {
                     viewModel.on(OnboardingEvent.Complete)
                     onFinished()
                 },
-                onOpenSettings = { onFinished() },
+                onBack = { viewModel.goTo(OnboardingStep.PERMISSIONS) },
             )
     }
 }
