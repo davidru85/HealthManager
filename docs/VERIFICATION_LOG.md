@@ -75,3 +75,18 @@ Consequences for later items: the AVD can seed and remove Health Connect data, s
 2. State the observed behaviour verbatim (exception class names, counts).
 3. State the decision taken and link the ADR if the design changed.
 4. Set Status to `Closed` and fill the date.
+
+## Defect review, 2026-12-15
+
+Observed on `emulator-5554` (API 37, `Pixel_9_Pro`), debug APK, read-only analysis of HEAD `ad049f0`:
+
+| Observation | Cause | Status |
+| --- | --- | --- |
+| App closed immediately on first run | `viewModel()` for a `@HiltViewModel` inside `NavHost` | Fixed (PR71) |
+| Title overlapped the status bar | edge-to-edge with no insets | Fixed here |
+| "Allow access" did nothing | the permission launcher was an empty callback | Fixed here |
+| Relaunch returned to onboarding | `StartDestinationPolicy` imported and never called | Fixed here |
+| A device without Health Connect could not boot | `availability()` threw from `getSdkStatus` | Fixed here |
+
+Emulator stopped after the run. The manual matrix in P8-04 (cold start under 500 ms, revoke and observe,
+advance the clock) remains open: it needs an authorized device.

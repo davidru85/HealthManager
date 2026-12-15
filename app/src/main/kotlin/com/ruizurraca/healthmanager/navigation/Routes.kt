@@ -20,7 +20,6 @@ object Routes {
 }
 
 @Composable
-@Suppress("FunctionNaming")
 fun HmApp(
     navController: NavHostController = rememberNavController(),
     start: StartDestination,

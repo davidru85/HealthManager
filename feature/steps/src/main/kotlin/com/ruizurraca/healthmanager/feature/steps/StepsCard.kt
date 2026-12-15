@@ -40,7 +40,6 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
  * The decision still stands for the richer charts; this is the simple case the design shows.
  */
 @Composable
-@Suppress("FunctionNaming")
 fun StepsCard(
     state: StepsCardUiState,
     onGrant: () -> Unit,

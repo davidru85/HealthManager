@@ -27,7 +27,6 @@ import com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen
  * touches Android.
  */
 @Composable
-@Suppress("FunctionNaming")
 fun OnboardingRoute(
     onFinished: () -> Unit,
     requestPermissions: () -> Unit,
@@ -56,15 +55,21 @@ fun OnboardingRoute(
     LaunchedEffect(Unit) { viewModel.initialize() }
 
     OnboardingStepContent(
-        step = step,
-        availability = availability,
-        permissions = permissions,
-        permissionState = permissionState,
-        context = context,
-        viewModel = viewModel,
-        launcher = launcher,
-        requestPermissions = requestPermissions,
-        onFinished = onFinished,
+        state =
+            OnboardingStepState(
+                step = step,
+                availability = availability,
+                permissions = permissions,
+                permissionState = permissionState,
+                context = context,
+            ),
+        actions =
+            OnboardingActions(
+                viewModel = viewModel,
+                launcher = launcher,
+                requestPermissions = requestPermissions,
+                onFinished = onFinished,
+            ),
     )
 }
 
@@ -73,43 +78,35 @@ fun OnboardingRoute(
  * navigation logic would be buried between intents.
  */
 @Composable
-@Suppress("FunctionNaming", "LongParameterList")
 private fun OnboardingStepContent(
-    step: OnboardingStep,
-    availability: AvailabilityUiState,
-    permissions: PermissionUiState,
-    permissionState: com.ruizurraca.healthmanager.core.model.PermissionState?,
-    context: android.content.Context,
-    viewModel: OnboardingViewModel,
-    launcher: androidx.activity.result.ActivityResultLauncher<Set<String>>,
-    requestPermissions: () -> Unit,
-    onFinished: () -> Unit,
+    state: OnboardingStepState,
+    actions: OnboardingActions,
 ) {
-    when (step) {
+    when (state.step) {
         OnboardingStep.RATIONALE ->
             RationaleScreen(
-                onContinue = { viewModel.goTo(OnboardingStep.AVAILABILITY) },
+                onContinue = { actions.viewModel.goTo(OnboardingStep.AVAILABILITY) },
                 // A real intent, never "finish the flow": opening the policy is not consent.
-                onOpenPrivacyPolicy = { openPrivacyPolicy(context) },
+                onOpenPrivacyPolicy = { openPrivacyPolicy(state.context) },
             )
 
         OnboardingStep.AVAILABILITY ->
             AvailabilityScreen(
-                state = availability,
-                onContinue = { viewModel.goTo(OnboardingStep.PERMISSIONS) },
-                onOpenHealthConnect = { openHealthConnect(context) },
+                state = state.availability,
+                onContinue = { actions.viewModel.goTo(OnboardingStep.PERMISSIONS) },
+                onOpenHealthConnect = { openHealthConnect(state.context) },
             )
 
         OnboardingStep.PERMISSIONS ->
             PermissionScreen(
-                state = permissions,
+                state = state.permissions,
                 onRequest = {
-                    viewModel.on(OnboardingEvent.PermissionRequestStarted)
-                    launcher.launch(viewModel.permissionsToRequest())
-                    requestPermissions()
+                    actions.viewModel.on(OnboardingEvent.PermissionRequestStarted)
+                    actions.launcher.launch(actions.viewModel.permissionsToRequest())
+                    actions.requestPermissions()
                 },
-                onContinue = { viewModel.goTo(OnboardingStep.BACKGROUND) },
-                onOpenSettings = { openAppSettings(context) },
+                onContinue = { actions.viewModel.goTo(OnboardingStep.BACKGROUND) },
+                onOpenSettings = { openAppSettings(state.context) },
             )
 
         OnboardingStep.BACKGROUND ->
@@ -117,30 +114,30 @@ private fun OnboardingStepContent(
                 state =
                     BackgroundStepUiState.derive(
                         BackgroundStepUiState.Input(
-                            backgroundFeatureAvailable = permissionState?.backgroundFeatureAvailable ?: false,
-                            backgroundGranted = permissionState?.backgroundGranted ?: false,
-                            historyFeatureAvailable = permissionState?.historyFeatureAvailable ?: false,
-                            historyGranted = permissionState?.historyGranted ?: false,
+                            backgroundFeatureAvailable = state.permissionState?.backgroundFeatureAvailable ?: false,
+                            backgroundGranted = state.permissionState?.backgroundGranted ?: false,
+                            historyFeatureAvailable = state.permissionState?.historyFeatureAvailable ?: false,
+                            historyGranted = state.permissionState?.historyGranted ?: false,
                             decision = BackgroundDecision.UNDECIDED,
                         ),
                     ),
-                onAllowBackground = requestPermissions,
+                onAllowBackground = actions.requestPermissions,
                 // Skipping is a decision, not a no-op: it completes the flow with no background read.
                 onSkipBackground = {
-                    viewModel.on(
+                    actions.viewModel.on(
                         OnboardingEvent.BackgroundDecided(
                             com.ruizurraca.healthmanager.feature.onboarding.BackgroundDecision.SKIPPED,
                         ),
                     )
-                    viewModel.on(OnboardingEvent.Complete)
-                    onFinished()
+                    actions.viewModel.on(OnboardingEvent.Complete)
+                    actions.onFinished()
                 },
-                onAllowHistory = requestPermissions,
+                onAllowHistory = actions.requestPermissions,
                 onFinish = {
-                    viewModel.on(OnboardingEvent.Complete)
-                    onFinished()
+                    actions.viewModel.on(OnboardingEvent.Complete)
+                    actions.onFinished()
                 },
-                onBack = { viewModel.goTo(OnboardingStep.PERMISSIONS) },
+                onBack = { actions.viewModel.goTo(OnboardingStep.PERMISSIONS) },
             )
     }
 }
@@ -185,3 +182,20 @@ private fun openAppSettings(context: android.content.Context) {
         )
     }
 }
+
+/** Everything the step content reads. */
+private data class OnboardingStepState(
+    val step: OnboardingStep,
+    val availability: AvailabilityUiState,
+    val permissions: PermissionUiState,
+    val permissionState: com.ruizurraca.healthmanager.core.model.PermissionState?,
+    val context: android.content.Context,
+)
+
+/** Everything the step content can do. */
+private class OnboardingActions(
+    val viewModel: OnboardingViewModel,
+    val launcher: androidx.activity.result.ActivityResultLauncher<Set<String>>,
+    val requestPermissions: () -> Unit,
+    val onFinished: () -> Unit,
+)

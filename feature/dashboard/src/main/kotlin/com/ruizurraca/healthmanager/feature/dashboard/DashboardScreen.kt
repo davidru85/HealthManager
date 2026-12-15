@@ -42,7 +42,6 @@ import com.ruizurraca.healthmanager.core.domain.toAgeBucket
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Suppress("FunctionNaming", "LongParameterList")
 fun DashboardScreen(
     state: DashboardUiState,
     onRefresh: () -> Unit,

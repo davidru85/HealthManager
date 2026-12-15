@@ -120,3 +120,16 @@ Steps and calories: HC aggregate. Others: own priority + overlap detection. Dupl
 - Nap: starts 09:00-20:00 local and lasts < 3 h; kept separate.
 - Night sessions from the same origin with gap < 2 h merge into one night (gap counts as awake), assigned to the last session's wake-up day.
 - Stages optional; show "no stages" when missing.
+
+## What is wired, and what is not
+
+- **Paging.** Every block read follows `nextPageToken` until exhausted; the import cursor advances only
+  on the last page of a block.
+- **Zone.** A record without an offset is dated in the device zone, read dynamically, never in UTC.
+- **Token on resume.** A resumed import reuses the stored token; requesting a new one would drop the
+  changes made between the two requests.
+- **Failure isolation.** One type failing does not stop the rest; the report lists the failed types.
+- **Expired token (P5-04) is NOT wired.** `ResyncPlan` and `OrphanReconciliation` exist and are tested,
+  but no syncer calls them. An expired token currently throws on every run. This section used to
+  describe behaviour that did not exist.
+- **Retry/backoff (P5-11) is NOT wired.** `RetryPolicy` and `AttemptCounter` are dead code.

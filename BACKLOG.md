@@ -160,12 +160,12 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 - [x] **P5-01** Define the 14 acceptance scenarios in `docs/TESTING.md` and build the executable rig; scenario files are created one at a time in 5.2 and 5.3.
 - [x] **P5-02** `SyncEngine`, `TypeSyncer` interface, `DailyAggregator` (drain `dirty_day`, ranges <= 31 days, one aggregate call per range).
-- [x] **P5-11** Exception mapping to `SyncFailure` (permission, unavailable, quota, transient, Room error); backoff, up to 3 retries.
+- [ ] **P5-11** Exception mapping to `SyncFailure` (permission, unavailable, quota, transient, Room error); backoff, up to 3 retries.
 
 ### 5.2 Steps syncer, resync and Pixel validation
 
 - [x] **P5-03** `StepsSyncer`: initial load (token first, 7-day blocks newest first, `import_cursor`), incremental, resync.
-- [x] **P5-04** Expired token resync with deletion reconciliation.
+- [ ] **P5-04** Expired token resync with deletion reconciliation. **Not wired**: `ResyncPlan` and `OrphanReconciliation` exist and are tested but no syncer calls them; an expired token throws and repeats forever (defect 2.3).
 - [x] **P5-12** Checkpoint: **steps vertical slice runs end to end on device** (M1). Results a–f in `docs/VERIFICATION_LOG.md` (V-12).
 - [x] **P5-13** Write the "Adding a data type" recipe in `docs/ARCHITECTURE.md` from the steps slice (model, DAO/entity, migration + test, `Hc` mapper, syncer, repository, card use case, feature module, DI binding in `:app`, scenarios), then follow it for the other five types.
 
@@ -211,7 +211,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 7.1 Design system and navigation
 
-- [x] **P7-00** Design system foundations in `:core:designsystem` from the refined `docs/DESIGN.md` (tokens, theme light/dark, shared components). *(added)* Tokens, theme, typography and contrast are in place; the 19 vector drawables land with the P8 screens that use them, because an unused resource is a lint error. Tokens, theme, typography, contrast and the icon licence are in place; the 19 vector drawables land with the P8 screens that use them, because an unused resource is a lint error.
+- [x] **P7-00** Design system foundations in `:core:designsystem` from the refined `docs/DESIGN.md` (tokens, theme light/dark, shared components). *(added)* Tokens, theme, typography, contrast and the icon licence are in place; the 19 vector drawables land with the P8 screens that use them, because an unused resource is a lint error.
 - [x] **P7-00b** App shell: `MainActivity`, `NavHost`, start destination, Hilt `DomainModule`. *(added)* `StartDestinationPolicy` in `:core:domain`; onboarding and dashboard screens are real (title, freshness, honest empty state), not placeholders.
 
 ### 7.2 Onboarding flow

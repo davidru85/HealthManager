@@ -24,7 +24,6 @@ import com.ruizurraca.healthmanager.core.model.HealthAvailability
  * disabled "Continue" with no reason, and offers the one action that helps for each case.
  */
 @Composable
-@Suppress("FunctionNaming")
 fun AvailabilityScreen(
     state: AvailabilityUiState,
     onContinue: () -> Unit,
