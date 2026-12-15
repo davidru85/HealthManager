@@ -27,6 +27,8 @@ class ExperimentsViewModel
         private val dataSource: HealthConnectDataSource,
         private val faults: DebugFaultController,
         private val stateEditor: DebugSyncStateEditor,
+        private val engine: com.ruizurraca.healthmanager.core.data.sync.SyncEngine,
+        private val stateStore: com.ruizurraca.healthmanager.core.data.sync.SyncStateStore,
         private val clock: Clock,
     ) : ViewModel() {
         private val _log = MutableStateFlow<List<String>>(emptyList())
@@ -155,6 +157,30 @@ class ExperimentsViewModel
                 append("quota loop: $QUOTA_LOOP_BOUND calls, no exception")
             }
         }
+
+        /** P5-12: runs the real engine once and reports counts only. */
+        fun syncStepsNow() =
+            run("sync steps") {
+                val report = engine.syncAll("manual")
+                "ran=${report.ran.size} skipped=${report.skippedForPermission.size} unavailable=${report.skippedUnavailable}"
+            }
+
+        /** P5-12: the stored state, as booleans and counts; never the token text. */
+        fun showState() =
+            run("state") {
+                val state = stateStore.get(HealthDataType.STEPS)
+                val daily =
+                    dataSource.read(HealthDataType.STEPS, window(30), null, setOf(HcRecordClass.STEPS)).records.size
+                "tokenPresent=${state?.changesToken != null} lastSuccess=${state?.lastSuccessAtEpochMs != null} " +
+                    "failures=${state?.consecutiveFailures ?: 0} dailyRows=$daily"
+            }
+
+        /** P5-12: wipes the local steps cache so the next run is an initial sync again. */
+        fun wipeLocalSteps() =
+            run("wipe steps") {
+                stateStore.clear(HealthDataType.STEPS)
+                "steps state cleared"
+            }
 
         fun armSyncFailure() {
             faults.armSyncFailure()
