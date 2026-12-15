@@ -75,6 +75,14 @@ else:
     if open(stamp).read().strip() != sh("git","rev-parse","HEAD"):
         fails.append("tools/ci-local.sh result is stale (ran on a different commit)")
 
+# 8) branch hygiene: local main must match origin/main, and work must be on a task branch
+branch = sh("git","rev-parse","--abbrev-ref","HEAD")
+if branch in ("main","master"):
+    fails.append(f"working tree is on {branch}: create task/<name> before editing")
+ahead = sh("git","rev-list","--count","origin/main..main")
+if ahead not in ("0",""):
+    fails.append(f"local main is {ahead} commit(s) ahead of origin/main: move them to a branch")
+
 print(f"open PRs={len(prs)} chain={len(order)}")
 print("FAILURES:",len(fails))
 for f in fails: print("  -",f)

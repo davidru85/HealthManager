@@ -22,7 +22,9 @@ JOBS=(
   "test (data)|:core:data:testDebugUnitTest"
   "test (features)|:feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest"
   "test (app)|:app:testDebugUnitTest"
-  "coverage|koverVerify koverHtmlReport"
+  # Kover caches an aggregate binary per module; a stale one reports a percentage that has nothing
+  # to do with the current tests, so the local run clears them first.
+  "coverage|$(find . -path '*/build/kover' -o -path '*/tmp/koverCachedVerify' | grep -v '/.gradle/' | xargs rm -rf; echo koverVerify koverHtmlReport)"
   "build|:app:assembleDebug :app:assembleRelease"
 )
 

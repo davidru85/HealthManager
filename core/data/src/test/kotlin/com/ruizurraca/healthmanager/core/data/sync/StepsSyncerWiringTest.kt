@@ -206,4 +206,66 @@ class StepsSyncerWiringTest {
             assertEquals(Instant.EPOCH.toEpochMilli(), store.get(HealthDataType.STEPS)?.initialSyncCompletedAtEpochMs)
             db.close()
         }
+
+    @Test
+    fun `given an initial state already completed when syncing then the incremental path runs`() =
+        runTest {
+            val db =
+                androidx.room3.Room
+                    .inMemoryDatabaseBuilder<com.ruizurraca.healthmanager.core.database.HealthDatabase>()
+                    .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+                    .allowMainThreadQueries()
+                    .build()
+            val access =
+                object : com.ruizurraca.healthmanager.core.database.access.DatabaseAccess {
+                    override suspend fun <T> read(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override suspend fun <T> write(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override fun <T> observe(
+                        query: (
+                            com.ruizurraca.healthmanager.core.database.HealthDatabase,
+                        ) -> kotlinx.coroutines.flow.Flow<T>,
+                    ) = query(db)
+                }
+            val store = SyncStateStore(access)
+            // An initial sync that already completed and left a token behind: the next run is incremental.
+            store.markInitialCompleted(HealthDataType.STEPS, Instant.EPOCH)
+            // The token is written by the applier's transaction, not by the store; seed it directly.
+            db.syncStateDao().upsert(
+                com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity(
+                    dataType = HealthDataType.STEPS,
+                    changesToken = "existing",
+                    tokenObtainedAtEpochMs = 0,
+                    lastSuccessAtEpochMs = 0,
+                    initialSyncCompletedAtEpochMs = 0,
+                    importCursorEpochMs = null,
+                    importWindowStartEpochMs = null,
+                    importWindowEndEpochMs = null,
+                    importTotalBlocks = null,
+                    importCompletedBlocks = null,
+                    tokenRecordClasses = null,
+                    lastError = null,
+                ),
+            )
+            val applied = mutableListOf<Int>()
+            val syncer =
+                StepsSyncer(
+                    Source(),
+                    store,
+                    applyPage = { applied += 1 },
+                    drainDays = { },
+                    mapper = SyncExceptionMapper { },
+                    clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
+                )
+
+            syncer.sync("manual")
+
+            assertTrue(applied.isNotEmpty(), "incremental must apply the changes page")
+            db.close()
+        }
 }

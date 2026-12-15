@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.data.sync.steps
 
 import android.database.sqlite.SQLiteFullException
 import android.os.RemoteException
+import com.ruizurraca.healthmanager.core.data.sync.StepsPageMapping
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
@@ -31,6 +32,7 @@ class StepsSyncer
         private val drainDays: suspend (List<java.time.LocalDate>) -> Unit,
         private val mapper: SyncExceptionMapper,
         private val clock: Clock,
+        private val zone: () -> java.time.ZoneId = { clock.zone },
     ) : TypeSyncer {
         override val type: HealthDataType = HealthDataType.STEPS
 
@@ -65,7 +67,7 @@ class StepsSyncer
 
             for (block in ImportPlanner.blocks(windowStart, windowEnd, ImportPlanner.totalBlocks(HISTORY_WINDOW))) {
                 val page = dataSource.read(type, TimeWindow(block.start, block.end), null, CLASSES)
-                applyPage(page.toChangePage(token, now))
+                applyPage(StepsPageMapping.toChangePage(page, type, token, now, zone()))
             }
             store.markInitialCompleted(type, clock.instant())
         }
