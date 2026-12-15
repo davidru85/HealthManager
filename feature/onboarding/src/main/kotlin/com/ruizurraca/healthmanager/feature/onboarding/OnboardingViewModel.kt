@@ -28,6 +28,39 @@ class OnboardingViewModel
         private val _permissions = MutableStateFlow(PermissionUiState())
         val permissions: StateFlow<PermissionUiState> = _permissions.asStateFlow()
 
+        private val _step = MutableStateFlow(OnboardingStep.RATIONALE)
+        val step: StateFlow<OnboardingStep> = _step.asStateFlow()
+
+        private var initialized = false
+
+        /**
+         * Decides where to start, once. Idempotent on purpose: a recomposition must not jump the user
+         * forward or backward mid-flow.
+         */
+        fun initialize() {
+            if (initialized) return
+            initialized = true
+            viewModelScope.launch {
+                val availability = healthAccess.availability()
+                _availability.value = AvailabilityUiState(checking = false, availability = availability)
+                healthAccess.refreshPermissionState()
+                val state = healthAccess.permissionState()
+                _permissions.value = OnboardingMappers.permissions(state)
+                _step.value =
+                    OnboardingStartPolicy.resolve(
+                        available =
+                            availability ==
+                                com.ruizurraca.healthmanager.core.model.HealthAvailability.AVAILABLE,
+                        grantedTypeCount = state.grantedTypes.size,
+                        totalTypes = com.ruizurraca.healthmanager.core.model.DATA_TYPE_ORDER.size,
+                    )
+            }
+        }
+
+        fun goTo(step: OnboardingStep) {
+            _step.value = step
+        }
+
         fun on(event: OnboardingEvent) {
             when (event) {
                 OnboardingEvent.CheckAvailability -> checkAvailability()

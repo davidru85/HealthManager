@@ -25,4 +25,16 @@
     <string name="onboarding_rationale_no_internet">The app has no internet permission, so it cannot send your data anywhere.</string>
     <string name="onboarding_rationale_revocable">You can revoke access at any time in Health Connect settings.</string>
     <string name="onboarding_privacy_policy">Privacy policy</string>
+    <string name="onboarding_background_title">A couple of optional permissions</string>
+    <string name="onboarding_background_body">Background read lets HealthManager update while you are not using it. Without it, data refreshes when you open the app.</string>
+    <string name="onboarding_background_allowed">Background read allowed</string>
+    <string name="onboarding_background_allow">Allow background read</string>
+    <string name="onboarding_background_not_now">Not now</string>
+    <string name="onboarding_background_skipped">Background read not enabled. You can turn it on later in Health Connect settings.</string>
+    <string name="onboarding_history_body">History lets HealthManager read your past data so your dashboard is not empty on day one.</string>
+    <string name="onboarding_history_granted">History access allowed</string>
+    <string name="onboarding_history_allow">Allow history access</string>
+    <string name="onboarding_notifications_rationale">HealthManager can remind you if your data has not synced for a while. It never shows health values in a notification.</string>
+    <string name="onboarding_finish">Finish</string>
+    <string name="onboarding_back">Back</string>
 </resources>
