@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_error_permission_missing">Se revocó el acceso a Health Connect. Vuelve a permitirlo para mantener tus datos al día.</string>
+    <string name="sync_error_unavailable">Health Connect no está disponible ahora mismo.</string>
+    <string name="sync_error_quota">Health Connect está limitando las lecturas. La próxima sincronización lo intentará de nuevo.</string>
+    <string name="sync_error_transient">La sincronización no pudo terminar. Se reintentará.</string>
+    <string name="sync_error_storage">No queda espacio en el dispositivo, así que no se pudo guardar la sincronización.</string>
+    <string name="sync_error_unexpected">Algo falló durante la sincronización.</string>
+    <string name="stale_banner">Tus datos tienen más de un día.</string>
+    <string name="degraded_banner">La sincronización en segundo plano está desactivada, así que los datos solo se actualizan al abrir la app.</string>
+    <string name="banner_action_retry">Reintentar</string>
+    <string name="banner_action_turn_on_background">Activar</string>
+    <string name="dashboard_eyebrow">Resumen</string>
+    <string name="dashboard_title">Health Manager</string>
+    <string name="not_synced">Aún sin sincronizar</string>
+    <string name="updating">Actualizando…</string>
+    <string name="updated_just_now">Actualizado ahora mismo</string>
+    <string name="updated_minutes">Actualizado hace %1$d min</string>
+    <string name="updated_hours">Actualizado hace %1$d h</string>
+    <string name="updated_days">Actualizado hace %1$d d</string>
+    <string name="dashboard_settings">Ajustes</string>
+    <string name="dashboard_refresh">Actualizar</string>
+    <string name="dashboard_cards">Tus datos</string>
+</resources>
