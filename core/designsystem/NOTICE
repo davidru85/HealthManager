@@ -1,0 +1,11 @@
+Icons in src/main/res/drawable (ic_steps, ic_heart, ic_sleep, ic_weight, ic_flame,
+ic_exercise, ic_refresh, ic_settings, ic_lock, ic_warning, ic_check, ic_back,
+ic_arrow_forward, ic_check_circle, ic_error, ic_sync, ic_info, ic_chevron_right,
+ic_close) are from Material Symbols / Material Icons by Google, licensed under
+the Apache License, Version 2.0:
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+They are copied as vector drawables rather than depending on
+material-icons-extended, per docs/DESIGN.md §3.6, so the icon set is exactly the
+list the design approved and no unlisted icon can creep in.
