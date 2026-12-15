@@ -57,7 +57,7 @@ object SyncRunnersModule {
         applier: com.ruizurraca.healthmanager.core.database.WeightChangeApplier,
         resolver: com.ruizurraca.healthmanager.core.data.sync.weight.WeightDuplicateResolver,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        clock: java.time.Clock,
+        time: SyncTimeConfig,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.weight.WeightSyncer(
             dataSource = dataSource,
@@ -67,8 +67,8 @@ object SyncRunnersModule {
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
-            clock = clock,
-            zone = { clock.zone },
+            clock = time.clock,
+            zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
         )
@@ -110,7 +110,7 @@ object SyncRunnersModule {
         applier: com.ruizurraca.healthmanager.core.database.ExerciseChangeApplier,
         resolver: com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseDuplicateResolver,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        clock: java.time.Clock,
+        time: SyncTimeConfig,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseSyncer(
             dataSource = dataSource,
@@ -120,8 +120,8 @@ object SyncRunnersModule {
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
-            clock = clock,
-            zone = { clock.zone },
+            clock = time.clock,
+            zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
         )
@@ -150,7 +150,7 @@ object SyncRunnersModule {
         stateStore: SyncStateStore,
         applier: com.ruizurraca.healthmanager.core.database.SleepChangeApplier,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        clock: java.time.Clock,
+        time: SyncTimeConfig,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.sleep.SleepSyncer(
             dataSource = dataSource,
@@ -159,8 +159,8 @@ object SyncRunnersModule {
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
-            clock = clock,
-            zone = { clock.zone },
+            clock = time.clock,
+            zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
         )

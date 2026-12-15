@@ -76,7 +76,7 @@ object SyncModule {
         applier: StepsChangeApplier,
         dayWriter: com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        clock: java.time.Clock,
+        time: SyncTimeConfig,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer(
             dataSource = dataSource,
@@ -86,8 +86,8 @@ object SyncModule {
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
-            clock = clock,
-            zone = { clock.zone },
+            clock = time.clock,
+            zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
         )
@@ -134,7 +134,7 @@ object SyncModule {
         applier: com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier,
         dayWriter: com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        clock: java.time.Clock,
+        time: SyncTimeConfig,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesSyncer(
             dataSource = dataSource,
@@ -144,8 +144,8 @@ object SyncModule {
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
-            clock = clock,
-            zone = { clock.zone },
+            clock = time.clock,
+            zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
             historyGranted = { dataSource.isHistoryReadAvailable() },
             grantedPermissions = { dataSource.grantedPermissions() },
