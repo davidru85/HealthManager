@@ -5,6 +5,7 @@ import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ChangesTokenRequest
@@ -19,6 +20,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.mapChanges
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcCaloriesRecord
 import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcStepsRecord
+import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcWeightRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -106,6 +108,7 @@ class HealthConnectDataSourceImpl(
                             is StepsRecord -> record.toHcStepsRecord()
                             is TotalCaloriesBurnedRecord -> record.toHcCaloriesRecord()
                             is ActiveCaloriesBurnedRecord -> record.toHcCaloriesRecord()
+                            is WeightRecord -> record.toHcWeightRecord()
                             else -> null
                         }
                     },
