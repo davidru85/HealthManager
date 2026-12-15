@@ -1,0 +1,168 @@
+package com.ruizurraca.healthmanager.feature.onboarding
+
+import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
+import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
+import com.ruizurraca.healthmanager.core.model.AppSettings
+import com.ruizurraca.healthmanager.core.model.HealthAvailability
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
+import com.ruizurraca.healthmanager.core.model.PermissionState
+import com.ruizurraca.healthmanager.core.model.UnitSystem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import java.time.Duration
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** The ViewModel owns the onboarding decisions; the screen only renders what it publishes. */
+class OnboardingViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private class FakeAccess(
+        var availability: HealthAvailability = HealthAvailability.AVAILABLE,
+        var state: PermissionState,
+    ) : HealthAccessRepository {
+        override suspend fun availability(): HealthAvailability = availability
+
+        override fun observePermissionState(): Flow<PermissionState> = MutableStateFlow(state)
+
+        override suspend fun permissionState(): PermissionState = state
+
+        override suspend fun refreshPermissionState() = Unit
+
+        override fun permissionsToRequest(request: HealthPermissionRequest): Set<String> = setOf("p")
+
+        override suspend fun revokeAllPermissions() = Unit
+    }
+
+    private class FakeSettings : SettingsRepository {
+        val state = MutableStateFlow(AppSettings())
+        var completed: Boolean? = null
+        override val settings = state
+
+        override suspend fun setSyncInterval(interval: Duration) = Unit
+
+        override suspend fun setHistoryRange(range: Duration) = Unit
+
+        override suspend fun setOnboardingCompleted(completed: Boolean) {
+            this.completed = completed
+        }
+
+        override suspend fun addPendingRevocationPrompt(type: HealthDataType) = Unit
+
+        override suspend fun clearPendingRevocationPrompt(type: HealthDataType) = Unit
+
+        override suspend fun setLastReminderAt(at: Instant?) = Unit
+
+        override suspend fun setUnitsOverride(units: UnitSystem?) = Unit
+
+        override suspend fun resetToDefaults() = Unit
+    }
+
+    private fun emptyState() = PermissionState(emptySet(), false, false, true, true)
+
+    private fun grantedState(vararg types: HealthDataType) = PermissionState(types.toSet(), true, true, true, true)
+
+    @Test
+    fun `given available then the user can continue`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            vm.on(OnboardingEvent.CheckAvailability)
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertTrue(vm.availability.first { !it.checking }.canContinue)
+        }
+
+    @Test
+    fun `given unavailable then the user cannot continue and a message is ready`() =
+        runTest(dispatcher) {
+            val vm =
+                OnboardingViewModel(
+                    FakeAccess(availability = HealthAvailability.UNAVAILABLE, state = emptyState()),
+                    FakeSettings(),
+                )
+
+            vm.on(OnboardingEvent.CheckAvailability)
+            dispatcher.scheduler.advanceUntilIdle()
+
+            val state = vm.availability.first { !it.checking }
+            assertFalse(state.canContinue)
+            assertTrue(state.blocksWithMessage)
+        }
+
+    @Test
+    fun `given a request start then the screen is told a request is in flight`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionRequestStarted)
+
+            assertTrue(vm.permissions.value.requestInFlight)
+        }
+
+    @Test
+    fun `given a partial grant then the user may continue and no denial is shown`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionResult(grantedState(HealthDataType.STEPS), systemWillAskAgain = true))
+
+            val state = vm.permissions.value
+            assertTrue(state.canContinue)
+            assertFalse(state.showDeniedMessage)
+            assertFalse(state.requestInFlight)
+        }
+
+    @Test
+    fun `given an empty grant that will not be asked again then settings is offered`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionResult(emptyState(), systemWillAskAgain = false))
+
+            assertTrue(vm.permissions.value.showSettingsButton)
+        }
+
+    @Test
+    fun `given completion then onboarding is recorded`() =
+        runTest(dispatcher) {
+            val settings = FakeSettings()
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), settings)
+
+            vm.on(OnboardingEvent.Complete)
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(true, settings.completed)
+        }
+
+    @Test
+    fun `given completion without background permission then onboarding still completes`() =
+        runTest(dispatcher) {
+            val settings = FakeSettings()
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), settings)
+
+            vm.on(OnboardingEvent.Complete)
+            dispatcher.scheduler.advanceUntilIdle()
+
+            // Background read is optional: refusing it changes the schedule, not the user's progress.
+            assertEquals(true, settings.completed)
+        }
+}

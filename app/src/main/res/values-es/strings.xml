@@ -4,7 +4,5 @@
     <string name="sync_reminder_title">Mantén tus datos al día</string>
     <string name="sync_reminder_text">Abre HealthManager para sincronizar con Health Connect.</string>
     <string name="sync_reminder_channel">Recordatorios de sincronización</string>
-    <string name="onboarding_title">Entiende tus datos de salud</string>
-    <string name="onboarding_body">HealthManager lee seis tipos de datos de Health Connect y los mantiene en este dispositivo. Nada sale de tu teléfono.</string>
     <string name="dashboard_never_synced">Aún sin sincronizar</string>
 </resources>

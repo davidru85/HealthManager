@@ -8,8 +8,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 
 /**
@@ -38,4 +40,11 @@ fun DashboardScreen(
             )
         }
     }
+}
+
+@Preview(name = "Dashboard, light", showBackground = true)
+@Preview(name = "Dashboard, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun DashboardScreenPreview() {
+    HmTheme { DashboardScreen(freshness = "Not synced yet") }
 }

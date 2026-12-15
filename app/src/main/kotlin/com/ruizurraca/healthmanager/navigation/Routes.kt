@@ -31,9 +31,9 @@ fun HmApp(
             startDestination = if (start == StartDestination.DASHBOARD) Routes.DASHBOARD else Routes.ONBOARDING,
         ) {
             composable(Routes.ONBOARDING) {
-                com.ruizurraca.healthmanager.feature.onboarding.OnboardingScreen(
-                    title = stringResource(R.string.onboarding_title),
-                    body = stringResource(R.string.onboarding_body),
+                OnboardingRoute(
+                    onFinished = { navController.navigate(Routes.DASHBOARD) },
+                    requestPermissions = { },
                 )
             }
             composable(Routes.DASHBOARD) {
