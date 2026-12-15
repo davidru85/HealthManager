@@ -39,6 +39,7 @@ flowchart LR
 - `Clock`, `ZoneId` and dispatchers are always injected.
 - A root `verifyProjectRules` task fails the build when a dependency, an import or a forbidden pattern breaks those rules.
 - Every trigger goes through one `SyncCoordinator`: one run at a time, and a trigger that arrives during a run joins it instead of starting a second. The periodic request is unique; a changed interval updates it instead of being ignored.
+- The steps card is the first real card: five states, a seven-day strip, and an accessibility value that carries the number rather than leaving it to the bars.
 - Pull to refresh and the header button share one path to the ViewModel; the dashboard does not throttle, because joining an in-flight run is the coordinator's job.
 - The dashboard frame is slotted: `:feature:dashboard` owns the header, freshness, banners and the grid, and `:app` supplies the hero and card composables, so the dashboard never depends on another feature.
 - The periodic sync follows the background permission: granted schedules it, revoked cancels it and enables a daily reminder instead. Heart-rate detail older than 30 days is condensed into 5-minute buckets by a local-only worker that runs regardless of that permission.
