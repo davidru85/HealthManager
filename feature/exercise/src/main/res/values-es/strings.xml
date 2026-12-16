@@ -13,4 +13,5 @@
     <string name="exercise_loading">Cargando…</string>
     <string name="exercise_no_data">Aún no hay registros</string>
     <string name="exercise_need_access">Falta acceso</string>
+    <string name="exercise_grant">Conceder acceso</string>
 </resources>

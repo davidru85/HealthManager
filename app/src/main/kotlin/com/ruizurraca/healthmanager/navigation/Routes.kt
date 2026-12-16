@@ -23,6 +23,7 @@ object Routes {
 fun HmApp(
     navController: NavHostController = rememberNavController(),
     start: StartDestination,
+    onRequestPermissions: () -> Unit = {},
 ) {
     HmTheme {
         NavHost(
@@ -42,15 +43,9 @@ fun HmApp(
                 )
             }
             composable(Routes.DASHBOARD) {
-                // The stateful dashboard route is P8-09; here the frame is composed with the header's
-                // initial state and empty slots so the graph is complete without inventing cards.
-                com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen(
-                    state = com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState.initial,
-                    onRefresh = { },
+                com.ruizurraca.healthmanager.dashboard.AppDashboardRoute(
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onBannerAction = { },
-                    hero = { },
-                    cards = emptyList(),
+                    onRequestPermissions = onRequestPermissions,
                 )
             }
             composable(Routes.SETTINGS) {

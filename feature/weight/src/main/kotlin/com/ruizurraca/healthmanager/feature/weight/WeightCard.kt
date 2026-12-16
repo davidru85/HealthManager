@@ -31,6 +31,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 @Composable
 fun WeightCard(
     state: WeightCardUiState,
+    onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val accent = HmAccents.dark(AccentKey.WEIGHT)
@@ -65,6 +66,12 @@ fun WeightCard(
                         style = HmType.unit,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    androidx.compose.material3.TextButton(
+                        onClick = onGrant,
+                        modifier = Modifier.testTag("weight.grant_button"),
+                    ) {
+                        Text(stringResource(R.string.weight_grant))
+                    }
                     state.cached?.let { Value(it, accent) }
                 }
 
@@ -134,9 +141,11 @@ private fun Value(
 private fun WeightCardPreview() {
     HmTheme(darkTheme = false) {
         WeightCard(
-            WeightCardUiState.Content(
-                WeightContent("72.4 kg", WeightDate.Today, WeightTrend("0.3 kg", TrendDirection.DOWN)),
-            ),
+            state =
+                WeightCardUiState.Content(
+                    WeightContent("72.4 kg", WeightDate.Today, WeightTrend("0.3 kg", TrendDirection.DOWN)),
+                ),
+            onGrant = {},
         )
     }
 }
@@ -144,5 +153,5 @@ private fun WeightCardPreview() {
 @Preview(name = "Weight dark", showBackground = true)
 @Composable
 private fun WeightCardDarkPreview() {
-    HmTheme(darkTheme = true) { WeightCard(WeightCardUiState.NoData) }
+    HmTheme(darkTheme = true) { WeightCard(state = WeightCardUiState.NoData, onGrant = {}) }
 }
