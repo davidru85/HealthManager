@@ -38,17 +38,3 @@ sealed interface SleepCardUiState {
         val cached: SleepContent?,
     ) : SleepCardUiState
 }
-
-/** What the card needs from a night, so the mapper stays independent of the storage model. */
-data class SleepNightView(
-    val asleep: java.time.Duration,
-    val hasStages: Boolean,
-    val deep: java.time.Duration,
-    val rem: java.time.Duration,
-)
-
-/** What the card needs from a day: the night that ended today and today's naps. */
-data class SleepSummary(
-    val lastNight: SleepNightView?,
-    val napsToday: List<java.time.Duration>,
-)
