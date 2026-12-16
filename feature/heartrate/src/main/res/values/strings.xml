@@ -9,4 +9,5 @@
     <string name="heart_loading">Loading…</string>
     <string name="heart_no_data">No records yet</string>
     <string name="heart_need_access">Access needed</string>
+    <string name="heartrate_grant">Grant access</string>
 </resources>

@@ -7,4 +7,5 @@
     <string name="weight_loading">Cargando…</string>
     <string name="weight_no_data">Aún no hay registros</string>
     <string name="weight_need_access">Falta acceso</string>
+    <string name="weight_grant">Conceder acceso</string>
 </resources>

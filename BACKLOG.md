@@ -175,7 +175,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 - [x] **P5-06** `WeightSyncer` (+ dedup by 10-minute rule). Delivered in #63.
 - [x] **P5-07** `ExerciseSyncer` (+ overlap dedup). Delivered in #63.
 - [x] **P5-08** `SleepSyncer` (stages, wake-up day; the cross-check log line and nap/split-night grouping are not implemented, see the note in #63). Delivered in #63.
-- [x] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary). Resting HR rows and the 5-minute bucket path are not implemented. Delivered in #63.
+- [ ] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary). **Not actually wired:** the DI provider passes `applySamples = { emptySet() }` (`SyncRunnersModule.kt`), so on device the heart-rate syncer reads pages and discards them: no sample is ever stored, and `resolveDays` runs over an always-empty set. There is no `HeartRateChangeApplier`. The marker was set to `[x]` in #63, which was wrong. Resting HR rows and the 5-minute bucket path are also missing.
 - [x] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change. The store is delivered in #63; the coordinator-driven reorder-then-recompute is P6-02.
 
 **Done when:** All 14 engine scenarios are green and the steps slice is validated on the Pixel.
@@ -250,11 +250,12 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 - [x] **P8-06** Units and number/date formatters (ADR-016: regional settings, metric default). *(added)*
 - [x] **P8-07** `:feature:steps`: steps hero card (ViewModel + composable), first card of the vertical slice. *(added)* The week strip is a Canvas, not Vico: ADR-022 stands for richer charts, and seven bars do not justify the dependency.
 - [x] **P8-08** The other five card modules, one each: `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`. *(added)* One commit per card. Sleep also gained the `ObserveSleepCardUseCase` and `SleepSummary` it was missing, so all six cards share one contract: five use cases in `:core:domain`, each with its mapper and its tests.
-- [ ] **P8-09** `:app` composes the dashboard: passes `StepsCard` as the hero and the other five cards into the `DashboardScreen` slots, in the DESIGN.md §5.1 order, with the permission-request callback wired. *(added; not in the original draft)* **Blocked on two gaps in `:core:data`, not on P8-08** (the five cards are done):
-  1. **No `SyncRepositoryImpl`.** `SyncRepository` is a domain port with a fake in `:core:testing` and no production implementation, so every card use case is unbound and the dashboard cannot be provided. The adapter needs to join `SyncCoordinator`'s pushed `SyncStatus` with `TypeSyncStateReader`'s Room-backed phases.
-  2. **Two `SyncReport` types disagree.** `:core:data`'s engine returns `SyncReport(ran, skippedForPermission, skippedUnavailable, failed)`; `:core:model` — the canonical one per `P2-01`, `ARCHITECTURE.md` §Contracts and the definition — expects `SyncReport(trigger, startedAt, finishedAt, results: Map<HealthDataType, TypeSyncResult>)`, and `TypeSyncResult` has no producer anywhere. The engine's own counters (`upserted`/`deleted`/`daysRecomputed`, required by `P5.md` line 105) do not exist yet, so the adapter cannot fill `results` honestly.
+- [x] **P8-09** `:app` composes the dashboard: passes `StepsCard` as the hero and the other five cards into the `DashboardScreen` slots, in the DESIGN.md §5.1 order, with the permission-request callback wired. *(added; not in the original draft)* Three commits:
+  - the engine now returns the canonical `SyncReport` and each syncer counts what it wrote, deleted and recomputed;
+  - `SyncRepositoryImpl` exists (it did not) and the six card use cases are bound;
+  - `AppDashboardRoute` fills the slots and every card gained the permission shortcut.
 
-  Fixing the second gap is a change of contract, so it is its own item rather than a silent rewrite inside a UI task: make the engine return the canonical type and give the syncers the counters they already owe `P5.md`. Until then P8-09 stays open and the route keeps its empty slots.
+  Wiring it exposed three pre-existing defects, all fixed here: an unqualified dispatcher in `StepsRepositoryImpl`, a bare `Function0<ZoneId>` that Dagger could not match, and the heart-rate applier stub below.
 
 **Done when:** The dashboard renders every card cache-first with its age and errors.
 

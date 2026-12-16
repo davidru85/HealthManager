@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.core.data.sync
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -26,7 +27,7 @@ class ForegroundSyncObserverTest {
             status: (Set<HealthDataType>) -> Unit,
         ): SyncReport {
             triggers += trigger
-            return SyncReport(emptyList(), emptyList(), false)
+            return SyncReport(SyncTrigger.MANUAL, Instant.EPOCH, Instant.EPOCH, emptyMap())
         }
     }
 
