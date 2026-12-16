@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weight_caption">Último registro</string>
+    <string name="weight_today">Hoy</string>
+    <string name="weight_yesterday">Ayer</string>
+    <string name="weight_vs_previous">%1$s %2$s vs anterior</string>
+    <string name="weight_loading">Cargando…</string>
+    <string name="weight_no_data">Aún no hay registros</string>
+    <string name="weight_need_access">Falta acceso</string>
+</resources>
