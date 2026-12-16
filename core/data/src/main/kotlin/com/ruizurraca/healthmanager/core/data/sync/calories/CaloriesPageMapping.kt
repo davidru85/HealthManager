@@ -23,9 +23,11 @@ object CaloriesPageMapping {
         recordClasses: Set<String> = setOf("CALORIES_TOTAL"),
     ): CaloriesChangePage {
         require(type == HealthDataType.CALORIES) { "calories mapping received $type" }
+        require(page.records.all { it is HcCaloriesRecord }) { "a calories record page contained another class" }
         return CaloriesChangePage(
             upserts = page.records.filterIsInstance<HcCaloriesRecord>().map { it.toEntity(zone) },
-            deletedIds = page.records.filterNot { it is HcCaloriesRecord }.map(HcRecord::id),
+            // A record page never carries deletions: an unexpected class is a defect, not a delete.
+            deletedIds = emptyList(),
             nextToken = nextToken,
             tokenObtainedAtEpochMs = now.toEpochMilli(),
             tokenRecordClasses = recordClasses,

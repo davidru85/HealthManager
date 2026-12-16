@@ -24,9 +24,11 @@ object WeightPageMapping {
         recordClasses: Set<String> = setOf("WEIGHT"),
     ): WeightChangePage {
         require(type == HealthDataType.WEIGHT) { "weight mapping received $type" }
+        require(page.records.all { it is HcWeightRecord }) { "a weight record page contained another class" }
         return WeightChangePage(
             upserts = page.records.filterIsInstance<HcWeightRecord>().map { it.toEntity(zone) },
-            deletedIds = page.records.filterNot { it is HcWeightRecord }.map(HcRecord::id),
+            // A record page never carries deletions: an unexpected class is a defect, not a delete.
+            deletedIds = emptyList(),
             nextToken = nextToken,
             tokenObtainedAtEpochMs = now.toEpochMilli(),
             tokenRecordClasses = recordClasses,
