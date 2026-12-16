@@ -5,6 +5,7 @@ import android.os.RemoteException
 import com.ruizurraca.healthmanager.core.data.sync.StepsPageMapping
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.data.sync.guardSync
 import com.ruizurraca.healthmanager.core.data.sync.readAll
@@ -51,10 +52,79 @@ class StepsSyncer
                 onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
             ) {
                 val stored = store.get(type)
-                val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
-                store.markSuccess(type, clock.instant())
-                counts.toResult()
+                try {
+                    val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+                    store.markSuccess(type, clock.instant())
+                    counts.toResult()
+                } catch (expired: TokenExpiredException) {
+                    // Recoverable: re-read a window instead of failing this type forever. The
+                    // exception goes to the log by class; its message can name a date.
+                    mapper.map(expired)
+                    resyncAfterExpiry()
+                }
             }
+
+        /**
+         * The expired-token path: a **new** token first, then the bounded re-read, then the orphan
+         * reconciliation, then every day the window touched is recomputed.
+         *
+         * A new token first is what makes a crash mid-recovery safe: the stored token is valid even
+         * if the re-read never finishes, so the next run resumes instead of failing again.
+         *
+         * Orphans are deleted only inside the window and only for a class the SDK still returned in
+         * the same page set; a class whose permission was revoked keeps its cache, because its
+         * absence is not evidence that the user deleted the data.
+         */
+        private suspend fun resyncAfterExpiry(): TypeSyncResult {
+            val stored = store.get(type)
+            val at = clock.instant()
+            // New token before any read: a crash here leaves a usable token, not a dead one.
+            val freshToken = dataSource.changesToken(type, CLASSES)
+            val plan =
+                com.ruizurraca.healthmanager.core.data.sync.ResyncPlan.window(
+                    lastSuccessAt = stored?.lastSuccessAtEpochMs?.let { java.time.Instant.ofEpochMilli(it) },
+                    now = at,
+                    historyGranted = historyGranted(),
+                    capDays = effectiveWindow(historyRange(), historyGranted()).toDays().toInt(),
+                )
+            val window =
+                com.ruizurraca.healthmanager.core.healthconnect.dto
+                    .TimeWindow(plan.start, plan.end)
+            val seen = mutableSetOf<String>()
+            val counts = Counts()
+            val windowSpan =
+                com.ruizurraca.healthmanager.core.database.model.EpochWindow(
+                    startEpochMs = plan.start.toEpochMilli(),
+                    endEpochMs = plan.end.toEpochMilli(),
+                )
+            var token: String? = null
+            do {
+                val page = dataSource.read(type, window, token, CLASSES)
+                seen += page.records.map { it.id }
+                // The applier owns the reconciliation: it deletes local ids inside the window that the
+                // SDK did not return, and only for a class still in the token's signature.
+                counts.add(
+                    applyPage(
+                        StepsPageMapping.toChangePage(
+                            page = page,
+                            type = type,
+                            nextToken = freshToken,
+                            now = at,
+                            zone = zone(),
+                            reconciliationWindow = windowSpan,
+                            seenIds = seen,
+                        ),
+                        null,
+                    ),
+                )
+                token = page.nextPageToken
+            } while (token != null)
+            // Every day of the window is dirty: the reconciliation may have changed any of them.
+            counts.dirty += plan.dirtyDays(zone())
+            counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
+            store.markSuccess(type, clock.instant())
+            return counts.toResult()
+        }
 
         private suspend fun initialImport(): Counts {
             // Token first: a read that happens before the token would be lost to the next change page.

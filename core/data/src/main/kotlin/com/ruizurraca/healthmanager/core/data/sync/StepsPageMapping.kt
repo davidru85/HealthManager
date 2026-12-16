@@ -23,6 +23,8 @@ object StepsPageMapping {
         now: Instant,
         zone: ZoneId,
         recordClasses: Set<String> = setOf("STEPS"),
+        reconciliationWindow: com.ruizurraca.healthmanager.core.database.model.EpochWindow? = null,
+        seenIds: Set<String> = emptySet(),
     ): StepsChangePage {
         require(type == HealthDataType.STEPS) { "steps mapping received $type" }
         val upserts = page.records.filterIsInstance<HcStepsRecord>().map { it.toEntity(zone) }
@@ -37,6 +39,8 @@ object StepsPageMapping {
             // The token is only usable if its record-class signature is stored with it; the applier
             // rejects a token that does not say which classes it covers.
             tokenRecordClasses = recordClasses,
+            reconciliationWindow = reconciliationWindow,
+            seenIds = seenIds,
         )
     }
 

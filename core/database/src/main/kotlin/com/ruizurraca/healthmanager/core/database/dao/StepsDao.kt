@@ -56,4 +56,17 @@ interface StepsDao {
         from: LocalDate,
         to: LocalDate,
     ): Int
+
+    /** Ids whose epoch range overlaps the window, for orphan reconciliation. */
+    @Query(
+        "SELECT hc_id AS id, start_epoch_ms AS start_epoch_ms, end_epoch_ms AS end_epoch_ms " +
+            "FROM steps_record WHERE start_epoch_ms < :windowEnd AND end_epoch_ms > :windowStart",
+    )
+    suspend fun spans(
+        windowStart: Long,
+        windowEnd: Long,
+    ): List<StepsSpanRow>
+
+    @Query("SELECT DISTINCT local_date_start FROM steps_record WHERE hc_id IN (:ids)")
+    suspend fun datesOf(ids: List<String>): List<LocalDate>
 }

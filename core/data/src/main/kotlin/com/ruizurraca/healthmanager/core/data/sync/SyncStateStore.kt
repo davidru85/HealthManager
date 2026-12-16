@@ -104,4 +104,57 @@ class SyncStateStore(
                 is SyncFailure.Unexpected -> "Unexpected:${failure.errorClass}"
             }
     }
+
+    /**
+     * The local id spans a resync may need to reconcile, read **before** anything is deleted. Only the
+     * ids whose epoch range overlaps the window are returned; a record that starts after the window
+     * belongs to a later day and must not be touched even if the SDK did not return it.
+     */
+    suspend fun localSpans(
+        type: HealthDataType,
+        windowStart: java.time.Instant,
+        windowEnd: java.time.Instant,
+    ): Map<String, Pair<Long, Long>> =
+        databaseAccess.read { db ->
+            when (type) {
+                HealthDataType.STEPS ->
+                    db
+                        .stepsDao()
+                        .spans(windowStart.toEpochMilli(), windowEnd.toEpochMilli())
+                        .associate { it.id to (it.start to it.end) }
+
+                else -> emptyMap()
+            }
+        }
+
+    /** The local dates a set of ids occupied, read before deleting them. */
+    suspend fun daysOf(
+        type: HealthDataType,
+        ids: Set<String>,
+    ): Set<java.time.LocalDate> =
+        if (ids.isEmpty()) {
+            emptySet()
+        } else {
+            databaseAccess
+                .read { db ->
+                    when (type) {
+                        HealthDataType.STEPS -> db.stepsDao().datesOf(ids.toList())
+                        else -> emptyList()
+                    }
+                }.toSet()
+        }
+
+    /** Deletes only the ids a reconciliation proved orphaned. */
+    suspend fun deleteRecords(
+        type: HealthDataType,
+        ids: Set<String>,
+    ) {
+        if (ids.isEmpty()) return
+        databaseAccess.write { db ->
+            when (type) {
+                HealthDataType.STEPS -> db.stepsDao().deleteByIds(ids.toList())
+                else -> Unit
+            }
+        }
+    }
 }
