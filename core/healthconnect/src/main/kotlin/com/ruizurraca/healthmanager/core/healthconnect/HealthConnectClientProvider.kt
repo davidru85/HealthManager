@@ -10,10 +10,16 @@ class HealthConnectClientProvider(
     private val sdkStatus: () -> Int,
     private val clientFactory: () -> HealthConnectClient,
 ) {
+    @Volatile
     private var cached: HealthConnectClient? = null
 
+    /**
+     * A device with no Health Connect service throws from `getSdkStatus` rather than answering. That is
+     * "unavailable", not a crash: the app must boot on a phone without Health Connect and explain
+     * itself, which is what the onboarding availability step is for.
+     */
     fun availability(): HcAvailability =
-        when (sdkStatus()) {
+        when (runCatching { sdkStatus() }.getOrDefault(HealthConnectClient.SDK_UNAVAILABLE)) {
             HealthConnectClient.SDK_AVAILABLE -> HcAvailability.AVAILABLE
             HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> HcAvailability.UPDATE_REQUIRED
             else -> HcAvailability.UNAVAILABLE

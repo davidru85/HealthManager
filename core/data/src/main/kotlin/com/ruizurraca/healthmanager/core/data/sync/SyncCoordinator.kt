@@ -72,6 +72,11 @@ class SyncCoordinator(
             val report = execute(trigger, onStatus)
             claim.complete(report)
             return report
+        } catch (cancellation: kotlinx.coroutines.CancellationException) {
+            // Joiners must be cancelled, not left suspended forever. A worker stopped by WorkManager
+            // would otherwise leak every coroutine that joined it.
+            claim.cancel(cancellation)
+            throw cancellation
         } catch (error: SyncRunFailure) {
             claim.completeExceptionally(error)
             throw error
@@ -92,17 +97,47 @@ class SyncCoordinator(
         }
 
         onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = emptySet()))
-        val report =
-            try {
-                runner.run(trigger) { pending ->
-                    onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = pending))
-                }
-            } catch (failure: SyncRunFailure) {
-                onStatus(SyncStatus.Failed(lastRun, failure.failure))
-                throw failure
-            }
+        val report = runOrPublish(lastRun, trigger, onStatus)
         onStatus(SyncStatus.Idle(clock.instant()))
         return report
+    }
+
+    /**
+     * Runs the engine and publishes the failure. Kept separate so the throw count of `execute` stays
+     * readable: this function does nothing but run, classify and rethrow.
+     */
+    private suspend fun runOrPublish(
+        lastRun: Instant?,
+        trigger: SyncTrigger,
+        onStatus: (SyncStatus) -> Unit,
+    ): SyncReport =
+        try {
+            runner.run(trigger) { pending ->
+                onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = pending))
+            }
+        } catch (cancellation: kotlinx.coroutines.CancellationException) {
+            throw cancellation
+        } catch (failure: SyncRunFailure) {
+            // The classified failure the engine raises; publish it and pass it through untouched.
+            onStatus(SyncStatus.Failed(lastRun, failure.failure))
+            throw failure
+        } catch (failure: java.io.IOException) {
+            // Nothing in production throws SyncRunFailure from the runner, so classify here.
+            throw publish(lastRun, failure)
+        } catch (failure: SecurityException) {
+            throw publish(lastRun, failure)
+        } catch (failure: IllegalStateException) {
+            throw publish(lastRun, failure)
+        }
+
+    /** Publishes the classified failure and returns the exception the caller should see. */
+    private fun publish(
+        lastRun: Instant?,
+        error: Throwable,
+    ): SyncRunFailure {
+        val failure = classify(error)
+        onStatus(SyncStatus.Failed(lastRun, failure))
+        return SyncRunFailure(failure, error)
     }
 
     /** The failure classes the engine surfaces, mapped to the reason the UI shows. */

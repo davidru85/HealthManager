@@ -74,7 +74,7 @@ class SettingsRepositoryImpl
             dataStore.edit { preferences ->
                 val cleanupDone = preferences[LEGACY_CLEANUP_DONE]
                 preferences.clear()
-                preferences[LEGACY_CLEANUP_DONE] = cleanupDone ?: true
+                preferences[LEGACY_CLEANUP_DONE] = cleanupDone ?: false
             }
         }
 

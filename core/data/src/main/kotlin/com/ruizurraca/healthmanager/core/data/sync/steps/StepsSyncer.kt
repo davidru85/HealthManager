@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.data.sync.StepsPageMapping
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.StepsChangePage
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
@@ -65,7 +66,9 @@ class StepsSyncer
 
         private suspend fun initialImport() {
             // Token first: a read that happens before the token would be lost to the next change page.
-            val token = dataSource.changesToken(type, CLASSES)
+            // On a resume the stored token is the one that covers the blocks already imported;
+            // requesting a new one would drop every change made between the two requests.
+            val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, CLASSES)
             val now = clock.instant()
             val windowEnd = now
             // Read once: the settings snapshot must not change under the import.
@@ -91,18 +94,26 @@ class StepsSyncer
             remaining.forEachIndexed { offset, block ->
                 // The first block of this run writes the bounds and the token together, in one
                 // transaction, so an interruption always leaves a resumable window behind.
-                val page = dataSource.read(type, TimeWindow(block.start, block.end), null, CLASSES)
-                dirty +=
-                    applyPage(
-                        StepsPageMapping.toChangePage(page, type, token, now, zone()),
-                        com.ruizurraca.healthmanager.core.database.model.CursorUpdate(
-                            cursorStart = block.end,
-                            windowStart = resumedStart,
-                            windowEnd = resumedEnd,
-                            completedBlocks = completed + offset + 1,
-                            totalBlocks = resumedTotal,
-                        ),
-                    )
+                // Every page of the block, cursor only on the last one: advancing the import cursor
+                // before the block is fully read would skip the rest of it after an interruption.
+                dataSource.readAll(type, TimeWindow(block.start, block.end), CLASSES) { page ->
+                    val isLast = page.nextPageToken == null
+                    dirty +=
+                        applyPage(
+                            StepsPageMapping.toChangePage(page, type, token, now, zone()),
+                            if (isLast) {
+                                com.ruizurraca.healthmanager.core.database.model.CursorUpdate(
+                                    cursorStart = block.end,
+                                    windowStart = resumedStart,
+                                    windowEnd = resumedEnd,
+                                    completedBlocks = completed + offset + 1,
+                                    totalBlocks = resumedTotal,
+                                )
+                            } else {
+                                null
+                            },
+                        )
+                }
             }
             // The days the applier marked dirty are the only ones whose totals are recomputed.
             drainPendingDays(dirty.toList())

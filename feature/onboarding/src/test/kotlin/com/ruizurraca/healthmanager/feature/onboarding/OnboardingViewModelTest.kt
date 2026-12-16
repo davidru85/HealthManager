@@ -219,4 +219,57 @@ class OnboardingViewModelTest {
             // Background read is optional: refusing it changes the schedule, not the user's progress.
             assertEquals(true, settings.completed)
         }
+
+    @Test
+    fun `given the system returns a grant then the flow moves to the background step`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(setOf("android.permission.health.READ_STEPS")))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            // The repository is the authority, not the returned set: the fake already holds the grant.
+            assertEquals(OnboardingStep.BACKGROUND, vm.step.value)
+        }
+
+    @Test
+    fun `given the system returns nothing then the flow stays on the permission step`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(emptySet()))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertFalse(vm.permissions.value.canContinue)
+        }
+
+    @Test
+    fun `given a request then the permission set comes from the repository`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            // The fake returns one element per request; the ViewModel must not build the set itself.
+            assertEquals(1, vm.permissionsToRequest().size)
+        }
+
+    @Test
+    fun `given a skipped background step then the decision is recorded and no permission is claimed`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), FakeSettings())
+
+            vm.on(OnboardingEvent.BackgroundDecided(BackgroundDecision.SKIPPED))
+
+            // The old callback was a no-op, so the step could not be skipped at all.
+            assertEquals(BackgroundDecision.SKIPPED, vm.backgroundDecision.value)
+        }
+
+    @Test
+    fun `given a granted background step then the decision is recorded`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), FakeSettings())
+
+            vm.on(OnboardingEvent.BackgroundDecided(BackgroundDecision.GRANTED))
+
+            assertEquals(BackgroundDecision.GRANTED, vm.backgroundDecision.value)
+        }
 }

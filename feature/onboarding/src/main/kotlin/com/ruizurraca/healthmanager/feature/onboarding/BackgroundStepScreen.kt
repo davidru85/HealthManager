@@ -26,7 +26,6 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
  * optional and says so; the screen never implies that skipping breaks the app.
  */
 @Composable
-@Suppress("FunctionNaming")
 fun BackgroundStepScreen(
     state: BackgroundStepUiState,
     onAllowBackground: () -> Unit,

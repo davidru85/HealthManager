@@ -129,3 +129,27 @@ process dies with `Cannot create an instance of class …` during the first comp
 `NavHost` the `ViewModelStoreOwner` is the `NavBackStackEntry`, which has no Hilt factory unless the
 call is `hiltViewModel()`. The regression test launches the real `MainActivity`: composing a route
 directly can pass even with the defect.
+
+## Failure handling policy
+
+Three layers, each with one job:
+
+1. **A syncer** classifies its own failures and records them in `sync_state`. It never decides whether
+   the app can continue.
+2. **`SyncEngine`** runs each type inside its own guard, so one failure does not abort the others, and
+   reports the failed types. It rethrows `CancellationException` untouched.
+3. **`SyncCoordinator`** completes or cancels the in-flight claim so joiners never hang, publishes
+   `SyncStatus.Failed`, and raises `SyncRunFailure` — the single type callers must handle.
+
+Nothing above the coordinator catches `Throwable`. The application scope carries a
+`CoroutineExceptionHandler`, and the two launchers in `:app` use `guardedRun`/`guardedSuspend`, because
+an exception escaping a `launch` on that scope reaches the thread's uncaught handler and kills the
+process. The logs carry exception **class names** only.
+
+## Start destination
+
+`AppViewModel` resolves the start from `SettingsRepository.onboardingCompleted` and the permission
+snapshot through `StartDestinationPolicy`; the screen holds one blank frame while it resolves. A
+failure reading either input resolves to the onboarding, which can retry, rather than to a blank
+screen. `HealthConnectClientProvider.availability()` answers "unavailable" instead of throwing when
+the device publishes no Health Connect service.

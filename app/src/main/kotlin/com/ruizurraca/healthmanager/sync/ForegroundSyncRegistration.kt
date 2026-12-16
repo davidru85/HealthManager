@@ -19,12 +19,18 @@ class ForegroundSyncRegistration
     constructor(
         private val observer: ForegroundSyncObserver,
         @com.ruizurraca.healthmanager.core.data.di.ApplicationScope private val scope: CoroutineScope,
+        private val logger: com.ruizurraca.healthmanager.core.data.sync.SyncLogger,
     ) {
         fun register() {
             ProcessLifecycleOwner.get().lifecycle.addObserver(
                 object : DefaultLifecycleObserver {
                     override fun onStart(owner: LifecycleOwner) {
-                        scope.launch { observer.onForeground() }
+                        scope.launch {
+                            // Guarded: every foreground entry after a failed sync would otherwise crash.
+                            com.ruizurraca.healthmanager.core.data.sync.guardedSuspend(logger, "foreground") {
+                                observer.onForeground()
+                            }
+                        }
                     }
                 },
             )

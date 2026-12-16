@@ -25,6 +25,9 @@ class OnboardingViewModel
         private val _availability = MutableStateFlow(AvailabilityUiState())
         val availability: StateFlow<AvailabilityUiState> = _availability.asStateFlow()
 
+        private val _backgroundDecision = MutableStateFlow(BackgroundDecision.UNDECIDED)
+        val backgroundDecision: StateFlow<BackgroundDecision> = _backgroundDecision.asStateFlow()
+
         private val _permissions = MutableStateFlow(PermissionUiState())
         val permissions: StateFlow<PermissionUiState> = _permissions.asStateFlow()
 
@@ -41,17 +44,26 @@ class OnboardingViewModel
             if (initialized) return
             initialized = true
             viewModelScope.launch {
-                val availability = healthAccess.availability()
+                // A device without a usable Health Connect service throws here. Without this guard the
+                // launch dies and the screen keeps whatever it had: the user sees a step that can
+                // never finish, with no message. The exception is reported as "unavailable" instead.
+                val availability =
+                    runCatching { healthAccess.availability() }
+                        .getOrDefault(com.ruizurraca.healthmanager.core.model.HealthAvailability.UNAVAILABLE)
                 _availability.value = AvailabilityUiState(checking = false, availability = availability)
-                healthAccess.refreshPermissionState()
-                val state = healthAccess.permissionState()
-                _permissions.value = OnboardingMappers.permissions(state)
+                val state = runCatching { healthAccess.permissionState() }.getOrNull()
+                _permissions.value =
+                    if (state == null) {
+                        PermissionUiState()
+                    } else {
+                        OnboardingMappers.permissions(state)
+                    }
                 _step.value =
                     OnboardingStartPolicy.resolve(
                         available =
                             availability ==
                                 com.ruizurraca.healthmanager.core.model.HealthAvailability.AVAILABLE,
-                        grantedTypeCount = state.grantedTypes.size,
+                        grantedTypeCount = state?.grantedTypes?.size ?: 0,
                         totalTypes = com.ruizurraca.healthmanager.core.model.DATA_TYPE_ORDER.size,
                     )
             }
@@ -68,8 +80,10 @@ class OnboardingViewModel
                 OnboardingEvent.PermissionRequestStarted ->
                     _permissions.value =
                         _permissions.value.copy(requestInFlight = true)
+                is OnboardingEvent.PermissionsReturned -> onPermissionsReturned()
                 is OnboardingEvent.PermissionResult ->
                     _permissions.value = OnboardingMappers.afterPrompt(event.state, event.systemWillAskAgain)
+                is OnboardingEvent.BackgroundDecided -> _backgroundDecision.value = event.decision
                 OnboardingEvent.Complete -> complete()
             }
         }
@@ -90,6 +104,40 @@ class OnboardingViewModel
                     OnboardingMappers.permissions(healthAccess.permissionState()).copy(requestInFlight = false)
             }
         }
+
+        /**
+         * After the system dialog: re-read the real snapshot rather than trusting the returned set,
+         * because Health Connect is the authority on what is held. A grant moves the flow forward; an
+         * empty one shows the denial message and, when the system will not ask again, the settings
+         * shortcut.
+         */
+        private fun onPermissionsReturned() {
+            viewModelScope.launch {
+                runCatching { healthAccess.refreshPermissionState() }
+                val state = runCatching { healthAccess.permissionState() }.getOrNull()
+                _permissions.value =
+                    if (state == null) {
+                        PermissionUiState()
+                    } else {
+                        OnboardingMappers.permissions(state)
+                    }
+                if (_permissions.value.canContinue) {
+                    _step.value = OnboardingStep.BACKGROUND
+                }
+            }
+        }
+
+        /** The Health Connect permission set to ask for; resolved by the repository, not guessed. */
+        fun permissionsToRequest(): Set<String> =
+            healthAccess.permissionsToRequest(
+                com.ruizurraca.healthmanager.core.model.HealthPermissionRequest(
+                    types =
+                        com.ruizurraca.healthmanager.core.model.DATA_TYPE_ORDER
+                            .toSet(),
+                    includeBackground = true,
+                    includeOptional = true,
+                ),
+            )
 
         private fun complete() {
             viewModelScope.launch {

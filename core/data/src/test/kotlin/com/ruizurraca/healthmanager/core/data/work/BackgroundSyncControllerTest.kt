@@ -253,4 +253,20 @@ class BackgroundSyncControllerTest {
             assertThat(sync.cancelled).isEqualTo(0)
             job.cancel()
         }
+
+    @Test
+    fun `given a returning user with background granted then the schedule is created without onboarding`() =
+        runTest {
+            // The defect: observePermissionState never emitted for a returning user, so a cold start
+            // scheduled nothing. The controller must react to the seeded emission alone.
+            val access = FakeAccess(PermissionState(setOf(HealthDataType.STEPS), true, false, true, true))
+            val settings = FakeSettings(AppSettings(onboardingCompleted = true))
+            val sync = RecordingScheduler()
+
+            val job = controller(access, settings, sync, RecordingReminder(), this).start()
+            advanceUntilIdle()
+
+            assertThat(sync.scheduled.size).isEqualTo(1)
+            job.cancel()
+        }
 }

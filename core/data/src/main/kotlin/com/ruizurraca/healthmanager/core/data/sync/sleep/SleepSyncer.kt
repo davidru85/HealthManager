@@ -5,6 +5,7 @@ import android.os.RemoteException
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
 import com.ruizurraca.healthmanager.core.database.model.SleepChangePage
 import com.ruizurraca.healthmanager.core.domain.DayAssigner
@@ -75,23 +76,31 @@ class SleepSyncer(
         val completed = stored?.importCompletedBlocks ?: 0
 
         ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal).forEachIndexed { offset, block ->
-            val page = dataSource.read(type, TimeWindow(block.start, block.end), null, classes)
-            applyPage(
-                mapping().toChangePage(
-                    page = page,
-                    type = type,
-                    nextToken = token,
-                    now = now,
-                    recordClasses = classes.map { it.name }.toSet(),
-                ),
-                CursorUpdate(
-                    cursorStart = block.end,
-                    windowStart = resumedStart,
-                    windowEnd = resumedEnd,
-                    completedBlocks = completed + offset + 1,
-                    totalBlocks = resumedTotal,
-                ),
-            )
+            dataSource.readAll(type, TimeWindow(block.start, block.end), classes) { page ->
+                val isLast = page.nextPageToken == null
+                applyPage(
+                    mapping().toChangePage(
+                        page = page,
+                        type = type,
+                        nextToken = token,
+                        now = now,
+                        recordClasses = classes.map { it.name }.toSet(),
+                    ),
+                    // Only the final page may advance the import cursor; earlier pages would mark
+                    // the block done before it is fully read.
+                    if (isLast) {
+                        CursorUpdate(
+                            cursorStart = block.end,
+                            windowStart = resumedStart,
+                            windowEnd = resumedEnd,
+                            completedBlocks = completed + offset + 1,
+                            totalBlocks = resumedTotal,
+                        )
+                    } else {
+                        null
+                    },
+                )
+            }
         }
         store.markInitialCompleted(type, clock.instant())
     }

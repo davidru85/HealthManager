@@ -5,6 +5,7 @@ import android.os.RemoteException
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.entity.ExerciseSessionEntity
 import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
@@ -77,18 +78,25 @@ class ExerciseSyncer(
 
         val dirty = mutableSetOf<java.time.LocalDate>()
         ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal).forEachIndexed { offset, block ->
-            val page = dataSource.read(type, TimeWindow(block.start, block.end), null, classes)
-            dirty +=
-                applyPage(
-                    toPage(page.records, token, now, classes.map { it.name }.toSet()),
-                    CursorUpdate(
-                        cursorStart = block.end,
-                        windowStart = resumedStart,
-                        windowEnd = resumedEnd,
-                        completedBlocks = completed + offset + 1,
-                        totalBlocks = resumedTotal,
-                    ),
-                )
+            dataSource.readAll(type, TimeWindow(block.start, block.end), classes) { page ->
+                val isLast = page.nextPageToken == null
+                dirty +=
+                    applyPage(
+                        toPage(page.records, token, now, classes.map { it.name }.toSet()),
+                        // Only the final page advances the cursor.
+                        if (isLast) {
+                            CursorUpdate(
+                                cursorStart = block.end,
+                                windowStart = resumedStart,
+                                windowEnd = resumedEnd,
+                                completedBlocks = completed + offset + 1,
+                                totalBlocks = resumedTotal,
+                            )
+                        } else {
+                            null
+                        },
+                    )
+            }
         }
         resolveAndClear(dirty)
         store.markInitialCompleted(type, clock.instant())

@@ -30,18 +30,24 @@ class SyncWorker
             try {
                 coordinator.sync(SyncTrigger.PERIODIC)
                 Result.success()
-            } catch (error: SecurityException) {
-                // A missing permission is a UI state; retrying cannot fix it and would burn quota.
-                // The class is logged, never the health data: logs carry counts and types only.
-                logger.logFailure("periodic sync: permission missing (${error.javaClass.simpleName})")
-                Result.success()
-            } catch (error: java.io.IOException) {
-                logger.logFailure("periodic sync: transient (${error.javaClass.simpleName})")
+            } catch (cancellation: kotlinx.coroutines.CancellationException) {
+                // The worker was stopped; WorkManager decides what happens next.
+                throw cancellation
+            } catch (failure: com.ruizurraca.healthmanager.core.data.sync.SyncRunFailure) {
+                resultFor(failure.failure)
+            }
+
+        /**
+         * Only a transient failure is worth an immediate retry. A missing permission, an unavailable
+         * Health Connect or an unexpected defect cannot be fixed by retrying, and retrying burns the
+         * quota; the next periodic run is soon enough.
+         */
+        private fun resultFor(failure: com.ruizurraca.healthmanager.core.model.SyncFailure): Result {
+            logger.logFailure("periodic sync: ${failure::class.simpleName}")
+            return if (failure is com.ruizurraca.healthmanager.core.model.SyncFailure.Transient) {
                 Result.retry()
-            } catch (error: IllegalArgumentException) {
-                // An unusable request (for example an expired token that needs a resync) is not
-                // fixed by an immediate retry; the next periodic run resolves it.
-                logger.logFailure("periodic sync: unusable state (${error.javaClass.simpleName})")
+            } else {
                 Result.success()
             }
+        }
     }

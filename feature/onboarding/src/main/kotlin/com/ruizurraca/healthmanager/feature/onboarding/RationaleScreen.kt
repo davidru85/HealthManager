@@ -25,7 +25,6 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
  * That is why the privacy text lives in this module and not in a web page the user cannot verify.
  */
 @Composable
-@Suppress("FunctionNaming")
 fun RationaleScreen(
     onContinue: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The window background before Compose draws. Without it the platform paints a white window and a
+      user in dark mode sees a flash. The value is the design-system background token for light.
+    -->
+    <style name="Theme.HealthManager" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>

@@ -27,7 +27,6 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
  * needs to see what the app can read, not only what it cannot.
  */
 @Composable
-@Suppress("FunctionNaming")
 fun PermissionScreen(
     state: PermissionUiState,
     onRequest: () -> Unit,

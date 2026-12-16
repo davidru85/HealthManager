@@ -67,12 +67,13 @@ class HealthAccessRepositoryImplTest {
     private val repository = HealthAccessRepositoryImpl(dataSource)
 
     @Test
-    fun `given no snapshot yet then the flow does not emit an all-false state`() =
+    fun `given no snapshot yet then the first collection seeds itself and emits`() =
         runTest {
+            // The device already holds a grant before anything subscribes: the cold-start case the
+            // defect broke, where the flow emitted nothing and the periodic work was never scheduled.
+            dataSource.granted = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
+
             repository.observePermissionState().test {
-                expectNoEvents()
-                dataSource.granted = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
-                repository.refreshPermissionState()
                 assertEquals(setOf(HealthDataType.STEPS), awaitItem().grantedTypes)
                 cancelAndIgnoreRemainingEvents()
             }

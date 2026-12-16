@@ -24,6 +24,25 @@ import kotlin.test.assertTrue
 /** The syncer's own contract: permission string, type, and the failure path that never marks success. */
 @RunWith(RobolectricTestRunner::class)
 class StepsSyncerWiringTest {
+    private class TokenCountingSource : HealthConnectDataSource by FailingSource() {
+        var tokenRequests = 0
+
+        override suspend fun changesToken(
+            type: HealthDataType,
+            recordClasses: Set<HcRecordClass>,
+        ): String {
+            tokenRequests += 1
+            return "fresh"
+        }
+
+        override suspend fun read(
+            type: HealthDataType,
+            window: TimeWindow,
+            pageToken: String?,
+            recordClasses: Set<HcRecordClass>,
+        ): HcRecordsPage = HcRecordsPage(emptyList(), null)
+    }
+
     private class Source : HealthConnectDataSource {
         var tokenCalls = 0
         var failToken = false
@@ -341,6 +360,76 @@ class StepsSyncerWiringTest {
             // The fake applier does not write the database; the persistence itself is covered by
             // StepsChangeApplierTest. Here the asserted behaviour is the resume offset.
             assertEquals(4, appliedBlocks.distinct().size)
+            db.close()
+        }
+
+    @Test
+    fun `given a resumed import then no new token is requested`() =
+        runTest {
+            val db =
+                androidx.room3.Room
+                    .inMemoryDatabaseBuilder<com.ruizurraca.healthmanager.core.database.HealthDatabase>()
+                    .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+                    .allowMainThreadQueries()
+                    .build()
+            val access =
+                object : com.ruizurraca.healthmanager.core.database.access.DatabaseAccess {
+                    override suspend fun <T> read(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override suspend fun <T> write(
+                        block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+                    ): T = block(db)
+
+                    override fun <T> observe(
+                        query: (
+                            com.ruizurraca.healthmanager.core.database.HealthDatabase,
+                        ) -> kotlinx.coroutines.flow.Flow<T>,
+                    ) = query(db)
+                }
+            val store = SyncStateStore(access)
+            // A half-finished import: bounds and token stored, counter at zero.
+            db.syncStateDao().upsert(
+                androidx.room3.Room
+                    .inMemoryDatabaseBuilder<com.ruizurraca.healthmanager.core.database.HealthDatabase>()
+                    .setDriver(androidx.sqlite.driver.AndroidSQLiteDriver())
+                    .allowMainThreadQueries()
+                    .build()
+                    .let {
+                        it.close()
+                        db.syncStateDao().get(HealthDataType.STEPS)
+                    }
+                    ?: com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity(
+                        dataType = HealthDataType.STEPS,
+                        changesToken = "stored",
+                        tokenObtainedAtEpochMs = 1,
+                        lastSuccessAtEpochMs = null,
+                        initialSyncCompletedAtEpochMs = null,
+                        importCursorEpochMs = null,
+                        importWindowStartEpochMs = 0,
+                        importWindowEndEpochMs = 14L * 86_400_000,
+                        importTotalBlocks = 2,
+                        importCompletedBlocks = 0,
+                        tokenRecordClasses = "STEPS",
+                        lastError = null,
+                    ),
+            )
+            val source = TokenCountingSource()
+            val syncer =
+                StepsSyncer(
+                    source,
+                    store,
+                    applyPage = { _, _ -> emptySet() },
+                    drainDays = { },
+                    mapper = SyncExceptionMapper { },
+                    clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
+                )
+
+            syncer.sync("manual")
+
+            // A new token would drop every change made since the first block was applied.
+            kotlin.test.assertEquals(0, source.tokenRequests)
             db.close()
         }
 }

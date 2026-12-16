@@ -5,6 +5,7 @@ import android.os.RemoteException
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
 import com.ruizurraca.healthmanager.core.database.model.WeightChangePage
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
@@ -73,25 +74,32 @@ class WeightSyncer(
 
         val dirty = mutableSetOf<java.time.LocalDate>()
         ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal).forEachIndexed { offset, block ->
-            val page = dataSource.read(type, TimeWindow(block.start, block.end), null, classes)
-            dirty +=
-                applyPage(
-                    WeightPageMapping.toChangePage(
-                        page = page,
-                        type = type,
-                        nextToken = token,
-                        now = now,
-                        zone = zone(),
-                        recordClasses = classes.map { it.name }.toSet(),
-                    ),
-                    CursorUpdate(
-                        cursorStart = block.end,
-                        windowStart = resumedStart,
-                        windowEnd = resumedEnd,
-                        completedBlocks = completed + offset + 1,
-                        totalBlocks = resumedTotal,
-                    ),
-                )
+            dataSource.readAll(type, TimeWindow(block.start, block.end), classes) { page ->
+                val isLast = page.nextPageToken == null
+                dirty +=
+                    applyPage(
+                        WeightPageMapping.toChangePage(
+                            page = page,
+                            type = type,
+                            nextToken = token,
+                            now = now,
+                            zone = zone(),
+                            recordClasses = classes.map { it.name }.toSet(),
+                        ),
+                        // Only the final page advances the cursor.
+                        if (isLast) {
+                            CursorUpdate(
+                                cursorStart = block.end,
+                                windowStart = resumedStart,
+                                windowEnd = resumedEnd,
+                                completedBlocks = completed + offset + 1,
+                                totalBlocks = resumedTotal,
+                            )
+                        } else {
+                            null
+                        },
+                    )
+            }
         }
         resolveAndDrain(dirty.toList())
         store.markInitialCompleted(type, clock.instant())

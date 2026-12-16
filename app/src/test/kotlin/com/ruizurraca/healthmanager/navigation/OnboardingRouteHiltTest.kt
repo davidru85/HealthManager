@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.navigation
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.ruizurraca.healthmanager.MainActivity
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -35,10 +36,22 @@ class OnboardingRouteHiltTest {
     fun `given the app starts then onboarding draws and nothing crashed`() {
         hiltRule.inject()
 
-        // Launching MainActivity runs HmApp -> NavHost -> OnboardingRoute. Reaching any onboarding
-        // step means the ViewModel was constructed through Hilt; the old code threw before drawing.
-        // The step is whatever OnboardingStartPolicy resolves from the real permission state, so the
-        // test asserts the frame exists rather than naming a screen the policy may change.
-        composeRule.onRoot().assertIsDisplayed()
+        // Launching MainActivity runs AppViewModel -> HmApp -> NavHost -> OnboardingRoute. Reaching a
+        // frame means both ViewModels were constructed through Hilt; the old code threw before drawing.
+        // The destination comes from the real settings and permission state, so the test waits for it
+        // rather than naming a screen the policy may change.
+        // Robolectric publishes no Health Connect service, so the availability probe reports
+        // "unavailable" and the policy opens that step — what a phone without Health Connect sees.
+        // Asserting the screen, not just "no exception", is what makes this a regression test: with a
+        // plain viewModel() the composition throws and nothing is displayed.
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule
+                .onAllNodes(
+                    androidx.compose.ui.test
+                        .hasText("Before we start"),
+                ).fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule.onNodeWithText("Before we start").assertIsDisplayed()
     }
 }

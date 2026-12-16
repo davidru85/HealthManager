@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.database.StepsChangeApplier
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -76,7 +77,7 @@ object SyncModule {
         applier: StepsChangeApplier,
         dayWriter: com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        clock: java.time.Clock,
+        time: SyncTimeConfig,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer(
             dataSource = dataSource,
@@ -86,10 +87,10 @@ object SyncModule {
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
-            clock = clock,
-            zone = { clock.zone },
+            clock = time.clock,
+            zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.isHistoryReadAvailable() },
+            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -134,7 +135,7 @@ object SyncModule {
         applier: com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier,
         dayWriter: com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        clock: java.time.Clock,
+        time: SyncTimeConfig,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesSyncer(
             dataSource = dataSource,
@@ -144,10 +145,10 @@ object SyncModule {
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
-            clock = clock,
-            zone = { clock.zone },
+            clock = time.clock,
+            zone = time.deviceZone,
             historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.isHistoryReadAvailable() },
+            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
             grantedPermissions = { dataSource.grantedPermissions() },
         )
 
