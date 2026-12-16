@@ -32,6 +32,7 @@ import com.ruizurraca.healthmanager.core.model.ExerciseType
 @Composable
 fun ExerciseCard(
     state: ExerciseCardUiState,
+    onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val accent = HmAccents.dark(AccentKey.EXERCISE)
@@ -66,6 +67,12 @@ fun ExerciseCard(
                         style = HmType.unit,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    androidx.compose.material3.TextButton(
+                        onClick = onGrant,
+                        modifier = Modifier.testTag("exercise.grant_button"),
+                    ) {
+                        Text(stringResource(R.string.exercise_grant))
+                    }
                     state.cached?.let { Value(it, accent) }
                 }
 
@@ -131,7 +138,11 @@ private fun typeLabel(type: ExerciseType): String =
 private fun ExerciseCardPreview() {
     HmTheme(darkTheme = false) {
         ExerciseCard(
-            ExerciseCardUiState.Content(ExerciseContent("2", LatestExercise(ExerciseType.RUNNING, "45 min"))),
+            state =
+                ExerciseCardUiState.Content(
+                    ExerciseContent("2", LatestExercise(ExerciseType.RUNNING, "45 min")),
+                ),
+            onGrant = {},
         )
     }
 }
@@ -139,5 +150,5 @@ private fun ExerciseCardPreview() {
 @Preview(name = "Exercise dark", showBackground = true)
 @Composable
 private fun ExerciseCardDarkPreview() {
-    HmTheme(darkTheme = true) { ExerciseCard(ExerciseCardUiState.NoData) }
+    HmTheme(darkTheme = true) { ExerciseCard(state = ExerciseCardUiState.NoData, onGrant = {}) }
 }

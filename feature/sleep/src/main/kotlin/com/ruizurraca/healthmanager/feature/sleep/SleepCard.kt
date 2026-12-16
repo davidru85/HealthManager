@@ -31,6 +31,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 @Composable
 fun SleepCard(
     state: SleepCardUiState,
+    onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val accent = HmAccents.dark(AccentKey.SLEEP)
@@ -65,6 +66,12 @@ fun SleepCard(
                         style = HmType.unit,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    androidx.compose.material3.TextButton(
+                        onClick = onGrant,
+                        modifier = Modifier.testTag("sleep.grant_button"),
+                    ) {
+                        Text(stringResource(R.string.sleep_grant))
+                    }
                     state.cached?.let { Value(it, accent) }
                 }
 
@@ -143,9 +150,11 @@ private fun Value(
 private fun SleepCardPreview() {
     HmTheme(darkTheme = false) {
         SleepCard(
-            SleepCardUiState.Content(
-                SleepContent("7 h 30 min", SleepStages("1 h 30 min", "1 h 20 min"), NapSummary(1, "40 min")),
-            ),
+            state =
+                SleepCardUiState.Content(
+                    SleepContent("7 h 30 min", SleepStages("1 h 30 min", "1 h 20 min"), NapSummary(1, "40 min")),
+                ),
+            onGrant = {},
         )
     }
 }
@@ -153,5 +162,5 @@ private fun SleepCardPreview() {
 @Preview(name = "Sleep dark", showBackground = true)
 @Composable
 private fun SleepCardDarkPreview() {
-    HmTheme(darkTheme = true) { SleepCard(SleepCardUiState.NoData) }
+    HmTheme(darkTheme = true) { SleepCard(state = SleepCardUiState.NoData, onGrant = {}) }
 }

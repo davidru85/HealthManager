@@ -18,7 +18,7 @@ class ExerciseCardTest {
     val composeRule = createComposeRule()
 
     private fun render(state: ExerciseCardUiState) {
-        composeRule.setContent { HmTheme { ExerciseCard(state) } }
+        composeRule.setContent { HmTheme { ExerciseCard(state = state, onGrant = {}) } }
     }
 
     @Test

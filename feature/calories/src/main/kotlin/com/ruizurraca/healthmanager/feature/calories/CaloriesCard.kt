@@ -31,6 +31,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 @Composable
 fun CaloriesCard(
     state: CaloriesCardUiState,
+    onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val accent = HmAccents.dark(AccentKey.CALORIES)
@@ -66,6 +67,12 @@ fun CaloriesCard(
                         style = HmType.unit,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    androidx.compose.material3.TextButton(
+                        onClick = onGrant,
+                        modifier = Modifier.testTag("calories.grant_button"),
+                    ) {
+                        Text(stringResource(R.string.calories_grant))
+                    }
                     state.cached?.let { Value(it, accent) }
                 }
 
@@ -134,7 +141,8 @@ private fun Value(
 private fun CaloriesCardPreview() {
     HmTheme(darkTheme = false) {
         CaloriesCard(
-            CaloriesCardUiState.Content(CaloriesContent(total = "1,234", active = "320")),
+            state = CaloriesCardUiState.Content(CaloriesContent(total = "1,234", active = "320")),
+            onGrant = {},
         )
     }
 }
@@ -143,6 +151,6 @@ private fun CaloriesCardPreview() {
 @Composable
 private fun CaloriesCardDarkPreview() {
     HmTheme(darkTheme = true) {
-        CaloriesCard(CaloriesCardUiState.NoData)
+        CaloriesCard(state = CaloriesCardUiState.NoData, onGrant = {})
     }
 }

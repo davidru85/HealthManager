@@ -19,7 +19,7 @@ class CaloriesCardTest {
     val composeRule = createComposeRule()
 
     private fun render(state: CaloriesCardUiState) {
-        composeRule.setContent { HmTheme { CaloriesCard(state) } }
+        composeRule.setContent { HmTheme { CaloriesCard(state = state, onGrant = {}) } }
     }
 
     @Test
