@@ -72,6 +72,13 @@ data class SettingsUiState(
     val wipeInFlight: Boolean = false,
     /** Set once and consumed by the route; a failed wipe leaves it null. */
     val navigateTo: WipeNavigation? = null,
+    /** The unlink confirmation, and its in-flight claim. */
+    val unlinkDialogVisible: Boolean = false,
+    val unlinkInFlight: Boolean = false,
+    /** The retention question after a revocation; empty means no question. */
+    val revocationTypes: List<com.ruizurraca.healthmanager.core.model.HealthDataType> = emptyList(),
+    /** True while a type deletion is running: both answers are disabled. */
+    val revocationInFlight: Boolean = false,
     /** Frequency, history and units; the defaults are the model's, not a fresh guess. */
     val values: SettingsValues =
         SettingsValues(
@@ -88,6 +95,9 @@ enum class SettingsError {
 
     /** `Couldn't delete local data. Try again.` — the rows stay, the dialog is closed. */
     WIPE_FAILED,
+
+    /** `Couldn't unlink. Try again.` — the grants may still be there, so nothing is claimed. */
+    UNLINK_FAILED,
 }
 
 /** Where a completed wipe sends the user. */

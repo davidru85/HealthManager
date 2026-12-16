@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ruizurraca.healthmanager.feature.settings.DataActions
 import com.ruizurraca.healthmanager.feature.settings.SettingsScreen
 import com.ruizurraca.healthmanager.feature.settings.SettingsViewModel
 
@@ -28,7 +29,16 @@ fun AppSettingsRoute(onWiped: () -> Unit) {
         onUnits = viewModel::setUnits,
         onMoveSource = viewModel::moveSource,
         sources = sources,
-        onWipeAll = viewModel::openWipeDialog,
-        onDismissWipe = viewModel::dismissWipeDialog,
+        dataActions =
+            DataActions(
+                openWipe = viewModel::openWipeDialog,
+                dismissWipe = viewModel::dismissWipeDialog,
+                wipe = viewModel::confirmWipe,
+                openUnlink = viewModel::openUnlinkDialog,
+                dismissUnlink = viewModel::dismissUnlinkDialog,
+                unlink = viewModel::confirmUnlink,
+                keepRevoked = viewModel::keepRevokedData,
+                deleteRevoked = viewModel::deleteRevokedData,
+            ),
     )
 }

@@ -32,6 +32,9 @@ class SettingsViewModelTest {
     private val settings =
         com.ruizurraca.healthmanager.core.testing.fakes
             .FakeSettingsRepository()
+    private val access =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeHealthAccessRepository()
     private val priorities =
         com.ruizurraca.healthmanager.core.testing.fakes
             .FakeSourcePriorityRepository()
@@ -82,7 +85,11 @@ class SettingsViewModelTest {
             return result
         }
 
-        override suspend fun deleteLocalData(type: com.ruizurraca.healthmanager.core.model.HealthDataType) = Unit
+        val deletedCalls = mutableListOf<com.ruizurraca.healthmanager.core.model.HealthDataType>()
+
+        override suspend fun deleteLocalData(type: com.ruizurraca.healthmanager.core.model.HealthDataType) {
+            deletedCalls += type
+        }
     }
 
     private fun viewModel(
@@ -94,9 +101,21 @@ class SettingsViewModelTest {
         settingsRepository = settings,
         sourcePriority = priorities,
         labels = labels,
-        wipeLocalData =
-            com.ruizurraca.healthmanager.core.domain.usecase
-                .WipeLocalDataUseCase(wiper),
+        dataLifecycle =
+            DataLifecycleCollaborators(
+                wipe =
+                    com.ruizurraca.healthmanager.core.domain.usecase
+                        .WipeLocalDataUseCase(wiper),
+                unlink =
+                    com.ruizurraca.healthmanager.core.domain.usecase
+                        .UnlinkUseCase(access, settings),
+                deleteTypes =
+                    com.ruizurraca.healthmanager.core.domain.usecase
+                        .DeleteTypeDataUseCase(wiper, settings),
+                observeRevocation =
+                    com.ruizurraca.healthmanager.core.domain.usecase
+                        .ObserveRevocationPromptUseCase(settings),
+            ),
         clock = Clock.fixed(TestDates.NOW, ZoneOffset.UTC),
     )
 
@@ -426,5 +445,86 @@ class SettingsViewModelTest {
 
             // One call for two clicks in the same frame.
             assertEquals(1, wiper.calls)
+        }
+
+    @Test
+    fun `given unlink cancelled then nothing is revoked`() =
+        runTest {
+            val viewModel = viewModel()
+
+            viewModel.openUnlinkDialog()
+            viewModel.dismissUnlinkDialog()
+            advanceUntilIdle()
+
+            assertEquals(0, access.revokeCalls.size)
+        }
+
+    @Test
+    fun `given unlink confirmed then revoke and refresh each happen once`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.state.test {
+                awaitItem()
+
+                viewModel.openUnlinkDialog()
+                viewModel.confirmUnlink()
+                advanceUntilIdle()
+
+                assertEquals(1, access.revokeCalls.size)
+                assertEquals(1, access.refreshes)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given two unlink clicks in one frame then only one revoke is issued`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.state.test {
+                awaitItem()
+
+                viewModel.confirmUnlink()
+                viewModel.confirmUnlink()
+                advanceUntilIdle()
+
+                assertEquals(1, access.revokeCalls.size)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given keep is answered then every listed prompt is cleared and nothing is deleted`() =
+        runTest {
+            settings.addPendingRevocationPrompt(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)
+            settings.addPendingRevocationPrompt(com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP)
+            val wiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.SUCCESS)
+            val viewModel = viewModel(wiper = wiper)
+            viewModel.state.test {
+                awaitItem()
+
+                viewModel.keepRevokedData()
+                advanceUntilIdle()
+
+                assertEquals(0, wiper.calls)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given delete is answered then exactly one batch deletion runs`() =
+        runTest {
+            settings.addPendingRevocationPrompt(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)
+            val wiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.SUCCESS)
+            val viewModel = viewModel(wiper = wiper)
+            viewModel.state.test {
+                awaitItem()
+
+                viewModel.deleteRevokedData()
+                viewModel.deleteRevokedData()
+                advanceUntilIdle()
+
+                assertEquals(1, wiper.deletedCalls.size)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 }

@@ -42,4 +42,23 @@
     <string name="settings_wipe_body">Esto elimina los datos guardados por esta app. Tus datos en Health Connect no se ven afectados.</string>
     <string name="settings_wipe_confirm">Borrar</string>
     <string name="settings_wipe_cancel">Cancelar</string>
+    <string name="settings_unlink_action">Desvincular de Health Connect</string>
+    <string name="settings_unlink_title">¿Desvincular de Health Connect?</string>
+    <string name="settings_unlink_body">La app dejará de leer tus datos y perderá sus permisos. Los datos ya guardados aquí se conservan hasta que los borres.</string>
+    <string name="settings_unlink_confirm">Desvincular</string>
+    <string name="settings_unlink_cancel">Cancelar</string>
+    <string name="settings_unlink_error">No se pudo desvincular. Inténtalo de nuevo.</string>
+    <string name="settings_revoked_title">Se han revocado algunos permisos</string>
+    <string name="settings_revoked_body">Ya no se pueden leer datos de Health Connect de: %1$s.</string>
+    <string name="settings_revoked_keep">Conservar datos guardados</string>
+    <string name="settings_revoked_delete">Borrar datos guardados</string>
+    <string name="settings_revoked_deleting">Borrando…</string>
+    <string-array name="settings_type_names">
+        <item>Pasos</item>
+        <item>Calorías</item>
+        <item>Peso</item>
+        <item>Ejercicio</item>
+        <item>Sueño</item>
+        <item>Frecuencia cardíaca</item>
+    </string-array>
 </resources>

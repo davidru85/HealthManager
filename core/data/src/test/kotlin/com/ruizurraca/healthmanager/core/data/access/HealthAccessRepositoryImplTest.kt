@@ -12,6 +12,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.model.HealthAvailability
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import java.time.LocalDate
 import kotlin.test.Test
@@ -64,7 +65,31 @@ class HealthAccessRepositoryImplTest {
     }
 
     private val dataSource = FakeDataSource()
-    private val repository = HealthAccessRepositoryImpl(dataSource)
+    private val settings =
+        com.ruizurraca.healthmanager.core.data.settings
+            .SettingsRepositoryImpl(store())
+    private val repository = HealthAccessRepositoryImpl(dataSource, settings)
+
+    private fun store(): androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> =
+        object : androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> {
+            private val state =
+                kotlinx.coroutines.flow.MutableStateFlow(
+                    androidx.datastore.preferences.core
+                        .emptyPreferences(),
+                )
+
+            override val data: kotlinx.coroutines.flow.Flow<androidx.datastore.preferences.core.Preferences> = state
+
+            override suspend fun updateData(
+                transform: suspend (
+                    t: androidx.datastore.preferences.core.Preferences,
+                ) -> androidx.datastore.preferences.core.Preferences,
+            ): androidx.datastore.preferences.core.Preferences {
+                val next = transform(state.value)
+                state.value = next
+                return next
+            }
+        }
 
     @Test
     fun `given no snapshot yet then the first collection seeds itself and emits`() =
@@ -149,6 +174,11 @@ class HealthAccessRepositoryImplTest {
             repository.refreshPermissionState()
 
             assertEquals(setOf(HealthDataType.HEART_RATE), repository.revokedTypes.value)
+            // Persisted, so the question survives a restart rather than only the process.
+            assertEquals(
+                setOf(HealthDataType.HEART_RATE),
+                settings.settings.first().pendingRevocationPrompts,
+            )
         }
 
     @Test

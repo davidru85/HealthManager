@@ -23,19 +23,17 @@ class HealthAccessRepositoryImpl
     @Inject
     constructor(
         private val dataSource: HealthConnectDataSource,
+        private val settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
     ) : HealthAccessRepository {
         private val snapshot = MutableStateFlow<PermissionState?>(null)
 
-        /** Types that lost their grant since the previous snapshot; the UI turns them into prompts. */
+        /**
+         * Types that lost a **required** permission, kept in the repository that survives a restart.
+         * A lost optional permission never reaches here: `READ_ACTIVE_CALORIES_BURNED` and
+         * `READ_RESTING_HEART_RATE` are not a retention question, and clearing their cached values
+         * for a missing optional grant would delete data the type still owns (SC-48).
+         */
         val revokedTypes: MutableStateFlow<Set<HealthDataType>> = MutableStateFlow(emptySet())
-
-        private var clearedTypes: Set<HealthDataType> = emptySet()
-
-        /** Marks a type's local data as deleted, so its pending prompt is not re-raised. */
-        fun clearRevocation(type: HealthDataType) {
-            revokedTypes.value -= type
-            clearedTypes = clearedTypes + type
-        }
 
         override suspend fun availability(): HealthAvailability = dataSource.availability().toDomain()
 
@@ -71,8 +69,11 @@ class HealthAccessRepositoryImpl
                     historyFeatureAvailable = dataSource.isHistoryReadAvailable(),
                 )
             val newlyRevoked = previous?.let { it.grantedTypes - state.grantedTypes }.orEmpty()
-            revokedTypes.value = (revokedTypes.value + newlyRevoked) - clearedTypes
-            clearedTypes = emptySet()
+            // Persisted, not just held: a revocation noticed before a process death must still be
+            // answered afterwards. `addPendingRevocationPrompt` is idempotent, so repeated refreshes
+            // do not duplicate the question.
+            newlyRevoked.forEach { settings.addPendingRevocationPrompt(it) }
+            revokedTypes.value = revokedTypes.value + newlyRevoked
             snapshot.value = state
         }
 

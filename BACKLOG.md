@@ -278,7 +278,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 - [ ] **P9-05** Privacy policy reachable from the app (and hosted publicly).
 - [ ] **P9-06** Enable SQLCipher: encrypted driver, Keystore-protected random key (no unlocked-device requirement); delete unencrypted DB and resync.
-- [ ] **P9-07** "Unlink from Health Connect" + prompt on detected revocation (delete that type's local data? keep by default).
+- [x] **P9-07** "Unlink from Health Connect" + prompt on detected revocation (delete that type's local data? keep by default). `UnlinkUseCase` revokes then refreshes then clears the prompts, and deletes nothing — the dialog already said saved data is kept. `DeleteTypeDataUseCase` deletes per type in `DATA_TYPE_ORDER`, each its own transaction, stopping on the first failure and clearing only the prompts that actually deleted. `ObserveRevocationPromptUseCase` treats `pendingRevocationPrompts` as the question, not as a cache detector, so a type prompts even with no rows. `HealthAccessRepositoryImpl` now persists a required-permission loss instead of holding it in memory; optional loss never becomes a prompt (SC-48). **Start-destination correction applied**: completed onboarding opens the Dashboard even with zero grants, because otherwise an unlink would hide retained data; `permittedTypeCount` was removed from `StartDestinationPolicy` so the old bug cannot be reintroduced. The Pixel observation (unlink / revoke / re-grant) is still pending an authorized device.
 
 **Done when:** Settings, data deletion and encryption are complete.
 

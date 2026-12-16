@@ -3,8 +3,13 @@ package com.ruizurraca.healthmanager.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.repository.WipeResult
+import com.ruizurraca.healthmanager.core.domain.usecase.DeleteTypeDataUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveRevocationPromptUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncOverviewUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.RevocationPromptUiState
+import com.ruizurraca.healthmanager.core.domain.usecase.UnlinkResult
+import com.ruizurraca.healthmanager.core.domain.usecase.UnlinkUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.WipeLocalDataUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncStatus
@@ -15,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -36,7 +42,7 @@ class SettingsViewModel
         private val settingsRepository: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
         private val sourcePriority: com.ruizurraca.healthmanager.core.domain.repository.SourcePriorityRepository,
         private val labels: com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository,
-        private val wipeLocalData: WipeLocalDataUseCase,
+        private val dataLifecycle: DataLifecycleCollaborators,
         clock: Clock,
     ) : ViewModel() {
         private val mapper = SyncRowMapper(clock)
@@ -47,6 +53,13 @@ class SettingsViewModel
 
         /** The claim, separate from the published state so a click never waits for a frame. */
         private val wipeInFlight = MutableStateFlow(false)
+
+        /** The unlink claim, for the same reason as the wipe's: the flow is a frame behind. */
+        private val unlinkInFlight = MutableStateFlow(false)
+
+        private val unlinkDialog = MutableStateFlow(false)
+
+        private val revocationInFlight = MutableStateFlow(false)
 
         private data class WipeUiState(
             val visible: Boolean = false,
@@ -109,11 +122,21 @@ class SettingsViewModel
                 syncRepository.status,
                 error,
                 inFlight,
-                combine(valuesFlow, wipe, wipeInFlight) { values, wipeState, claim ->
-                    Triple(values, wipeState, claim)
+                combine(
+                    valuesFlow,
+                    wipe,
+                    wipeInFlight,
+                    combine(unlinkDialog, unlinkInFlight) { visible, claim -> visible to claim },
+                    combine(dataLifecycle.observeRevocation(), revocationInFlight) { prompt, claim -> prompt to claim },
+                ) { values, wipeState, wipeClaim, unlinkState, revocationState ->
+                    Octet(values, wipeState, wipeClaim, unlinkState, revocationState)
                 },
-            ) { rows, status, currentError, claimed, valuesAndWipe ->
-                val (currentValues, wipeState, wipeClaim) = valuesAndWipe
+            ) { rows, status, currentError, claimed, octet ->
+                val currentValues = octet.values
+                val wipeState = octet.wipe
+                val wipeClaim = octet.wipeClaim
+                val (unlinkVisible, unlinkClaim) = octet.unlink
+                val (revocation, revocationClaim) = octet.revocation
                 SettingsUiState(
                     rows = rows.map(mapper::map),
                     // Disabled while any type runs or a request is already claimed.
@@ -150,6 +173,74 @@ class SettingsViewModel
             error.value = null
         }
 
+        fun openUnlinkDialog() {
+            unlinkDialog.value = true
+        }
+
+        fun dismissUnlinkDialog() {
+            unlinkDialog.value = false
+        }
+
+        /** One revoke per accepted click; the claim is synchronous for the same reason as the wipe. */
+        fun confirmUnlink() {
+            if (!unlinkInFlight.compareAndSet(expect = false, update = true)) return
+            viewModelScope.launch {
+                try {
+                    error.value = null
+                    when (dataLifecycle.unlink()) {
+                        UnlinkResult.SUCCESS -> unlinkDialog.value = false
+                        UnlinkResult.FAILURE -> {
+                            error.value = SettingsError.UNLINK_FAILED
+                            unlinkDialog.value = false
+                        }
+                    }
+                } finally {
+                    unlinkInFlight.value = false
+                }
+            }
+        }
+
+        /**
+         * Keeps the cached rows and answers the question for every listed type. It is a per-type
+         * acknowledgement, not a global timestamp, so a later revocation can ask again.
+         */
+        fun keepRevokedData() {
+            viewModelScope.launch {
+                // The pending set is the source of truth; `state` is one frame behind and would drop
+                // a question the user is answering right now.
+                val types = settingsRepository.settings.first().pendingRevocationPrompts
+                if (types.isEmpty()) return@launch
+                runCatching {
+                    types.forEach { settingsRepository.clearPendingRevocationPrompt(it) }
+                }.onFailure { error.value = SettingsError.WIPE_FAILED }
+            }
+        }
+
+        /** Deletes the listed types and clears only the prompts that actually deleted. */
+        fun deleteRevokedData() {
+            if (!revocationInFlight.compareAndSet(expect = false, update = true)) return
+            viewModelScope.launch {
+                try {
+                    error.value = null
+                    val types = settingsRepository.settings.first().pendingRevocationPrompts
+                    if (types.isEmpty()) return@launch
+                    runCatching { dataLifecycle.deleteTypes(types) }
+                        .onFailure { error.value = SettingsError.WIPE_FAILED }
+                } finally {
+                    revocationInFlight.value = false
+                }
+            }
+        }
+
+        /** One row per emission, carried through the combine without a seventh flow. */
+        private data class Octet(
+            val values: SettingsValues,
+            val wipe: WipeUiState,
+            val wipeClaim: Boolean,
+            val unlink: Pair<Boolean, Boolean>,
+            val revocation: Pair<RevocationPromptUiState, Boolean>,
+        )
+
         fun openWipeDialog() {
             wipe.update { it.copy(visible = true) }
         }
@@ -168,7 +259,7 @@ class SettingsViewModel
             viewModelScope.launch {
                 try {
                     error.value = null
-                    when (wipeLocalData()) {
+                    when (dataLifecycle.wipe()) {
                         WipeResult.SUCCESS ->
                             wipe.update { it.copy(visible = false, navigateTo = WipeNavigation.ONBOARDING) }
 

@@ -42,4 +42,23 @@
     <string name="settings_wipe_body">This removes the data saved by this app. Your data in Health Connect is not affected.</string>
     <string name="settings_wipe_confirm">Delete</string>
     <string name="settings_wipe_cancel">Cancel</string>
+    <string name="settings_unlink_action">Unlink from Health Connect</string>
+    <string name="settings_unlink_title">Unlink from Health Connect?</string>
+    <string name="settings_unlink_body">The app will stop reading your data and lose its permissions. Data already saved here is kept until you delete it.</string>
+    <string name="settings_unlink_confirm">Unlink</string>
+    <string name="settings_unlink_cancel">Cancel</string>
+    <string name="settings_unlink_error">Couldn\'t unlink. Try again.</string>
+    <string name="settings_revoked_title">Some permissions were revoked</string>
+    <string name="settings_revoked_body">Health Connect data is no longer readable for: %1$s.</string>
+    <string name="settings_revoked_keep">Keep saved data</string>
+    <string name="settings_revoked_delete">Delete saved data</string>
+    <string name="settings_revoked_deleting">Deleting…</string>
+    <string-array name="settings_type_names">
+        <item>Steps</item>
+        <item>Calories</item>
+        <item>Weight</item>
+        <item>Exercise</item>
+        <item>Sleep</item>
+        <item>Heart rate</item>
+    </string-array>
 </resources>
