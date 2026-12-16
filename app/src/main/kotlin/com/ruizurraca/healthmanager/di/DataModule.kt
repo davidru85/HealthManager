@@ -57,6 +57,11 @@ abstract class DataModule {
     ): com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
 
     @Binds
+    abstract fun sourcePriorityRepository(
+        impl: com.ruizurraca.healthmanager.core.data.repository.SourcePriorityRepositoryImpl,
+    ): com.ruizurraca.healthmanager.core.domain.repository.SourcePriorityRepository
+
+    @Binds
     abstract fun weightRepository(impl: WeightRepositoryImpl): WeightRepository
 
     @Binds
@@ -78,6 +83,15 @@ abstract class DataModule {
         ): com.ruizurraca.healthmanager.core.data.repository.SyncRepositoryImpl =
             com.ruizurraca.healthmanager.core.data.repository
                 .SyncRepositoryImpl(coordinator) { typeStates.observe() }
+
+        @Provides
+        @Singleton
+        fun sourcePriorityRepositoryImpl(
+            databaseAccess: com.ruizurraca.healthmanager.core.database.access.DatabaseAccess,
+            store: com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore,
+        ): com.ruizurraca.healthmanager.core.data.repository.SourcePriorityRepositoryImpl =
+            com.ruizurraca.healthmanager.core.data.repository
+                .SourcePriorityRepositoryImpl(databaseAccess, store)
 
         @Provides
         @Singleton

@@ -6,7 +6,7 @@ Aplicación Android que lee seis tipos de datos de **Health Connect** (pasos, ej
 
 La interfaz nunca consulta Health Connect: Room es su única fuente de verdad, así que el panel muestra de inmediato los datos en caché y los actualiza en el sitio cuando termina una sincronización.
 
-> Estado: **el motor de sincronización está terminado para los seis tipos de datos** (fases 0–6), validado en un dispositivo con el corte de pasos; el onboarding está terminado y el panel ya compone sus seis tarjetas en `:app` (fase 8). Los ajustes ya muestran el estado de sincronización de cada tipo y ofrecen «Sincronizar ahora» (fase 9.1); lo siguiente son el resto de ajustes, el cifrado y el borrado. Queda un hueco conocido: las muestras de frecuencia cardíaca todavía no se guardan (P5-09), así que esa tarjeta está vacía en el dispositivo. El motor —la parte que falló en la app anterior— es justo la que ya existe y está probada.
+> Estado: **el motor de sincronización está terminado para los seis tipos de datos** (fases 0–6), validado en un dispositivo con el corte de pasos; el onboarding está terminado y el panel ya compone sus seis tarjetas en `:app` (fase 8). Los ajustes ya muestran el estado de sincronización de cada tipo y ofrecen «Sincronizar ahora» (fase 9.1); ya se configuran la frecuencia, el rango de historial, las unidades y la prioridad de fuentes; lo siguiente son el cifrado y el borrado. Queda un hueco conocido: las muestras de frecuencia cardíaca todavía no se guardan (P5-09), así que esa tarjeta está vacía en el dispositivo. El motor —la parte que falló en la app anterior— es justo la que ya existe y está probada.
 
 ## Por qué existe este proyecto
 

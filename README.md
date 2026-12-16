@@ -6,7 +6,7 @@ Android app that reads six data types from **Health Connect** (steps, exercise, 
 
 The UI never queries Health Connect: Room is its single source of truth, so the dashboard renders cached data immediately and updates in place when a sync finishes.
 
-> Status: **the sync engine is complete for all six data types** (phases 0–6), validated on a device through the steps slice; onboarding is finished and the dashboard now composes its six cards in `:app` (phase 8). The settings screen lists each type's sync state and has a `Sync now` (phase 9.1); its remaining settings, encryption and the wipe are next. One known gap: heart-rate samples are not persisted yet (P5-09), so that card stays empty on device. The engine — the part the previous app failed at — is the part that exists and is tested.
+> Status: **the sync engine is complete for all six data types** (phases 0–6), validated on a device through the steps slice; onboarding is finished and the dashboard now composes its six cards in `:app` (phase 8). The settings screen lists each type's sync state and has a `Sync now` (phase 9.1); frequency, history range, units and source priority are configurable; encryption and the wipe are next. One known gap: heart-rate samples are not persisted yet (P5-09), so that card stays empty on device. The engine — the part the previous app failed at — is the part that exists and is tested.
 
 ## Why this project exists
 

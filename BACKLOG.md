@@ -267,7 +267,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 ### 9.1 Settings surface
 
 - [x] **P9-01** Per-type status (last success, errors) and sync-now button. `ObserveSyncOverviewUseCase` + `SyncRowMapper` with the design's priority (permission → syncing → failed → age → never), a `Sync now` that is one call per accepted click and disabled for the whole run, and a non-blocking error that keeps the cached rows.
-- [ ] **P9-02** Sync frequency (default 1 h), per-type source priority, history range, units.
+- [x] **P9-02** Sync frequency (default 1 h), per-type source priority, history range, units. Four radio groups; history stores the desired range and says it applies to the next full import; units write `null` for system default. Source priority covers weight, exercise, sleep and heart rate, sends the full permutation once per accepted move, and writes nothing for a move that cannot change the order. `SourcePriorityRepositoryImpl` binds the port that had no production implementation; app labels fall back to the package name because no `QUERY_ALL_PACKAGES` is declared.
 
 ### 9.2 Data control
 
