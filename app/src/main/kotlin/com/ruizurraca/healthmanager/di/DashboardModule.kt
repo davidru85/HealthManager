@@ -36,4 +36,12 @@ object DashboardModule {
             sleep = sleep,
             exercise = exercise,
         )
+
+    @Provides
+    fun dashboardUpstream(
+        observeDashboard: com.ruizurraca.healthmanager.core.domain.usecase.ObserveDashboardUseCase,
+    ): kotlinx.coroutines.flow.Flow<com.ruizurraca.healthmanager.core.domain.usecase.DashboardState> =
+        // The header ViewModel takes the stream, not the use case: it maps and forwards, and never
+        // starts a sync from `init`.
+        observeDashboard()
 }

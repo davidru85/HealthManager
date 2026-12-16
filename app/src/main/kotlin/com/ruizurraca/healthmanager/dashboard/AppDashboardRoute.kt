@@ -27,9 +27,12 @@ fun AppDashboardRoute(
     val cards: DashboardCardsViewModel = hiltViewModel()
     val headerState by header.uiState.collectAsStateWithLifecycle()
     val cardsState by cards.state.collectAsStateWithLifecycle()
+    val snackbar by header.snackbar.collectAsStateWithLifecycle()
 
     DashboardScreen(
         state = headerState,
+        snackbarMessage = snackbar,
+        onSnackbarShown = header::onSnackbarShown,
         onRefresh = header::onRefresh,
         onOpenSettings = onOpenSettings,
         onBannerAction = { action ->
