@@ -57,21 +57,22 @@ object SyncRunnersModule {
         stateStore: SyncStateStore,
         applier: com.ruizurraca.healthmanager.core.database.WeightChangeApplier,
         resolver: com.ruizurraca.healthmanager.core.data.sync.weight.WeightDuplicateResolver,
-        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        time: SyncTimeConfig,
+        shared: SyncSharedDependencies,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.weight.WeightSyncer(
             dataSource = dataSource,
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
             resolveDuplicates = { days -> resolver.resolve(days) },
-            mapper =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncExceptionMapper { },
-            clock = time.clock,
-            zone = time.deviceZone,
-            historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
+            mapper = shared.mapper,
+            clock = shared.time.clock,
+            zone = shared.time.deviceZone,
+            historyRange = {
+                shared.settings.settings
+                    .first()
+                    .historyRange
+            },
+            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -110,21 +111,22 @@ object SyncRunnersModule {
         stateStore: SyncStateStore,
         applier: com.ruizurraca.healthmanager.core.database.ExerciseChangeApplier,
         resolver: com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseDuplicateResolver,
-        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        time: SyncTimeConfig,
+        shared: SyncSharedDependencies,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseSyncer(
             dataSource = dataSource,
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
             resolveDuplicates = { days -> resolver.resolve(days) },
-            mapper =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncExceptionMapper { },
-            clock = time.clock,
-            zone = time.deviceZone,
-            historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
+            mapper = shared.mapper,
+            clock = shared.time.clock,
+            zone = shared.time.deviceZone,
+            historyRange = {
+                shared.settings.settings
+                    .first()
+                    .historyRange
+            },
+            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -150,20 +152,21 @@ object SyncRunnersModule {
         dataSource: HealthConnectDataSource,
         stateStore: SyncStateStore,
         applier: com.ruizurraca.healthmanager.core.database.SleepChangeApplier,
-        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        time: SyncTimeConfig,
+        shared: SyncSharedDependencies,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.sleep.SleepSyncer(
             dataSource = dataSource,
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
-            mapper =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncExceptionMapper { },
-            clock = time.clock,
-            zone = time.deviceZone,
-            historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
+            mapper = shared.mapper,
+            clock = shared.time.clock,
+            zone = shared.time.deviceZone,
+            historyRange = {
+                shared.settings.settings
+                    .first()
+                    .historyRange
+            },
+            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -189,19 +192,21 @@ object SyncRunnersModule {
         stateStore: SyncStateStore,
         resolver: com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver,
         heartRateApplier: com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateApplier,
-        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
         clock: java.time.Clock,
+        shared: SyncSharedDependencies,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer(
             dataSource = dataSource,
             store = stateStore,
             applySamples = { page -> heartRateApplier.apply(page) },
             resolveDays = { days -> resolver.resolve(days) },
-            mapper =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncExceptionMapper { },
+            mapper = shared.mapper,
             clock = clock,
-            historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
+            historyRange = {
+                shared.settings.settings
+                    .first()
+                    .historyRange
+            },
+            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 }

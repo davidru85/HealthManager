@@ -76,8 +76,7 @@ object SyncModule {
         stateStore: SyncStateStore,
         applier: StepsChangeApplier,
         dayWriter: com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter,
-        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        time: SyncTimeConfig,
+        shared: SyncSharedDependencies,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer(
             dataSource = dataSource,
@@ -87,13 +86,15 @@ object SyncModule {
                 dayWriter.drain(pending)
                 pending.size
             },
-            mapper =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncExceptionMapper { },
-            clock = time.clock,
-            zone = time.deviceZone,
-            historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
+            mapper = shared.mapper,
+            clock = shared.time.clock,
+            zone = shared.time.deviceZone,
+            historyRange = {
+                shared.settings.settings
+                    .first()
+                    .historyRange
+            },
+            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -137,8 +138,7 @@ object SyncModule {
         stateStore: SyncStateStore,
         applier: com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier,
         dayWriter: com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter,
-        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        time: SyncTimeConfig,
+        shared: SyncSharedDependencies,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesSyncer(
             dataSource = dataSource,
@@ -148,13 +148,15 @@ object SyncModule {
                 dayWriter.drain(pending)
                 pending.size
             },
-            mapper =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncExceptionMapper { },
-            clock = time.clock,
-            zone = time.deviceZone,
-            historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
+            mapper = shared.mapper,
+            clock = shared.time.clock,
+            zone = shared.time.deviceZone,
+            historyRange = {
+                shared.settings.settings
+                    .first()
+                    .historyRange
+            },
+            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
             grantedPermissions = { dataSource.grantedPermissions() },
         )
 
