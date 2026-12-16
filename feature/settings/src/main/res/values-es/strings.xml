@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_sync_section">Sincronización</string>
+    <string name="settings_sync_now">Sincronizar ahora</string>
+    <string name="settings_syncing">Sincronizando…</string>
+    <string name="settings_dismiss">Descartar</string>
+    <string name="settings_error_sync">La última sincronización no pudo terminar. Se muestra lo que ya está guardado.</string>
+    <string name="settings_detail_permission">Falta permiso</string>
+    <string name="settings_detail_failed">La última sincronización falló</string>
+    <string name="settings_detail_last_synced">Última sincronización</string>
+    <string name="settings_detail_never">Aún no se ha sincronizado</string>
+    <string name="settings_type_steps">Pasos</string>
+    <string name="settings_type_heart_rate">Frecuencia cardíaca</string>
+    <string name="settings_type_sleep">Sueño</string>
+    <string name="settings_type_weight">Peso</string>
+    <string name="settings_type_calories">Calorías</string>
+    <string name="settings_type_exercise">Ejercicio</string>
+</resources>
