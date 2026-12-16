@@ -35,6 +35,17 @@ interface HeartRateDao {
     @Query("DELETE FROM heart_rate_sample WHERE series_hc_id = :seriesId")
     suspend fun deleteSamples(seriesId: String)
 
+    @Query("DELETE FROM heart_rate_series WHERE hc_id IN (:ids)")
+    suspend fun deleteSeries(ids: List<String>)
+
+    /** The days a series occupied, read before deleting it: a deletion carries only the id. */
+    @Query(
+        "SELECT local_date FROM heart_rate_sample WHERE series_hc_id = :seriesId " +
+            "UNION SELECT local_date_start FROM heart_rate_series WHERE hc_id = :seriesId " +
+            "UNION SELECT local_date_end FROM heart_rate_series WHERE hc_id = :seriesId",
+    )
+    suspend fun seriesDates(seriesId: String): List<LocalDate>
+
     @Query("SELECT * FROM heart_rate_sample WHERE local_date IN (:dates) AND is_duplicate = 0")
     suspend fun samplesForDates(dates: List<LocalDate>): List<HeartRateSampleEntity>
 
