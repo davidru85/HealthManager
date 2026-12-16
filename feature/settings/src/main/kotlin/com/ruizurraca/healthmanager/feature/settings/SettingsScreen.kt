@@ -39,6 +39,11 @@ fun SettingsScreen(
     onSyncNow: () -> Unit,
     onDismissError: () -> Unit,
     modifier: Modifier = Modifier,
+    onFrequency: (FrequencyChoice) -> Unit = {},
+    onHistory: (HistoryChoice) -> Unit = {},
+    onUnits: (com.ruizurraca.healthmanager.core.model.UnitSystem?) -> Unit = {},
+    onMoveSource: (com.ruizurraca.healthmanager.core.model.HealthDataType, Int, Int) -> Unit = { _, _, _ -> },
+    sources: Map<com.ruizurraca.healthmanager.core.model.HealthDataType, List<SourceRow>> = emptyMap(),
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
@@ -52,35 +57,8 @@ fun SettingsScreen(
             item {
                 Text(text = stringResource(R.string.settings_title), style = HmType.title)
             }
-            state.error?.let { error ->
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().testTag("settings.error"),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(error.copyRes()),
-                            style = HmType.caption,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.weight(1f),
-                        )
-                        TextButton(onClick = onDismissError) { Text(stringResource(R.string.settings_dismiss)) }
-                    }
-                }
-            }
-            item {
-                Button(
-                    onClick = onSyncNow,
-                    enabled = state.canSyncNow,
-                    modifier = Modifier.fillMaxWidth().testTag("settings.sync_now_button"),
-                ) {
-                    Text(
-                        stringResource(
-                            if (state.canSyncNow) R.string.settings_sync_now else R.string.settings_syncing,
-                        ),
-                    )
-                }
-            }
+            errorItem(state.error, onDismissError)
+            syncNowItem(state.canSyncNow, onSyncNow)
             item {
                 Text(text = stringResource(R.string.settings_sync_section), style = HmType.cardLabel)
             }
@@ -88,51 +66,88 @@ fun SettingsScreen(
                 SyncRow(row)
                 HorizontalDivider()
             }
-        }
-    }
-}
-
-@Composable
-private fun SyncRow(row: SyncRowUiState) {
-    Row(
-        modifier = Modifier.fillMaxWidth().testTag("settings.sync_row.${row.type.name}"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(row.type.labelRes()), style = HmType.body)
-            Text(
-                text = stringResource(row.detail.copyRes()),
-                style = HmType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            settingsValues(
+                values = state.values,
+                onFrequency = onFrequency,
+                onHistory = onHistory,
+                onUnits = onUnits,
             )
+            // Only the types with a real per-source choice; steps and calories are aggregated.
+            items(PRIORITY_TYPES, key = { "priority.${it.name}" }) { type ->
+                SourcePrioritySection(
+                    type = type,
+                    sources = sources[type].orEmpty(),
+                    onMove = { from, to -> onMoveSource(type, from, to) },
+                )
+            }
         }
     }
 }
 
-private fun SyncRowDetail.copyRes(): Int =
-    when (this) {
-        SyncRowDetail.PermissionNeeded -> R.string.settings_detail_permission
-        SyncRowDetail.Syncing -> R.string.settings_syncing
-        is SyncRowDetail.Failed -> R.string.settings_detail_failed
-        is SyncRowDetail.LastSynced -> R.string.settings_detail_last_synced
-        SyncRowDetail.NeverSynced -> R.string.settings_detail_never
-        is SyncRowDetail.Importing -> R.string.settings_syncing
+private fun androidx.compose.foundation.lazy.LazyListScope.errorItem(
+    error: SettingsError?,
+    onDismissError: () -> Unit,
+) {
+    error ?: return
+    item {
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("settings.error"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(error.copyRes()),
+                style = HmType.caption,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onDismissError) { Text(stringResource(R.string.settings_dismiss)) }
+        }
     }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.syncNowItem(
+    canSyncNow: Boolean,
+    onSyncNow: () -> Unit,
+) {
+    item {
+        Button(
+            onClick = onSyncNow,
+            enabled = canSyncNow,
+            modifier = Modifier.fillMaxWidth().testTag("settings.sync_now_button"),
+        ) {
+            Text(stringResource(if (canSyncNow) R.string.settings_sync_now else R.string.settings_syncing))
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.settingsValues(
+    values: SettingsValues,
+    onFrequency: (FrequencyChoice) -> Unit,
+    onHistory: (HistoryChoice) -> Unit,
+    onUnits: (com.ruizurraca.healthmanager.core.model.UnitSystem?) -> Unit,
+) {
+    item {
+        SettingsValuesSection(
+            values = values,
+            onFrequency = onFrequency,
+            onHistory = onHistory,
+            onUnits = onUnits,
+        )
+    }
+}
+
+/** The four types whose records can come from several apps (DESIGN, source priority). */
+private val PRIORITY_TYPES =
+    listOf(
+        com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT,
+        com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE,
+        com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP,
+        com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE,
+    )
 
 private fun SettingsError.copyRes(): Int =
     when (this) {
         SettingsError.SYNC_FAILED -> R.string.settings_error_sync
-    }
-
-@Composable
-private fun HealthDataType.labelRes(): Int =
-    when (this) {
-        HealthDataType.STEPS -> R.string.settings_type_steps
-        HealthDataType.HEART_RATE -> R.string.settings_type_heart_rate
-        HealthDataType.SLEEP -> R.string.settings_type_sleep
-        HealthDataType.WEIGHT -> R.string.settings_type_weight
-        HealthDataType.CALORIES -> R.string.settings_type_calories
-        HealthDataType.EXERCISE -> R.string.settings_type_exercise
     }
 
 @Preview(name = "Settings light", showBackground = true)
