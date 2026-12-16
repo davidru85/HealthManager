@@ -2,8 +2,10 @@ package com.ruizurraca.healthmanager.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ruizurraca.healthmanager.core.domain.repository.WipeResult
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncOverviewUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.WipeLocalDataUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import javax.inject.Inject
@@ -33,10 +36,22 @@ class SettingsViewModel
         private val settingsRepository: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
         private val sourcePriority: com.ruizurraca.healthmanager.core.domain.repository.SourcePriorityRepository,
         private val labels: com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository,
+        private val wipeLocalData: WipeLocalDataUseCase,
         clock: Clock,
     ) : ViewModel() {
         private val mapper = SyncRowMapper(clock)
         private val error = MutableStateFlow<SettingsError?>(null)
+
+        /** The dialog and the in-flight claim are one state, so they cannot disagree. */
+        private val wipe = MutableStateFlow(WipeUiState())
+
+        /** The claim, separate from the published state so a click never waits for a frame. */
+        private val wipeInFlight = MutableStateFlow(false)
+
+        private data class WipeUiState(
+            val visible: Boolean = false,
+            val navigateTo: WipeNavigation? = null,
+        )
 
         /**
          * Claimed synchronously by [syncNow] and released when the run settles. The status flow is
@@ -94,14 +109,20 @@ class SettingsViewModel
                 syncRepository.status,
                 error,
                 inFlight,
-                valuesFlow,
-            ) { rows, status, currentError, claimed, currentValues ->
+                combine(valuesFlow, wipe, wipeInFlight) { values, wipeState, claim ->
+                    Triple(values, wipeState, claim)
+                },
+            ) { rows, status, currentError, claimed, valuesAndWipe ->
+                val (currentValues, wipeState, wipeClaim) = valuesAndWipe
                 SettingsUiState(
                     rows = rows.map(mapper::map),
                     // Disabled while any type runs or a request is already claimed.
                     canSyncNow = status !is SyncStatus.Running && !claimed,
                     error = currentError,
                     values = currentValues,
+                    wipeDialogVisible = wipeState.visible,
+                    wipeInFlight = wipeClaim,
+                    navigateTo = wipeState.navigateTo,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -127,6 +148,41 @@ class SettingsViewModel
 
         fun dismissError() {
             error.value = null
+        }
+
+        fun openWipeDialog() {
+            wipe.update { it.copy(visible = true) }
+        }
+
+        fun dismissWipeDialog() {
+            wipe.update { it.copy(visible = false) }
+        }
+
+        /**
+         * One wipe per accepted click. The claim is taken synchronously, because the state flow is
+         * one frame behind and two taps would otherwise both reach the repository.
+         */
+        fun confirmWipe() {
+            // Same claim as `syncNow`: the flow is a frame behind, so the gate is a synchronous CAS.
+            if (!wipeInFlight.compareAndSet(expect = false, update = true)) return
+            viewModelScope.launch {
+                try {
+                    error.value = null
+                    when (wipeLocalData()) {
+                        WipeResult.SUCCESS ->
+                            wipe.update { it.copy(visible = false, navigateTo = WipeNavigation.ONBOARDING) }
+
+                        WipeResult.FAILURE -> {
+                            // The dialog closes and the message stays: a half-finished wipe is not a
+                            // state worth reopening a confirmation for.
+                            error.value = SettingsError.WIPE_FAILED
+                            wipe.update { it.copy(visible = false) }
+                        }
+                    }
+                } finally {
+                    wipeInFlight.value = false
+                }
+            }
         }
 
         /** One write per accepted choice; the stored value is never changed implicitly. */

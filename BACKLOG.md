@@ -271,7 +271,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 9.2 Data control
 
-- [ ] **P9-03** Wipe local data and tokens, back to first-run state.
+- [x] **P9-03** Wipe local data and tokens, back to first-run state. `DataWiper` takes the coordinator's mutex first, then clears every table in one Room operation, resets settings and cancels the three scheduler families, in that order; `WipeResult` is the canonical enum. Four separate stores, so the sequence is an order and not a transaction: each failure leaves exactly what the steps before it wrote, and the tests pin that instead of claiming a rollback. `deleteLocalData(type)` arrived here too, because the port declares both members and P9-07 owns the rest of it. Added `SyncCoordinator.runExclusive`, which P6-01 explicitly forbade; that spec now records why it exists and that it is non-reentrant.
 - [x] **P9-04** Exclude DB from backups (`dataExtractionRules`). The XML existed; `BackupRulesTest` now proves all three domains in both sections against the compiled resource, `ManifestBackupTest` pins SC-26, and the negative check (removing one rule fails the test) was run locally.
 
 ### 9.3 Privacy and encryption completion

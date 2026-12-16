@@ -9,10 +9,15 @@ import com.ruizurraca.healthmanager.feature.settings.SettingsViewModel
 
 /** The stateful settings route: the feature module owns the screen and the ViewModel. */
 @Composable
-fun AppSettingsRoute() {
+fun AppSettingsRoute(onWiped: () -> Unit) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sources by viewModel.sources.collectAsStateWithLifecycle()
+
+    // One-shot: a completed wipe leaves for onboarding, where a fresh import starts.
+    androidx.compose.runtime.LaunchedEffect(state.navigateTo) {
+        if (state.navigateTo != null) onWiped()
+    }
 
     SettingsScreen(
         state = state,
@@ -23,5 +28,7 @@ fun AppSettingsRoute() {
         onUnits = viewModel::setUnits,
         onMoveSource = viewModel::moveSource,
         sources = sources,
+        onWipeAll = viewModel::openWipeDialog,
+        onDismissWipe = viewModel::dismissWipeDialog,
     )
 }

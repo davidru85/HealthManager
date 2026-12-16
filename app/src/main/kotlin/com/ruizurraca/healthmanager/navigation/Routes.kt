@@ -49,8 +49,16 @@ fun HmApp(
                 )
             }
             composable(Routes.SETTINGS) {
-                com.ruizurraca.healthmanager.settings
-                    .AppSettingsRoute()
+                com.ruizurraca.healthmanager.settings.AppSettingsRoute(
+                    // A wipe returns to onboarding and clears the whole back stack: the deleted
+                    // dashboard must not be reachable with Back.
+                    onWiped = {
+                        navController.navigate(Routes.ONBOARDING) {
+                            popUpTo(0) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                )
             }
         }
     }
