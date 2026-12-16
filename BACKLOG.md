@@ -294,7 +294,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 10.2 Accessibility and matrix
 
-- [ ] **P10-03** Room migration tests.
+- [~] **P10-03** Room migration tests. **Partial: the version-1 baseline is proven, the item stays open for P9-06.** `Schema1ExportedTest` builds the committed `1.json` through `MigrationTestHelper` and fails if an entity is missing from it — verified by deleting `dirty_day` from the JSON, which fails the test. `DestructiveFallbackTest` scans production sources for `fallbackToDestructiveMigration` and finds none. `verifyProjectRules -Phm.migrations=true` now checks schema/version/migration parity; exercised in the three configurations the spec names (v1 passes, a copied `2.json` fails naming version 2, a real v2 fixture passes, all reverted). **Why not `[x]`:** the item depends on P9-06, and freezing version 1 is only meaningful once the encrypted driver is decided.
 - [ ] **P10-04** Accessibility: TalkBack and large fonts.
 
 ### 10.3 Release safety

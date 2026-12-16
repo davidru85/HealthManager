@@ -33,6 +33,9 @@ class VerifyProjectRulesPlugin : Plugin<Project> {
             dependencyViolations.set("")
             sourceFiles.from(sources)
             sourceRoot.set(layout.projectDirectory.asFile.absolutePath)
+            migrationsEnabled.set(
+                providers.gradleProperty("hm.migrations").map { it.toBoolean() }.orElse(false),
+            )
         }
         gradle.projectsEvaluated {
             verify.configure { dependencyViolations.set(readProjectDependencies()) }
@@ -110,10 +113,15 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
     @get:Input
     abstract val sourceRoot: Property<String>
 
+    /** `-Phm.migrations=true` turns on the schema/migration parity check (P10-03). */
+    @get:Input
+    abstract val migrationsEnabled: Property<Boolean>
+
     @TaskAction
     fun verify() {
         val failures = mutableListOf<String>()
         failures += dependencyViolations.get().lines().filter { it.isNotBlank() }
+        if (migrationsEnabled.getOrElse(false)) failures += checkMigrations(java.io.File(sourceRoot.get()))
 
         val root = java.io.File(sourceRoot.get())
         val testFixturesAllowed = java.io.File(root, "core/healthconnect/src/testFixtures")
@@ -142,6 +150,55 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
             throw GradleException("Project rules violated:\n" + failures.joinToString("\n"))
         }
     }
+    /**
+     * Schema versions and migration tests must agree, or an upgrade silently drops a table.
+     *
+     * At version 1 there is nothing to migrate and the check passes: the shipped baseline is the
+     * exported `1.json` and no `Migration` objects exist yet. From version 2 on, every JSON version
+     * needs a real `Migration(n, n+1)` and a `Migration<n>To<n+1>Test`, so a committed schema can
+     * never be a file nobody migrates to.
+     */
+    private fun checkMigrations(root: java.io.File): List<String> {
+        val failures = mutableListOf<String>()
+        val schemas =
+            java.io.File(root, "core/database/schemas/com.ruizurraca.healthmanager.core.database.HealthDatabase")
+        val versions =
+            schemas
+                .listFiles { file -> file.extension == "json" }
+                .orEmpty()
+                .mapNotNull { it.nameWithoutExtension.toIntOrNull() }
+                .sorted()
+        if (versions.isEmpty()) {
+            return listOf("no exported schema found in ${schemas.path}")
+        }
+        versions.forEachIndexed { index, version ->
+            if (version != index + 1) failures += "schema versions must be 1..n with no gaps, found $versions"
+        }
+        val database = java.io.File(root, "core/database/src/main/kotlin/com/ruizurraca/healthmanager/core/database/HealthDatabase.kt")
+        val declared =
+            Regex("version\\s*=\\s*(\\d+)").find(database.readText())?.groupValues?.get(1)?.toIntOrNull()
+        if (declared == null) {
+            failures += "HealthDatabase version not found"
+        } else {
+            if (versions.maxOrNull() != declared) {
+                failures += "highest schema is ${versions.maxOrNull()} but HealthDatabase.version is $declared"
+            }
+            (2..declared).forEach { to ->
+                val from = to - 1
+                val mainSources =
+                    java.io.File(root, "core/database/src/main").walkTopDown()
+                        .filter { it.isFile && it.extension == "kt" }
+                        .any { it.readText().contains("Migration($from, $to)") }
+                if (!mainSources) failures += "version $to has no Migration($from, $to)"
+                val hasTest =
+                    java.io.File(root, "core/database/src/test").walkTopDown()
+                        .any { it.isFile && it.name == "Migration${from}To${to}Test.kt" }
+                if (!hasTest) failures += "version $to has no Migration${from}To${to}Test"
+            }
+        }
+        return failures
+    }
+
 }
 
 /**
