@@ -249,7 +249,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 - [x] **P8-06** Units and number/date formatters (ADR-016: regional settings, metric default). *(added)*
 - [x] **P8-07** `:feature:steps`: steps hero card (ViewModel + composable), first card of the vertical slice. *(added)* The week strip is a Canvas, not Vico: ADR-022 stands for richer charts, and seven bars do not justify the dependency.
-- [ ] **P8-08** The other five card modules, one each: `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`. *(added)* **Not started.** Five modules with eight mapper cases each is its own sub-phase-sized body of work; declaring it done alongside P8-07 would be false.
+- [x] **P8-08** The other five card modules, one each: `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`. *(added)* One commit per card. Sleep also gained the `ObserveSleepCardUseCase` and `SleepSummary` it was missing, so all six cards share one contract: five use cases in `:core:domain`, each with its mapper and its tests.
 - [ ] **P8-09** `:app` composes the dashboard: passes `StepsCard` as the hero and the other five cards into the `DashboardScreen` slots, in the DESIGN.md §5.1 order, with the permission-request callback wired. *(added; not in the original draft)* **Blocked on P8-08** for the five secondary slots; the hero slot can be wired now.
 
 **Done when:** The dashboard renders every card cache-first with its age and errors.

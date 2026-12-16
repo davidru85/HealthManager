@@ -2,7 +2,11 @@ package com.ruizurraca.healthmanager.feature.sleep
 
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
+import com.ruizurraca.healthmanager.core.domain.usecase.SleepSessionDuration
+import com.ruizurraca.healthmanager.core.domain.usecase.SleepSummary
 import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
+import com.ruizurraca.healthmanager.core.model.SleepNight
+import com.ruizurraca.healthmanager.core.model.SleepStageType
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import org.junit.Test
 import java.time.Duration
@@ -28,12 +32,24 @@ class SleepCardMapperTest {
             ),
         )
 
+    private val now = java.time.Instant.parse("2026-12-16T07:00:00Z")
+
     private fun night(
         asleep: Duration = Duration.ofHours(7).plusMinutes(30),
         hasStages: Boolean = true,
         deep: Duration = Duration.ofMinutes(90),
         rem: Duration = Duration.ofMinutes(80),
-    ) = SleepNightView(asleep = asleep, hasStages = hasStages, deep = deep, rem = rem)
+    ) = SleepNight(
+        wakeDate = java.time.LocalDate.of(2026, 12, 16),
+        start = now.minus(asleep),
+        end = now,
+        inBed = asleep,
+        asleep = asleep,
+        awake = Duration.ZERO,
+        stageTotals = if (hasStages) mapOf(SleepStageType.DEEP to deep, SleepStageType.REM to rem) else emptyMap(),
+        hasStages = hasStages,
+        sessionIds = listOf("s1"),
+    )
 
     private fun card(
         summary: SleepSummary?,
@@ -93,7 +109,11 @@ class SleepCardMapperTest {
                 card(
                     SleepSummary(
                         lastNight = night(),
-                        napsToday = listOf(Duration.ofMinutes(40), Duration.ofMinutes(20)),
+                        napsToday =
+                            listOf(
+                                SleepSessionDuration(Duration.ofMinutes(40)),
+                                SleepSessionDuration(Duration.ofMinutes(20)),
+                            ),
                     ),
                 ),
             )
@@ -109,7 +129,7 @@ class SleepCardMapperTest {
                 card(
                     SleepSummary(
                         lastNight = night(asleep = Duration.ofHours(7)),
-                        napsToday = listOf(Duration.ofMinutes(40)),
+                        napsToday = listOf(SleepSessionDuration(Duration.ofMinutes(40))),
                     ),
                 ),
             )

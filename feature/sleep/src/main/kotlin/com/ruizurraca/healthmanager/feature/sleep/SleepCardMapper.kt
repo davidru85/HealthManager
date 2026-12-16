@@ -1,8 +1,11 @@
 package com.ruizurraca.healthmanager.feature.sleep
 
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
+import com.ruizurraca.healthmanager.core.domain.usecase.SleepSummary
 import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
+import com.ruizurraca.healthmanager.core.model.SleepStageType
 import com.ruizurraca.healthmanager.core.model.TypePhase
+import java.time.Duration
 
 /**
  * The sleep rules:
@@ -40,8 +43,8 @@ class SleepCardMapper(
             stages =
                 night?.takeIf { it.hasStages }?.let {
                     SleepStages(
-                        deep = formatters.formatDuration(it.deep),
-                        rem = formatters.formatDuration(it.rem),
+                        deep = formatters.formatDuration(it.stageTotals[SleepStageType.DEEP] ?: Duration.ZERO),
+                        rem = formatters.formatDuration(it.stageTotals[SleepStageType.REM] ?: Duration.ZERO),
                     )
                 },
             naps =
@@ -50,7 +53,10 @@ class SleepCardMapper(
                 } else {
                     NapSummary(
                         count = naps.size,
-                        totalDuration = formatters.formatDuration(naps.reduce { a, b -> a.plus(b) }),
+                        totalDuration =
+                            formatters.formatDuration(
+                                naps.map { it.duration }.fold(Duration.ZERO) { a, b -> a.plus(b) },
+                            ),
                     )
                 },
         )
