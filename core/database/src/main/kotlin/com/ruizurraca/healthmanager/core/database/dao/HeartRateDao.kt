@@ -79,4 +79,10 @@ interface HeartRateDao {
 
     @Query("SELECT COUNT(*) FROM heart_rate_bucket")
     suspend fun countBuckets(): Int
+
+    /** Retained buckets for one local date, for the historical summary. */
+    @Query("SELECT * FROM heart_rate_bucket WHERE local_date = :date")
+    suspend fun retainedBucketsOn(
+        date: LocalDate,
+    ): List<com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity>
 }

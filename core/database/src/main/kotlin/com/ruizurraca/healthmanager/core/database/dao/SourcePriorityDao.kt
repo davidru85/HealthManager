@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SourcePriorityDao {
-    @Query("SELECT origin_package FROM source_priority WHERE data_type = :type ORDER BY rank")
+    // The origin name breaks equal ranks: without it SQLite returns insertion order, and two runs
+    // with the same data could pick different winners for the same bucket.
+    @Query("SELECT origin_package FROM source_priority WHERE data_type = :type ORDER BY rank, origin_package")
     fun observe(type: String): Flow<List<String>>
 
     @Query("SELECT MAX(rank) FROM source_priority WHERE data_type = :type")
@@ -17,7 +19,9 @@ interface SourcePriorityDao {
     @Upsert
     suspend fun upsert(rows: List<SourcePriorityEntity>)
 
-    @Query("SELECT origin_package FROM source_priority WHERE data_type = :type ORDER BY rank")
+    // The origin name breaks equal ranks: without it SQLite returns insertion order, and two runs
+    // with the same data could pick different winners for the same bucket.
+    @Query("SELECT origin_package FROM source_priority WHERE data_type = :type ORDER BY rank, origin_package")
     suspend fun ordered(type: String): List<String>
 
     @Query("DELETE FROM source_priority WHERE data_type = :type")
