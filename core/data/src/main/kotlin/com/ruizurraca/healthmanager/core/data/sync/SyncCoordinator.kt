@@ -4,7 +4,6 @@ import com.ruizurraca.healthmanager.core.domain.sync.SyncThrottle
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectUnavailableException
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncFailure
-import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import kotlinx.coroutines.CompletableDeferred
@@ -94,8 +93,7 @@ class SyncCoordinator(
         val now = clock.instant()
         if (trigger != SyncTrigger.MANUAL && !throttle.allows(lastRun, now)) {
             onStatus(SyncStatus.Idle(lastRun))
-            // Throttled: no type ran, and an empty result map is the honest report of that.
-            return SyncReport(trigger, now, now, emptyMap())
+            return SyncReport(emptyList(), emptyList(), skippedUnavailable = false)
         }
 
         onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = emptySet()))

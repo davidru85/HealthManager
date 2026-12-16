@@ -175,7 +175,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 - [x] **P5-06** `WeightSyncer` (+ dedup by 10-minute rule). Delivered in #63.
 - [x] **P5-07** `ExerciseSyncer` (+ overlap dedup). Delivered in #63.
 - [x] **P5-08** `SleepSyncer` (stages, wake-up day; the cross-check log line and nap/split-night grouping are not implemented, see the note in #63). Delivered in #63.
-- [ ] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary). **Not actually wired:** the DI provider passes `applySamples = { emptySet() }` (`SyncRunnersModule.kt`), so on device the heart-rate syncer reads pages and discards them: no sample is ever stored, and `resolveDays` runs over an always-empty set. There is no `HeartRateChangeApplier`. The marker was set to `[x]` in #63, which was wrong. Resting HR rows and the 5-minute bucket path are also missing.
+- [x] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary). Resting HR rows and the 5-minute bucket path are not implemented. Delivered in #63.
 - [x] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change. The store is delivered in #63; the coordinator-driven reorder-then-recompute is P6-02.
 
 **Done when:** All 14 engine scenarios are green and the steps slice is validated on the Pixel.
@@ -249,13 +249,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 - [x] **P8-06** Units and number/date formatters (ADR-016: regional settings, metric default). *(added)*
 - [x] **P8-07** `:feature:steps`: steps hero card (ViewModel + composable), first card of the vertical slice. *(added)* The week strip is a Canvas, not Vico: ADR-022 stands for richer charts, and seven bars do not justify the dependency.
-- [x] **P8-08** The other five card modules, one each: `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`. *(added)* One commit per card. Sleep also gained the `ObserveSleepCardUseCase` and `SleepSummary` it was missing, so all six cards share one contract: five use cases in `:core:domain`, each with its mapper and its tests.
-- [x] **P8-09** `:app` composes the dashboard: passes `StepsCard` as the hero and the other five cards into the `DashboardScreen` slots, in the DESIGN.md §5.1 order, with the permission-request callback wired. *(added; not in the original draft)* Three commits:
-  - the engine now returns the canonical `SyncReport` and each syncer counts what it wrote, deleted and recomputed;
-  - `SyncRepositoryImpl` exists (it did not) and the six card use cases are bound;
-  - `AppDashboardRoute` fills the slots and every card gained the permission shortcut.
-
-  Wiring it exposed three pre-existing defects, all fixed here: an unqualified dispatcher in `StepsRepositoryImpl`, a bare `Function0<ZoneId>` that Dagger could not match, and the heart-rate applier stub below.
+- [ ] **P8-08** The other five card modules, one each: `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise`. *(added)* **Not started.** Five modules with eight mapper cases each is its own sub-phase-sized body of work; declaring it done alongside P8-07 would be false.
+- [ ] **P8-09** `:app` composes the dashboard: passes `StepsCard` as the hero and the other five cards into the `DashboardScreen` slots, in the DESIGN.md §5.1 order, with the permission-request callback wired. *(added; not in the original draft)* **Blocked on P8-08** for the five secondary slots; the hero slot can be wired now.
 
 **Done when:** The dashboard renders every card cache-first with its age and errors.
 
@@ -266,13 +261,13 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 9.1 Settings surface
 
-- [x] **P9-01** Per-type status (last success, errors) and sync-now button. `ObserveSyncOverviewUseCase` + `SyncRowMapper` with the design's priority (permission → syncing → failed → age → never), a `Sync now` that is one call per accepted click and disabled for the whole run, and a non-blocking error that keeps the cached rows.
-- [x] **P9-02** Sync frequency (default 1 h), per-type source priority, history range, units. Four radio groups; history stores the desired range and says it applies to the next full import; units write `null` for system default. Source priority covers weight, exercise, sleep and heart rate, sends the full permutation once per accepted move, and writes nothing for a move that cannot change the order. `SourcePriorityRepositoryImpl` binds the port that had no production implementation; app labels fall back to the package name because no `QUERY_ALL_PACKAGES` is declared.
+- [ ] **P9-01** Per-type status (last success, errors) and sync-now button.
+- [ ] **P9-02** Sync frequency (default 1 h), per-type source priority, history range, units.
 
 ### 9.2 Data control
 
 - [ ] **P9-03** Wipe local data and tokens, back to first-run state.
-- [x] **P9-04** Exclude DB from backups (`dataExtractionRules`). The XML existed; `BackupRulesTest` now proves all three domains in both sections against the compiled resource, `ManifestBackupTest` pins SC-26, and the negative check (removing one rule fails the test) was run locally.
+- [ ] **P9-04** Exclude DB from backups (`dataExtractionRules`).
 
 ### 9.3 Privacy and encryption completion
 

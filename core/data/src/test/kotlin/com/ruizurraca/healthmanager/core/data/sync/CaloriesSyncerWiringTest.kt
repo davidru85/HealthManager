@@ -83,12 +83,9 @@ class CaloriesSyncerWiringTest {
         store = SyncStateStore(access(database)),
         applyPage = { _, cursor ->
             cursor?.let { applied += it.completedBlocks }
-            applied()
+            emptySet()
         },
-        drainDays = {
-            drained += it
-            it.size
-        },
+        drainDays = { drained += it },
         mapper = SyncExceptionMapper { },
         clock = Clock.fixed(now, ZoneOffset.UTC),
         grantedPermissions = { granted },
@@ -155,11 +152,8 @@ class CaloriesSyncerWiringTest {
                 CaloriesSyncer(
                     dataSource = Source(),
                     store = store,
-                    applyPage = { _, _ -> applied(java.time.LocalDate.of(2026, 12, 14)) },
-                    drainDays = {
-                        drained += it
-                        it.size
-                    },
+                    applyPage = { _, _ -> setOf(java.time.LocalDate.of(2026, 12, 14)) },
+                    drainDays = { drained += it },
                     mapper = SyncExceptionMapper { },
                     clock = Clock.fixed(now, ZoneOffset.UTC),
                     grantedPermissions = { setOf(CaloriesSyncer.PERMISSION_READ_TOTAL) },
@@ -186,8 +180,8 @@ class CaloriesSyncerWiringTest {
                             ): String = throw SecurityException("revoked")
                         },
                     store = store,
-                    applyPage = { _, _ -> applied() },
-                    drainDays = { dayCount(it) },
+                    applyPage = { _, _ -> emptySet() },
+                    drainDays = { },
                     mapper = SyncExceptionMapper { },
                     clock = Clock.fixed(now, ZoneOffset.UTC),
                     grantedPermissions = { setOf(CaloriesSyncer.PERMISSION_READ_TOTAL) },

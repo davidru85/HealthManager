@@ -52,16 +52,6 @@ abstract class DataModule {
     abstract fun caloriesRepository(impl: CaloriesRepositoryImpl): CaloriesRepository
 
     @Binds
-    abstract fun syncRepository(
-        impl: com.ruizurraca.healthmanager.core.data.repository.SyncRepositoryImpl,
-    ): com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
-
-    @Binds
-    abstract fun sourcePriorityRepository(
-        impl: com.ruizurraca.healthmanager.core.data.repository.SourcePriorityRepositoryImpl,
-    ): com.ruizurraca.healthmanager.core.domain.repository.SourcePriorityRepository
-
-    @Binds
     abstract fun weightRepository(impl: WeightRepositoryImpl): WeightRepository
 
     @Binds
@@ -74,36 +64,9 @@ abstract class DataModule {
     abstract fun heartRateRepository(impl: HeartRateRepositoryImpl): HeartRateRepository
 
     companion object {
-        /** The adapter is a concrete class: Hilt needs this because its two inputs are provided. */
         @Provides
         @Singleton
-        fun syncRepositoryImpl(
-            coordinator: com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator,
-            typeStates: com.ruizurraca.healthmanager.core.data.repository.TypeSyncStateReader,
-        ): com.ruizurraca.healthmanager.core.data.repository.SyncRepositoryImpl =
-            com.ruizurraca.healthmanager.core.data.repository
-                .SyncRepositoryImpl(coordinator) { typeStates.observe() }
-
-        @Provides
-        @Singleton
-        fun sourcePriorityRepositoryImpl(
-            databaseAccess: com.ruizurraca.healthmanager.core.database.access.DatabaseAccess,
-            store: com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore,
-        ): com.ruizurraca.healthmanager.core.data.repository.SourcePriorityRepositoryImpl =
-            com.ruizurraca.healthmanager.core.data.repository
-                .SourcePriorityRepositoryImpl(databaseAccess, store)
-
-        @Provides
-        @Singleton
-        fun typeSyncStates(
-            databaseAccess: com.ruizurraca.healthmanager.core.database.access.DatabaseAccess,
-        ): com.ruizurraca.healthmanager.core.data.repository.TypeSyncStateReader =
-            com.ruizurraca.healthmanager.core.data.repository
-                .TypeSyncStateReader(databaseAccess)
-
-        @Provides
-        @Singleton
-        fun dayAssigner(deviceZone: @JvmSuppressWildcards () -> java.time.ZoneId): DayAssigner = DayAssigner(deviceZone)
+        fun dayAssigner(deviceZone: () -> java.time.ZoneId): DayAssigner = DayAssigner(deviceZone)
 
         @Provides
         @Singleton

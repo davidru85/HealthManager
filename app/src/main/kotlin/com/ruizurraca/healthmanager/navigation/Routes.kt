@@ -23,7 +23,6 @@ object Routes {
 fun HmApp(
     navController: NavHostController = rememberNavController(),
     start: StartDestination,
-    onRequestPermissions: () -> Unit = {},
 ) {
     HmTheme {
         NavHost(
@@ -43,14 +42,29 @@ fun HmApp(
                 )
             }
             composable(Routes.DASHBOARD) {
-                com.ruizurraca.healthmanager.dashboard.AppDashboardRoute(
+                // The stateful dashboard route is P8-09; here the frame is composed with the header's
+                // initial state and empty slots so the graph is complete without inventing cards.
+                com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen(
+                    state = com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState.initial,
+                    onRefresh = { },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onRequestPermissions = onRequestPermissions,
+                    onBannerAction = { },
+                    hero = { },
+                    cards = emptyList(),
                 )
             }
             composable(Routes.SETTINGS) {
-                com.ruizurraca.healthmanager.settings
-                    .AppSettingsRoute()
+                // Settings is P9; the destination exists so the top-bar action has somewhere to go
+                // and the graph is complete. It renders the same honest "not synced" line and no fake
+                // switches, which will be replaced when P9 lands.
+                com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen(
+                    state = com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState.initial,
+                    onRefresh = { },
+                    onOpenSettings = { },
+                    onBannerAction = { },
+                    hero = { },
+                    cards = emptyList(),
+                )
             }
         }
     }
