@@ -266,13 +266,13 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 9.1 Settings surface
 
-- [ ] **P9-01** Per-type status (last success, errors) and sync-now button.
+- [x] **P9-01** Per-type status (last success, errors) and sync-now button. `ObserveSyncOverviewUseCase` + `SyncRowMapper` with the design's priority (permission → syncing → failed → age → never), a `Sync now` that is one call per accepted click and disabled for the whole run, and a non-blocking error that keeps the cached rows.
 - [ ] **P9-02** Sync frequency (default 1 h), per-type source priority, history range, units.
 
 ### 9.2 Data control
 
 - [ ] **P9-03** Wipe local data and tokens, back to first-run state.
-- [ ] **P9-04** Exclude DB from backups (`dataExtractionRules`).
+- [x] **P9-04** Exclude DB from backups (`dataExtractionRules`). The XML existed; `BackupRulesTest` now proves all three domains in both sections against the compiled resource, `ManifestBackupTest` pins SC-26, and the negative check (removing one rule fails the test) was run locally.
 
 ### 9.3 Privacy and encryption completion
 
