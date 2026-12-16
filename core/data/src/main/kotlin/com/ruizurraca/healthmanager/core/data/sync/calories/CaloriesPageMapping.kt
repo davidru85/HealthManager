@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.core.data.sync.calories
 
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.database.entity.CaloriesRecordEntity
 import com.ruizurraca.healthmanager.core.database.model.CaloriesChangePage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcCaloriesRecord
@@ -39,7 +40,7 @@ object CaloriesPageMapping {
         recordClasses: Set<String> = setOf("CALORIES_TOTAL"),
     ): CaloriesChangePage {
         require(type == HealthDataType.CALORIES) { "calories mapping received $type" }
-        require(!page.tokenExpired) { "calories changes token expired: resync required" }
+        if (page.tokenExpired) throw TokenExpiredException("$type changes token expired")
         return CaloriesChangePage(
             upserts = page.upserts.filterIsInstance<HcCaloriesRecord>().map { it.toEntity(zone) },
             deletedIds = page.deletedIds,

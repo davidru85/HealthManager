@@ -27,8 +27,19 @@ data class ResyncPlan(
     }
 
     companion object {
+        /** How far before the last success the re-read begins. */
         private val MARGIN: Duration = Duration.ofDays(30)
 
+        /** The effective reach when the history permission is absent. */
+        const val NO_HISTORY_WINDOW_DAYS: Int = 30
+
+        /**
+         * `windowStart = maxOf((lastSuccessAt ?: now) - TOKEN_EXPIRY, now - cap)` (P5 §4).
+         *
+         * The cap is what the history permission allows, not a second margin: with history the app
+         * may look as far back as the desired range, and without it the reach is the 30-day floor.
+         * A 10-day-old success therefore starts 40 days back; a 100-day-old one starts at the floor.
+         */
         fun window(
             lastSuccessAt: Instant?,
             now: Instant,
@@ -36,10 +47,21 @@ data class ResyncPlan(
             capDays: Int,
         ): ResyncPlan {
             val cap = Duration.ofDays(capDays.toLong())
-            val anchor = lastSuccessAt?.minus(MARGIN) ?: now.minus(cap)
-            val start = if (anchor.isBefore(now.minus(cap))) now.minus(cap) else anchor
-            val reach = if (historyGranted) start else maxOf(start, now.minus(MARGIN))
-            return ResyncPlan(start = reach, end = now)
+            val reach =
+                if (historyGranted) {
+                    cap
+                } else {
+                    minOf(cap, Duration.ofDays(NO_HISTORY_WINDOW_DAYS.toLong()))
+                }
+            // With no previous success there is nothing to resume, so the cap alone decides
+            // (`windowEnd - cap`), not the 30-day margin applied to "now".
+            val start =
+                if (lastSuccessAt == null) {
+                    now.minus(reach)
+                } else {
+                    maxOf(lastSuccessAt.minus(MARGIN), now.minus(reach))
+                }
+            return ResyncPlan(start = start, end = now)
         }
     }
 }

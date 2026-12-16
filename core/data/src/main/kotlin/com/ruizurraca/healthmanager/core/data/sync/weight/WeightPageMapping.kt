@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.core.data.sync.weight
 
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.database.entity.WeightRecordEntity
 import com.ruizurraca.healthmanager.core.database.model.WeightChangePage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
@@ -40,7 +41,7 @@ object WeightPageMapping {
         recordClasses: Set<String> = setOf("WEIGHT"),
     ): WeightChangePage {
         require(type == HealthDataType.WEIGHT) { "weight mapping received $type" }
-        require(!page.tokenExpired) { "weight changes token expired: resync required" }
+        if (page.tokenExpired) throw TokenExpiredException("$type changes token expired")
         return WeightChangePage(
             upserts = page.upserts.filterIsInstance<HcWeightRecord>().map { it.toEntity(zone) },
             deletedIds = page.deletedIds,
