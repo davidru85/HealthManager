@@ -39,7 +39,16 @@ class WeightChangeApplier(
             val (toWrite, skipped) = partitionStale(incoming, stored, dirty)
             weightDao.upsertRecords(toWrite)
 
-            val deleted = page.deletedIds.distinct()
+            // Orphans: ids inside the re-read window the SDK did not return. Only a window the caller
+            // set is reconciled, so a normal page never deletes anything it was not told to.
+            val orphans =
+                page.reconciliationWindow
+                    ?.let { window ->
+                        weightDao
+                            .idsInWindow(window.startEpochMs, window.endEpochMs)
+                            .filterNot { it in page.seenIds }
+                    }.orEmpty()
+            val deleted = (page.deletedIds + orphans).distinct()
             val deletedDates = weightDao.findDatesChunked(deleted)
             deletedDates.forEach { dirty += it.localDateStart }
             weightDao.deleteByIdsChunked(deleted)
