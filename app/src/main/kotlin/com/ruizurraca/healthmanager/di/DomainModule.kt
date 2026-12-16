@@ -17,7 +17,6 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsCardUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightCardUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
-import com.ruizurraca.healthmanager.dashboard.DashboardCardSources
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -88,20 +87,9 @@ object DomainModule {
     fun requestSync(syncRepository: SyncRepository): RequestSyncUseCase = RequestSyncUseCase(syncRepository)
 
     @Provides
-    fun dashboardCardSources(
-        steps: ObserveStepsCardUseCase,
-        weight: ObserveWeightCardUseCase,
-        heartRate: ObserveHeartRateCardUseCase,
-        calories: ObserveCaloriesCardUseCase,
-        sleep: ObserveSleepCardUseCase,
-        exercise: ObserveExerciseCardUseCase,
-    ): DashboardCardSources =
-        DashboardCardSources(
-            steps = steps,
-            weight = weight,
-            heartRate = heartRate,
-            calories = calories,
-            sleep = sleep,
-            exercise = exercise,
-        )
+    fun observeSyncOverview(
+        syncRepository: SyncRepository,
+    ): com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncOverviewUseCase =
+        com.ruizurraca.healthmanager.core.domain.usecase
+            .ObserveSyncOverviewUseCase(syncRepository)
 }

@@ -49,17 +49,8 @@ fun HmApp(
                 )
             }
             composable(Routes.SETTINGS) {
-                // Settings is P9; the destination exists so the top-bar action has somewhere to go
-                // and the graph is complete. It renders the same honest "not synced" line and no fake
-                // switches, which will be replaced when P9 lands.
-                com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen(
-                    state = com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState.initial,
-                    onRefresh = { },
-                    onOpenSettings = { },
-                    onBannerAction = { },
-                    hero = { },
-                    cards = emptyList(),
-                )
+                com.ruizurraca.healthmanager.settings
+                    .AppSettingsRoute()
             }
         }
     }

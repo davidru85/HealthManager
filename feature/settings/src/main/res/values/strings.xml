@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_sync_section">Sync</string>
+    <string name="settings_sync_now">Sync now</string>
+    <string name="settings_syncing">Syncing…</string>
+    <string name="settings_dismiss">Dismiss</string>
+    <string name="settings_error_sync">The last sync could not finish. Showing what is already stored.</string>
+    <string name="settings_detail_permission">Permission needed</string>
+    <string name="settings_detail_failed">Last sync failed</string>
+    <string name="settings_detail_last_synced">Last synced</string>
+    <string name="settings_detail_never">Not synced yet</string>
+    <string name="settings_type_steps">Steps</string>
+    <string name="settings_type_heart_rate">Heart rate</string>
+    <string name="settings_type_sleep">Sleep</string>
+    <string name="settings_type_weight">Weight</string>
+    <string name="settings_type_calories">Calories</string>
+    <string name="settings_type_exercise">Exercise</string>
+</resources>
