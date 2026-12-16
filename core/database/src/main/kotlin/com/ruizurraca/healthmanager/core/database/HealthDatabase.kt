@@ -13,6 +13,7 @@ import com.ruizurraca.healthmanager.core.database.dao.SleepDao
 import com.ruizurraca.healthmanager.core.database.dao.SourcePriorityDao
 import com.ruizurraca.healthmanager.core.database.dao.StepsDao
 import com.ruizurraca.healthmanager.core.database.dao.SyncStateDao
+import com.ruizurraca.healthmanager.core.database.dao.TypeWipeDao
 import com.ruizurraca.healthmanager.core.database.dao.WeightDao
 import com.ruizurraca.healthmanager.core.database.entity.CaloriesRecordEntity
 import com.ruizurraca.healthmanager.core.database.entity.DailyCaloriesEntity
@@ -60,6 +61,8 @@ abstract class HealthDatabase : RoomDatabase() {
     abstract fun syncStateDao(): SyncStateDao
 
     abstract fun dirtyDayDao(): DirtyDayDao
+
+    abstract fun typeWipeDao(): TypeWipeDao
 
     abstract fun caloriesDao(): CaloriesDao
 

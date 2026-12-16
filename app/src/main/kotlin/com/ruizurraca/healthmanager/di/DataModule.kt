@@ -43,6 +43,11 @@ abstract class DataModule {
     abstract fun settingsRepository(impl: SettingsRepositoryImpl): SettingsRepository
 
     @Binds
+    abstract fun dataLifecycle(
+        impl: com.ruizurraca.healthmanager.core.data.wipe.DataWiper,
+    ): com.ruizurraca.healthmanager.core.domain.repository.DataLifecycleRepository
+
+    @Binds
     abstract fun legacyCleanupFlag(impl: SettingsRepositoryImpl): LegacyCleanupFlag
 
     @Binds

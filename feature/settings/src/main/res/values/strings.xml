@@ -35,4 +35,11 @@
     <string name="settings_units_imperial">Imperial (lb)</string>
     <string name="settings_source_priority">Source priority · %1$s</string>
     <string name="settings_sources_none">No sources found for this type yet</string>
+    <string name="settings_error_wipe">Couldn\'t delete local data. Try again.</string>
+    <string name="settings_wipe_section">Data</string>
+    <string name="settings_wipe_action">Delete all local data</string>
+    <string name="settings_wipe_title">Delete local data?</string>
+    <string name="settings_wipe_body">This removes the data saved by this app. Your data in Health Connect is not affected.</string>
+    <string name="settings_wipe_confirm">Delete</string>
+    <string name="settings_wipe_cancel">Cancel</string>
 </resources>

@@ -35,4 +35,11 @@
     <string name="settings_units_imperial">Imperiales (lb)</string>
     <string name="settings_source_priority">Prioridad de fuentes · %1$s</string>
     <string name="settings_sources_none">Aún no hay fuentes para este tipo</string>
+    <string name="settings_error_wipe">No se pudieron borrar los datos locales. Inténtalo de nuevo.</string>
+    <string name="settings_wipe_section">Datos</string>
+    <string name="settings_wipe_action">Borrar todos los datos locales</string>
+    <string name="settings_wipe_title">¿Borrar los datos locales?</string>
+    <string name="settings_wipe_body">Esto elimina los datos guardados por esta app. Tus datos en Health Connect no se ven afectados.</string>
+    <string name="settings_wipe_confirm">Borrar</string>
+    <string name="settings_wipe_cancel">Cancelar</string>
 </resources>

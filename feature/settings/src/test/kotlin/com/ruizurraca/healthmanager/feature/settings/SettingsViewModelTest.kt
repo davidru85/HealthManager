@@ -16,6 +16,7 @@ import org.junit.Test
 import java.time.Clock
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -69,16 +70,35 @@ class SettingsViewModelTest {
         error("source condition not met")
     }
 
-    private fun viewModel() =
-        SettingsViewModel(
-            observeOverview = ObserveSyncOverviewUseCase(repository),
-            requestSync = RequestSyncUseCase(repository),
-            syncRepository = repository,
-            settingsRepository = settings,
-            sourcePriority = priorities,
-            labels = labels,
-            clock = Clock.fixed(TestDates.NOW, ZoneOffset.UTC),
-        )
+    private class FakeWiper(
+        private val result: com.ruizurraca.healthmanager.core.domain.repository.WipeResult,
+        private val gated: Boolean = false,
+    ) : com.ruizurraca.healthmanager.core.domain.repository.DataLifecycleRepository {
+        var calls = 0
+
+        override suspend fun wipeAllLocalData(): com.ruizurraca.healthmanager.core.domain.repository.WipeResult {
+            calls++
+            if (gated) kotlinx.coroutines.delay(1_000)
+            return result
+        }
+
+        override suspend fun deleteLocalData(type: com.ruizurraca.healthmanager.core.model.HealthDataType) = Unit
+    }
+
+    private fun viewModel(
+        wiper: FakeWiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.SUCCESS),
+    ) = SettingsViewModel(
+        observeOverview = ObserveSyncOverviewUseCase(repository),
+        requestSync = RequestSyncUseCase(repository),
+        syncRepository = repository,
+        settingsRepository = settings,
+        sourcePriority = priorities,
+        labels = labels,
+        wipeLocalData =
+            com.ruizurraca.healthmanager.core.domain.usecase
+                .WipeLocalDataUseCase(wiper),
+        clock = Clock.fixed(TestDates.NOW, ZoneOffset.UTC),
+    )
 
     @Test
     fun `given a click then exactly one manual sync is requested`() =
@@ -321,5 +341,90 @@ class SettingsViewModelTest {
                 assertEquals(true, awaitWhere { it.canSyncNow }.canSyncNow)
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `given the wipe dialog opened then no wipe has run yet`() =
+        runTest {
+            val wiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.SUCCESS)
+            val vm = viewModel(wiper = wiper)
+            vm.state.test {
+                awaitItem()
+                vm.openWipeDialog()
+                advanceUntilIdle()
+
+                assertEquals(0, wiper.calls)
+                assertTrue(vm.state.value.wipeDialogVisible)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given the dialog cancelled then nothing is deleted`() =
+        runTest {
+            val wiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.SUCCESS)
+            val vm = viewModel(wiper = wiper)
+
+            vm.state.test {
+                awaitItem()
+                vm.openWipeDialog()
+                vm.dismissWipeDialog()
+                advanceUntilIdle()
+
+                assertEquals(0, wiper.calls)
+                assertFalse(vm.state.value.wipeDialogVisible)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given the wipe confirmed and successful then it navigates to onboarding once`() =
+        runTest {
+            val wiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.SUCCESS)
+            val vm = viewModel(wiper = wiper)
+
+            vm.state.test {
+                awaitItem()
+                vm.openWipeDialog()
+                vm.confirmWipe()
+                advanceUntilIdle()
+
+                assertEquals(1, wiper.calls)
+                assertEquals(WipeNavigation.ONBOARDING, vm.state.value.navigateTo)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given the wipe fails then the error is shown and it does not navigate`() =
+        runTest {
+            val wiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.FAILURE)
+            val vm = viewModel(wiper = wiper)
+
+            vm.state.test {
+                awaitItem()
+                vm.openWipeDialog()
+                vm.confirmWipe()
+                advanceUntilIdle()
+
+                assertEquals(SettingsError.WIPE_FAILED, vm.state.value.error)
+                assertEquals(null, vm.state.value.navigateTo)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given the wipe is running then confirm is disabled and a second click does nothing`() =
+        runTest {
+            val wiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.SUCCESS, gated = true)
+            val vm = viewModel(wiper = wiper)
+
+            vm.openWipeDialog()
+            vm.confirmWipe()
+            vm.confirmWipe()
+            advanceUntilIdle()
+
+            // One call for two clicks in the same frame.
+            assertEquals(1, wiper.calls)
         }
 }

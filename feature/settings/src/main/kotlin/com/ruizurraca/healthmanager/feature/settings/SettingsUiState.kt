@@ -66,6 +66,12 @@ data class SettingsUiState(
     val canSyncNow: Boolean = true,
     /** A non-blocking error; the cached rows stay visible underneath. */
     val error: SettingsError? = null,
+    /** The confirmation is asked before anything is deleted, never after. */
+    val wipeDialogVisible: Boolean = false,
+    /** A wipe is in flight: confirm is disabled so two taps cannot delete twice. */
+    val wipeInFlight: Boolean = false,
+    /** Set once and consumed by the route; a failed wipe leaves it null. */
+    val navigateTo: WipeNavigation? = null,
     /** Frequency, history and units; the defaults are the model's, not a fresh guess. */
     val values: SettingsValues =
         SettingsValues(
@@ -77,7 +83,15 @@ data class SettingsUiState(
         ),
 )
 
-enum class SettingsError { SYNC_FAILED }
+enum class SettingsError {
+    SYNC_FAILED,
+
+    /** `Couldn't delete local data. Try again.` — the rows stay, the dialog is closed. */
+    WIPE_FAILED,
+}
+
+/** Where a completed wipe sends the user. */
+enum class WipeNavigation { ONBOARDING, }
 
 /** One sync-frequency choice, in minutes; the label is a resource, not a formatted duration. */
 enum class FrequencyChoice(

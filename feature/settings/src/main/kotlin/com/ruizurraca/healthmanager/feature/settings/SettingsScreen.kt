@@ -44,7 +44,16 @@ fun SettingsScreen(
     onUnits: (com.ruizurraca.healthmanager.core.model.UnitSystem?) -> Unit = {},
     onMoveSource: (com.ruizurraca.healthmanager.core.model.HealthDataType, Int, Int) -> Unit = { _, _, _ -> },
     sources: Map<com.ruizurraca.healthmanager.core.model.HealthDataType, List<SourceRow>> = emptyMap(),
+    onWipeAll: () -> Unit = {},
+    onDismissWipe: () -> Unit = {},
 ) {
+    if (state.wipeDialogVisible || state.wipeInFlight) {
+        WipeDialog(
+            inFlight = state.wipeInFlight,
+            onConfirm = onWipeAll,
+            onDismiss = onDismissWipe,
+        )
+    }
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             modifier =
@@ -79,6 +88,18 @@ fun SettingsScreen(
                     sources = sources[type].orEmpty(),
                     onMove = { from, to -> onMoveSource(type, from, to) },
                 )
+            }
+            item(key = "wipe") {
+                Text(text = stringResource(R.string.settings_wipe_section), style = HmType.cardLabel)
+                TextButton(
+                    onClick = onWipeAll,
+                    modifier = Modifier.testTag("settings.wipe.open"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_wipe_action),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
     }
@@ -148,6 +169,8 @@ private val PRIORITY_TYPES =
 private fun SettingsError.copyRes(): Int =
     when (this) {
         SettingsError.SYNC_FAILED -> R.string.settings_error_sync
+
+        SettingsError.WIPE_FAILED -> R.string.settings_error_wipe
     }
 
 @Preview(name = "Settings light", showBackground = true)

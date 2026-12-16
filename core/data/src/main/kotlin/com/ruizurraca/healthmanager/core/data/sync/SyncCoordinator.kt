@@ -51,6 +51,13 @@ class SyncCoordinator(
     private val onStatus: (SyncStatus) -> Unit = {},
 ) {
     private val mutex = Mutex()
+
+    /**
+     * Runs [block] with no sync in flight. It takes the same mutex a sync holds, so a wipe waits for
+     * the current run and no new one interleaves. The block must not call `sync`.
+     */
+    suspend fun <T> runExclusive(block: suspend () -> T): T = mutex.withLock { block() }
+
     private val throttle = SyncThrottle(throttleWindow)
 
     private var inFlight: Deferred<SyncReport>? = null
