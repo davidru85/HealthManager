@@ -17,10 +17,14 @@ class FakeSyncRepository : SyncRepository {
     val syncCalls = mutableListOf<SyncTrigger>()
     var report: SyncReport = SyncReport(SyncTrigger.MANUAL, TestDates.NOW, TestDates.NOW, emptyMap())
 
+    /** When set, `sync` throws it after recording the call, so failure paths are testable. */
+    var failWith: Throwable? = null
+
     override fun observeTypeStates(): Flow<Map<HealthDataType, TypeSyncState>> = typeStates
 
     override suspend fun sync(trigger: SyncTrigger): SyncReport {
         syncCalls += trigger
+        failWith?.let { throw it }
         return report
     }
 }
