@@ -188,23 +188,14 @@ object SyncRunnersModule {
         dataSource: HealthConnectDataSource,
         stateStore: SyncStateStore,
         resolver: com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver,
+        heartRateApplier: com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateApplier,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
         clock: java.time.Clock,
     ): TypeSyncer =
         com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer(
             dataSource = dataSource,
             store = stateStore,
-            // P5-09 is not implemented (see BACKLOG.md): there is no heart-rate applier, so this
-            // returns an empty result. The syncer therefore stores nothing and reports zero, which
-            // is why the item is open rather than checked.
-            applySamples = {
-                com.ruizurraca.healthmanager.core.database.model.ApplyResult(
-                    written = 0,
-                    skippedStale = 0,
-                    deleted = 0,
-                    dirtyDays = emptySet(),
-                )
-            },
+            applySamples = { page -> heartRateApplier.apply(page) },
             resolveDays = { days -> resolver.resolve(days) },
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
