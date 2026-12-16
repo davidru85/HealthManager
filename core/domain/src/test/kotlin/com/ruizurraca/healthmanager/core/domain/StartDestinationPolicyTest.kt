@@ -14,16 +14,18 @@ class StartDestinationPolicyTest {
     fun `given onboarding complete and one type permitted then the dashboard`() {
         assertEquals(
             StartDestination.DASHBOARD,
-            StartDestinationPolicy.resolve(onboardingCompleted = true, permittedTypeCount = 1),
+            StartDestinationPolicy.resolve(onboardingCompleted = true),
         )
     }
 
     @Test
-    fun `given onboarding complete but no type permitted then onboarding`() {
-        // A dashboard with nothing it may read is a dead end; the permission step is the only action.
+    fun `given onboarding complete but no type permitted then the dashboard anyway`() {
+        // P9-07 correction: after unlinking, the retained cards must stay reachable. A dashboard with
+        // permission-missing cards is useful; sending the user back to onboarding would hide data
+        // they still own. Only an incomplete onboarding goes to the permission step.
         assertEquals(
-            StartDestination.ONBOARDING,
-            StartDestinationPolicy.resolve(onboardingCompleted = true, permittedTypeCount = 0),
+            StartDestination.DASHBOARD,
+            StartDestinationPolicy.resolve(onboardingCompleted = true),
         )
     }
 
@@ -31,7 +33,7 @@ class StartDestinationPolicyTest {
     fun `given onboarding incomplete then onboarding even with permissions`() {
         assertEquals(
             StartDestination.ONBOARDING,
-            StartDestinationPolicy.resolve(onboardingCompleted = false, permittedTypeCount = 6),
+            StartDestinationPolicy.resolve(onboardingCompleted = false),
         )
     }
 
@@ -39,7 +41,7 @@ class StartDestinationPolicyTest {
     fun `given neither then onboarding`() {
         assertEquals(
             StartDestination.ONBOARDING,
-            StartDestinationPolicy.resolve(onboardingCompleted = false, permittedTypeCount = 0),
+            StartDestinationPolicy.resolve(onboardingCompleted = false),
         )
     }
 
@@ -47,7 +49,7 @@ class StartDestinationPolicyTest {
     fun `given every type permitted then the dashboard`() {
         assertEquals(
             StartDestination.DASHBOARD,
-            StartDestinationPolicy.resolve(onboardingCompleted = true, permittedTypeCount = 6),
+            StartDestinationPolicy.resolve(onboardingCompleted = true),
         )
     }
 }

@@ -55,44 +55,38 @@ class AppViewModelTest {
         override suspend fun resetToDefaults() = Unit
     }
 
-    private class FakeAccess(
-        var granted: Set<HealthDataType>,
-    ) : HealthAccessRepository {
-        override suspend fun availability() = HealthAvailability.AVAILABLE
-
-        override fun observePermissionState(): Flow<PermissionState> =
-            MutableStateFlow(PermissionState(granted, true, true, true, true))
-
-        override suspend fun permissionState() = PermissionState(granted, true, true, true, true)
-
-        override suspend fun refreshPermissionState() = Unit
-
-        override fun permissionsToRequest(request: HealthPermissionRequest): Set<String> = emptySet()
-
-        override suspend fun revokeAllPermissions() = Unit
-    }
-
-    @Test fun `completed with grants lands on dashboard`() =
+    @Test fun `completed onboarding lands on dashboard`() =
         runTest(dispatcher) {
-            val vm = AppViewModel(FakeSettings(true), FakeAccess(setOf(HealthDataType.STEPS)))
+            val vm = AppViewModel(FakeSettings(true))
+            val value = vm.start.first { it != null }
+            eq(com.ruizurraca.healthmanager.core.domain.navigation.StartDestination.DASHBOARD, value)
+        }
+
+    @Test fun `completed onboarding with zero grants still lands on dashboard`() =
+        runTest(dispatcher) {
+            // P9-07: after an unlink the grants are gone but the cached rows are not, so gating on a
+            // permission count would hide data the user still owns.
+            val vm = AppViewModel(FakeSettings(true))
             val value = vm.start.first { it != null }
             eq(com.ruizurraca.healthmanager.core.domain.navigation.StartDestination.DASHBOARD, value)
         }
 
     @Test fun `not completed lands on onboarding`() =
         runTest(dispatcher) {
-            val vm = AppViewModel(FakeSettings(false), FakeAccess(emptySet()))
+            val vm = AppViewModel(FakeSettings(false))
             val value = vm.start.first { it != null }
             eq(com.ruizurraca.healthmanager.core.domain.navigation.StartDestination.ONBOARDING, value)
         }
 
-    @Test fun `reading permissions failing still resolves`() =
+    @Test fun `settings failing still resolves to onboarding`() =
         runTest(dispatcher) {
             val failing =
-                object : HealthAccessRepository by FakeAccess(emptySet()) {
-                    override suspend fun permissionState(): PermissionState = error("no HC")
+                object : SettingsRepository by FakeSettings(false) {
+                    override val settings:
+                        kotlinx.coroutines.flow.Flow<com.ruizurraca.healthmanager.core.model.AppSettings> =
+                        kotlinx.coroutines.flow.flow { error("no datastore") }
                 }
-            val vm = AppViewModel(FakeSettings(false), failing)
+            val vm = AppViewModel(failing)
             val value = vm.start.first { it != null }
             eq(com.ruizurraca.healthmanager.core.domain.navigation.StartDestination.ONBOARDING, value)
         }

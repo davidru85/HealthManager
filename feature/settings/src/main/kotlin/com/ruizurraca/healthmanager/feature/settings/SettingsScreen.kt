@@ -33,6 +33,7 @@ import com.ruizurraca.healthmanager.core.model.TypePhase
  * Every string comes from resources, so the screen is localised without the mapper knowing a
  * language. The error is a non-blocking row: the cached states stay visible underneath it.
  */
+
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
@@ -44,16 +45,9 @@ fun SettingsScreen(
     onUnits: (com.ruizurraca.healthmanager.core.model.UnitSystem?) -> Unit = {},
     onMoveSource: (com.ruizurraca.healthmanager.core.model.HealthDataType, Int, Int) -> Unit = { _, _, _ -> },
     sources: Map<com.ruizurraca.healthmanager.core.model.HealthDataType, List<SourceRow>> = emptyMap(),
-    onWipeAll: () -> Unit = {},
-    onDismissWipe: () -> Unit = {},
+    dataActions: DataActions = DataActions.NONE,
 ) {
-    if (state.wipeDialogVisible || state.wipeInFlight) {
-        WipeDialog(
-            inFlight = state.wipeInFlight,
-            onConfirm = onWipeAll,
-            onDismiss = onDismissWipe,
-        )
-    }
+    DataDialogs(state, dataActions)
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             modifier =
@@ -89,18 +83,7 @@ fun SettingsScreen(
                     onMove = { from, to -> onMoveSource(type, from, to) },
                 )
             }
-            item(key = "wipe") {
-                Text(text = stringResource(R.string.settings_wipe_section), style = HmType.cardLabel)
-                TextButton(
-                    onClick = onWipeAll,
-                    modifier = Modifier.testTag("settings.wipe.open"),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_wipe_action),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
+            dataControls(state, dataActions)
         }
     }
 }
@@ -171,6 +154,8 @@ private fun SettingsError.copyRes(): Int =
         SettingsError.SYNC_FAILED -> R.string.settings_error_sync
 
         SettingsError.WIPE_FAILED -> R.string.settings_error_wipe
+
+        SettingsError.UNLINK_FAILED -> R.string.settings_unlink_error
     }
 
 @Preview(name = "Settings light", showBackground = true)
@@ -210,3 +195,60 @@ private fun sampleState() =
         canSyncNow = true,
         error = null,
     )
+
+@Composable
+private fun DataDialogs(
+    state: SettingsUiState,
+    dataActions: DataActions,
+) {
+    if (state.unlinkDialogVisible || state.unlinkInFlight) {
+        UnlinkDialog(
+            inFlight = state.unlinkInFlight,
+            onConfirm = dataActions.unlink,
+            onDismiss = dataActions.dismissUnlink,
+        )
+    }
+    if (state.wipeDialogVisible || state.wipeInFlight) {
+        WipeDialog(
+            inFlight = state.wipeInFlight,
+            onConfirm = dataActions.wipe,
+            onDismiss = dataActions.dismissWipe,
+        )
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.dataControls(
+    state: SettingsUiState,
+    dataActions: DataActions,
+) {
+    if (state.revocationTypes.isNotEmpty()) {
+        item(key = "revoked") {
+            RevocationPromptRow(
+                types = state.revocationTypes,
+                inFlight = state.revocationInFlight,
+                onKeep = dataActions.keepRevoked,
+                onDelete = dataActions.deleteRevoked,
+            )
+        }
+    }
+    item(key = "unlink") {
+        TextButton(
+            onClick = dataActions.openUnlink,
+            modifier = Modifier.testTag("settings.unlink.open"),
+        ) {
+            Text(stringResource(R.string.settings_unlink_action))
+        }
+    }
+    item(key = "wipe") {
+        Text(text = stringResource(R.string.settings_wipe_section), style = HmType.cardLabel)
+        TextButton(
+            onClick = dataActions.openWipe,
+            modifier = Modifier.testTag("settings.wipe.open"),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_wipe_action),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}

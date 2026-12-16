@@ -26,16 +26,14 @@ class AppViewModel
     @Inject
     constructor(
         private val settings: SettingsRepository,
-        private val healthAccess: HealthAccessRepository,
     ) : ViewModel() {
         val start: StateFlow<StartDestination?> =
             flow {
                 val completed =
                     runCatching { settings.settings.first().onboardingCompleted }.getOrDefault(false)
-                // A failure reading permissions must not leave the app on a blank frame forever; with
-                // no known grants the onboarding is the only useful screen, and it can retry.
-                val granted =
-                    runCatching { healthAccess.permissionState().grantedTypes.size }.getOrDefault(0)
-                emit(StartDestinationPolicy.resolve(completed, granted))
+                // The permission snapshot no longer decides the destination (P9-07): a completed
+                // onboarding opens the dashboard even with zero grants, so retained data stays
+                // reachable after an unlink.
+                emit(StartDestinationPolicy.resolve(completed))
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
