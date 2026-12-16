@@ -28,59 +28,75 @@ import java.time.Clock
  * `ShowError` is emitted on a **transition** into Failed, or when the reason changes — not on every
  * emission, or a snackbar would reappear on each recomposition of unchanged state.
  */
-class DashboardViewModel(
-    private val upstream: Flow<DashboardState>,
-    private val requestSync: RequestSyncUseCase,
-    clock: Clock,
-) : ViewModel() {
-    private val freshnessEvaluator = FreshnessEvaluator(clock)
+@dagger.hilt.android.lifecycle.HiltViewModel
+class DashboardViewModel
+    @javax.inject.Inject
+    constructor(
+        private val upstream: Flow<DashboardState>,
+        private val requestSync: RequestSyncUseCase,
+        clock: Clock,
+    ) : ViewModel() {
+        private val freshnessEvaluator = FreshnessEvaluator(clock)
 
-    private val _uiState = MutableStateFlow(DashboardUiState.initial)
-    val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+        private val _uiState = MutableStateFlow(DashboardUiState.initial)
+        val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
-    private val _events = MutableSharedFlow<DashboardEvent>(extraBufferCapacity = 1)
-    val events: SharedFlow<DashboardEvent> = _events.asSharedFlow()
+        private val _events = MutableSharedFlow<DashboardEvent>(extraBufferCapacity = 1)
+        val events: SharedFlow<DashboardEvent> = _events.asSharedFlow()
 
-    private var lastFailure: SyncFailure? = null
+        private var lastFailure: SyncFailure? = null
 
-    init {
-        viewModelScope.launch {
-            upstream.collect { state -> onState(state) }
+        /**
+         * The failure a transient message is showing, or null. It is state rather than only a flow
+         * emission because a `SharedFlow` with no subscriber drops the value: the route subscribes after
+         * the first composition, so the very first failure was lost. The route clears it once shown.
+         */
+        private val _snackbar = MutableStateFlow<DashboardBannerMessage?>(null)
+        val snackbar: StateFlow<DashboardBannerMessage?> = _snackbar.asStateFlow()
+
+        init {
+            viewModelScope.launch {
+                upstream.collect { state -> onState(state) }
+            }
         }
-    }
 
-    private fun onState(state: DashboardState) {
-        val freshness = freshnessEvaluator.evaluate(state.lastSuccessAt)
-        _uiState.value =
-            DashboardUiState(
-                freshness = freshness,
-                isRefreshing = state.syncStatus is SyncStatus.Running,
-                banners = DashboardBannerMapper.map(state.syncStatus, state.degradedMode, freshness),
-            )
-        val failure = (state.syncStatus as? SyncStatus.Failed)?.reason
-        if (failure != null && failure != lastFailure) {
-            _events.tryEmit(DashboardEvent.ShowError(DashboardBannerMapper.errorMessage(failure)))
-        }
-        lastFailure = failure
-    }
-
-    fun onRefresh() {
-        viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
-    }
-
-    fun onBannerAction(action: BannerAction) {
-        when (action) {
-            BannerAction.RETRY -> onRefresh()
-            BannerAction.TURN_ON_BACKGROUND ->
-                _events.tryEmit(
-                    DashboardEvent.RequestPermissions(
-                        HealthPermissionRequest(
-                            types = emptySet(),
-                            includeBackground = true,
-                            includeOptional = false,
-                        ),
-                    ),
+        private fun onState(state: DashboardState) {
+            val freshness = freshnessEvaluator.evaluate(state.lastSuccessAt)
+            _uiState.value =
+                DashboardUiState(
+                    freshness = freshness,
+                    isRefreshing = state.syncStatus is SyncStatus.Running,
+                    banners = DashboardBannerMapper.map(state.syncStatus, state.degradedMode, freshness),
                 )
+            val failure = (state.syncStatus as? SyncStatus.Failed)?.reason
+            if (failure != null && failure != lastFailure) {
+                _snackbar.value = DashboardBannerMapper.errorMessage(failure)
+            }
+            lastFailure = failure
+        }
+
+        /** Called once the message has been shown, so a recomposition does not show it again. */
+        fun onSnackbarShown() {
+            _snackbar.value = null
+        }
+
+        fun onRefresh() {
+            viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
+        }
+
+        fun onBannerAction(action: BannerAction) {
+            when (action) {
+                BannerAction.RETRY -> onRefresh()
+                BannerAction.TURN_ON_BACKGROUND ->
+                    _events.tryEmit(
+                        DashboardEvent.RequestPermissions(
+                            HealthPermissionRequest(
+                                types = emptySet(),
+                                includeBackground = true,
+                                includeOptional = false,
+                            ),
+                        ),
+                    )
+            }
         }
     }
-}

@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.data.sync.StepsPageMapping
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.guardSync
 import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.StepsChangePage
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
@@ -19,14 +20,12 @@ import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import javax.inject.Inject
 
 /**
  * Steps sync: token before the first read, newest-first fixed blocks, cursor committed only after a
  * block's drain succeeds. Records are never summed; daily totals come from the aggregate call.
  */
 class StepsSyncer
-    @Inject
     constructor(
         private val dataSource: HealthConnectDataSource,
         private val store: SyncStateStore,
@@ -46,23 +45,15 @@ class StepsSyncer
         override val requiredPermissions: Set<String> = setOf(PERMISSION_READ_STEPS)
 
         override suspend fun sync(trigger: String): TypeSyncResult =
-            try {
+            guardSync(
+                mapper = mapper,
+                onFailure = { failure -> store.markFailure(type, failure) },
+                onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
+            ) {
                 val stored = store.get(type)
                 val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
                 store.markSuccess(type, clock.instant())
                 counts.toResult()
-            } catch (error: SecurityException) {
-                store.markPermissionMissing(type, missing = true)
-                throw error
-            } catch (error: IOException) {
-                store.markFailure(type, mapper.map(error))
-                throw error
-            } catch (error: RemoteException) {
-                store.markFailure(type, mapper.map(error))
-                throw error
-            } catch (error: SQLiteFullException) {
-                store.markFailure(type, mapper.map(error))
-                throw error
             }
 
         private suspend fun initialImport(): Counts {

@@ -14,9 +14,14 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -50,28 +55,50 @@ fun DashboardScreen(
     hero: @Composable () -> Unit,
     cards: List<@Composable () -> Unit>,
     modifier: Modifier = Modifier,
+    /**
+     * The last failure worth a transient message, or null. A parameter rather than the ViewModel's
+     * event flow, so the screen stays stateless and previewable and the copy keeps coming from
+     * `stringRes()` here instead of being rebuilt in `:app`.
+     */
+    snackbarMessage: DashboardBannerMessage? = null,
+    onSnackbarShown: () -> Unit = {},
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            DashboardTopBar(onOpenSettings = onOpenSettings, onRefresh = onRefresh)
-            Text(
-                text = freshnessText(state),
-                style = HmType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .padding(horizontal = HmSpacing.SCREEN_MARGIN.dp)
-                        .testTag("dashboard.freshness"),
-            )
-            state.banners.forEach { banner ->
-                DashboardBannerRow(banner = banner, onAction = { banner.action?.let(onBannerAction) })
+    val snackbarHostState = remember { SnackbarHostState() }
+    val message = snackbarMessage?.let { stringResource(it.stringRes()) }
+    LaunchedEffect(snackbarMessage) {
+        if (message != null) {
+            // Shown once per value: the caller clears it, so a recomposition does not re-show it.
+            snackbarHostState.showSnackbar(message)
+            onSnackbarShown()
+        }
+    }
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { padding ->
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                DashboardTopBar(onOpenSettings = onOpenSettings, onRefresh = onRefresh)
+                Text(
+                    text = freshnessText(state),
+                    style = HmType.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier =
+                        Modifier
+                            .padding(horizontal = HmSpacing.SCREEN_MARGIN.dp)
+                            .testTag("dashboard.freshness"),
+                )
+                state.banners.forEach { banner ->
+                    DashboardBannerRow(banner = banner, onAction = { banner.action?.let(onBannerAction) })
+                }
+                PullToRefresh(
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = onRefresh,
+                    hero = hero,
+                    cards = cards,
+                )
             }
-            PullToRefresh(
-                isRefreshing = state.isRefreshing,
-                onRefresh = onRefresh,
-                hero = hero,
-                cards = cards,
-            )
         }
     }
 }

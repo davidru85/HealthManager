@@ -4,9 +4,15 @@ import com.ruizurraca.healthmanager.core.data.sync.DailyAggregator
 import com.ruizurraca.healthmanager.core.data.sync.SyncEngine
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter
+import com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesSyncer
+import com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter
+import com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer
+import com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.StepsChangeApplier
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
+import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
@@ -29,9 +35,7 @@ import javax.inject.Singleton
 object SyncModule {
     @Provides
     @Singleton
-    fun syncStateStore(
-        databaseAccess: com.ruizurraca.healthmanager.core.database.access.DatabaseAccess,
-    ): SyncStateStore = SyncStateStore(databaseAccess)
+    fun syncStateStore(databaseAccess: DatabaseAccess): SyncStateStore = SyncStateStore(databaseAccess)
 
     @Provides
     @Singleton
@@ -59,8 +63,8 @@ object SyncModule {
         transactionRunner: TransactionRunner,
         database: HealthDatabase,
         clock: java.time.Clock,
-    ): com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter =
-        com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter(
+    ): StepsDayWriter =
+        StepsDayWriter(
             aggregator = aggregator,
             transactionRunner = transactionRunner,
             database = database,
@@ -75,11 +79,10 @@ object SyncModule {
         dataSource: HealthConnectDataSource,
         stateStore: SyncStateStore,
         applier: StepsChangeApplier,
-        dayWriter: com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter,
-        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        time: SyncTimeConfig,
+        dayWriter: StepsDayWriter,
+        shared: SyncSharedDependencies,
     ): TypeSyncer =
-        com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer(
+        StepsSyncer(
             dataSource = dataSource,
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
@@ -87,13 +90,15 @@ object SyncModule {
                 dayWriter.drain(pending)
                 pending.size
             },
-            mapper =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncExceptionMapper { },
-            clock = time.clock,
-            zone = time.deviceZone,
-            historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
+            mapper = shared.mapper,
+            clock = shared.time.clock,
+            zone = shared.time.deviceZone,
+            historyRange = {
+                shared.settings.settings
+                    .first()
+                    .historyRange
+            },
+            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
     @Provides
@@ -104,8 +109,8 @@ object SyncModule {
         database: HealthDatabase,
         dataSource: HealthConnectDataSource,
         clock: java.time.Clock,
-    ): com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter =
-        com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter(
+    ): CaloriesDayWriter =
+        CaloriesDayWriter(
             aggregator = aggregator,
             transactionRunner = transactionRunner,
             database = database,
@@ -119,8 +124,8 @@ object SyncModule {
         transactionRunner: TransactionRunner,
         database: HealthDatabase,
         clock: java.time.Clock,
-    ): com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier =
-        com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier(
+    ): CaloriesChangeApplier =
+        CaloriesChangeApplier(
             transactionRunner = transactionRunner,
             caloriesDao = database.caloriesDao(),
             dirtyDayDao = database.dirtyDayDao(),
@@ -135,12 +140,11 @@ object SyncModule {
     fun caloriesSyncer(
         dataSource: HealthConnectDataSource,
         stateStore: SyncStateStore,
-        applier: com.ruizurraca.healthmanager.core.database.CaloriesChangeApplier,
-        dayWriter: com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesDayWriter,
-        settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
-        time: SyncTimeConfig,
+        applier: CaloriesChangeApplier,
+        dayWriter: CaloriesDayWriter,
+        shared: SyncSharedDependencies,
     ): TypeSyncer =
-        com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesSyncer(
+        CaloriesSyncer(
             dataSource = dataSource,
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
@@ -148,13 +152,15 @@ object SyncModule {
                 dayWriter.drain(pending)
                 pending.size
             },
-            mapper =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncExceptionMapper { },
-            clock = time.clock,
-            zone = time.deviceZone,
-            historyRange = { settings.settings.first().historyRange },
-            historyGranted = { dataSource.grantedPermissions().contains(HealthPermissions.HISTORY) },
+            mapper = shared.mapper,
+            clock = shared.time.clock,
+            zone = shared.time.deviceZone,
+            historyRange = {
+                shared.settings.settings
+                    .first()
+                    .historyRange
+            },
+            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
             grantedPermissions = { dataSource.grantedPermissions() },
         )
 

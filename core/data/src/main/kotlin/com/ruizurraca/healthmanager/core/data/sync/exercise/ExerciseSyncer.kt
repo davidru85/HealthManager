@@ -5,6 +5,7 @@ import android.os.RemoteException
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
+import com.ruizurraca.healthmanager.core.data.sync.guardSync
 import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.entity.ExerciseSessionEntity
 import com.ruizurraca.healthmanager.core.database.model.ApplyResult
@@ -41,23 +42,15 @@ class ExerciseSyncer(
     override val requiredPermissions: Set<String> = setOf(PERMISSION_READ_EXERCISE)
 
     override suspend fun sync(trigger: String): TypeSyncResult =
-        try {
+        guardSync(
+            mapper = mapper,
+            onFailure = { failure -> store.markFailure(type, failure) },
+            onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
+        ) {
             val stored = store.get(type)
             val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
             store.markSuccess(type, clock.instant())
             counts.toResult()
-        } catch (error: SecurityException) {
-            store.markPermissionMissing(type, missing = true)
-            throw error
-        } catch (error: IOException) {
-            store.markFailure(type, mapper.map(error))
-            throw error
-        } catch (error: RemoteException) {
-            store.markFailure(type, mapper.map(error))
-            throw error
-        } catch (error: SQLiteFullException) {
-            store.markFailure(type, mapper.map(error))
-            throw error
         }
 
     private fun assigner() = DayAssigner(zone)

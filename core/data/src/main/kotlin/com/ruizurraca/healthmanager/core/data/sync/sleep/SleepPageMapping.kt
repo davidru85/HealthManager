@@ -24,11 +24,13 @@ class SleepPageMapping(
         recordClasses: Set<String> = setOf("SLEEP"),
     ): SleepChangePage {
         require(type == HealthDataType.SLEEP) { "sleep mapping received $type" }
+        require(page.records.all { it is HcSleepRecord }) { "a sleep record page contained another class" }
         val sessions = page.records.filterIsInstance<HcSleepRecord>()
         return SleepChangePage(
             upserts = sessions.map { it.toEntity() },
             stages = sessions.associate { it.id to it.toStages() },
-            deletedIds = page.records.filterNot { it is HcSleepRecord }.map(HcRecord::id),
+            // A record page never carries deletions: an unexpected class is a defect, not a delete.
+            deletedIds = emptyList(),
             nextToken = nextToken,
             tokenObtainedAtEpochMs = now.toEpochMilli(),
             tokenRecordClasses = recordClasses,

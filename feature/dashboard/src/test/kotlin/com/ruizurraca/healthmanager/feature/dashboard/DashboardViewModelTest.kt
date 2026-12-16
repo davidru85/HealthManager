@@ -213,10 +213,12 @@ class DashboardViewModelTest {
             val vm = vm(sync)
             settled()
 
-            vm.events.test {
+            vm.snackbar.test {
+                // `StateFlow` replays its current value on subscribe; nothing has failed yet.
+                assertEquals(null, awaitItem())
                 sync.statusFlow.value = SyncStatus.Failed(null, SyncFailure.Transient)
                 settled()
-                assertEquals(DashboardEvent.ShowError(DashboardBannerMessage.TRANSIENT), awaitItem())
+                assertEquals(DashboardBannerMessage.TRANSIENT, awaitItem())
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -228,10 +230,12 @@ class DashboardViewModelTest {
             val vm = vm(sync)
             settled()
 
-            vm.events.test {
+            vm.snackbar.test {
+                // `StateFlow` replays its current value on subscribe; nothing has failed yet.
+                assertEquals(null, awaitItem())
                 sync.statusFlow.value = SyncStatus.Failed(null, SyncFailure.Transient)
                 settled()
-                awaitItem()
+                assertEquals(DashboardBannerMessage.TRANSIENT, awaitItem())
                 // A recomposition of the same state must not show the snackbar again.
                 sync.statusFlow.value = SyncStatus.Failed(null, SyncFailure.Transient)
                 settled()
@@ -247,13 +251,20 @@ class DashboardViewModelTest {
             val vm = vm(sync)
             settled()
 
-            vm.events.test {
+            vm.snackbar.test {
+                // `StateFlow` replays its current value on subscribe; nothing has failed yet.
+                assertEquals(null, awaitItem())
                 sync.statusFlow.value = SyncStatus.Failed(null, SyncFailure.Transient)
                 settled()
-                assertEquals(DashboardBannerMessage.TRANSIENT, (awaitItem() as DashboardEvent.ShowError).message)
+                assertEquals(DashboardBannerMessage.TRANSIENT, awaitItem())
+                // The route clears the message after showing it, which is what lets the next failure
+                // surface; without the clear, state would keep the old value and never emit again.
+                vm.onSnackbarShown()
+                settled()
+                assertEquals(null, awaitItem())
                 sync.statusFlow.value = SyncStatus.Failed(null, SyncFailure.QuotaExceeded)
                 settled()
-                assertEquals(DashboardBannerMessage.QUOTA_EXCEEDED, (awaitItem() as DashboardEvent.ShowError).message)
+                assertEquals(DashboardBannerMessage.QUOTA_EXCEEDED, awaitItem())
                 cancelAndIgnoreRemainingEvents()
             }
         }

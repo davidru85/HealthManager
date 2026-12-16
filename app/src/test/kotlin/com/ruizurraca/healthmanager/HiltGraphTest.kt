@@ -34,4 +34,28 @@ class HiltGraphTest {
         assertNotNull(database)
         assertNotNull(stepsDao)
     }
+
+    @Test
+    fun `given every hilt viewmodel then it is constructible by the graph`() {
+        // A screen calls `hiltViewModel()`, so a ViewModel without `@HiltViewModel` and `@Inject` is a
+        // startup crash — `NoSuchMethodException: <init> []` at the first composition. The old graph
+        // test injected two DAOs and never resolved a ViewModel, which is exactly how that shipped.
+        val viewModels =
+            listOf(
+                com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel::class.java,
+                com.ruizurraca.healthmanager.feature.settings.SettingsViewModel::class.java,
+            )
+
+        viewModels.forEach { type ->
+            // `@HiltViewModel` has CLASS retention, so it is invisible at runtime; `@Inject` on the
+            // constructor is RUNTIME and is exactly what the crash's `NoSuchMethodException: <init> []`
+            // was about. A ViewModel with no injected constructor is one Hilt cannot build.
+            val injected = type.declaredConstructors.any { it.isAnnotationPresent(javax.inject.Inject::class.java) }
+
+            assertTrue(
+                injected,
+                "${type.name} is resolved with hiltViewModel() but has no @Inject constructor",
+            )
+        }
+    }
 }
