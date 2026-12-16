@@ -11,4 +11,6 @@ data class SleepChangePage(
     val nextToken: String?,
     val tokenObtainedAtEpochMs: Long?,
     val tokenRecordClasses: Set<String> = emptySet(),
+    val reconciliationWindow: EpochWindow? = null,
+    val seenIds: Set<String> = emptySet(),
 )
