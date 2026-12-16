@@ -18,7 +18,7 @@ class WeightCardTest {
     val composeRule = createComposeRule()
 
     private fun render(state: WeightCardUiState) {
-        composeRule.setContent { HmTheme { WeightCard(state) } }
+        composeRule.setContent { HmTheme { WeightCard(state = state, onGrant = {}) } }
     }
 
     @Test

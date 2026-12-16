@@ -31,6 +31,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 @Composable
 fun HeartRateCard(
     state: HeartRateCardUiState,
+    onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val accent = HmAccents.dark(AccentKey.HEART_RATE)
@@ -65,6 +66,12 @@ fun HeartRateCard(
                         style = HmType.unit,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    androidx.compose.material3.TextButton(
+                        onClick = onGrant,
+                        modifier = Modifier.testTag("heartrate.grant_button"),
+                    ) {
+                        Text(stringResource(R.string.heartrate_grant))
+                    }
                     state.cached?.let { Value(it, accent) }
                 }
 
@@ -134,12 +141,12 @@ private fun secondaryLine(content: HeartRateContent): String? {
 @Composable
 private fun HeartRateCardPreview() {
     HmTheme(darkTheme = false) {
-        HeartRateCard(HeartRateCardUiState.Content(HeartRateContent("72", "60", "90", "58")))
+        HeartRateCard(state = HeartRateCardUiState.Content(HeartRateContent("72", "60", "90", "58")), onGrant = {})
     }
 }
 
 @Preview(name = "Heart rate dark", showBackground = true)
 @Composable
 private fun HeartRateCardDarkPreview() {
-    HmTheme(darkTheme = true) { HeartRateCard(HeartRateCardUiState.NoData) }
+    HmTheme(darkTheme = true) { HeartRateCard(state = HeartRateCardUiState.NoData, onGrant = {}) }
 }

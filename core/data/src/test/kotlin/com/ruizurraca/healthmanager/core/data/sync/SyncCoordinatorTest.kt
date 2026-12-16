@@ -1,9 +1,12 @@
 package com.ruizurraca.healthmanager.core.data.sync
 
 import assertk.assertThat
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -35,7 +38,12 @@ class SyncCoordinatorTest {
             status(setOf(HealthDataType.STEPS))
             onStart?.invoke()
             gate?.await()
-            return SyncReport(listOf(HealthDataType.STEPS), emptyList(), false)
+            return SyncReport(
+                SyncTrigger.MANUAL,
+                Instant.EPOCH,
+                Instant.EPOCH,
+                mapOf(HealthDataType.STEPS to TypeSyncResult.Synced(1, 0, 1)),
+            )
         }
     }
 
@@ -105,7 +113,7 @@ class SyncCoordinatorTest {
             val report = coordinator.sync(SyncTrigger.PERIODIC)
 
             assertThat(engine.runs).isEqualTo(0)
-            assertThat(report.ran).isEqualTo(emptyList<HealthDataType>())
+            assertThat(report.results).isEmpty()
         }
 
     @Test

@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.data.sync.readAll
+import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.database.model.CaloriesChangePage
 import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
@@ -13,6 +14,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import java.io.IOException
 import java.time.Clock
 import java.time.Duration
@@ -25,8 +27,8 @@ import java.time.Instant
 class CaloriesSyncer(
     private val dataSource: HealthConnectDataSource,
     private val store: SyncStateStore,
-    private val applyPage: suspend (CaloriesChangePage, CursorUpdate?) -> Set<java.time.LocalDate>,
-    private val drainDays: suspend (List<java.time.LocalDate>) -> Unit,
+    private val applyPage: suspend (CaloriesChangePage, CursorUpdate?) -> ApplyResult,
+    private val drainDays: suspend (List<java.time.LocalDate>) -> Int,
     private val mapper: SyncExceptionMapper,
     private val clock: Clock,
     private val zone: () -> java.time.ZoneId = { clock.zone },
@@ -38,11 +40,12 @@ class CaloriesSyncer(
 
     override val requiredPermissions: Set<String> = setOf(PERMISSION_READ_TOTAL)
 
-    override suspend fun sync(trigger: String) {
+    override suspend fun sync(trigger: String): TypeSyncResult =
         try {
             val stored = store.get(type)
-            if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+            val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
             store.markSuccess(type, clock.instant())
+            counts.toResult()
         } catch (error: SecurityException) {
             store.markPermissionMissing(type, missing = true)
             throw error
@@ -56,7 +59,6 @@ class CaloriesSyncer(
             store.markFailure(type, mapper.map(error))
             throw error
         }
-    }
 
     /** The classes to ask for: total is required, active only when granted. */
     internal suspend fun classesToRead(): Set<HcRecordClass> {
@@ -67,7 +69,7 @@ class CaloriesSyncer(
         }
     }
 
-    private suspend fun initialImport() {
+    private suspend fun initialImport(): Counts {
         val classes = classesToRead()
         val token = dataSource.changesToken(type, classes)
         val now = clock.instant()
@@ -82,11 +84,11 @@ class CaloriesSyncer(
         val resumedTotal = stored?.importTotalBlocks ?: total
         val completed = stored?.importCompletedBlocks ?: 0
 
-        val dirty = mutableSetOf<java.time.LocalDate>()
+        val counts = Counts()
         ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal).forEachIndexed { offset, block ->
             dataSource.readAll(type, TimeWindow(block.start, block.end), classes) { page ->
                 val isLast = page.nextPageToken == null
-                dirty +=
+                counts.add(
                     applyPage(
                         CaloriesPageMapping.toChangePage(
                             page = page,
@@ -108,22 +110,24 @@ class CaloriesSyncer(
                         } else {
                             null
                         },
-                    )
+                    ),
+                )
             }
         }
-        drainPendingDays(dirty.toList())
+        counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
         store.markInitialCompleted(type, clock.instant())
+        return counts
     }
 
-    private suspend fun incremental() {
-        val token = store.get(type)?.changesToken ?: return
+    private suspend fun incremental(): Counts {
+        val token = store.get(type)?.changesToken ?: return Counts()
         val classes = classesToRead()
         var current = token
         var more = true
-        val dirty = mutableSetOf<java.time.LocalDate>()
+        val counts = Counts()
         while (more) {
             val page = dataSource.changes(type, current)
-            dirty +=
+            counts.add(
                 applyPage(
                     CaloriesPageMapping.changesToPage(
                         page = page,
@@ -133,20 +137,39 @@ class CaloriesSyncer(
                         recordClasses = classes.map { it.name }.toSet(),
                     ),
                     null,
-                )
+                ),
+            )
             current = page.nextToken
             more = page.hasMore
         }
-        drainPendingDays(dirty.toList())
+        counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
+        return counts
     }
 
-    private suspend fun drainPendingDays(pending: List<java.time.LocalDate>) {
+    private suspend fun drainPendingDays(pending: List<java.time.LocalDate>): Int {
         val queued = store.pendingDirtyDays(type)
         val days = (pending + queued).distinct().sorted()
-        if (days.isNotEmpty()) {
-            drainDays(days)
-            store.clearDirtyDays(type, days)
+        if (days.isEmpty()) return 0
+        val done = drainDays(days)
+        store.clearDirtyDays(type, days)
+        return done
+    }
+
+    /** Per-run counters; `dirty` is a set so a day spanning two pages counts one recompute. */
+    private class Counts {
+        var deleted: Int = 0
+        val dirty = mutableSetOf<java.time.LocalDate>()
+        var daysRecomputed: Int = 0
+        private var upserted: Int = 0
+
+        fun add(result: ApplyResult) {
+            upserted += result.written
+            deleted += result.deleted
+            dirty += result.dirtyDays
         }
+
+        fun toResult(): TypeSyncResult =
+            TypeSyncResult.Synced(upserted = upserted, deleted = deleted, daysRecomputed = daysRecomputed)
     }
 
     companion object {

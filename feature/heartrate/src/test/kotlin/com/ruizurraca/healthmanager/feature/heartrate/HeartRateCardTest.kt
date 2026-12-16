@@ -17,7 +17,7 @@ class HeartRateCardTest {
     val composeRule = createComposeRule()
 
     private fun render(state: HeartRateCardUiState) {
-        composeRule.setContent { HmTheme { HeartRateCard(state) } }
+        composeRule.setContent { HmTheme { HeartRateCard(state = state, onGrant = {}) } }
     }
 
     @Test

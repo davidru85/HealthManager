@@ -14,6 +14,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import java.io.IOException
 import java.time.Clock
 import java.time.Duration
@@ -32,8 +33,8 @@ class StepsSyncer
         private val applyPage: suspend (
             StepsChangePage,
             com.ruizurraca.healthmanager.core.database.model.CursorUpdate?,
-        ) -> Set<java.time.LocalDate>,
-        private val drainDays: suspend (List<java.time.LocalDate>) -> Unit,
+        ) -> com.ruizurraca.healthmanager.core.database.model.ApplyResult,
+        private val drainDays: suspend (List<java.time.LocalDate>) -> Int,
         private val mapper: SyncExceptionMapper,
         private val clock: Clock,
         private val zone: () -> java.time.ZoneId = { clock.zone },
@@ -44,11 +45,12 @@ class StepsSyncer
 
         override val requiredPermissions: Set<String> = setOf(PERMISSION_READ_STEPS)
 
-        override suspend fun sync(trigger: String) {
+        override suspend fun sync(trigger: String): TypeSyncResult =
             try {
                 val stored = store.get(type)
-                if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+                val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
                 store.markSuccess(type, clock.instant())
+                counts.toResult()
             } catch (error: SecurityException) {
                 store.markPermissionMissing(type, missing = true)
                 throw error
@@ -62,9 +64,8 @@ class StepsSyncer
                 store.markFailure(type, mapper.map(error))
                 throw error
             }
-        }
 
-        private suspend fun initialImport() {
+        private suspend fun initialImport(): Counts {
             // Token first: a read that happens before the token would be lost to the next change page.
             // On a resume the stored token is the one that covers the blocks already imported;
             // requesting a new one would drop every change made between the two requests.
@@ -88,7 +89,7 @@ class StepsSyncer
 
             // Persisting the window happens with the first block's page; the cursor carries the
             // exact bounds, so a resume never recomputes them from a new clock.
-            val dirty = mutableSetOf<java.time.LocalDate>()
+            val counts = Counts()
             val remaining =
                 ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal)
             remaining.forEachIndexed { offset, block ->
@@ -98,7 +99,7 @@ class StepsSyncer
                 // before the block is fully read would skip the rest of it after an interruption.
                 dataSource.readAll(type, TimeWindow(block.start, block.end), CLASSES) { page ->
                     val isLast = page.nextPageToken == null
-                    dirty +=
+                    counts.add(
                         applyPage(
                             StepsPageMapping.toChangePage(page, type, token, now, zone()),
                             if (isLast) {
@@ -112,26 +113,31 @@ class StepsSyncer
                             } else {
                                 null
                             },
-                        )
+                        ),
+                    )
                 }
             }
             // The days the applier marked dirty are the only ones whose totals are recomputed.
-            drainPendingDays(dirty.toList())
+            counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
             store.markInitialCompleted(type, clock.instant())
+            return counts
         }
 
-        private suspend fun incremental() {
-            val stored = store.get(type)?.changesToken ?: return
+        private suspend fun incremental(): Counts {
+            val stored = store.get(type)?.changesToken ?: return Counts()
             var token = stored
             var more = true
-            val dirty = mutableSetOf<java.time.LocalDate>()
+            val counts = Counts()
             while (more) {
                 val page = dataSource.changes(type, token)
-                dirty += applyPage(StepsPageMapping.changesToPage(page, type, clock.instant(), zone()), null)
+                counts.add(
+                    applyPage(StepsPageMapping.changesToPage(page, type, clock.instant(), zone()), null),
+                )
                 token = page.nextToken
                 more = page.hasMore
             }
-            drainPendingDays(dirty.toList())
+            counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
+            return counts
         }
 
         /**
@@ -139,13 +145,31 @@ class StepsSyncer
          * a page that committed but whose drain was interrupted still leaves its days enqueued, so
          * reading the queue (not just this page's result) is what makes a deleted day lose its total.
          */
-        suspend fun drainPendingDays(pending: List<java.time.LocalDate>) {
+        suspend fun drainPendingDays(pending: List<java.time.LocalDate>): Int {
             val queued = store.pendingDirtyDays(type)
             val days = (pending + queued).distinct().sorted()
-            if (days.isNotEmpty()) {
-                drainDays(days)
-                store.clearDirtyDays(type, days)
+            if (days.isEmpty()) return 0
+            val done = drainDays(days)
+            store.clearDirtyDays(type, days)
+            // A day counts once even when it spanned several blocks: the list is already distinct.
+            return done
+        }
+
+        /** Per-run counters; `dirty` is a set so a day seen in two pages is one recompute. */
+        private class Counts {
+            var upserted: Int = 0
+            var deleted: Int = 0
+            var daysRecomputed: Int = 0
+            val dirty = mutableSetOf<java.time.LocalDate>()
+
+            fun add(result: com.ruizurraca.healthmanager.core.database.model.ApplyResult) {
+                upserted += result.written
+                deleted += result.deleted
+                dirty += result.dirtyDays
             }
+
+            fun toResult(): TypeSyncResult =
+                TypeSyncResult.Synced(upserted = upserted, deleted = deleted, daysRecomputed = daysRecomputed)
         }
 
         companion object {

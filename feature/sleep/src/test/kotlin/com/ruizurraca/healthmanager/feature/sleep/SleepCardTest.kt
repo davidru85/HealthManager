@@ -17,7 +17,7 @@ class SleepCardTest {
     val composeRule = createComposeRule()
 
     private fun render(state: SleepCardUiState) {
-        composeRule.setContent { HmTheme { SleepCard(state) } }
+        composeRule.setContent { HmTheme { SleepCard(state = state, onGrant = {}) } }
     }
 
     @Test

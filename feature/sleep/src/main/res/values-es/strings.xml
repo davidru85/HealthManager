@@ -12,4 +12,5 @@
         <item quantity="many">+ %1$d de siestas · %2$s</item>
         <item quantity="other">+ %1$d siestas · %2$s</item>
     </plurals>
+    <string name="sleep_grant">Conceder acceso</string>
 </resources>

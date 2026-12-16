@@ -17,7 +17,7 @@ class StepsRepositoryImpl
     @Inject
     constructor(
         private val databaseAccess: DatabaseAccess,
-        private val default: CoroutineDispatcher,
+        @param:DefaultDispatcher private val default: CoroutineDispatcher,
     ) : StepsRepository {
         override fun observeDaily(days: ClosedRange<LocalDate>): Flow<List<DailySteps>> =
             databaseAccess
