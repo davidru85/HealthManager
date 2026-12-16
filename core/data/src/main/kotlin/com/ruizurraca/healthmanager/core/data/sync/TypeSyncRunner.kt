@@ -21,6 +21,11 @@ class TypeSyncRunner(
     private val markFailure: suspend (SyncFailure) -> Unit,
     private val storeToken: suspend (String) -> Unit,
     private val mapper: SyncExceptionMapper = SyncExceptionMapper { },
+    /**
+     * Runs the bounded re-read after a token expired. Null means the caller has no recovery and the
+     * failure propagates, which is better than pretending a resync happened.
+     */
+    private val resyncStep: (suspend () -> Unit)? = null,
 ) {
     /** Returns the number of pages read. The trigger label is logged by the caller, not here. */
     suspend fun run(): Int =
@@ -34,6 +39,17 @@ class TypeSyncRunner(
             storeToken(token)
             markSuccess()
             pages
+        } catch (error: TokenExpiredException) {
+            // A token older than the server keeps is not a failure to retry: the type re-reads a
+            // window and reconciles orphans, or it would fail on every run from now on.
+            val recover = resyncStep
+            if (recover == null) {
+                markFailure(mapper.map(error))
+                throw error
+            }
+            recover()
+            markSuccess()
+            0
         } catch (error: SecurityException) {
             throw error // a permission failure is UI state, not a sync failure
         } catch (error: IOException) {

@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.core.data.sync.sleep
 
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity
 import com.ruizurraca.healthmanager.core.database.entity.SleepStageEntity
 import com.ruizurraca.healthmanager.core.database.model.SleepChangePage
@@ -41,7 +42,7 @@ class SleepPageMapping(
         recordClasses: Set<String> = setOf("SLEEP"),
     ): SleepChangePage {
         require(type == HealthDataType.SLEEP) { "sleep mapping received $type" }
-        require(!page.tokenExpired) { "sleep changes token expired: resync required" }
+        if (page.tokenExpired) throw TokenExpiredException("$type changes token expired")
         val sessions = page.upserts.filterIsInstance<HcSleepRecord>()
         return SleepChangePage(
             upserts = sessions.map { it.toEntity() },

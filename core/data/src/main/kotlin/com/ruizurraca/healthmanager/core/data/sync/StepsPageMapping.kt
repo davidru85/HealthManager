@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.core.data.sync
 
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.database.entity.StepsRecordEntity
 import com.ruizurraca.healthmanager.core.database.model.StepsChangePage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
@@ -51,7 +52,7 @@ object StepsPageMapping {
         recordClasses: Set<String> = setOf("STEPS"),
     ): StepsChangePage {
         require(type == HealthDataType.STEPS) { "steps mapping received $type" }
-        require(!page.tokenExpired) { "steps changes token expired: resync required" }
+        if (page.tokenExpired) throw TokenExpiredException("$type changes token expired")
         return StepsChangePage(
             upserts = page.upserts.filterIsInstance<HcStepsRecord>().map { it.toEntity(zone) },
             deletedIds = page.deletedIds,
