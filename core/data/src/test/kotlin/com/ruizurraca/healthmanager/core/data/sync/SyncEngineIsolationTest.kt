@@ -26,10 +26,12 @@ class SyncEngineIsolationTest {
     ) : TypeSyncer {
         override val requiredPermissions: Set<String> = emptySet()
 
-        override suspend fun sync(trigger: String) {
+        override suspend fun sync(trigger: String): com.ruizurraca.healthmanager.core.model.TypeSyncResult {
             onStart()
             gate?.await()
             if (fails) throw SyncRunFailure(com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
+            return com.ruizurraca.healthmanager.core.model.TypeSyncResult
+                .Synced(0, 0, 0)
         }
     }
 
@@ -38,6 +40,7 @@ class SyncEngineIsolationTest {
         order: List<HealthDataType>,
     ) = SyncEngine(
         syncers = syncers,
+        clock = java.time.Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC),
         permissions = { emptySet() },
         availability = { true },
         order = order,
@@ -52,8 +55,19 @@ class SyncEngineIsolationTest {
 
             val report = engine.syncAll("manual")
 
-            assertThat(report.ran).isEqualTo(listOf(HealthDataType.SLEEP))
-            assertThat(report.failed).isEqualTo(listOf(HealthDataType.STEPS))
+            assertThat(
+                report.results[HealthDataType.SLEEP],
+            ).isEqualTo(
+                com.ruizurraca.healthmanager.core.model.TypeSyncResult
+                    .Synced(0, 0, 0),
+            )
+            assertThat(
+                report.results[HealthDataType.STEPS],
+            ).isEqualTo(
+                com.ruizurraca.healthmanager.core.model.TypeSyncResult.Failed(
+                    com.ruizurraca.healthmanager.core.model.SyncFailure.Transient,
+                ),
+            )
         }
 
     @Test

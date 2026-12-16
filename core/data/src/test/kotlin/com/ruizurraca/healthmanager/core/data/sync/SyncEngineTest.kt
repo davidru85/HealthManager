@@ -14,8 +14,10 @@ class SyncEngineTest {
         override val requiredPermissions: Set<String> = emptySet(),
         val calls: MutableList<String> = mutableListOf(),
     ) : TypeSyncer {
-        override suspend fun sync(trigger: String) {
+        override suspend fun sync(trigger: String): com.ruizurraca.healthmanager.core.model.TypeSyncResult {
             calls += "$type:$trigger"
+            return com.ruizurraca.healthmanager.core.model.TypeSyncResult
+                .Synced(0, 0, 0)
         }
     }
 
@@ -25,6 +27,7 @@ class SyncEngineTest {
         available: Boolean = true,
     ) = SyncEngine(
         syncers = syncers,
+        clock = java.time.Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC),
         permissions = { granted },
         availability = { available },
         order = SYNC_ORDER,
@@ -52,7 +55,12 @@ class SyncEngineTest {
             val report = engine.syncAll("manual")
 
             assertEquals(emptyList(), steps.calls)
-            assertTrue(report.skippedUnavailable)
+            assertEquals(
+                com.ruizurraca.healthmanager.core.model.TypeSyncResult.Skipped(
+                    com.ruizurraca.healthmanager.core.model.SkipReason.UNAVAILABLE,
+                ),
+                report.results[HealthDataType.STEPS],
+            )
         }
 
     @Test
@@ -118,11 +126,13 @@ class SyncEngineTest {
                     override val type = HealthDataType.STEPS
                     override val requiredPermissions = emptySet<String>()
 
-                    override suspend fun sync(trigger: String) {
+                    override suspend fun sync(trigger: String): com.ruizurraca.healthmanager.core.model.TypeSyncResult {
                         active++
                         if (active > 1) overlap += "overlap"
                         kotlinx.coroutines.delay(10)
                         active--
+                        return com.ruizurraca.healthmanager.core.model.TypeSyncResult
+                            .Synced(0, 0, 0)
                     }
                 }
             val engine = engine(listOf(syncer))

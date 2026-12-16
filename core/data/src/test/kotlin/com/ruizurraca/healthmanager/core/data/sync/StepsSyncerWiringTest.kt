@@ -95,7 +95,8 @@ class StepsSyncerWiringTest {
     fun `given the syncer then it declares the steps type and its read permission`() {
         val store = stateStore()
         val syncer =
-            StepsSyncer(Source(), store, { _, _ -> emptySet() }, {
+            StepsSyncer(Source(), store, { _, _ -> applied() }, {
+                dayCount(it)
             }, SyncExceptionMapper { }, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
 
         assertEquals(HealthDataType.STEPS, syncer.type)
@@ -110,8 +111,8 @@ class StepsSyncerWiringTest {
                 StepsSyncer(
                     source,
                     stateStore(),
-                    { _, _ -> emptySet() },
-                    {},
+                    { _, _ -> applied() },
+                    { dayCount(it) },
                     SyncExceptionMapper { },
                     Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
                 )
@@ -170,7 +171,8 @@ class StepsSyncerWiringTest {
             val store = SyncStateStore(access)
             val source = Source().apply { failToken = true }
             val syncer =
-                StepsSyncer(source, store, { _, _ -> emptySet() }, {
+                StepsSyncer(source, store, { _, _ -> applied() }, {
+                    dayCount(it)
                 }, SyncExceptionMapper { }, Clock.fixed(Instant.EPOCH, ZoneOffset.UTC))
 
             runCatching { syncer.sync("manual") }
@@ -215,9 +217,12 @@ class StepsSyncerWiringTest {
                     store,
                     applyPage = { _, _ ->
                         applied += 1
-                        emptySet()
+                        applied()
                     },
-                    drainDays = { drained += it.size },
+                    drainDays = {
+                        drained += it.size
+                        it.size
+                    },
                     mapper = SyncExceptionMapper { },
                     clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
                 )
@@ -283,9 +288,9 @@ class StepsSyncerWiringTest {
                     store,
                     applyPage = { _, _ ->
                         applied += 1
-                        emptySet()
+                        applied()
                     },
-                    drainDays = { },
+                    drainDays = { dayCount(it) },
                     mapper = SyncExceptionMapper { },
                     clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
                 )
@@ -330,9 +335,9 @@ class StepsSyncerWiringTest {
                     store,
                     applyPage = { _, cursor ->
                         cursor?.let { appliedBlocks += it.completedBlocks }
-                        emptySet()
+                        applied()
                     },
-                    drainDays = { },
+                    drainDays = { dayCount(it) },
                     mapper = SyncExceptionMapper { },
                     clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
                 )
@@ -420,8 +425,8 @@ class StepsSyncerWiringTest {
                 StepsSyncer(
                     source,
                     store,
-                    applyPage = { _, _ -> emptySet() },
-                    drainDays = { },
+                    applyPage = { _, _ -> applied() },
+                    drainDays = { dayCount(it) },
                     mapper = SyncExceptionMapper { },
                     clock = Clock.fixed(Instant.EPOCH, ZoneOffset.UTC),
                 )

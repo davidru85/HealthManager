@@ -18,6 +18,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import java.io.IOException
 import java.time.Clock
 import java.time.Duration
@@ -27,7 +28,7 @@ import java.time.Instant
 class ExerciseSyncer(
     private val dataSource: HealthConnectDataSource,
     private val store: SyncStateStore,
-    private val applyPage: suspend (ExerciseChangePage, CursorUpdate?) -> Set<java.time.LocalDate>,
+    private val applyPage: suspend (ExerciseChangePage, CursorUpdate?) -> ApplyResult,
     private val resolveDuplicates: suspend (Set<java.time.LocalDate>) -> Unit,
     private val mapper: SyncExceptionMapper,
     private val clock: Clock,
@@ -39,11 +40,12 @@ class ExerciseSyncer(
 
     override val requiredPermissions: Set<String> = setOf(PERMISSION_READ_EXERCISE)
 
-    override suspend fun sync(trigger: String) {
+    override suspend fun sync(trigger: String): TypeSyncResult =
         try {
             val stored = store.get(type)
-            if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+            val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
             store.markSuccess(type, clock.instant())
+            counts.toResult()
         } catch (error: SecurityException) {
             store.markPermissionMissing(type, missing = true)
             throw error
@@ -57,11 +59,10 @@ class ExerciseSyncer(
             store.markFailure(type, mapper.map(error))
             throw error
         }
-    }
 
     private fun assigner() = DayAssigner(zone)
 
-    private suspend fun initialImport() {
+    private suspend fun initialImport(): Counts {
         val classes = setOf(HcRecordClass.EXERCISE)
         val token = dataSource.changesToken(type, classes)
         val now = clock.instant()
@@ -76,11 +77,11 @@ class ExerciseSyncer(
         val resumedTotal = stored?.importTotalBlocks ?: total
         val completed = stored?.importCompletedBlocks ?: 0
 
-        val dirty = mutableSetOf<java.time.LocalDate>()
+        val counts = Counts()
         ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal).forEachIndexed { offset, block ->
             dataSource.readAll(type, TimeWindow(block.start, block.end), classes) { page ->
                 val isLast = page.nextPageToken == null
-                dirty +=
+                counts.add(
                     applyPage(
                         toPage(page.records, token, now, classes.map { it.name }.toSet()),
                         // Only the final page advances the cursor.
@@ -95,22 +96,24 @@ class ExerciseSyncer(
                         } else {
                             null
                         },
-                    )
+                    ),
+                )
             }
         }
-        resolveAndClear(dirty)
+        counts.daysRecomputed = resolveAndClear(counts.dirty)
         store.markInitialCompleted(type, clock.instant())
+        return counts
     }
 
-    private suspend fun incremental() {
-        val token = store.get(type)?.changesToken ?: return
+    private suspend fun incremental(): Counts {
+        val token = store.get(type)?.changesToken ?: return Counts()
         val classes = setOf(HcRecordClass.EXERCISE)
         var current = token
         var more = true
-        val dirty = mutableSetOf<java.time.LocalDate>()
+        val counts = Counts()
         while (more) {
             val page = dataSource.changes(type, current)
-            dirty +=
+            counts.add(
                 applyPage(
                     com.ruizurraca.healthmanager.core.database.model.ExerciseChangePage(
                         upserts = page.upserts.filterIsInstance<HcExerciseRecord>().map { it.toEntity() },
@@ -120,11 +123,13 @@ class ExerciseSyncer(
                         tokenRecordClasses = classes.map { it.name }.toSet(),
                     ),
                     null,
-                )
+                ),
+            )
             current = page.nextToken
             more = page.hasMore
         }
-        resolveAndClear(dirty)
+        counts.daysRecomputed = resolveAndClear(counts.dirty)
+        return counts
     }
 
     private fun toPage(
@@ -159,12 +164,29 @@ class ExerciseSyncer(
         )
     }
 
-    private suspend fun resolveAndClear(dirty: Set<java.time.LocalDate>) {
+    private suspend fun resolveAndClear(dirty: Set<java.time.LocalDate>): Int {
         val days = dirty + store.pendingDirtyDays(type)
-        if (days.isNotEmpty()) {
-            resolveDuplicates(days)
-            store.clearDirtyDays(type, days.sorted())
+        if (days.isEmpty()) return 0
+        resolveDuplicates(days)
+        store.clearDirtyDays(type, days.sorted())
+        return days.size
+    }
+
+    /** Per-run counters; `dirty` is a set so one day counts one recompute. */
+    private class Counts {
+        var deleted: Int = 0
+        val dirty = mutableSetOf<java.time.LocalDate>()
+        var daysRecomputed: Int = 0
+        private var upserted: Int = 0
+
+        fun add(result: ApplyResult) {
+            upserted += result.written
+            deleted += result.deleted
+            dirty += result.dirtyDays
         }
+
+        fun toResult(): TypeSyncResult =
+            TypeSyncResult.Synced(upserted = upserted, deleted = deleted, daysRecomputed = daysRecomputed)
     }
 
     companion object {

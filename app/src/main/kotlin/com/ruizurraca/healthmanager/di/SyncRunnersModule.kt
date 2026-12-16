@@ -63,7 +63,7 @@ object SyncRunnersModule {
         com.ruizurraca.healthmanager.core.data.sync.weight.WeightSyncer(
             dataSource = dataSource,
             store = stateStore,
-            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
             resolveDuplicates = { days -> resolver.resolve(days) },
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
@@ -116,7 +116,7 @@ object SyncRunnersModule {
         com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseSyncer(
             dataSource = dataSource,
             store = stateStore,
-            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
             resolveDuplicates = { days -> resolver.resolve(days) },
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
@@ -156,7 +156,7 @@ object SyncRunnersModule {
         com.ruizurraca.healthmanager.core.data.sync.sleep.SleepSyncer(
             dataSource = dataSource,
             store = stateStore,
-            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
@@ -194,7 +194,17 @@ object SyncRunnersModule {
         com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer(
             dataSource = dataSource,
             store = stateStore,
-            applySamples = { emptySet() },
+            // P5-09 is not implemented (see BACKLOG.md): there is no heart-rate applier, so this
+            // returns an empty result. The syncer therefore stores nothing and reports zero, which
+            // is why the item is open rather than checked.
+            applySamples = {
+                com.ruizurraca.healthmanager.core.database.model.ApplyResult(
+                    written = 0,
+                    skippedStale = 0,
+                    deleted = 0,
+                    dirtyDays = emptySet(),
+                )
+            },
             resolveDays = { days -> resolver.resolve(days) },
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
