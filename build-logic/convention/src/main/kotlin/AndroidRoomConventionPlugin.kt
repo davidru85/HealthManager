@@ -16,7 +16,6 @@ class AndroidRoomConventionPlugin : Plugin<Project> {
         }
         dependencies {
             add("implementation", libs.lib("androidx-room3-runtime"))
-            add("implementation", libs.lib("androidx-sqlite-bundled"))
             add("ksp", libs.lib("androidx-room3-compiler"))
             add("testImplementation", libs.lib("androidx-room3-testing"))
         }

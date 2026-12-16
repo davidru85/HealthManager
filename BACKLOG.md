@@ -208,10 +208,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 - [x] **P7-00** Design system foundations in `:core:designsystem` from the refined `docs/DESIGN.md` (tokens, theme light/dark, shared components). *(added)* Tokens, theme, typography, contrast and the icon licence are in place; the 19 vector drawables land with the P8 screens that use them, because an unused resource is a lint error.
 - [x] **P7-00b** App shell: `MainActivity`, `NavHost`, start destination, Hilt `DomainModule`. *(added)* `StartDestinationPolicy` in `:core:domain`; onboarding and dashboard screens are real (title, freshness, honest empty state), not placeholders.
 
-- [ ] **P10-06** Dependency hygiene from the 2026-12-15 audit. `androidx.sqlite:sqlite-bundled` is added by the Room convention plugin to every module but only `AndroidSQLiteDriver` is used, so the APK carries native libraries nothing calls. Removing it is a dependency change outside the catalog's use, so it needs the owner's approval before it is touched. *(added)*
-
-### 7.2 Onboarding flow
-
+- [x] **P10-06** Dependency hygiene from the 2026-12-15 audit. `androidx.sqlite:sqlite-bundled` was declared in three places (`AndroidRoomConventionPlugin`, `:app`, `:core:data`) and **used by none**: the only driver is `AndroidSQLiteDriver`. Removed from all three plus its catalog entry, with the owner's approval because it is a dependency change. **Measured, not estimated:** the debug APK goes from 49.00 MB to 44.90 MB (−4.10 MB) and `libsqliteJni.so` disappears from all four architectures. If P9-06 needs a bundled driver, re-adding it is one line.
 - [x] **P7-01** Availability screen (Health Connect / background read unavailable). Background-read availability is reported by the engine, not on this screen.
 - [x] **P7-02** Per-type permission request with partial-grant handling.
 - [x] **P7-03** Rationale screen with privacy policy. The policy link currently finishes onboarding; the hosted policy is part of the Play release checklist.
