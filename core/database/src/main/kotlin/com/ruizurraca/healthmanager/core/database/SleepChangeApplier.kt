@@ -35,9 +35,19 @@ class SleepChangeApplier(
             sleepDao.upsertSessions(toWrite)
             replaceStages(toWrite.map { it.hcId }, page.stages)
 
-            val deleted = sleepDao.findDatesChunked(page.deletedIds)
+            // Orphans: ids inside the re-read window the SDK did not return. A page without a
+            // window reconciles nothing, so a normal sync never deletes beyond what it was told to.
+            val orphans =
+                page.reconciliationWindow
+                    ?.let { window ->
+                        sleepDao
+                            .idsInWindow(window.startEpochMs, window.endEpochMs)
+                            .filterNot { it in page.seenIds }
+                    }.orEmpty()
+            val deletedIds = (page.deletedIds + orphans).distinct()
+            val deleted = sleepDao.findDatesChunked(deletedIds)
             deleted.forEach { dirty += it.localDateStart }
-            sleepDao.deleteByIdsChunked(page.deletedIds)
+            sleepDao.deleteByIdsChunked(deletedIds)
 
             dirtyDayDao.enqueue(dirty.map { DirtyDayEntity(type, it, nowEpochMs()) })
             saveSyncState(page, type, cursor)

@@ -34,9 +34,19 @@ class ExerciseChangeApplier(
             val (toWrite, skipped) = partitionStale(incoming, stored, dirty)
             exerciseDao.upsertSessions(toWrite)
 
-            val deleted = exerciseDao.findDatesChunked(page.deletedIds)
+            // Orphans: ids inside the re-read window the SDK did not return. A page without a
+            // window reconciles nothing, so a normal sync never deletes beyond what it was told to.
+            val orphans =
+                page.reconciliationWindow
+                    ?.let { window ->
+                        exerciseDao
+                            .idsInWindow(window.startEpochMs, window.endEpochMs)
+                            .filterNot { it in page.seenIds }
+                    }.orEmpty()
+            val deletedIds = (page.deletedIds + orphans).distinct()
+            val deleted = exerciseDao.findDatesChunked(deletedIds)
             deleted.forEach { dirty += daysBetween(it.localDateStart, it.localDateEnd) }
-            exerciseDao.deleteByIdsChunked(page.deletedIds)
+            exerciseDao.deleteByIdsChunked(deletedIds)
 
             dirtyDayDao.enqueue(dirty.map { DirtyDayEntity(type, it, nowEpochMs()) })
             saveSyncState(page, type, cursor)

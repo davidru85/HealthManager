@@ -65,4 +65,14 @@ interface SleepDao {
 
     @Query("SELECT * FROM sleep_stage WHERE session_hc_id = :sessionId ORDER BY start_epoch_ms")
     suspend fun stages(sessionId: String): List<SleepStageEntity>
+
+    /** Ids whose session overlaps the resync window, for orphan reconciliation. */
+    @Query(
+        "SELECT hc_id FROM sleep_session " +
+            "WHERE start_epoch_ms < :windowEndEpochMs AND end_epoch_ms > :windowStartEpochMs",
+    )
+    suspend fun idsInWindow(
+        windowStartEpochMs: Long,
+        windowEndEpochMs: Long,
+    ): List<String>
 }
