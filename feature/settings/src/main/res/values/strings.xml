@@ -16,4 +16,23 @@
     <string name="settings_type_weight">Weight</string>
     <string name="settings_type_calories">Calories</string>
     <string name="settings_type_exercise">Exercise</string>
+    <string name="settings_frequency">Sync frequency</string>
+    <string name="settings_frequency_disabled">Background sync is off</string>
+    <string name="settings_frequency_15">Every 15 minutes</string>
+    <string name="settings_frequency_1h">Every hour</string>
+    <string name="settings_frequency_2h">Every 2 hours</string>
+    <string name="settings_frequency_4h">Every 4 hours</string>
+    <string name="settings_history">History range</string>
+    <string name="settings_history_needs_access">Allow history access to import more</string>
+    <string name="settings_history_applies_next">Applies to the next full import</string>
+    <string name="settings_history_30">30 days</string>
+    <string name="settings_history_90">90 days</string>
+    <string name="settings_history_180">180 days</string>
+    <string name="settings_history_365">365 days</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_units_system">System default</string>
+    <string name="settings_units_metric">Metric (kg)</string>
+    <string name="settings_units_imperial">Imperial (lb)</string>
+    <string name="settings_source_priority">Source priority · %1$s</string>
+    <string name="settings_sources_none">No sources found for this type yet</string>
 </resources>

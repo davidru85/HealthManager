@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.feature.settings
 import app.cash.turbine.test
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncOverviewUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import com.ruizurraca.healthmanager.core.testing.MainDispatcherRule
@@ -27,6 +28,16 @@ class SettingsViewModelTest {
     val dispatcher = MainDispatcherRule()
 
     private val repository = FakeSyncRepository()
+    private val settings =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeSettingsRepository()
+    private val priorities =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeSourcePriorityRepository()
+    private val labels =
+        object : com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository {
+            override fun labelFor(packageName: String): String = packageName.uppercase()
+        }
 
     private companion object {
         const val MAX_EMISSIONS = 20
@@ -46,11 +57,26 @@ class SettingsViewModelTest {
         error("condition not met within $MAX_EMISSIONS emissions")
     }
 
+    private typealias SourceMap = Map<HealthDataType, List<SourceRow>>
+
+    private suspend fun app.cash.turbine.ReceiveTurbine<SourceMap>.awaitSourceWhere(
+        predicate: (SourceMap) -> Boolean,
+    ): SourceMap {
+        repeat(MAX_EMISSIONS) {
+            val item = awaitItem()
+            if (predicate(item)) return item
+        }
+        error("source condition not met")
+    }
+
     private fun viewModel() =
         SettingsViewModel(
             observeOverview = ObserveSyncOverviewUseCase(repository),
             requestSync = RequestSyncUseCase(repository),
             syncRepository = repository,
+            settingsRepository = settings,
+            sourcePriority = priorities,
+            labels = labels,
             clock = Clock.fixed(TestDates.NOW, ZoneOffset.UTC),
         )
 
@@ -155,6 +181,135 @@ class SettingsViewModelTest {
 
             // Opening settings must never start a sync: only the button does.
             assertTrue(repository.syncCalls.isEmpty())
+        }
+
+    @Test
+    fun `given a frequency choice then it is written once`() =
+        runTest {
+            val viewModel = viewModel()
+
+            viewModel.setFrequency(FrequencyChoice.TWO_HOURS)
+            advanceUntilIdle()
+
+            assertEquals(java.time.Duration.ofHours(2), settings.state.value.syncInterval)
+        }
+
+    @Test
+    fun `given a history choice then the desired range is written, not a re-import`() =
+        runTest {
+            val viewModel = viewModel()
+
+            viewModel.setHistory(HistoryChoice.NINETY)
+            advanceUntilIdle()
+
+            // The stored desired range changes; the import itself waits for the next full sync.
+            assertEquals(java.time.Duration.ofDays(90), settings.state.value.historyRange)
+        }
+
+    @Test
+    fun `given a unit choice then the override is written`() =
+        runTest {
+            val viewModel = viewModel()
+
+            viewModel.setUnits(com.ruizurraca.healthmanager.core.model.UnitSystem.METRIC)
+            advanceUntilIdle()
+
+            assertEquals(com.ruizurraca.healthmanager.core.model.UnitSystem.METRIC, settings.state.value.unitsOverride)
+        }
+
+    @Test
+    fun `given system default then the override is cleared`() =
+        runTest {
+            settings.state.value =
+                settings.state.value.copy(
+                    unitsOverride = com.ruizurraca.healthmanager.core.model.UnitSystem.IMPERIAL,
+                )
+            val viewModel = viewModel()
+
+            viewModel.setUnits(null)
+            advanceUntilIdle()
+
+            assertEquals(null, settings.state.value.unitsOverride)
+        }
+
+    @Test
+    fun `given a move then the whole permutation is sent once`() =
+        runTest {
+            priorities.origins.value =
+                mapOf(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT to listOf("a", "b", "c"))
+            val viewModel = viewModel()
+            viewModel.sources.test {
+                // The stateIn initial value is empty; wait for the first real map.
+                val initial = awaitSourceWhere { map -> map[HealthDataType.WEIGHT]?.size == 3 }
+                assertEquals(listOf("a", "b", "c"), initial.values.first().map { it.packageName })
+
+                viewModel.moveSource(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT, from = 0, to = 2)
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(
+                        com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT to listOf("b", "c", "a"),
+                    ),
+                    priorities.reorders,
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given the first row moved up or the last moved down then nothing is written`() =
+        runTest {
+            priorities.origins.value =
+                mapOf(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT to listOf("a", "b"))
+            val viewModel = viewModel()
+            viewModel.sources.test {
+                awaitSourceWhere { map -> map[HealthDataType.WEIGHT]?.size == 2 }
+
+                viewModel.moveSource(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT, from = 0, to = -1)
+                viewModel.moveSource(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT, from = 1, to = 2)
+                advanceUntilIdle()
+
+                // A move that cannot change the order is not a write.
+                assertTrue(priorities.reorders.isEmpty())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given a source then its label is resolved, not the package name`() =
+        runTest {
+            priorities.origins.value =
+                mapOf(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT to listOf("com.scale"))
+            val viewModel = viewModel()
+
+            viewModel.sources.test {
+                val map = awaitSourceWhere { it[HealthDataType.WEIGHT]?.isNotEmpty() == true }
+                assertEquals(
+                    "COM.SCALE",
+                    map.values
+                        .first()
+                        .first()
+                        .label,
+                )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given a stored choice then the state shows it`() =
+        runTest {
+            settings.state.value =
+                settings.state.value.copy(
+                    syncInterval = java.time.Duration.ofHours(4),
+                    historyRange = java.time.Duration.ofDays(90),
+                )
+            val viewModel = viewModel()
+
+            viewModel.state.test {
+                val state = awaitWhere { it.values.frequency == FrequencyChoice.FOUR_HOURS }
+                assertEquals(HistoryChoice.NINETY, state.values.history)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 
     @Test
