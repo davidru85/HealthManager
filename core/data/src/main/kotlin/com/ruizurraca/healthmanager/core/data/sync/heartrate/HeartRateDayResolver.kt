@@ -52,14 +52,55 @@ class HeartRateDayResolver(
         }
     }
 
+    /**
+     * The per-bucket winners for a day whose detail retention already condensed.
+     *
+     * The winner is chosen **for each bucket start** among the origins that have that bucket, never
+     * once for the whole day: a globally preferred origin that recorded nothing in a bucket would
+     * otherwise have that bucket filled from the second origin, inventing a reading. Equal ranks are
+     * broken by the origin name so two runs cannot disagree.
+     */
+    private suspend fun bucketSummary(
+        day: LocalDate,
+        ranks: Map<String, Int>,
+    ): HeartRateSummary? {
+        val winners =
+            heartRateDao
+                .retainedBucketsOn(day)
+                .groupBy { it.bucketStartEpochMs }
+                .values
+                .mapNotNull { candidates ->
+                    candidates.minWithOrNull(
+                        compareBy({ ranks[it.originPackage] ?: Int.MAX_VALUE }, { it.originPackage }),
+                    )
+                }
+        val count = winners.sumOf { it.samplesCount }.toLong()
+        return if (count == 0L) {
+            null
+        } else {
+            val sum = winners.sumOf { it.bpmSum }
+            HeartRateSummary(
+                minBpm = winners.minOf { it.minBpm },
+                avgBpm = ((2 * sum + count) / (2 * count)).toInt(),
+                maxBpm = winners.maxOf { it.maxBpm },
+                samplesCount = count.toInt(),
+            )
+        }
+    }
+
     private suspend fun writeSummaries(
         days: Set<LocalDate>,
         samples: List<Pair<LocalDate, Int>>,
     ) {
         val byDay = samples.groupBy({ it.first }, { it.second })
+        // Rank comes from the persisted order; an unlisted origin sorts last, and the origin name
+        // breaks any tie so two runs cannot disagree.
+        val ranks = sourcePriorityDao.ordered(HealthDataType.HEART_RATE.name).withIndex().associate { (i, o) -> o to i }
         val rows =
             days.mapNotNull { day ->
-                HeartRateSummary.of(byDay[day].orEmpty())?.let {
+                val detail = HeartRateSummary.of(byDay[day].orEmpty())
+                // Detail wins when it exists; buckets are the only source once retention ran.
+                (detail ?: bucketSummary(day, ranks))?.let {
                     DailyHeartRateEntity(
                         localDate = day,
                         minBpm = it.minBpm,

@@ -192,10 +192,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 - [x] **P6-04** Schedule/cancel the periodic work as the background permission changes. Optional permissions (history, active calories, resting HR) deliberately do not affect scheduling.
 - [x] **P6-05** Local reminder after 25 days without sync (`POST_NOTIFICATIONS` on Android 13+).
-- [x] **P6-06** Heart rate retention worker (30 days detail, then 5-minute buckets). The per-bucket historical summary selector (best origin per bucket) is not implemented: it belongs to the repository read path, which is P7/P8.
-
-### 6.3 Reminders and revocation
-
+- [x] **P6-06** Heart rate retention worker (30 days detail, then 5-minute buckets). Retention, its arithmetic and the daily scheduler were implemented and already had their tests; this item closed the two holes the spec names. **The resolver did not read buckets at all**, so once retention ran a day's summary was *deleted* — the only record the user had was gone. It now summarises from buckets when no detail survives, choosing the winner **per bucket start**, never once for the whole day: a globally preferred origin that recorded nothing in a bucket would otherwise have that bucket filled from the second origin, inventing a reading. Equal ranks are broken by origin name. **That tie-break was missing from the SQL**: `ORDER BY rank` alone returns insertion order in SQLite, so two runs could pick different winners — fixed in `SourcePriorityDao`, which benefits every consumer, not just retention. New tests: `HeartRateRetentionWorkerTest` (success, bounded retry, failure at the limit, unexpected errors propagate) and `HistoricalBucketSummaryTest` (per-bucket winner, no backfill, deterministic tie, an old day that has only buckets).
 - [x] **P6-07** Worker tests with `work-testing`.
 - [x] **P6-08** Cancel the v1 WorkManager jobs (`HealthManagerPeriodicSync`, `HealthManagerImmediateSync`) before scheduling the new ones. *(added)* Awaited sequentially; the cleanup flag is set last so a failure retries next launch.
 
