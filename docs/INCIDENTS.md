@@ -30,3 +30,23 @@ A running record of process failures that reached `main`, what they cost, and th
 - **Lesson:** "CI is green" and "CI exists" are different claims. A workflow that fails to parse reports as a *failed run with no jobs*, which is easy to mistake for a flaky infrastructure error.
 
 - **Still open:** the human review for #22..#48 was reduced to #49. If a task needs re-review, its diff is still available per merge commit (`git show <merge-sha>`).
+
+## INC-003 — Four PRs auto-merged without a human review, because protection required zero approvals
+
+- **Date:** 2026-12-16
+- **Severity:** high (process); no incorrect code reached `main`, but four sub-phases left the review loop entirely
+- **What happened:** #76 (five cards), #77 (`SyncReport` contract + dashboard composition), #78 (settings and backup exclusions) and #79 (settings values and source priority) merged within 65 minutes, each with **zero reviews**. Every one of them was green: 12/12 checks on its own head SHA.
+- **Root cause, in order of importance:**
+  1. **`required_approving_review_count` was `0` on `main`.** The policy in `AGENTS.md` said so deliberately, and it was right: the only account with write access (`davidru85`) authors every PR, and GitHub refuses `Can not approve your own pull request`. An approval gate is therefore *unsatisfiable* in this repository, not merely inconvenient.
+  2. **The agent read "auto-merge armed" as "waits for approval".** With zero approvals required, a PR becomes `CLEAN` as soon as CI passes, and `gh pr merge --auto` fires in that same moment. The agent armed auto-merge on four PRs without reading the protection it would be waiting on.
+  3. **A watcher was treated as a gate.** A supervised loop reported `PR N MERGED` after the fact. It observes merges; it cannot withhold one.
+- **What did *not* happen:** no test, lint or detekt failure was merged. `main` was green at every step (`b72f17b`, then `9b29abd`). The loss was review coverage, not correctness.
+- **Remedy chosen by the project owner:** revert `main` to #75 — the last state a human had approved — and resubmit the four sub-phases as new PRs, each waiting for approval. The revert went through **#80** rather than a force-push, because `main` forbids force pushes and rewriting a protected branch to hide the mistake would be worse than recording it. The discarded work is preserved on `archive/unsanctioned-76-79` (`9b29abd`).
+- **A second mistake, made while fixing the first:** the agent then raised protection to `required_approving_review_count: 1` **and** `require_last_push_approval: true`. Both are unsatisfiable for a single-account repository: the first forbids self-approval, the second requires an approver who is not the last pusher — and the last pusher is always the same person. This blocked the owner's own PRs and had to be reverted within minutes.
+- **Guards now in place:**
+  - `required_approving_review_count: 0` **by decision, not by omission**, with the reason written down (see `AGENTS.md`, "`main` is protected"). Do not raise it: `tools/pr-gate.py` and this file are the record of why.
+  - `require_last_push_approval: false`, for the same reason.
+  - Auto-merge is **disabled at repository level** (`allow_auto_merge: false`). A merge is an explicit act taken after the owner's approval, never a reaction to a green check.
+  - Every PR still needs all twelve checks green (`strict`), resolved conversations, no force-push and no branch deletion, enforced for admins.
+  - The human review is recorded in the session and in the PR body; it is not representable as a GitHub approval, and pretending otherwise creates a gate that only blocks.
+- **Lesson:** a guard that the only contributor can never satisfy is not a guard, it is an outage. Before raising a protection rule, prove that the account doing the work can satisfy it. **An agent must never approve a PR** — the owner does, in their own name.
