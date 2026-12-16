@@ -27,8 +27,72 @@ class TypeSyncRunner(
      */
     private val resyncStep: (suspend () -> Unit)? = null,
 ) {
-    /** Returns the number of pages read. The trigger label is logged by the caller, not here. */
-    suspend fun run(): Int =
+    /**
+     * Returns the number of pages read.
+     *
+     * A transient failure is retried with the fixed 1 s / 2 s / 4 s backoff, up to the budget. Every
+     * retry re-runs the whole sequence from a fresh token: a page that committed is idempotent to
+     * re-apply, and resuming from a half-applied page would skip data. Committed pages and the
+     * stored token remain as persisted.
+     *
+     * Cancellation propagates immediately: it never counts as a failure and never sleeps.
+     */
+    suspend fun run(): Int {
+        val counter = AttemptCounter(RetryPolicy.MAX_RETRIES)
+        while (true) {
+            counter.recordAttempt()
+            val outcome = runCatching { runOnce() }
+            val error = outcome.exceptionOrNull()
+            if (error == null) return outcome.getOrThrow()
+            when (classify(error, counter)) {
+                Decision.Done -> throw error
+                Decision.Retry ->
+                    // Suspending on purpose: a cancelled run must abort the wait, not finish it.
+                    kotlinx.coroutines.delay(RetryPolicy.BACKOFF.millisForAttempt(counter.retriesUsed))
+            }
+        }
+    }
+
+    private enum class Decision { Retry, Done }
+
+    /**
+     * Whether this attempt is retried, and whether it counts as the run's failure.
+     *
+     * Cancellation is rethrown untouched — it is control flow, not a failure — and a permission
+     * failure is UI state that is never counted. The failure is marked **here**, once, only when no
+     * retry remains: counting inside each attempt would turn one bad run into four consecutive
+     * failures.
+     */
+    private suspend fun classify(
+        error: Throwable,
+        counter: AttemptCounter,
+    ): Decision {
+        val failure = failureFor(error)
+        // A cancelled run is control flow; a permission failure is UI state. Neither is counted.
+        val retry =
+            failure != null &&
+                failure.isRetryable() &&
+                counter.hasBudgetLeft() &&
+                error !is TokenExpiredException
+        return if (retry) {
+            Decision.Retry
+        } else {
+            // Counted once, at the end of the run, never per attempt.
+            failure?.let { markFailure(it) }
+            Decision.Done
+        }
+    }
+
+    /** Null for the errors that are not sync failures at all. */
+    private fun failureFor(error: Throwable): SyncFailure? =
+        when (error) {
+            is kotlinx.coroutines.CancellationException -> throw error
+            is SecurityException -> null
+            is TokenExpiredException -> mapper.map(error)
+            else -> mapper.map(error)
+        }
+
+    private suspend fun runOnce(): Int =
         try {
             val token = tokenStep()
             val pages = readStep()
@@ -43,17 +107,10 @@ class TypeSyncRunner(
             // A token older than the server keeps is not a failure to retry: the type re-reads a
             // window and reconciles orphans, or it would fail on every run from now on.
             val recover = resyncStep
-            if (recover == null) {
-                markFailure(mapper.map(error))
-                throw error
-            }
+            // No recovery available: let the attempt loop decide whether this counts as a failure.
+            if (recover == null) throw error
             recover()
             markSuccess()
             0
-        } catch (error: SecurityException) {
-            throw error // a permission failure is UI state, not a sync failure
-        } catch (error: IOException) {
-            markFailure(mapper.map(error))
-            throw error
         }
 }
