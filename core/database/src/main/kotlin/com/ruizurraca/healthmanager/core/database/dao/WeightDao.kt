@@ -64,4 +64,14 @@ interface WeightDao {
 
     @Query("UPDATE weight_record SET duplicate_of = NULL")
     suspend fun clearAllDuplicates()
+
+    /** Ids whose measurement falls inside the resync window, for orphan reconciliation. */
+    @Query(
+        "SELECT hc_id FROM weight_record " +
+            "WHERE time_epoch_ms >= :windowStartEpochMs AND time_epoch_ms < :windowEndEpochMs",
+    )
+    suspend fun idsInWindow(
+        windowStartEpochMs: Long,
+        windowEndEpochMs: Long,
+    ): List<String>
 }

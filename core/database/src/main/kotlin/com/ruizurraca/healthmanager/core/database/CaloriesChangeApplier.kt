@@ -36,7 +36,16 @@ class CaloriesChangeApplier(
             val (toWrite, skipped) = partitionStale(incoming, stored, dirty)
             caloriesDao.upsertRecords(toWrite)
 
-            val deleted = page.deletedIds.distinct()
+            // Orphans: ids inside the re-read window the SDK did not return. A page without a window
+            // reconciles nothing, so a normal sync never deletes beyond what it was told to.
+            val orphans =
+                page.reconciliationWindow
+                    ?.let { window ->
+                        caloriesDao
+                            .idsInWindow(window.startEpochMs, window.endEpochMs)
+                            .filterNot { it in page.seenIds }
+                    }.orEmpty()
+            val deleted = (page.deletedIds + orphans).distinct()
             val deletedDates = caloriesDao.findDatesChunked(deleted)
             deletedDates.forEach { dirty += daysBetween(it.localDateStart, it.localDateEnd) }
             caloriesDao.deleteByIdsChunked(deleted)
