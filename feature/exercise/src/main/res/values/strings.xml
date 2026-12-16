@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exercise_caption">Today</string>
+    <string name="exercise_unit">sessions</string>
+    <string name="exercise_latest">Latest: %1$s · %2$s</string>
+    <string name="exercise_type_running">Running</string>
+    <string name="exercise_type_walking">Walking</string>
+    <string name="exercise_type_biking">Biking</string>
+    <string name="exercise_type_strength">Strength training</string>
+    <string name="exercise_type_swimming">Swimming</string>
+    <string name="exercise_type_yoga">Yoga</string>
+    <string name="exercise_type_other">Exercise</string>
+    <string name="exercise_loading">Loading…</string>
+    <string name="exercise_no_data">No records yet</string>
+    <string name="exercise_need_access">Access needed</string>
+</resources>
