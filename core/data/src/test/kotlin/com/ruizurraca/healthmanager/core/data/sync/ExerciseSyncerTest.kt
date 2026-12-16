@@ -97,7 +97,7 @@ class ExerciseSyncerTest {
             ExerciseSyncer(
                 source,
                 SyncStateStore(access(database)),
-                applyPage = { _, _ -> applied() },
+                applyPage = { _, _ -> emptySet() },
                 resolveDuplicates = { },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),
@@ -117,7 +117,7 @@ class ExerciseSyncerTest {
                 SyncStateStore(access(database)),
                 applyPage = { page, _ ->
                     applied += page.upserts.size
-                    applied(*page.upserts.flatMap { listOf(it.localDateStart, it.localDateEnd) }.toTypedArray())
+                    page.upserts.flatMap { setOf(it.localDateStart, it.localDateEnd) }.toSet()
                 },
                 resolveDuplicates = { },
                 mapper = SyncExceptionMapper { },
@@ -137,7 +137,7 @@ class ExerciseSyncerTest {
             ExerciseSyncer(
                 Source(),
                 SyncStateStore(access(database)),
-                applyPage = { _, _ -> applied(LocalDate.of(2026, 12, 14)) },
+                applyPage = { _, _ -> setOf(LocalDate.of(2026, 12, 14)) },
                 resolveDuplicates = { resolved += it },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),
@@ -162,7 +162,7 @@ class ExerciseSyncerTest {
             ExerciseSyncer(
                 revoked,
                 store,
-                applyPage = { _, _ -> applied() },
+                applyPage = { _, _ -> emptySet() },
                 resolveDuplicates = { },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),
@@ -187,7 +187,7 @@ class ExerciseSyncerTest {
             ExerciseSyncer(
                 failing,
                 store,
-                applyPage = { _, _ -> applied() },
+                applyPage = { _, _ -> emptySet() },
                 resolveDuplicates = { },
                 mapper = SyncExceptionMapper { com.ruizurraca.healthmanager.core.model.SyncFailure.Transient },
                 clock = Clock.fixed(now, ZoneOffset.UTC),

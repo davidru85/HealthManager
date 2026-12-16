@@ -51,8 +51,8 @@ class StepsSyncerErrorBranchesTest {
                 ): String = throw error
             },
         store = store,
-        applyPage = { _, _ -> applied() },
-        drainDays = { dayCount(it) },
+        applyPage = { _, _ -> emptySet() },
+        drainDays = { },
         mapper = SyncExceptionMapper { SyncFailure.Unexpected("mapped") },
         clock = Clock.fixed(now, ZoneOffset.UTC),
     )

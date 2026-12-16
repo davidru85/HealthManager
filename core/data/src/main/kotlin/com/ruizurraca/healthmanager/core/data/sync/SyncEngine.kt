@@ -1,13 +1,17 @@
 package com.ruizurraca.healthmanager.core.data.sync
 
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.SkipReason
-import com.ruizurraca.healthmanager.core.model.SyncReport
-import com.ruizurraca.healthmanager.core.model.SyncTrigger
-import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.Clock
+
+/** What one full run did, for logging and for the UI's non-blocking banner. */
+data class SyncReport(
+    val ran: List<HealthDataType>,
+    val skippedForPermission: List<HealthDataType>,
+    val skippedUnavailable: Boolean,
+    /** Types whose own run failed. The rest still ran: one failure does not abort the others. */
+    val failed: List<HealthDataType> = emptyList(),
+)
 
 /**
  * Runs every registered syncer in the canonical order, one at a time, behind a process-wide lock so
@@ -19,57 +23,43 @@ class SyncEngine(
     private val availability: suspend () -> Boolean,
     val order: List<HealthDataType> = SYNC_ORDER,
     private val mutex: Mutex = Mutex(),
-    private val clock: Clock,
 ) {
     val registeredTypes: Set<HealthDataType> get() = syncers.map { it.type }.toSet()
 
-    /**
-     * Runs every registered type and aggregates the canonical `SyncReport` (P2-01): one
-     * `TypeSyncResult` per type, keyed by type. The UI reads that map; it is not a second model.
-     */
     suspend fun syncAll(trigger: String): SyncReport =
         mutex.withLock {
-            val startedAt = clock.instant()
-            val results = linkedMapOf<HealthDataType, TypeSyncResult>()
-            val skippedReason = if (!availability()) SkipReason.UNAVAILABLE else null
-            if (skippedReason != null) {
-                // An unavailable SDK skips every type; the map is still filled so the UI can say
-                // which ones are waiting rather than showing an empty report.
-                order.mapNotNull { type -> syncers.firstOrNull { it.type == type } }.forEach { syncer ->
-                    results[syncer.type] = TypeSyncResult.Skipped(skippedReason)
-                }
-                return@withLock SyncReport(trigger.toTrigger(), startedAt, clock.instant(), results)
-            }
+            if (!availability()) return@withLock SyncReport(emptyList(), emptyList(), skippedUnavailable = true)
 
             val granted = permissions()
+            val ran = mutableListOf<HealthDataType>()
+            val skipped = mutableListOf<HealthDataType>()
+            val failures = mutableListOf<HealthDataType>()
             order.mapNotNull { type -> syncers.firstOrNull { it.type == type } }.forEach { syncer ->
                 if (!granted.containsAll(syncer.requiredPermissions)) {
-                    results[syncer.type] = TypeSyncResult.Skipped(SkipReason.PERMISSION_MISSING)
+                    skipped += syncer.type
                     return@forEach
                 }
                 // One type failing must not stop the rest: "sequential per type" is not "stop at the
                 // first failure", and a broken calories syncer should not cost the user their steps.
-                try {
-                    // The syncer's own counts are the report's results: they are what it wrote,
-                    // deleted and recomputed, not a guess made up by the engine.
-                    results[syncer.type] = syncer.sync(trigger)
-                } catch (cancellation: kotlinx.coroutines.CancellationException) {
-                    throw cancellation
-                } catch (error: SyncRunFailure) {
-                    // The classified failure the syncers raise; anything else is a defect and must
-                    // not be silently turned into "this type failed".
-                    results[syncer.type] = TypeSyncResult.Failed(error.failure)
+                val failure =
+                    try {
+                        syncer.sync(trigger)
+                        null
+                    } catch (cancellation: kotlinx.coroutines.CancellationException) {
+                        throw cancellation
+                    } catch (error: SyncRunFailure) {
+                        // The classified failure the syncers raise; anything else is a defect and must
+                        // not be silently turned into "this type failed".
+                        error
+                    }
+                if (failure == null) {
+                    ran += syncer.type
+                } else {
+                    failures += syncer.type
                 }
             }
-            SyncReport(trigger.toTrigger(), startedAt, clock.instant(), results)
+            SyncReport(ran, skipped, skippedUnavailable = false, failed = failures)
         }
-
-    /**
-     * The engine receives a label; the report carries the parsed trigger. An unknown label is a
-     * manual run: the label is for logs, and inventing a fourth trigger would be worse.
-     */
-    private fun String.toTrigger(): SyncTrigger =
-        SyncTrigger.entries.firstOrNull { it.name.equals(this, ignoreCase = true) } ?: SyncTrigger.MANUAL
 
     /** Recomputes one type's local days only; exactly one syncer must own it. */
     suspend fun recompute(type: HealthDataType) =

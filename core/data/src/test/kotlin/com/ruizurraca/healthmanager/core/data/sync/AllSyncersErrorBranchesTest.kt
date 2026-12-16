@@ -73,8 +73,8 @@ class AllSyncersErrorBranchesTest {
                     com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesSyncer(
                         s,
                         st,
-                        { _, _ -> applied() },
-                        { dayCount(it.toList()) },
+                        { _, _ -> emptySet() },
+                        { },
                         mapper,
                         clock,
                     )
@@ -84,8 +84,8 @@ class AllSyncersErrorBranchesTest {
                     com.ruizurraca.healthmanager.core.data.sync.weight.WeightSyncer(
                         s,
                         st,
-                        { _, _ -> applied() },
-                        { dayCount(it.toList()) },
+                        { _, _ -> emptySet() },
+                        { },
                         mapper,
                         clock,
                     )
@@ -95,7 +95,7 @@ class AllSyncersErrorBranchesTest {
                     com.ruizurraca.healthmanager.core.data.sync.sleep.SleepSyncer(
                         s,
                         st,
-                        { _, _ -> applied() },
+                        { _, _ -> emptySet() },
                         mapper,
                         clock,
                     )
@@ -105,8 +105,8 @@ class AllSyncersErrorBranchesTest {
                     com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseSyncer(
                         s,
                         st,
-                        { _, _ -> applied() },
-                        { dayCount(it.toList()) },
+                        { _, _ -> emptySet() },
+                        { },
                         mapper,
                         clock,
                     )
@@ -116,8 +116,8 @@ class AllSyncersErrorBranchesTest {
                     com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer(
                         s,
                         st,
-                        { applied() },
-                        { dayCount(it.toList()) },
+                        { emptySet() },
+                        { },
                         mapper,
                         clock,
                     )

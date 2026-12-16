@@ -82,11 +82,8 @@ object SyncModule {
         com.ruizurraca.healthmanager.core.data.sync.steps.StepsSyncer(
             dataSource = dataSource,
             store = stateStore,
-            applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
-            drainDays = { pending ->
-                dayWriter.drain(pending)
-                pending.size
-            },
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            drainDays = { pending -> dayWriter.drain(pending) },
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
@@ -143,11 +140,8 @@ object SyncModule {
         com.ruizurraca.healthmanager.core.data.sync.calories.CaloriesSyncer(
             dataSource = dataSource,
             store = stateStore,
-            applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
-            drainDays = { pending ->
-                dayWriter.drain(pending)
-                pending.size
-            },
+            applyPage = { page, cursor -> applier.apply(page, cursor = cursor).dirtyDays },
+            drainDays = { pending -> dayWriter.drain(pending) },
             mapper =
                 com.ruizurraca.healthmanager.core.data.sync
                     .SyncExceptionMapper { },
@@ -163,11 +157,9 @@ object SyncModule {
     fun syncEngine(
         syncers: Set<@JvmSuppressWildcards TypeSyncer>,
         dataSource: HealthConnectDataSource,
-        clock: java.time.Clock,
     ): SyncEngine =
         SyncEngine(
             syncers = syncers.toList(),
-            clock = clock,
             // The real grants: a runner is skipped exactly when Health Connect has not granted its
             // permission. Hardcoding an empty set made every type look unauthorized on device.
             permissions = { dataSource.grantedPermissions() },

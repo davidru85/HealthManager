@@ -86,7 +86,7 @@ class TimelineSyncersTest {
                 SyncStateStore(access(database)),
                 applyPage = { _, cursor ->
                     cursor?.let { applied += it.completedBlocks }
-                    applied()
+                    emptySet()
                 },
                 resolveDuplicates = { },
                 mapper = SyncExceptionMapper { },
@@ -106,7 +106,7 @@ class TimelineSyncersTest {
             WeightSyncer(
                 Source(),
                 SyncStateStore(access(database)),
-                applyPage = { _, _ -> applied(LocalDate.of(2026, 12, 14)) },
+                applyPage = { _, _ -> setOf(LocalDate.of(2026, 12, 14)) },
                 resolveDuplicates = { resolved += it },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),
@@ -124,7 +124,7 @@ class TimelineSyncersTest {
             SleepSyncer(
                 source,
                 SyncStateStore(access(database)),
-                applyPage = { _, _ -> applied() },
+                applyPage = { _, _ -> emptySet() },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),
             ).sync("manual")
@@ -142,7 +142,7 @@ class TimelineSyncersTest {
             HeartRateSyncer(
                 source,
                 SyncStateStore(access(database)),
-                applySamples = { applied(LocalDate.of(2026, 12, 14)) },
+                applySamples = { setOf(LocalDate.of(2026, 12, 14)) },
                 resolveDays = { resolved += it },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),
@@ -169,7 +169,7 @@ class TimelineSyncersTest {
             WeightSyncer(
                 revoked,
                 store,
-                applyPage = { _, _ -> applied() },
+                applyPage = { _, _ -> emptySet() },
                 resolveDuplicates = { },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),

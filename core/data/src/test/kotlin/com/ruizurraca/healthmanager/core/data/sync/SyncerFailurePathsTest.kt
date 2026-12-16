@@ -57,8 +57,8 @@ class SyncerFailurePathsTest {
                 CaloriesSyncer(
                     dataSource = failingToken(),
                     store = store,
-                    applyPage = { _, _ -> applied() },
-                    drainDays = { dayCount(it) },
+                    applyPage = { _, _ -> emptySet() },
+                    drainDays = { },
                     mapper = SyncExceptionMapper { SyncFailure.Transient },
                     clock = Clock.fixed(now, ZoneOffset.UTC),
                 )
@@ -80,7 +80,7 @@ class SyncerFailurePathsTest {
                 com.ruizurraca.healthmanager.core.data.sync.weight.WeightSyncer(
                     dataSource = failingToken(),
                     store = store,
-                    applyPage = { _, _ -> applied() },
+                    applyPage = { _, _ -> emptySet() },
                     resolveDuplicates = { },
                     mapper = SyncExceptionMapper { SyncFailure.Transient },
                     clock = Clock.fixed(now, ZoneOffset.UTC),
@@ -101,7 +101,7 @@ class SyncerFailurePathsTest {
                 com.ruizurraca.healthmanager.core.data.sync.sleep.SleepSyncer(
                     dataSource = failingToken(),
                     store = store,
-                    applyPage = { _, _ -> applied() },
+                    applyPage = { _, _ -> emptySet() },
                     mapper = SyncExceptionMapper { SyncFailure.Transient },
                     clock = Clock.fixed(now, ZoneOffset.UTC),
                 )
@@ -121,7 +121,7 @@ class SyncerFailurePathsTest {
                 com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer(
                     dataSource = failingToken(),
                     store = store,
-                    applySamples = { applied() },
+                    applySamples = { emptySet() },
                     resolveDays = { },
                     mapper = SyncExceptionMapper { SyncFailure.Transient },
                     clock = Clock.fixed(now, ZoneOffset.UTC),

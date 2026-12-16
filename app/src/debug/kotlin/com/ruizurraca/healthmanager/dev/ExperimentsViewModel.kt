@@ -162,40 +162,20 @@ class ExperimentsViewModel
             }
         }
 
-        /**
-         * The canonical report as one debug line: what ran with its counts, what was skipped and why,
-         * and what failed. It is a debug surface, so it names types and counts only, never values.
-         */
-        private fun summary(report: com.ruizurraca.healthmanager.core.model.SyncReport): String {
-            val synced =
-                report.results.filterValues {
-                    it is com.ruizurraca.healthmanager.core.model.TypeSyncResult.Synced
-                }
-            val skipped =
-                report.results.filterValues {
-                    it is com.ruizurraca.healthmanager.core.model.TypeSyncResult.Skipped
-                }
-            val failed =
-                report.results.filterValues {
-                    it is com.ruizurraca.healthmanager.core.model.TypeSyncResult.Failed
-                }
-            return "synced=${synced.keys.map { it.name }.sorted()} " +
-                "skipped=${skipped.keys.map { it.name }.sorted()} " +
-                "failed=${failed.keys.map { it.name }.sorted()}"
-        }
-
         /** P5-12: runs the real engine once and reports counts only. */
         fun syncStepsNow() =
             run("sync steps") {
                 val report = engine.syncAll("manual")
-                summary(report)
+                "ran=${report.ran.size} skipped=${report.skippedForPermission.size} unavailable=${report.skippedUnavailable}"
             }
 
         /** P5-05: calories go through the same engine; the button only changes the trigger. */
         fun syncCalories() =
             run("sync calories") {
                 val report = engine.syncAll("manual")
-                summary(report)
+                "ran=${report.ran.map {
+                    it.name
+                }.sorted()} skipped=${report.skippedForPermission.map { it.name }.sorted()}"
             }
 
         fun showCaloriesState() =

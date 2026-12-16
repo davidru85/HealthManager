@@ -9,11 +9,11 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator
 import com.ruizurraca.healthmanager.core.data.sync.SyncLogger
+import com.ruizurraca.healthmanager.core.data.sync.SyncReport
 import com.ruizurraca.healthmanager.core.data.sync.SyncRunFailure
 import com.ruizurraca.healthmanager.core.data.sync.SyncRunner
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncFailure
-import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
