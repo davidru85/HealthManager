@@ -4,13 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncOverviewUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -27,6 +30,9 @@ class SettingsViewModel
         observeOverview: ObserveSyncOverviewUseCase,
         private val requestSync: RequestSyncUseCase,
         private val syncRepository: com.ruizurraca.healthmanager.core.domain.repository.SyncRepository,
+        private val settingsRepository: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
+        private val sourcePriority: com.ruizurraca.healthmanager.core.domain.repository.SourcePriorityRepository,
+        private val labels: com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository,
         clock: Clock,
     ) : ViewModel() {
         private val mapper = SyncRowMapper(clock)
@@ -38,18 +44,64 @@ class SettingsViewModel
          */
         private val inFlight = MutableStateFlow(false)
 
+        /**
+         * The stored values, mapped on every emission. The two "enabled" flags are screen policy and
+         * stay true here; the route decides them from the permission and background state.
+         */
+        private val valuesMapper = SettingsValuesMapper()
+        private val valuesFlow =
+            settingsRepository.settings.map { valuesMapper.map(it, true, true) }
+
+        /** The four types with a per-source choice, each observed independently. */
+        val sources: StateFlow<Map<HealthDataType, List<SourceRow>>> =
+            combine(
+                observed(WEIGHT),
+                observed(EXERCISE),
+                observed(SLEEP),
+                observed(HEART_RATE),
+            ) { weight, exercise, sleep, heartRate ->
+                mapOf(
+                    WEIGHT to weight,
+                    EXERCISE to exercise,
+                    SLEEP to sleep,
+                    HEART_RATE to heartRate,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
+
+        private fun observed(type: HealthDataType): Flow<List<SourceRow>> =
+            sourcePriority.observeOrigins(type).map { origins ->
+                origins.map { pkg -> SourceRow(packageName = pkg, label = labels.labelFor(pkg)) }
+            }
+
+        /** Moves one source; the repository receives the full permutation, once. */
+        fun moveSource(
+            type: com.ruizurraca.healthmanager.core.model.HealthDataType,
+            from: Int,
+            to: Int,
+        ) {
+            val current = sources.value[type] ?: return
+            if (from !in current.indices || to !in current.indices) return
+            val reordered = current.map { it.packageName }.toMutableList().apply { add(to, removeAt(from)) }
+            viewModelScope.launch {
+                runCatching { sourcePriority.reorder(type, reordered) }
+                    .onFailure { error.value = SettingsError.SYNC_FAILED }
+            }
+        }
+
         val state: StateFlow<SettingsUiState> =
             combine(
                 observeOverview(),
                 syncRepository.status,
                 error,
                 inFlight,
-            ) { rows, status, currentError, claimed ->
+                valuesFlow,
+            ) { rows, status, currentError, claimed, currentValues ->
                 SettingsUiState(
                     rows = rows.map(mapper::map),
                     // Disabled while any type runs or a request is already claimed.
                     canSyncNow = status !is SyncStatus.Running && !claimed,
                     error = currentError,
+                    values = currentValues,
                 )
             }.stateIn(
                 scope = viewModelScope,
@@ -77,7 +129,36 @@ class SettingsViewModel
             error.value = null
         }
 
+        /** One write per accepted choice; the stored value is never changed implicitly. */
+        fun setFrequency(choice: FrequencyChoice) {
+            viewModelScope.launch {
+                runCatching { settingsRepository.setSyncInterval(java.time.Duration.ofMinutes(choice.minutes)) }
+                    // The new value arrives through `valuesFlow`; nothing is copied by hand.
+                    .onFailure { error.value = SettingsError.SYNC_FAILED }
+            }
+        }
+
+        fun setHistory(choice: HistoryChoice) {
+            viewModelScope.launch {
+                runCatching { settingsRepository.setHistoryRange(java.time.Duration.ofDays(choice.days)) }
+                    .onFailure { error.value = SettingsError.SYNC_FAILED }
+            }
+        }
+
+        fun setUnits(units: com.ruizurraca.healthmanager.core.model.UnitSystem?) {
+            viewModelScope.launch {
+                runCatching { settingsRepository.setUnitsOverride(units) }
+                    .onFailure { error.value = SettingsError.SYNC_FAILED }
+            }
+        }
+
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L
+
+            /** The four types whose records can come from several apps. */
+            val WEIGHT = HealthDataType.WEIGHT
+            val EXERCISE = HealthDataType.EXERCISE
+            val SLEEP = HealthDataType.SLEEP
+            val HEART_RATE = HealthDataType.HEART_RATE
         }
     }

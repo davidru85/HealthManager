@@ -12,10 +12,16 @@ import com.ruizurraca.healthmanager.feature.settings.SettingsViewModel
 fun AppSettingsRoute() {
     val viewModel: SettingsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val sources by viewModel.sources.collectAsStateWithLifecycle()
 
     SettingsScreen(
         state = state,
         onSyncNow = viewModel::syncNow,
         onDismissError = viewModel::dismissError,
+        onFrequency = viewModel::setFrequency,
+        onHistory = viewModel::setHistory,
+        onUnits = viewModel::setUnits,
+        onMoveSource = viewModel::moveSource,
+        sources = sources,
     )
 }
