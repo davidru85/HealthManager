@@ -61,4 +61,6 @@
         <item>Sueño</item>
         <item>Frecuencia cardíaca</item>
     </string-array>
+    <string name="settings_privacy_section">Acerca de</string>
+    <string name="settings_privacy_action">Política de privacidad</string>
 </resources>

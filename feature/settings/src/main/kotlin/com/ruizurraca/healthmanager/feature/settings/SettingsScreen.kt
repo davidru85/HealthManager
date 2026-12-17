@@ -46,6 +46,9 @@ fun SettingsScreen(
     onMoveSource: (com.ruizurraca.healthmanager.core.model.HealthDataType, Int, Int) -> Unit = { _, _, _ -> },
     sources: Map<com.ruizurraca.healthmanager.core.model.HealthDataType, List<SourceRow>> = emptyMap(),
     dataActions: DataActions = DataActions.NONE,
+    /** The published policy, from the single source in `:app`; null hides the row rather than faking it. */
+    privacyUrl: String? = null,
+    onOpenPrivacy: (String) -> Unit = {},
 ) {
     DataDialogs(state, dataActions)
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -83,7 +86,7 @@ fun SettingsScreen(
                     onMove = { from, to -> onMoveSource(type, from, to) },
                 )
             }
-            dataControls(state, dataActions)
+            dataControls(state, dataActions, privacyUrl, onOpenPrivacy)
         }
     }
 }
@@ -220,6 +223,8 @@ private fun DataDialogs(
 private fun androidx.compose.foundation.lazy.LazyListScope.dataControls(
     state: SettingsUiState,
     dataActions: DataActions,
+    privacyUrl: String?,
+    onOpenPrivacy: (String) -> Unit,
 ) {
     if (state.revocationTypes.isNotEmpty()) {
         item(key = "revoked") {
@@ -237,6 +242,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.dataControls(
             modifier = Modifier.testTag("settings.unlink.open"),
         ) {
             Text(stringResource(R.string.settings_unlink_action))
+        }
+    }
+    privacyUrl?.let { url ->
+        item(key = "privacy") {
+            Text(text = stringResource(R.string.settings_privacy_section), style = HmType.cardLabel)
+            TextButton(
+                onClick = { onOpenPrivacy(url) },
+                modifier = Modifier.testTag("settings.privacy.open"),
+            ) {
+                Text(stringResource(R.string.settings_privacy_action))
+            }
         }
     }
     item(key = "wipe") {
