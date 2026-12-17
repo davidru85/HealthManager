@@ -217,7 +217,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 - [x] **P7-04** Mandatory background permission request; degraded mode if denied; optional history permission. The step and its rules are implemented; the system dialog still needs the Activity contract (tracked under P7-07).
 - [x] **P7-05** Check already-granted permissions (supports upgrade path from old app). Real pre-grant verification on a device is part of P7-07.
-- [ ] **P7-06** First sync on completion; import progress UI ("Importing week 2 of 5"). Blocked on the steps card (P8-01): the progress text belongs to it, and creating a second reader here would duplicate the card's.
+- [x] **P7-06** First sync on completion; import progress UI ("Importing week 2 of 5"). The progress bar was real and driven by `ImportProgress(completedBlocks, totalBlocks)`; what was missing was the text the spec names. The card now says **"Importing week 2 of 5"** (`Importando semana 2 de 5`), with the block index clamped so a completed run never reads "week 6 of 5". Two tests, and a negative check that changing the string makes them fail. The orphaned `steps_importing` resource was removed — lint flagged it as unused, which is the tool doing its job on my own edit.
 - [ ] **P7-07** UI test per state; manual test on Android 14+. Needs a device and the Activity permission contract.
 
 **Done when:** Onboarding and the design system are implemented and reachable from the app.

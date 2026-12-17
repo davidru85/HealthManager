@@ -4,7 +4,7 @@
     <string name="steps_unit">pasos</string>
     <string name="steps_no_data">Aún no hay datos de pasos</string>
     <string name="steps_loading">Cargando pasos…</string>
-    <string name="steps_importing">Importando pasos…</string>
     <string name="steps_permission_missing">HealthManager no puede leer los pasos.</string>
     <string name="steps_grant">Permitir acceso</string>
+    <string name="steps_importing_progress">Importando semana %1$d de %2$d</string>
 </resources>

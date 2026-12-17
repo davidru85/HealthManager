@@ -80,6 +80,22 @@ class StepsCardTest {
     }
 
     @Test
+    fun `given importing then the text says which week of how many`() {
+        render(StepsCardUiState.Importing(ImportProgress(2, 5), null))
+
+        // A bar alone says "something is happening"; the numbers say how long it will take, which is
+        // the only thing that makes a multi-minute first import bearable.
+        composeRule.onNodeWithText("Importing week 2 of 5").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given the last block then the text says the last week, not week 6 of 5`() {
+        render(StepsCardUiState.Importing(ImportProgress(5, 5), null))
+
+        composeRule.onNodeWithText("Importing week 5 of 5").assertIsDisplayed()
+    }
+
+    @Test
     fun `given importing with cache then the cached value stays visible`() {
         render(StepsCardUiState.Importing(ImportProgress(2, 5), content))
 
