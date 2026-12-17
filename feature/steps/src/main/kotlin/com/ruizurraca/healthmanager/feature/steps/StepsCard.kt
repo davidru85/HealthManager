@@ -93,7 +93,20 @@ private fun ContentBody(content: StepsContent) {
 
 @Composable
 private fun ImportingBody(state: StepsCardUiState.Importing) {
-    Text(text = stringResource(R.string.steps_importing), style = HmType.caption)
+    // The numbers, not just the bar: a first import of a year takes minutes, and "week 2 of 5" is the
+    // only thing that tells the user it will end. The block index is clamped, so a completed run never
+    // reads "week 6 of 5".
+    val week = state.progress.completedBlocks.coerceIn(1, state.progress.totalBlocks)
+    Text(
+        text =
+            stringResource(
+                R.string.steps_importing_progress,
+                week,
+                state.progress.totalBlocks,
+            ),
+        style = HmType.caption,
+        modifier = Modifier.testTag("steps.importing_text"),
+    )
     LinearProgressIndicator(
         progress = {
             state.progress.completedBlocks.toFloat() / state.progress.totalBlocks.toFloat()
