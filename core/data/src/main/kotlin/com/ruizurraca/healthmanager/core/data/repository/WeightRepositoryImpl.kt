@@ -26,6 +26,11 @@ class WeightRepositoryImpl
                 .flowOn(default)
                 .distinctUntilChanged()
 
+        override fun observeNewest(limit: Int): Flow<List<WeightEntry>> =
+            databaseAccess
+                .observe { it.weightDao().observeNewest(limit) }
+                .map { rows -> rows.map { it.toDomain() } }
+
         override fun observeLatest(): Flow<WeightEntry?> =
             databaseAccess
                 .observe { it.weightDao().observeLatest() }

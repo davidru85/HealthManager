@@ -30,8 +30,9 @@ class SleepChangeApplier(
     ): ApplyResult =
         transactionRunner.run {
             val dirty = extraDirtyDays.toMutableSet()
-            val stored = sleepDao.findVersionsChunked(page.upserts.map { it.hcId }).associateBy { it.hcId }
-            val (toWrite, skipped) = partitionStale(page.upserts, stored, dirty)
+            val incoming = collapseDuplicateIds(page.upserts)
+            val stored = sleepDao.findVersionsChunked(incoming.map { it.hcId }).associateBy { it.hcId }
+            val (toWrite, skipped) = partitionStale(incoming, stored, dirty)
             sleepDao.upsertSessions(toWrite)
             replaceStages(toWrite.map { it.hcId }, page.stages)
 
@@ -59,6 +60,20 @@ class SleepChangeApplier(
                 dirtyDays = dirty,
             )
         }
+
+    /** Two entries for one id in a page: the newest `last_modified` wins, not the first one read. */
+    private fun collapseDuplicateIds(
+        sessions: List<com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity>,
+    ): List<com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity> {
+        val byId = LinkedHashMap<String, com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity>()
+        sessions.forEach { incoming ->
+            val existing = byId[incoming.hcId]
+            if (existing == null || incoming.lastModifiedEpochMs >= existing.lastModifiedEpochMs) {
+                byId[incoming.hcId] = incoming
+            }
+        }
+        return byId.values.toList()
+    }
 
     private fun partitionStale(
         incoming: List<com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity>,

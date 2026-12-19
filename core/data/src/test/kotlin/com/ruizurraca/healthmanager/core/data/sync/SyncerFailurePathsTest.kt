@@ -102,6 +102,7 @@ class SyncerFailurePathsTest {
                     dataSource = failingToken(),
                     store = store,
                     applyPage = { _, _ -> applied() },
+                    resolveDuplicates = { },
                     mapper = SyncExceptionMapper { SyncFailure.Transient },
                     clock = Clock.fixed(now, ZoneOffset.UTC),
                 )

@@ -28,6 +28,18 @@ interface HeartRateRetentionDao {
         cutoffEpochMs: Long,
     ): List<RetentionSample>
 
+    /** The dates that have detail older than the cutoff; only those can be condensed. */
+    @Query("SELECT DISTINCT local_date FROM heart_rate_sample WHERE time_epoch_ms < :cutoffEpochMs")
+    suspend fun eligibleDates(cutoffEpochMs: Long): List<LocalDate>
+
+    /** Bucket count, used by the retention tests to prove the detail was condensed. */
+    @Query("SELECT COUNT(*) FROM heart_rate_bucket")
+    suspend fun countBuckets(): Int
+
+    /** Whether a day was already condensed; re-merging an old sample would double count it. */
+    @Query("SELECT COUNT(*) FROM heart_rate_bucket WHERE local_date = :date")
+    suspend fun countBucketsOn(date: LocalDate): Int
+
     @Query("SELECT * FROM heart_rate_bucket WHERE origin_package = :origin AND bucket_start_epoch_ms = :start")
     suspend fun bucket(
         origin: String,

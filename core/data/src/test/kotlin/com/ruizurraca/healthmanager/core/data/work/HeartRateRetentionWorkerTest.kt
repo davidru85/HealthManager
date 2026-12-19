@@ -36,10 +36,19 @@ class HeartRateRetentionWorkerTest {
             return emptyList()
         }
 
+        override suspend fun eligibleDates(cutoffEpochMs: Long): List<java.time.LocalDate> {
+            failure?.let { throw it }
+            return emptyList()
+        }
+
         override suspend fun eligibleSamplesOn(
             date: java.time.LocalDate,
             cutoffEpochMs: Long,
         ): List<com.ruizurraca.healthmanager.core.database.dao.RetentionSample> = emptyList()
+
+        override suspend fun countBucketsOn(date: java.time.LocalDate): Int = 0
+
+        override suspend fun countBuckets(): Int = 0
 
         override suspend fun bucket(
             origin: String,

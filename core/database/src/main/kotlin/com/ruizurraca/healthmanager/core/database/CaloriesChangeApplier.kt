@@ -30,7 +30,7 @@ class CaloriesChangeApplier(
         extraDirtyDays: Set<LocalDate> = emptySet(),
     ): ApplyResult =
         transactionRunner.run {
-            val incoming = page.upserts.distinctBy { it.hcId }
+            val incoming = collapseDuplicateIds(page.upserts)
             val stored = caloriesDao.findVersionsChunked(incoming.map { it.hcId }).associateBy { it.hcId }
             val dirty = extraDirtyDays.toMutableSet()
             val (toWrite, skipped) = partitionStale(incoming, stored, dirty)
@@ -60,6 +60,20 @@ class CaloriesChangeApplier(
                 dirtyDays = dirty,
             )
         }
+
+    /** Two entries for one id in a page: the newest `last_modified` wins, not the first one read. */
+    private fun collapseDuplicateIds(
+        records: List<com.ruizurraca.healthmanager.core.database.entity.CaloriesRecordEntity>,
+    ): List<com.ruizurraca.healthmanager.core.database.entity.CaloriesRecordEntity> {
+        val byId = LinkedHashMap<String, com.ruizurraca.healthmanager.core.database.entity.CaloriesRecordEntity>()
+        records.forEach { incoming ->
+            val existing = byId[incoming.hcId]
+            if (existing == null || incoming.lastModifiedEpochMs >= existing.lastModifiedEpochMs) {
+                byId[incoming.hcId] = incoming
+            }
+        }
+        return byId.values.toList()
+    }
 
     private fun partitionStale(
         incoming: List<com.ruizurraca.healthmanager.core.database.entity.CaloriesRecordEntity>,

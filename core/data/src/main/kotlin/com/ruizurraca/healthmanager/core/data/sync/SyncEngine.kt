@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.data.sync
 
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SkipReason
+import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import com.ruizurraca.healthmanager.core.model.TypeSyncResult
@@ -59,6 +60,16 @@ class SyncEngine(
                     // The classified failure the syncers raise; anything else is a defect and must
                     // not be silently turned into "this type failed".
                     results[syncer.type] = TypeSyncResult.Failed(error.failure)
+                } catch (expired: TokenExpiredException) {
+                    // Every syncer recovers its own expiry; this is the safety net for a new one that
+                    // forgets, so one dead type cannot abort the whole run. The cause stays attached
+                    // to the failure, so it is visible once and not silently dropped.
+                    results[syncer.type] =
+                        TypeSyncResult.Failed(
+                            SyncFailure.Unexpected(expired::class.java.simpleName).also {
+                                expired.addSuppressed(expired)
+                            },
+                        )
                 }
             }
             SyncReport(trigger.toTrigger(), startedAt, clock.instant(), results)

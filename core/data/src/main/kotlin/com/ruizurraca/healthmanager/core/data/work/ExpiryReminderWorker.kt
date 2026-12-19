@@ -30,7 +30,11 @@ class ExpiryReminderWorker
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             val now = clock.instant()
-            val policy = ExpiryReminderPolicy(AFTER, MIN_INTERVAL)
+            val policy =
+                ExpiryReminderPolicy(
+                    com.ruizurraca.healthmanager.core.domain.DomainConstants.EXPIRY_REMINDER_AFTER,
+                    com.ruizurraca.healthmanager.core.domain.DomainConstants.REMINDER_MIN_INTERVAL,
+                )
             val due =
                 policy.shouldRemind(
                     lastSuccess.latestSuccessAt(),
@@ -43,10 +47,5 @@ class ExpiryReminderWorker
             }
             // "Nothing to remind" is not a failure, and a retry would only repeat the same read.
             return Result.success()
-        }
-
-        private companion object {
-            val AFTER: Duration = Duration.ofDays(25)
-            val MIN_INTERVAL: Duration = Duration.ofDays(7)
         }
     }

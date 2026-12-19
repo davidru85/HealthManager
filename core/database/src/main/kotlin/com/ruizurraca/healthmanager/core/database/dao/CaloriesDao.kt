@@ -45,6 +45,9 @@ interface CaloriesDao {
         windowEndEpochMs: Long,
     ): List<String>
 
+    @Query("SELECT hc_id FROM calories_record WHERE kind = :kind")
+    suspend fun idsOfKind(kind: String): List<String>
+
     @Query("SELECT hc_id, local_date_start, local_date_end FROM calories_record WHERE hc_id IN (:ids)")
     suspend fun findDates(ids: List<String>): List<RecordDates>
 

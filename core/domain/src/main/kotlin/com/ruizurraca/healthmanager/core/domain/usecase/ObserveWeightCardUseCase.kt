@@ -20,23 +20,25 @@ class ObserveWeightCardUseCase(
             data = { today ->
                 combine(
                     weightRepository.observeEntries(today.minusDays(RECENT_DAYS.toLong())..today),
-                    weightRepository.observeLatest(),
-                ) { recent, latest -> recent to latest }
+                    // The trend compares with the newest entries regardless of age: a user who last
+                    // weighed in 60 days ago still gets a delta, as `WeightSummary` documents.
+                    weightRepository.observeNewest(TREND_WINDOW),
+                ) { recent, newest -> recent to newest }
             },
             toContent = { _, pair -> toSummary(pair.first, pair.second) },
         )
 
     private fun toSummary(
         recent: List<WeightEntry>,
-        latest: WeightEntry?,
+        newest: List<WeightEntry>,
     ): WeightSummary? {
-        if (latest == null) return null
-        val ordered = recent.sortedByDescending { it.time }
-        val previous = ordered.firstOrNull { it.id != latest.id }
+        val latest = newest.firstOrNull() ?: return null
+        val previous = newest.firstOrNull { it.id != latest.id }
         return WeightSummary(latest = latest, previous = previous, recent = recent)
     }
 
     private companion object {
         const val RECENT_DAYS = 30
+        const val TREND_WINDOW = 2
     }
 }

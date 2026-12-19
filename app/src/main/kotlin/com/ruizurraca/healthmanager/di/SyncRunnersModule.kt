@@ -7,6 +7,7 @@ import com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseSyncer
 import com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateApplier
 import com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver
 import com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer
+import com.ruizurraca.healthmanager.core.data.sync.sleep.SleepDuplicateResolver
 import com.ruizurraca.healthmanager.core.data.sync.sleep.SleepSyncer
 import com.ruizurraca.healthmanager.core.data.sync.weight.WeightDuplicateResolver
 import com.ruizurraca.healthmanager.core.data.sync.weight.WeightSyncer
@@ -52,11 +53,13 @@ object SyncRunnersModule {
     fun weightDuplicateResolver(
         database: HealthDatabase,
         transactionRunner: TransactionRunner,
+        store: com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore,
     ): WeightDuplicateResolver =
         WeightDuplicateResolver(
             weightDao = database.weightDao(),
             sourcePriorityDao = database.sourcePriorityDao(),
             transactionRunner = transactionRunner,
+            sourcePriorityStore = store,
         )
 
     /** Weight: no aggregate call; the rows are samples and duplicates are flagged, not dropped. */
@@ -106,11 +109,13 @@ object SyncRunnersModule {
     fun exerciseDuplicateResolver(
         database: HealthDatabase,
         transactionRunner: TransactionRunner,
+        store: com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore,
     ): ExerciseDuplicateResolver =
         ExerciseDuplicateResolver(
             exerciseDao = database.exerciseDao(),
             sourcePriorityDao = database.sourcePriorityDao(),
             transactionRunner = transactionRunner,
+            sourcePriorityStore = store,
         )
 
     /** Exercise: sessions overlap-checked against their neighbours, flagged not dropped. */
@@ -158,61 +163,36 @@ object SyncRunnersModule {
     /** Sleep: sessions and stages are replaced as a block; the wake date is the session end. */
     @Provides
     @Singleton
+    fun sleepDuplicateResolver(
+        database: HealthDatabase,
+        transactionRunner: TransactionRunner,
+        store: com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore,
+    ): SleepDuplicateResolver =
+        SleepDuplicateResolver(
+            sleepDao = database.sleepDao(),
+            sourcePriorityDao = database.sourcePriorityDao(),
+            transactionRunner = transactionRunner,
+            sourcePriorityStore = store,
+        )
+
+    @Provides
+    @Singleton
     @IntoSet
     fun sleepSyncer(
         dataSource: HealthConnectDataSource,
         stateStore: SyncStateStore,
         applier: SleepChangeApplier,
+        resolver: SleepDuplicateResolver,
         shared: SyncSharedDependencies,
     ): TypeSyncer =
         SleepSyncer(
             dataSource = dataSource,
             store = stateStore,
             applyPage = { page, cursor -> applier.apply(page, cursor = cursor) },
+            resolveDuplicates = { days -> resolver.resolve(days) },
             mapper = shared.mapper,
             clock = shared.time.clock,
             zone = shared.time.deviceZone,
-            historyRange = {
-                shared.settings.settings
-                    .first()
-                    .historyRange
-            },
-            historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
-        )
-
-    @Provides
-    @Singleton
-    fun heartRateDayResolver(
-        database: HealthDatabase,
-        transactionRunner: TransactionRunner,
-        clock: java.time.Clock,
-    ): HeartRateDayResolver =
-        HeartRateDayResolver(
-            heartRateDao = database.heartRateDao(),
-            sourcePriorityDao = database.sourcePriorityDao(),
-            transactionRunner = transactionRunner,
-            clock = clock,
-        )
-
-    /** Heart rate: dedup per UTC minute, then the daily summary from the survivors. */
-    @Provides
-    @Singleton
-    @IntoSet
-    fun heartRateSyncer(
-        dataSource: HealthConnectDataSource,
-        stateStore: SyncStateStore,
-        resolver: HeartRateDayResolver,
-        heartRateApplier: HeartRateApplier,
-        clock: java.time.Clock,
-        shared: SyncSharedDependencies,
-    ): TypeSyncer =
-        HeartRateSyncer(
-            dataSource = dataSource,
-            store = stateStore,
-            applySamples = { page -> heartRateApplier.apply(page) },
-            resolveDays = { days -> resolver.resolve(days) },
-            mapper = shared.mapper,
-            clock = clock,
             historyRange = {
                 shared.settings.settings
                     .first()

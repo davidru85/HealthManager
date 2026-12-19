@@ -21,14 +21,19 @@ class HeartRateDayResolver(
     private val sourcePriorityDao: SourcePriorityDao,
     private val transactionRunner: TransactionRunner,
     private val clock: Clock,
+    private val sourcePriorityStore: com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore? = null,
 ) {
     suspend fun resolve(days: Set<LocalDate>) {
         if (days.isEmpty()) return
-        val priority = SourcePriority(sourcePriorityDao.ordered(HealthDataType.HEART_RATE.name))
-        val deduplicator = HeartRateMinuteDeduplicator(priority)
         transactionRunner.run {
             heartRateDao.clearDuplicateFlags(days.toList())
             val samples = heartRateDao.samplesWithOrigin(days.toList())
+            sourcePriorityStore?.appendNewOrigins(
+                HealthDataType.HEART_RATE,
+                samples.map { it.originPackage }.distinct(),
+            )
+            val priority = SourcePriority(sourcePriorityDao.ordered(HealthDataType.HEART_RATE.name))
+            val deduplicator = HeartRateMinuteDeduplicator(priority)
             val duplicateIds =
                 deduplicator.duplicates(
                     samples.map {
@@ -43,7 +48,10 @@ class HeartRateDayResolver(
             val duplicatesBySample =
                 samples.filter { "${it.seriesHcId}@${it.timeEpochMs}" in duplicateIds }
             duplicatesBySample.groupBy { it.seriesHcId }.forEach { (seriesId, rows) ->
-                heartRateDao.markDuplicateSamples(seriesId, rows.map { it.timeEpochMs })
+                rows
+                    .map { it.timeEpochMs }
+                    .chunked(com.ruizurraca.healthmanager.core.domain.DomainConstants.IN_CLAUSE_CHUNK)
+                    .forEach { heartRateDao.markDuplicateSamples(seriesId, it) }
             }
             // The summary counts survivors only: the duplicates are filtered by id here, before the
             // flags are even read back, so a mark that failed would not silently inflate the mean.

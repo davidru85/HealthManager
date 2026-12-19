@@ -33,7 +33,7 @@ class WeightChangeApplier(
         extraDirtyDays: Set<LocalDate> = emptySet(),
     ): ApplyResult =
         transactionRunner.run {
-            val incoming = page.upserts.distinctBy { it.hcId }
+            val incoming = collapseDuplicateIds(page.upserts)
             val stored = weightDao.findVersionsChunked(incoming.map { it.hcId }).associateBy { it.hcId }
             val dirty = extraDirtyDays.toMutableSet()
             val (toWrite, skipped) = partitionStale(incoming, stored, dirty)
@@ -72,6 +72,18 @@ class WeightChangeApplier(
         val from = requested.minOf { it }.minusDays(1)
         val to = requested.maxOf { it }.plusDays(1)
         return weightDao.recordsBetween(from, to)
+    }
+
+    /** Two entries for one id in a page: the newest `last_modified` wins, not the first one read. */
+    private fun collapseDuplicateIds(records: List<WeightRecordEntity>): List<WeightRecordEntity> {
+        val byId = LinkedHashMap<String, WeightRecordEntity>()
+        records.forEach { incoming ->
+            val existing = byId[incoming.hcId]
+            if (existing == null || incoming.lastModifiedEpochMs >= existing.lastModifiedEpochMs) {
+                byId[incoming.hcId] = incoming
+            }
+        }
+        return byId.values.toList()
     }
 
     private fun partitionStale(

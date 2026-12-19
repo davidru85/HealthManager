@@ -2,13 +2,16 @@ package com.ruizurraca.healthmanager.core.data.sync.weight
 
 import android.database.sqlite.SQLiteFullException
 import android.os.RemoteException
+import com.ruizurraca.healthmanager.core.data.sync.ResyncPlan
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.data.sync.guardSync
 import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
+import com.ruizurraca.healthmanager.core.database.model.EpochWindow
 import com.ruizurraca.healthmanager.core.database.model.WeightChangePage
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
@@ -47,14 +50,28 @@ class WeightSyncer(
             onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
         ) {
             val stored = store.get(type)
-            val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+            val counts =
+                if (stored?.initialSyncCompletedAtEpochMs == null) {
+                    initialImport()
+                } else {
+                    try {
+                        incremental()
+                    } catch (expired: TokenExpiredException) {
+                        // Recoverable, and only this type fails: the class goes to the log, the
+                        // message can name a date. Without this the type stayed dead forever.
+                        mapper.map(expired)
+                        resync()
+                    }
+                }
             store.markSuccess(type, clock.instant())
             counts.toResult()
         }
 
     private suspend fun initialImport(): Counts {
         val classes = setOf(HcRecordClass.WEIGHT)
-        val token = dataSource.changesToken(type, classes)
+        // On a resume the stored token already covers the imported blocks; a new one would silently
+        // drop every change made between the two requests.
+        val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, classes)
         val now = clock.instant()
         val range = effectiveWindow(historyRange(), historyGranted())
         val windowEnd = now
@@ -103,7 +120,9 @@ class WeightSyncer(
     }
 
     private suspend fun incremental(): Counts {
-        val token = store.get(type)?.changesToken ?: return Counts()
+        // A completed type with no token read nothing forever and reported success; restart the
+        // import instead of pretending to be up to date.
+        val token = store.get(type)?.changesToken ?: return restartImport()
         val classes = setOf(HcRecordClass.WEIGHT)
         var current = token
         var more = true
@@ -127,6 +146,64 @@ class WeightSyncer(
         }
         counts.daysRecomputed = resolveAndDrain(counts.dirty)
         return counts
+    }
+
+    /**
+     * The expired-token path: a **new** token first, then every page of the bounded re-read, then one
+     * final page that deletes what disappeared and stores the token. Applying the window page by page
+     * would delete rows that only appear on a later page; the token is stored last so an interruption
+     * leaves the expired one in place and the next run repeats the recovery.
+     */
+    private suspend fun resync(): Counts {
+        val classes = setOf(HcRecordClass.WEIGHT)
+        val stored = store.get(type)
+        val now = clock.instant()
+        val freshToken = dataSource.changesToken(type, classes)
+        val granted = historyGranted()
+        val plan =
+            ResyncPlan.window(
+                lastSuccessAt = stored?.lastSuccessAtEpochMs?.let(Instant::ofEpochMilli),
+                now = now,
+                historyGranted = granted,
+                capDays = effectiveWindow(historyRange(), granted).toDays().toInt(),
+            )
+        val seen = mutableSetOf<String>()
+        val counts = Counts()
+        dataSource.readAll(type, TimeWindow(plan.start, plan.end), classes) { page ->
+            seen += page.records.map { it.id }
+            val change =
+                WeightPageMapping.toChangePage(
+                    page = page,
+                    type = type,
+                    nextToken = freshToken,
+                    now = now,
+                    zone = zone(),
+                    recordClasses = classes.map { it.name }.toSet(),
+                )
+            // Upsert only: the reconciliation is the final page's job.
+            counts.add(applyPage(change.copy(nextToken = null), null))
+        }
+        counts.add(
+            applyPage(
+                WeightChangePage(
+                    upserts = emptyList(),
+                    deletedIds = emptyList(),
+                    nextToken = freshToken,
+                    tokenObtainedAtEpochMs = now.toEpochMilli(),
+                    tokenRecordClasses = classes.map { it.name }.toSet(),
+                    reconciliationWindow = EpochWindow(plan.start.toEpochMilli(), plan.end.toEpochMilli()),
+                    seenIds = seen,
+                ),
+                null,
+            ),
+        )
+        counts.daysRecomputed = resolveAndDrain(counts.dirty)
+        return counts
+    }
+
+    private suspend fun restartImport(): Counts {
+        store.resetImport(type)
+        return initialImport()
     }
 
     private suspend fun resolveAndDrain(pending: Set<java.time.LocalDate>): Int {

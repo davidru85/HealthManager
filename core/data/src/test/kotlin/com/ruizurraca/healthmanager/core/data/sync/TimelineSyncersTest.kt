@@ -125,6 +125,7 @@ class TimelineSyncersTest {
                 source,
                 SyncStateStore(access(database)),
                 applyPage = { _, _ -> applied() },
+                resolveDuplicates = { },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),
             ).sync("manual")
@@ -146,11 +147,42 @@ class TimelineSyncersTest {
                 resolveDays = { resolved += it },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),
+                grantedPermissions = {
+                    setOf(
+                        HeartRateSyncer.PERMISSION_READ_HEART_RATE,
+                        HeartRateSyncer.PERMISSION_READ_RESTING,
+                    )
+                },
             ).sync("manual")
 
             assertThat(source.tokenClasses.single())
                 .isEqualTo(setOf(HcRecordClass.HEART_RATE, HcRecordClass.RESTING_HEART_RATE))
             assertThat(resolved).isEqualTo(setOf(LocalDate.of(2026, 12, 14)))
+            database.close()
+        }
+
+    @Test
+    fun `given resting heart rate denied then only the heart rate class is requested and the type still imports`() =
+        runTest {
+            val database = db()
+            val source = Source()
+            val store = SyncStateStore(access(database))
+
+            val result =
+                HeartRateSyncer(
+                    source,
+                    store,
+                    applySamples = { applied() },
+                    resolveDays = { },
+                    mapper = SyncExceptionMapper { },
+                    clock = Clock.fixed(now, ZoneOffset.UTC),
+                    grantedPermissions = { setOf(HeartRateSyncer.PERMISSION_READ_HEART_RATE) },
+                ).sync("manual")
+
+            // Requesting an ungranted optional class made Health Connect throw SecurityException and
+            // the entire type looked "permission missing".
+            assertThat(source.tokenClasses.single()).isEqualTo(setOf(HcRecordClass.HEART_RATE))
+            assertThat(result is com.ruizurraca.healthmanager.core.model.TypeSyncResult.Synced).isEqualTo(true)
             database.close()
         }
 

@@ -118,6 +118,33 @@ class HeartRateRetentionTest {
         }
 
     @Test
+    fun `given a sample on the cutoff day then the day is left alone until it is whole`() =
+        runTest {
+            val db = db()
+            series(db)
+            val cutoff = now.minus(Duration.ofDays(30))
+            val cutoffDay = cutoff.atZone(ZoneOffset.UTC).toLocalDate()
+            // Earlier in the same day as the cutoff: half of the day is still detail.
+            db.heartRateDao().upsertSamples(
+                listOf(
+                    HeartRateSampleEntity(
+                        seriesHcId = "s1",
+                        timeEpochMs = cutoff.minusSeconds(3_600).toEpochMilli(),
+                        localDate = cutoffDay,
+                        bpm = 70,
+                        isDuplicate = false,
+                    ),
+                ),
+            )
+
+            retention(db).run()
+
+            // Condensing it would later leave a half-detail, half-bucket day.
+            assertThat(db.heartRateDao().countSamples()).isEqualTo(1)
+            db.close()
+        }
+
+    @Test
     fun `given a sample one millisecond older then it is condensed`() =
         runTest {
             val db = db()

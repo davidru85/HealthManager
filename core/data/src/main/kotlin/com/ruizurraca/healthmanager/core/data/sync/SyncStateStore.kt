@@ -51,6 +51,57 @@ class SyncStateStore(
         missing: Boolean,
     ) = mutate(type) { it.copy(permissionMissing = missing) }
 
+    /** Stores a changes token with the record-class signature it was issued for. */
+    suspend fun saveToken(
+        type: HealthDataType,
+        token: String,
+        at: Instant,
+        classes: Set<com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass>,
+    ) = mutate(type) {
+        it.copy(
+            changesToken = token,
+            tokenObtainedAtEpochMs = at.toEpochMilli(),
+            tokenRecordClasses = classes.map { name -> name.name }.sorted().joinToString(","),
+        )
+    }
+
+    /**
+     * The durable import cursor, saved once per block. An interrupted import resumes at the block
+     * boundary instead of re-reading everything, and the UI can show how much is done.
+     */
+    suspend fun saveImportProgress(
+        type: HealthDataType,
+        windowStart: Instant,
+        windowEnd: Instant,
+        completed: Int,
+        total: Int,
+        cursorStart: Instant?,
+    ) = mutate(type) {
+        it.copy(
+            importCursorEpochMs = cursorStart?.toEpochMilli(),
+            importWindowStartEpochMs = windowStart.toEpochMilli(),
+            importWindowEndEpochMs = windowEnd.toEpochMilli(),
+            importCompletedBlocks = completed,
+            importTotalBlocks = total,
+        )
+    }
+
+    /**
+     * Clears the initial-import cursor so a type that completed but has no token can restart its
+     * import from the current window instead of reading nothing forever.
+     */
+    suspend fun resetImport(type: HealthDataType) =
+        mutate(type) {
+            it.copy(
+                initialSyncCompletedAtEpochMs = null,
+                importCursorEpochMs = null,
+                importWindowStartEpochMs = null,
+                importWindowEndEpochMs = null,
+                importTotalBlocks = null,
+                importCompletedBlocks = null,
+            )
+        }
+
     /** The durable dirty-day queue: written by the applier, drained by the syncer after each run. */
     suspend fun pendingDirtyDays(type: HealthDataType): List<java.time.LocalDate> =
         databaseAccess.read { it.dirtyDayDao().pending(type) }

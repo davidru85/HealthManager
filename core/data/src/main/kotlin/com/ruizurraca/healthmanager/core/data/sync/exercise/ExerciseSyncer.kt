@@ -2,14 +2,17 @@ package com.ruizurraca.healthmanager.core.data.sync.exercise
 
 import android.database.sqlite.SQLiteFullException
 import android.os.RemoteException
+import com.ruizurraca.healthmanager.core.data.sync.ResyncPlan
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.data.sync.guardSync
 import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.entity.ExerciseSessionEntity
 import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
+import com.ruizurraca.healthmanager.core.database.model.EpochWindow
 import com.ruizurraca.healthmanager.core.database.model.ExerciseChangePage
 import com.ruizurraca.healthmanager.core.domain.DayAssigner
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
@@ -48,7 +51,17 @@ class ExerciseSyncer(
             onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
         ) {
             val stored = store.get(type)
-            val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+            val counts =
+                if (stored?.initialSyncCompletedAtEpochMs == null) {
+                    initialImport()
+                } else {
+                    try {
+                        incremental()
+                    } catch (expired: TokenExpiredException) {
+                        mapper.map(expired)
+                        resync()
+                    }
+                }
             store.markSuccess(type, clock.instant())
             counts.toResult()
         }
@@ -57,7 +70,9 @@ class ExerciseSyncer(
 
     private suspend fun initialImport(): Counts {
         val classes = setOf(HcRecordClass.EXERCISE)
-        val token = dataSource.changesToken(type, classes)
+        // On a resume the stored token already covers the imported blocks; a new one would silently
+        // drop every change made between the two requests.
+        val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, classes)
         val now = clock.instant()
         val range = effectiveWindow(historyRange(), historyGranted())
         val windowEnd = now
@@ -99,16 +114,21 @@ class ExerciseSyncer(
     }
 
     private suspend fun incremental(): Counts {
-        val token = store.get(type)?.changesToken ?: return Counts()
+        // A completed type with no token read nothing forever and reported success; restart the
+        // import instead of pretending to be up to date.
+        val token = store.get(type)?.changesToken ?: return restartImport()
         val classes = setOf(HcRecordClass.EXERCISE)
         var current = token
         var more = true
         val counts = Counts()
         while (more) {
             val page = dataSource.changes(type, current)
+            // The page said the token is dead: the recovery re-reads a window. Previously this was
+            // ignored here, so the new token was stored and every change in between was lost.
+            if (page.tokenExpired) throw TokenExpiredException("$type changes token expired")
             counts.add(
                 applyPage(
-                    com.ruizurraca.healthmanager.core.database.model.ExerciseChangePage(
+                    ExerciseChangePage(
                         upserts = page.upserts.filterIsInstance<HcExerciseRecord>().map { it.toEntity() },
                         deletedIds = page.deletedIds,
                         nextToken = page.nextToken,
@@ -123,6 +143,67 @@ class ExerciseSyncer(
         }
         counts.daysRecomputed = resolveAndClear(counts.dirty)
         return counts
+    }
+
+    /**
+     * The expired-token path: a new token first, every page of the bounded re-read as upserts only,
+     * then one final page that deletes what disappeared and stores the token. Storing the token last
+     * makes an interruption safe: the expired token stays and the next run repeats the recovery.
+     */
+    private suspend fun resync(): Counts {
+        val classes = setOf(HcRecordClass.EXERCISE)
+        val stored = store.get(type)
+        val now = clock.instant()
+        val freshToken = dataSource.changesToken(type, classes)
+        val granted = historyGranted()
+        val plan =
+            ResyncPlan.window(
+                lastSuccessAt = stored?.lastSuccessAtEpochMs?.let(Instant::ofEpochMilli),
+                now = now,
+                historyGranted = granted,
+                capDays = effectiveWindow(historyRange(), granted).toDays().toInt(),
+            )
+        val seen = mutableSetOf<String>()
+        val counts = Counts()
+        dataSource.readAll(type, TimeWindow(plan.start, plan.end), classes) { page ->
+            seen += page.records.map { it.id }
+            // A record page never carries deletions; the upserts are all this pass writes.
+            counts.add(
+                applyPage(
+                    toPage(
+                        page.records,
+                        freshToken,
+                        now,
+                        classes
+                            .map {
+                                it.name
+                            }.toSet(),
+                    ).copy(nextToken = null),
+                    null,
+                ),
+            )
+        }
+        counts.add(
+            applyPage(
+                ExerciseChangePage(
+                    upserts = emptyList(),
+                    deletedIds = emptyList(),
+                    nextToken = freshToken,
+                    tokenObtainedAtEpochMs = now.toEpochMilli(),
+                    tokenRecordClasses = classes.map { it.name }.toSet(),
+                    reconciliationWindow = EpochWindow(plan.start.toEpochMilli(), plan.end.toEpochMilli()),
+                    seenIds = seen,
+                ),
+                null,
+            ),
+        )
+        counts.daysRecomputed = resolveAndClear(counts.dirty)
+        return counts
+    }
+
+    private suspend fun restartImport(): Counts {
+        store.resetImport(type)
+        return initialImport()
     }
 
     private fun toPage(

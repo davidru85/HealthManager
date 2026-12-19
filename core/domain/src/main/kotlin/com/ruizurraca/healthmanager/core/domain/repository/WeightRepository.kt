@@ -8,4 +8,7 @@ interface WeightRepository {
     fun observeEntries(days: ClosedRange<LocalDate>): Flow<List<WeightEntry>>
 
     fun observeLatest(): Flow<WeightEntry?>
+
+    /** The newest non-duplicate entries, newest first, with no date window. */
+    fun observeNewest(limit: Int): Flow<List<WeightEntry>>
 }

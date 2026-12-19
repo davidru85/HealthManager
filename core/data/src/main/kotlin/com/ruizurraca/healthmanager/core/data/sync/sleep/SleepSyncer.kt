@@ -2,13 +2,16 @@ package com.ruizurraca.healthmanager.core.data.sync.sleep
 
 import android.database.sqlite.SQLiteFullException
 import android.os.RemoteException
+import com.ruizurraca.healthmanager.core.data.sync.ResyncPlan
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.data.sync.guardSync
 import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
+import com.ruizurraca.healthmanager.core.database.model.EpochWindow
 import com.ruizurraca.healthmanager.core.database.model.SleepChangePage
 import com.ruizurraca.healthmanager.core.domain.DayAssigner
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
@@ -26,11 +29,15 @@ import java.time.Instant
  * Sleep sync: sessions and their stages replace each other as a block, and the wake date is the
  * session end's local date. The cross-check against Health Connect's own duration is a log line,
  * never a correction: the local stages are the source of what the screen shows.
+ *
+ * Two apps recording the same night would otherwise be counted twice, so the dirty days go through
+ * the duplicate resolver — and, like every other type, the drained days leave `dirty_day`.
  */
 class SleepSyncer(
     private val dataSource: HealthConnectDataSource,
     private val store: SyncStateStore,
     private val applyPage: suspend (SleepChangePage, CursorUpdate?) -> ApplyResult,
+    private val resolveDuplicates: suspend (Set<java.time.LocalDate>) -> Unit,
     private val mapper: SyncExceptionMapper,
     private val clock: Clock,
     private val zone: () -> java.time.ZoneId = { clock.zone },
@@ -48,7 +55,17 @@ class SleepSyncer(
             onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
         ) {
             val stored = store.get(type)
-            val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+            val counts =
+                if (stored?.initialSyncCompletedAtEpochMs == null) {
+                    initialImport()
+                } else {
+                    try {
+                        incremental()
+                    } catch (expired: TokenExpiredException) {
+                        mapper.map(expired)
+                        resync()
+                    }
+                }
             store.markSuccess(type, clock.instant())
             counts.toResult()
         }
@@ -57,7 +74,9 @@ class SleepSyncer(
 
     private suspend fun initialImport(): Counts {
         val classes = setOf(HcRecordClass.SLEEP)
-        val token = dataSource.changesToken(type, classes)
+        // On a resume the stored token already covers the imported blocks; a new one would silently
+        // drop every change made between the two requests.
+        val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, classes)
         val now = clock.instant()
         val range = effectiveWindow(historyRange(), historyGranted())
         val windowEnd = now
@@ -100,15 +119,15 @@ class SleepSyncer(
                 )
             }
         }
-        // The sleep applier replaces each night's block and marks its own day: the applier's dirty
-        // set is what was recomputed, so it is the count.
-        counts.daysRecomputed = counts.dirty.size
+        counts.daysRecomputed = resolveAndClear(counts.dirty)
         store.markInitialCompleted(type, clock.instant())
         return counts
     }
 
     private suspend fun incremental(): Counts {
-        val token = store.get(type)?.changesToken ?: return Counts()
+        // A completed type with no token read nothing forever and reported success; restart the
+        // import instead of pretending to be up to date.
+        val token = store.get(type)?.changesToken ?: return restartImport()
         val classes = setOf(HcRecordClass.SLEEP)
         var current = token
         var more = true
@@ -129,8 +148,76 @@ class SleepSyncer(
             current = page.nextToken
             more = page.hasMore
         }
-        counts.daysRecomputed = counts.dirty.size
+        counts.daysRecomputed = resolveAndClear(counts.dirty)
         return counts
+    }
+
+    /**
+     * The expired-token path: a new token first, every page of the bounded re-read as upserts only,
+     * then one final page that deletes what disappeared and stores the token.
+     */
+    private suspend fun resync(): Counts {
+        val classes = setOf(HcRecordClass.SLEEP)
+        val stored = store.get(type)
+        val now = clock.instant()
+        val freshToken = dataSource.changesToken(type, classes)
+        val granted = historyGranted()
+        val plan =
+            ResyncPlan.window(
+                lastSuccessAt = stored?.lastSuccessAtEpochMs?.let(Instant::ofEpochMilli),
+                now = now,
+                historyGranted = granted,
+                capDays = effectiveWindow(historyRange(), granted).toDays().toInt(),
+            )
+        val seen = mutableSetOf<String>()
+        val counts = Counts()
+        dataSource.readAll(type, TimeWindow(plan.start, plan.end), classes) { page ->
+            seen += page.records.map { it.id }
+            counts.add(
+                applyPage(
+                    mapping()
+                        .toChangePage(
+                            page = page,
+                            type = type,
+                            nextToken = freshToken,
+                            now = now,
+                            recordClasses = classes.map { it.name }.toSet(),
+                        ).copy(nextToken = null),
+                    null,
+                ),
+            )
+        }
+        counts.add(
+            applyPage(
+                SleepChangePage(
+                    upserts = emptyList(),
+                    stages = emptyMap(),
+                    deletedIds = emptyList(),
+                    nextToken = freshToken,
+                    tokenObtainedAtEpochMs = now.toEpochMilli(),
+                    tokenRecordClasses = classes.map { it.name }.toSet(),
+                    reconciliationWindow = EpochWindow(plan.start.toEpochMilli(), plan.end.toEpochMilli()),
+                    seenIds = seen,
+                ),
+                null,
+            ),
+        )
+        counts.daysRecomputed = resolveAndClear(counts.dirty)
+        return counts
+    }
+
+    private suspend fun restartImport(): Counts {
+        store.resetImport(type)
+        return initialImport()
+    }
+
+    /** Resolves duplicates for the dirty days and drains them, so `dirty_day` does not grow forever. */
+    private suspend fun resolveAndClear(dirty: Set<java.time.LocalDate>): Int {
+        val days = dirty + store.pendingDirtyDays(type)
+        if (days.isEmpty()) return 0
+        resolveDuplicates(days)
+        store.clearDirtyDays(type, days.sorted())
+        return days.size
     }
 
     /** Per-run counters; `dirty` is a set so one day counts one recompute. */

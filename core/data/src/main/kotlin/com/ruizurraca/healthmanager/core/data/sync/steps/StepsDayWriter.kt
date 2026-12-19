@@ -28,15 +28,21 @@ class StepsDayWriter(
             clear = { range -> transactionRunner.run { database.stepsDao().deleteDaily(daysOf(range)) } },
             write = { _, rows ->
                 transactionRunner.run {
+                    // "No data" is not zero: a day whose aggregate has no step metric must have no
+                    // row at all, or the card shows 0 steps for a day the user never walked.
                     database.stepsDao().upsertDaily(
-                        rows.map {
-                            DailyStepsEntity(
-                                localDate = it.date,
-                                total = it.values[HcMetric.STEPS_COUNT]?.toLong() ?: 0L,
-                                computedAtEpochMs = clock.millis(),
-                            )
+                        rows.mapNotNull { row ->
+                            row.values[HcMetric.STEPS_COUNT]?.let {
+                                DailyStepsEntity(
+                                    localDate = row.date,
+                                    total = it.toLong(),
+                                    computedAtEpochMs = clock.millis(),
+                                )
+                            }
                         },
                     )
+                    val withoutCount = rows.filterNot { HcMetric.STEPS_COUNT in it.values }.map { it.date }
+                    if (withoutCount.isNotEmpty()) database.stepsDao().deleteDaily(withoutCount)
                 }
             },
         )

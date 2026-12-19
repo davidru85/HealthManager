@@ -111,7 +111,7 @@ class HeartRateDaoTest : TestDb() {
                 ),
             )
 
-            assertEquals(2, db.heartRateDao().countBuckets())
+            assertEquals(2, db.heartRateRetentionDao().countBuckets())
             db.close()
         }
 

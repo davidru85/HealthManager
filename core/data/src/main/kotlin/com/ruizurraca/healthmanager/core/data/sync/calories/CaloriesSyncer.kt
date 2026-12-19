@@ -2,14 +2,17 @@ package com.ruizurraca.healthmanager.core.data.sync.calories
 
 import android.database.sqlite.SQLiteFullException
 import android.os.RemoteException
+import com.ruizurraca.healthmanager.core.data.sync.ResyncPlan
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
+import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.data.sync.guardSync
 import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.database.model.CaloriesChangePage
 import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
+import com.ruizurraca.healthmanager.core.database.model.EpochWindow
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
@@ -24,6 +27,10 @@ import java.time.Instant
 /**
  * Calories sync. Total is the primary metric and active is optional: the class set follows the
  * grants, so a revoked optional permission never fails the whole type or erases the active rows.
+ *
+ * Two conditions are recoverable and both end in the same resync: an expired token, and a stored
+ * token whose class signature no longer matches the grants (a revoked or newly granted optional
+ * permission changes which classes the token covers).
  */
 class CaloriesSyncer(
     private val dataSource: HealthConnectDataSource,
@@ -36,6 +43,12 @@ class CaloriesSyncer(
     private val historyRange: suspend () -> Duration = { DEFAULT_HISTORY },
     private val historyGranted: suspend () -> Boolean = { false },
     private val grantedPermissions: suspend () -> Set<String> = { emptySet() },
+    /**
+     * The ids of the stored active-calories rows. The resync's orphan reconciliation looks at every
+     * row in the window, so when the active class is not being read its rows have to be reported as
+     * still present, or the reconciliation would delete cached data it never had a chance to see.
+     */
+    private val storedActiveIds: suspend () -> List<String> = { emptyList() },
 ) : TypeSyncer {
     override val type: HealthDataType = HealthDataType.CALORIES
 
@@ -48,7 +61,26 @@ class CaloriesSyncer(
             onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
         ) {
             val stored = store.get(type)
-            val counts = if (stored?.initialSyncCompletedAtEpochMs == null) initialImport() else incremental()
+            val counts =
+                if (stored?.initialSyncCompletedAtEpochMs == null) {
+                    initialImport()
+                } else {
+                    try {
+                        incremental()
+                    } catch (expired: TokenExpiredException) {
+                        mapper.map(expired)
+                        // A newly granted class has no history in the old token, so the re-read must
+                        // cover the full configured range; an expired token re-reads from the last
+                        // success. A null anchor is exactly "full range" for `ResyncPlan`.
+                        val anchor =
+                            if (expired.newClassGranted) {
+                                null
+                            } else {
+                                stored.lastSuccessAtEpochMs?.let(Instant::ofEpochMilli)
+                            }
+                        resync(lastSuccessAt = anchor)
+                    }
+                }
             store.markSuccess(type, clock.instant())
             counts.toResult()
         }
@@ -62,9 +94,13 @@ class CaloriesSyncer(
         }
     }
 
+    private fun signature(classes: Set<HcRecordClass>): String = classes.map { it.name }.sorted().joinToString(",")
+
     private suspend fun initialImport(): Counts {
         val classes = classesToRead()
-        val token = dataSource.changesToken(type, classes)
+        // On a resume the stored token already covers the imported blocks; a new one would silently
+        // drop every change made between the two requests.
+        val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, classes)
         val now = clock.instant()
         val range = effectiveWindow(historyRange(), historyGranted())
         val windowEnd = now
@@ -113,9 +149,16 @@ class CaloriesSyncer(
     }
 
     private suspend fun incremental(): Counts {
-        val token = store.get(type)?.changesToken ?: return Counts()
+        // A completed type with no token read nothing forever and reported success; restart the
+        // import instead of pretending to be up to date.
+        val stored = store.get(type)?.changesToken ?: return restartImport()
         val classes = classesToRead()
-        var current = token
+        // The token only delivers the classes it was issued for. A revocation makes `changes` throw
+        // forever, and a later grant never appears; both are handled by reissuing the token.
+        if (store.get(type)?.tokenRecordClasses != signature(classes)) {
+            throw TokenExpiredException("$type record classes changed", newClassGranted = wasClassAdded(classes))
+        }
+        var current = stored
         var more = true
         val counts = Counts()
         while (more) {
@@ -137,6 +180,78 @@ class CaloriesSyncer(
         }
         counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
         return counts
+    }
+
+    /** True when the current grants ask for more classes than the stored token covers. */
+    private suspend fun wasClassAdded(classes: Set<HcRecordClass>): Boolean {
+        val stored =
+            store
+                .get(type)
+                ?.tokenRecordClasses
+                ?.split(",")
+                ?.filter { it.isNotBlank() }
+                ?.toSet()
+                .orEmpty()
+        return (classes.map { it.name }.toSet() - stored).isNotEmpty()
+    }
+
+    /**
+     * The expired-token path, identical in shape to every other type: a new token first, every page
+     * of the bounded re-read applied as upserts only, and one final page that deletes the ids that
+     * disappeared and stores the token.
+     */
+    private suspend fun resync(lastSuccessAt: Instant?): Counts {
+        val classes = classesToRead()
+        val now = clock.instant()
+        val freshToken = dataSource.changesToken(type, classes)
+        val granted = historyGranted()
+        val plan =
+            ResyncPlan.window(
+                lastSuccessAt = lastSuccessAt,
+                now = now,
+                historyGranted = granted,
+                capDays = effectiveWindow(historyRange(), granted).toDays().toInt(),
+            )
+        val seen = mutableSetOf<String>()
+        val counts = Counts()
+        dataSource.readAll(type, TimeWindow(plan.start, plan.end), classes) { page ->
+            seen += page.records.map { it.id }
+            val change =
+                CaloriesPageMapping.toChangePage(
+                    page = page,
+                    type = type,
+                    nextToken = freshToken,
+                    now = now,
+                    zone = zone(),
+                    recordClasses = classes.map { it.name }.toSet(),
+                )
+            counts.add(applyPage(change.copy(nextToken = null), null))
+        }
+        if (HcRecordClass.CALORIES_ACTIVE !in classes) {
+            // Not read this run: its rows are cached, not orphans.
+            seen += storedActiveIds()
+        }
+        counts.add(
+            applyPage(
+                CaloriesChangePage(
+                    upserts = emptyList(),
+                    deletedIds = emptyList(),
+                    nextToken = freshToken,
+                    tokenObtainedAtEpochMs = now.toEpochMilli(),
+                    tokenRecordClasses = classes.map { it.name }.toSet(),
+                    reconciliationWindow = EpochWindow(plan.start.toEpochMilli(), plan.end.toEpochMilli()),
+                    seenIds = seen,
+                ),
+                null,
+            ),
+        )
+        counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
+        return counts
+    }
+
+    private suspend fun restartImport(): Counts {
+        store.resetImport(type)
+        return initialImport()
     }
 
     private suspend fun drainPendingDays(pending: List<java.time.LocalDate>): Int {
@@ -168,6 +283,9 @@ class CaloriesSyncer(
     companion object {
         const val PERMISSION_READ_TOTAL: String = "android.permission.health.READ_TOTAL_CALORIES_BURNED"
         const val PERMISSION_READ_ACTIVE: String = "android.permission.health.READ_ACTIVE_CALORIES_BURNED"
+
+        /** The stored `kind` of an active-calories row (the enum's name, as the mapping writes it). */
+        const val ACTIVE_KIND: String = "ACTIVE"
 
         private val DEFAULT_HISTORY: Duration = Duration.ofDays(30)
 

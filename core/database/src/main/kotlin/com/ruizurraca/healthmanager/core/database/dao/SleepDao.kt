@@ -12,6 +12,14 @@ import com.ruizurraca.healthmanager.core.database.model.RecordVersion
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
+/** The four columns the overlap deduplicator needs; a full entity would drag its stages along. */
+data class SleepCandidate(
+    @androidx.room3.ColumnInfo("hc_id") val hcId: String,
+    @androidx.room3.ColumnInfo("start_epoch_ms") val startEpochMs: Long,
+    @androidx.room3.ColumnInfo("end_epoch_ms") val endEpochMs: Long,
+    @androidx.room3.ColumnInfo("origin_package") val originPackage: String,
+)
+
 @Dao
 interface SleepDao {
     @Transaction
@@ -59,6 +67,15 @@ interface SleepDao {
 
     @Query("SELECT hc_id FROM sleep_session WHERE wake_date IN (:dates) AND duplicate_of IS NULL")
     suspend fun idsOnDates(dates: List<LocalDate>): List<String>
+
+    @Query(
+        "SELECT hc_id, start_epoch_ms, end_epoch_ms, origin_package FROM sleep_session " +
+            "WHERE wake_date IN (:dates)",
+    )
+    suspend fun candidatesForDates(dates: List<LocalDate>): List<SleepCandidate>
+
+    @Query("SELECT DISTINCT wake_date FROM sleep_session ORDER BY wake_date")
+    suspend fun distinctDates(): List<LocalDate>
 
     @Query("SELECT COUNT(*) FROM sleep_session")
     suspend fun countSessions(): Int
