@@ -288,10 +288,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 ### 10.2 Accessibility and matrix
 
 - [~] **P10-03** Room migration tests. **Partial: the version-1 baseline is proven, the item stays open for P9-06.** `Schema1ExportedTest` builds the committed `1.json` through `MigrationTestHelper` and fails if an entity is missing from it — verified by deleting `dirty_day` from the JSON, which fails the test. `DestructiveFallbackTest` scans production sources for `fallbackToDestructiveMigration` and finds none. `verifyProjectRules -Phm.migrations=true` now checks schema/version/migration parity; exercised in the three configurations the spec names (v1 passes, a copied `2.json` fails naming version 2, a real v2 fixture passes, all reverted). **Why not `[x]`:** the item depends on P9-06, and freezing version 1 is only meaningful once the encrypted driver is decided.
-- [ ] **P10-04** Accessibility: TalkBack and large fonts.
-
-### 10.3 Release safety
-
+- [~] **P10-04** Accessibility: TalkBack and large fonts. **Automated harness in place; the manual Pixel pass is yours.** `AccessibilityTest` (4) asserts that every clickable exposes a non-empty label, with a control that feeds it a deliberately unlabelled 8 dp button to prove the detector fires. `FontScaleTest` (3) renders at `fontScale` 1.3 and 2.0 and asserts the value and progress line stay displayed. **A finding worth the entry:** `enableAccessibilityChecks()` from `ui-test-junit4-accessibility` 1.13.1 exists and resolves, but is a **no-op under Robolectric** — I added an unlabelled clickable as a control and the control *passed*, so the ATF validator silently does nothing because it hooks into `ActivityScenario`/Espresso. A green suite over a known violation is worse than none, so the assertions are explicit semantics checks instead. Glyph ellipsis is not visible to semantics and is **not** claimed; the visual and TalkBack passes need the device.
 - [ ] **P10-05** Upgrade test over the old app (`docs/REPLACING_V1.md`).
 
 **Done when:** Performance, accessibility and the manual matrix pass.
