@@ -11,7 +11,10 @@ import com.ruizurraca.healthmanager.feature.settings.SettingsViewModel
 
 /** The stateful settings route: the feature module owns the screen and the ViewModel. */
 @Composable
-fun AppSettingsRoute(onWiped: () -> Unit) {
+fun AppSettingsRoute(
+    onWiped: () -> Unit,
+    privacyLink: com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink,
+) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sources by viewModel.sources.collectAsStateWithLifecycle()
@@ -42,10 +45,7 @@ fun AppSettingsRoute(onWiped: () -> Unit) {
                 keepRevoked = viewModel::keepRevokedData,
                 deleteRevoked = viewModel::deleteRevokedData,
             ),
-        privacyUrl =
-            com.ruizurraca.healthmanager
-                .PrivacyPolicyLinkImpl()
-                .url,
+        privacyUrl = privacyLink.url,
         onOpenPrivacy = { url ->
             // The system browser, not an in-app view: the app has no network permission and must not
             // learn anything about what the user does after leaving.

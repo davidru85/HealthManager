@@ -9,11 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink
 import com.ruizurraca.healthmanager.navigation.AppViewModel
 import com.ruizurraca.healthmanager.navigation.HmApp
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * The only activity. The start destination comes from [AppViewModel], which applies the pure policy;
@@ -21,19 +24,53 @@ import dagger.hilt.android.AndroidEntryPoint
  *
  * `safeDrawingPadding` is here rather than in each screen: the window is edge-to-edge, and without it
  * the title overlapped the status bar and the last card sat under the navigation bar.
+ *
+ * Health Connect's permission-rationale entry points arrive as intents on this activity. They used to
+ * open the dashboard, which is not a rationale; Play's review requires the actual explanation.
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject
+    lateinit var privacyLink: PrivacyPolicyLink
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val rationale =
+            intent?.action == ACTION_SHOW_PERMISSIONS_RATIONALE ||
+                intent?.action == ACTION_VIEW_PERMISSION_USAGE
         setContent {
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                val viewModel: AppViewModel = hiltViewModel()
-                val start by viewModel.start.collectAsStateWithLifecycle()
-                // One blank frame while the destination resolves, never a spinner and never a guess.
-                start?.let { HmApp(start = it) }
+            if (rationale) {
+                com.ruizurraca.healthmanager.core.designsystem.HmTheme {
+                    com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen(
+                        onContinue = { finish() },
+                        onOpenPrivacyPolicy = { openPrivacyPolicy() },
+                    )
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+                    val viewModel: AppViewModel = hiltViewModel()
+                    val start by viewModel.start.collectAsStateWithLifecycle()
+                    // One blank frame while the destination resolves, never a spinner and never a guess.
+                    start?.let { HmApp(start = it, privacyLink = privacyLink) }
+                }
             }
         }
+    }
+
+    private fun openPrivacyPolicy() {
+        runCatching {
+            startActivity(
+                android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    privacyLink.url.toUri(),
+                ),
+            )
+        }
+    }
+
+    private companion object {
+        const val ACTION_SHOW_PERMISSIONS_RATIONALE = "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"
+        const val ACTION_VIEW_PERMISSION_USAGE = "android.intent.action.VIEW_PERMISSION_USAGE"
     }
 }

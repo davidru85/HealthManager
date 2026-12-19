@@ -1,11 +1,17 @@
 package com.ruizurraca.healthmanager.navigation
 
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
+import com.ruizurraca.healthmanager.core.model.PermissionState
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityUiState
 import com.ruizurraca.healthmanager.feature.onboarding.BackgroundDecision
@@ -23,28 +29,22 @@ import com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen
  * upgrade path work: a user with everything granted lands on the rationale, not on the permission
  * screens.
  *
- * The system dialogs belong to the Activity and arrive as [requestPermissions]; the ViewModel never
- * touches Android.
+ * The system dialog belongs to this composable, not to the ViewModel: it owns the launcher, and the
+ * ViewModel only hands back the permission strings to ask for. Before this, the four "allow" buttons
+ * were wired to empty lambdas, so nothing after the first dialog could ever be granted.
  */
 @Composable
 fun OnboardingRoute(
     onFinished: () -> Unit,
-    requestPermissions: () -> Unit,
-    permissionState: com.ruizurraca.healthmanager.core.model.PermissionState? = null,
-    privacyLink: com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink =
-        com.ruizurraca.healthmanager.PrivacyPolicyLinkImpl(),
+    privacyLink: PrivacyPolicyLink,
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val viewModel: OnboardingViewModel = hiltViewModel()
     // The contract comes from :core:healthconnect (no SDK type escapes it); the launcher lives here
     // because it is Android UI, and a feature module must not touch either.
-    val contractProvider =
-        androidx.compose.runtime.remember {
-            com.ruizurraca.healthmanager.core.healthconnect
-                .HealthPermissionContractProvider()
-        }
+    val contractProvider = remember { HealthPermissionContractProvider() }
     val launcher =
-        androidx.activity.compose.rememberLauncherForActivityResult(
+        rememberLauncherForActivityResult(
             contract = contractProvider.contract(),
         ) { granted ->
             // The system answered with the set it granted. The ViewModel asks the repository for the
@@ -54,6 +54,8 @@ fun OnboardingRoute(
     val step by viewModel.step.collectAsStateWithLifecycle()
     val availability by viewModel.availability.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
+    val permissionState by viewModel.permissionState.collectAsStateWithLifecycle()
+    val backgroundDecision by viewModel.backgroundDecision.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.initialize() }
 
     OnboardingStepContent(
@@ -63,13 +65,13 @@ fun OnboardingRoute(
                 availability = availability,
                 permissions = permissions,
                 permissionState = permissionState,
+                backgroundDecision = backgroundDecision,
                 context = context,
             ),
         actions =
             OnboardingActions(
                 viewModel = viewModel,
                 launcher = launcher,
-                requestPermissions = requestPermissions,
                 onFinished = onFinished,
             ),
         privacyLink = privacyLink,
@@ -84,7 +86,7 @@ fun OnboardingRoute(
 private fun OnboardingStepContent(
     state: OnboardingStepState,
     actions: OnboardingActions,
-    privacyLink: com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink,
+    privacyLink: PrivacyPolicyLink,
 ) {
     when (state.step) {
         OnboardingStep.RATIONALE ->
@@ -107,7 +109,6 @@ private fun OnboardingStepContent(
                 onRequest = {
                     actions.viewModel.on(OnboardingEvent.PermissionRequestStarted)
                     actions.launcher.launch(actions.viewModel.permissionsToRequest())
-                    actions.requestPermissions()
                 },
                 onContinue = { actions.viewModel.goTo(OnboardingStep.BACKGROUND) },
                 onOpenSettings = { openAppSettings(state.context) },
@@ -122,21 +123,25 @@ private fun OnboardingStepContent(
                             backgroundGranted = state.permissionState?.backgroundGranted ?: false,
                             historyFeatureAvailable = state.permissionState?.historyFeatureAvailable ?: false,
                             historyGranted = state.permissionState?.historyGranted ?: false,
-                            decision = BackgroundDecision.UNDECIDED,
+                            // The user's own choice, not a hard-coded UNDECIDED: a skip has to stick.
+                            decision = state.backgroundDecision,
+                            requestInFlight = state.permissions.requestInFlight,
                         ),
                     ),
-                onAllowBackground = actions.requestPermissions,
+                onAllowBackground = {
+                    actions.viewModel.on(OnboardingEvent.PermissionRequestStarted)
+                    actions.launcher.launch(actions.viewModel.backgroundPermissions())
+                },
                 // Skipping is a decision, not a no-op: it completes the flow with no background read.
                 onSkipBackground = {
-                    actions.viewModel.on(
-                        OnboardingEvent.BackgroundDecided(
-                            com.ruizurraca.healthmanager.feature.onboarding.BackgroundDecision.SKIPPED,
-                        ),
-                    )
+                    actions.viewModel.on(OnboardingEvent.BackgroundDecided(BackgroundDecision.SKIPPED))
                     actions.viewModel.on(OnboardingEvent.Complete)
                     actions.onFinished()
                 },
-                onAllowHistory = actions.requestPermissions,
+                onAllowHistory = {
+                    actions.viewModel.on(OnboardingEvent.PermissionRequestStarted)
+                    actions.launcher.launch(actions.viewModel.historyPermissions())
+                },
                 onFinish = {
                     actions.viewModel.on(OnboardingEvent.Complete)
                     actions.onFinished()
@@ -154,7 +159,7 @@ private fun OnboardingStepContent(
  */
 private fun openPrivacyPolicy(
     context: android.content.Context,
-    link: com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink,
+    link: PrivacyPolicyLink,
 ) {
     runCatching {
         context.startActivity(
@@ -193,7 +198,8 @@ private data class OnboardingStepState(
     val step: OnboardingStep,
     val availability: AvailabilityUiState,
     val permissions: PermissionUiState,
-    val permissionState: com.ruizurraca.healthmanager.core.model.PermissionState?,
+    val permissionState: PermissionState?,
+    val backgroundDecision: BackgroundDecision,
     val context: android.content.Context,
 )
 
@@ -201,6 +207,5 @@ private data class OnboardingStepState(
 private class OnboardingActions(
     val viewModel: OnboardingViewModel,
     val launcher: androidx.activity.result.ActivityResultLauncher<Set<String>>,
-    val requestPermissions: () -> Unit,
     val onFinished: () -> Unit,
 )

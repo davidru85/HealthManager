@@ -1,9 +1,12 @@
 package com.ruizurraca.healthmanager.dashboard
 
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
 import com.ruizurraca.healthmanager.feature.calories.CaloriesCard
 import com.ruizurraca.healthmanager.feature.dashboard.BannerAction
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
@@ -12,22 +15,34 @@ import com.ruizurraca.healthmanager.feature.heartrate.HeartRateCard
 import com.ruizurraca.healthmanager.feature.sleep.SleepCard
 import com.ruizurraca.healthmanager.feature.steps.StepsCard
 import com.ruizurraca.healthmanager.feature.weight.WeightCard
+import com.ruizurraca.healthmanager.permission.PermissionViewModel
 
 /**
  * The stateful dashboard. `:app` owns the composition because no feature may know another: the
  * dashboard feature renders the frame and the slots, and this route fills them in DESIGN §5.1 order
  * — steps as the hero, then heart rate, weight, calories, sleep and exercise.
+ *
+ * The permission request lives here, not in the activity: the launcher must be registered while the
+ * dashboard composes, and the activity used to pass an empty lambda for it, which made every grant
+ * button and the "turn on" banner do nothing.
  */
 @Composable
-fun AppDashboardRoute(
-    onOpenSettings: () -> Unit,
-    onRequestPermissions: () -> Unit,
-) {
+fun AppDashboardRoute(onOpenSettings: () -> Unit) {
     val header: com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel = hiltViewModel()
     val cards: DashboardCardsViewModel = hiltViewModel()
+    val permissions: PermissionViewModel = hiltViewModel()
     val headerState by header.uiState.collectAsStateWithLifecycle()
     val cardsState by cards.state.collectAsStateWithLifecycle()
     val snackbar by header.snackbar.collectAsStateWithLifecycle()
+
+    val contractProvider = remember { HealthPermissionContractProvider() }
+    val launcher =
+        rememberLauncherForActivityResult(contractProvider.contract()) {
+            // Whatever the dialog answered, the cached snapshot and the cards are refreshed; the
+            // repository is the authority on what is actually held.
+            permissions.onResult()
+        }
+    val requestPermissions: () -> Unit = { launcher.launch(permissions.allPermissions()) }
 
     DashboardScreen(
         state = headerState,
@@ -38,19 +53,18 @@ fun AppDashboardRoute(
         onBannerAction = { action ->
             when (action) {
                 BannerAction.RETRY -> header.onBannerAction(action)
-                // Turning background reads on is a permission request, not a sync: the activity owns
-                // the contract, so the route hands it over instead of calling Health Connect here.
-                BannerAction.TURN_ON_BACKGROUND -> onRequestPermissions()
+                // Turning background reads on is a permission request, not a sync.
+                BannerAction.TURN_ON_BACKGROUND -> requestPermissions()
             }
         },
-        hero = { StepsCard(cardsState.steps, onGrant = onRequestPermissions) },
+        hero = { StepsCard(cardsState.steps, onGrant = requestPermissions) },
         cards =
             listOf(
-                { HeartRateCard(cardsState.heartRate, onGrant = onRequestPermissions) },
-                { WeightCard(cardsState.weight, onGrant = onRequestPermissions) },
-                { CaloriesCard(cardsState.calories, onGrant = onRequestPermissions) },
-                { SleepCard(cardsState.sleep, onGrant = onRequestPermissions) },
-                { ExerciseCard(cardsState.exercise, onGrant = onRequestPermissions) },
+                { HeartRateCard(cardsState.heartRate, onGrant = requestPermissions) },
+                { WeightCard(cardsState.weight, onGrant = requestPermissions) },
+                { CaloriesCard(cardsState.calories, onGrant = requestPermissions) },
+                { SleepCard(cardsState.sleep, onGrant = requestPermissions) },
+                { ExerciseCard(cardsState.exercise, onGrant = requestPermissions) },
             ),
     )
 }
