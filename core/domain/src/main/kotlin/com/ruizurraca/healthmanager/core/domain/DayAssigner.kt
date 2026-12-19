@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.domain
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -27,6 +28,16 @@ class DayAssigner(
         end: Instant,
         endOffsetSeconds: Int?,
     ): LocalDate = localDate(end, endOffsetSeconds)
+
+    /** Wall-clock time of [instant]: the record's own offset first, the device zone when it has none. */
+    fun localTime(
+        instant: Instant,
+        offsetSeconds: Int?,
+    ): LocalTime =
+        when (offsetSeconds) {
+            null -> instant.atZone(deviceZone()).toLocalTime()
+            else -> instant.atOffset(ZoneOffset.ofTotalSeconds(offsetSeconds)).toLocalTime()
+        }
 
     /**
      * First and last local date touched by an interval. The end is exclusive, so an interval ending

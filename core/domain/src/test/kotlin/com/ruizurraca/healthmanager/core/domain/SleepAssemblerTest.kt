@@ -122,4 +122,61 @@ class SleepAssemblerTest {
         assertEquals(Duration.ofHours(8), day.night!!.asleep)
         assertEquals(listOf("nap"), day.naps.map { it.id })
     }
+
+    @Test
+    fun `given two identical night sessions from one origin then asleep equals one session and no exception`() {
+        val a = session(id = "a", start = at(23, 0, day = 14), end = at(7, 0))
+        val b = session(id = "b", start = at(23, 0, day = 14), end = at(7, 0))
+
+        // The sum of both durations used to exceed the in-bed span, making `awake` negative.
+        val night = assembler.assemble(listOf(a, b)).single().night!!
+
+        assertEquals(Duration.ofHours(8), night.inBed)
+        assertEquals(Duration.ofHours(8), night.asleep)
+        assertEquals(Duration.ZERO, night.awake)
+    }
+
+    @Test
+    fun `given a session contained in a longer one then end is the longer end`() {
+        val long = session(id = "a", start = at(22, 0, day = 14), end = at(8, 0))
+        val inner = session(id = "b", start = at(23, 0, day = 14), end = at(7, 0))
+
+        val night = assembler.assemble(listOf(long, inner)).single().night!!
+
+        assertEquals(at(8, 0), night.end)
+        assertEquals(Duration.ofHours(10), night.inBed)
+        assertEquals(Duration.ofHours(10), night.asleep)
+        assertEquals(Duration.ZERO, night.awake)
+    }
+
+    @Test
+    fun `given a session with null offset at 13 device local time then it is a nap`() {
+        val midday = session(start = at(13, 0), end = at(13, 30)).copy(startOffsetSeconds = null)
+
+        // No offset falls back to the device zone, the same fallback `DayAssigner` uses.
+        assertTrue(SleepAssembler(DayAssigner { ZoneId.of("Europe/Madrid") }).isNap(midday))
+    }
+
+    @Test
+    fun `given a night with stages then asleep is the union, not the sum, so awake is not negative`() {
+        val a =
+            session(
+                id = "a",
+                start = at(23, 0, day = 14),
+                end = at(7, 0),
+                stages = listOf(SleepStage(at(23, 0, day = 14), at(7, 0), SleepStageType.DEEP)),
+            )
+        val b =
+            session(
+                id = "b",
+                start = at(23, 0, day = 14),
+                end = at(7, 0),
+                stages = listOf(SleepStage(at(23, 0, day = 14), at(7, 0), SleepStageType.DEEP)),
+            )
+
+        val night = assembler.assemble(listOf(a, b)).single().night!!
+
+        assertEquals(Duration.ofHours(8), night.asleep)
+        assertEquals(Duration.ZERO, night.awake)
+    }
 }
