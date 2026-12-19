@@ -30,6 +30,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The steps hero card. Stateless: every value comes from the mapper, and the only outbound action is
@@ -86,7 +87,7 @@ private fun ContentBody(content: StepsContent) {
     Text(
         text = stringResource(R.string.steps_unit),
         style = HmType.unit,
-        color = HmAccents.dark(AccentKey.STEPS),
+        color = hmAccent(AccentKey.STEPS),
     )
     WeekChart(days = content.week)
 }

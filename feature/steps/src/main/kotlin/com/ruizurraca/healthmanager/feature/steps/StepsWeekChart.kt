@@ -20,6 +20,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmAccents
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The seven-day strip, in its own file so the card stays within the function threshold.
@@ -29,7 +30,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
  */
 @Composable
 internal fun WeekChart(days: List<StepsWeekDay>) {
-    val accent = HmAccents.dark(AccentKey.STEPS)
+    val accent = hmAccent(AccentKey.STEPS)
     Column(modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
         Canvas(
             modifier =

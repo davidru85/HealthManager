@@ -23,6 +23,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.model.ExerciseType
 
 /**
@@ -35,7 +36,7 @@ fun ExerciseCard(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = HmAccents.dark(AccentKey.EXERCISE)
+    val accent = hmAccent(AccentKey.EXERCISE)
     Surface(
         modifier = modifier.fillMaxWidth().testTag("exercise.card"),
         shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),

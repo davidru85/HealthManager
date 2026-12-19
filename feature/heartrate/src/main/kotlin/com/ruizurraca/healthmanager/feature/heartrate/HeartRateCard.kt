@@ -23,6 +23,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The heart-rate card. The secondary line joins the parts that exist and omits the rest, so a missing
@@ -34,7 +35,7 @@ fun HeartRateCard(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = HmAccents.dark(AccentKey.HEART_RATE)
+    val accent = hmAccent(AccentKey.HEART_RATE)
     Surface(
         modifier = modifier.fillMaxWidth().testTag("heartrate.card"),
         shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),

@@ -65,3 +65,12 @@ private fun HmThemePreview() {
         }
     }
 }
+
+/**
+ * The accent for [key] on the **current** theme.
+ *
+ * Every card used to call `HmAccents.dark(...)` unconditionally, so the light theme drew the dark
+ * palette's pale accents on white. A `@Composable` helper is the only form that can read the theme.
+ */
+@Composable
+fun hmAccent(key: AccentKey): Color = if (isSystemInDarkTheme()) HmAccents.dark(key) else HmAccents.light(key)
