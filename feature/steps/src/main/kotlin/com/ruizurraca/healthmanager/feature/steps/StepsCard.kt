@@ -135,13 +135,13 @@ private fun PermissionBody(
 
 private fun sampleWeek() =
     listOf(
-        StepsWeekDay("Wed", "3,100", false),
+        StepsWeekDay("Wed", "3,100", false, count = 3_100),
         StepsWeekDay("Thu", null, false),
-        StepsWeekDay("Fri", "9,800", false),
-        StepsWeekDay("Sat", "0", false),
-        StepsWeekDay("Sun", "4,020", false),
-        StepsWeekDay("Mon", "7,400", false),
-        StepsWeekDay("Tue", "12,345", true),
+        StepsWeekDay("Fri", "9,800", false, count = 9_800),
+        StepsWeekDay("Sat", "0", false, count = 0),
+        StepsWeekDay("Sun", "4,020", false, count = 4_020),
+        StepsWeekDay("Mon", "7,400", false, count = 7_400),
+        StepsWeekDay("Tue", "12,345", true, count = 12_345),
     )
 
 private fun sampleContent() = StepsContent(value = "12,345", week = sampleWeek())

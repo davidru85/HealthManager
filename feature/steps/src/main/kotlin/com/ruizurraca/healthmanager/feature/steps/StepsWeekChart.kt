@@ -40,11 +40,12 @@ internal fun WeekChart(days: List<StepsWeekDay>) {
                     .testTag("steps.week_chart"),
         ) {
             if (days.isEmpty()) return@Canvas
-            val max = days.mapNotNull { it.steps?.replace(",", "")?.toLongOrNull() }.maxOrNull() ?: 1L
+            // The raw count, not the formatted string: parsing the user's locale broke every bar.
+            val max = (days.mapNotNull { it.count }.maxOrNull() ?: 0L).coerceAtLeast(1L)
             val gap = size.width * BAR_GAP_RATIO / days.size
             val barWidth = (size.width - gap * (days.size - 1)) / days.size
             days.forEachIndexed { index, day ->
-                val value = day.steps?.replace(",", "")?.toLongOrNull()
+                val value = day.count
                 val height = if (value == null) 0f else (size.height * (value.toFloat() / max)).coerceAtLeast(1f)
                 drawRect(
                     color = if (day.isToday) accent else accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA),
