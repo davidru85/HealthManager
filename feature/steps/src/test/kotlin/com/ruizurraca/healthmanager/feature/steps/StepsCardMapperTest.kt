@@ -55,6 +55,36 @@ class StepsCardMapperTest {
     }
 
     @Test
+    fun `given locale es-ES and 12345 steps then the week day exposes raw value 12345`() {
+        val spanish =
+            object : LocaleProvider {
+                override fun locale(): Locale = Locale.forLanguageTag("es-ES")
+
+                override fun region(): String? = "ES"
+            }
+        val spanishMapper = StepsCardMapper(Formatters(spanish), today)
+        val day = today.minusDays(1)
+        val state =
+            spanishMapper.map(
+                card(StepsSummary(daily(today, 12_345), listOf(daily(today, 12_345), daily(day, 12_345)))),
+            ) as StepsCardUiState.Content
+
+        // The formatted string is "12.345" in Spanish; the chart draws from `count`, which parses.
+        assertEquals(
+            "12.345",
+            state.content.week
+                .last()
+                .steps,
+        )
+        assertEquals(
+            12_345L,
+            state.content.week
+                .last()
+                .count,
+        )
+    }
+
+    @Test
     fun `given data then the week always has seven entries`() {
         val state = mapper.map(card(StepsSummary(daily(today, 1234), listOf(daily(today, 1234)))))
 
@@ -105,8 +135,9 @@ class StepsCardMapperTest {
         val older = today.minusDays(3)
         val state = mapper.map(card(StepsSummary(today = null, recent = listOf(daily(older, 900)))))
 
-        // Showing an older day as today's value would be a quiet lie.
-        assertEquals("--", (state as StepsCardUiState.Content).content.value)
+        // Showing an older day as today's value would be a quiet lie; null is "no data today",
+        // which the card renders as its own translated copy instead of a hard-coded dash.
+        assertNull((state as StepsCardUiState.Content).content.value)
     }
 
     @Test

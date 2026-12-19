@@ -13,4 +13,5 @@
         <item quantity="other">+ %1$d siestas · %2$s</item>
     </plurals>
     <string name="sleep_grant">Conceder acceso</string>
+    <string name="sleep_no_records_value">Sin registros</string>
 </resources>

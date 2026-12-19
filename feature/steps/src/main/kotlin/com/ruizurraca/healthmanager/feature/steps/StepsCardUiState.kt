@@ -7,13 +7,17 @@ data class StepsWeekDay(
     val label: String,
     val steps: String?,
     val isToday: Boolean,
+    /**
+     * The raw count. The chart draws bars from this, never from [steps]: the formatted string uses
+     * the reader's locale, so `12.345` in Spanish does not parse and the bar silently disappeared.
+     */
+    val count: Long? = null,
 )
 
 data class StepsContent(
-    val value: String,
-    val caption: String,
+    /** Already formatted; null means "no data today", which the card resolves to its own copy. */
+    val value: String?,
     val week: List<StepsWeekDay>,
-    val accessibilityValue: String,
 )
 
 /**

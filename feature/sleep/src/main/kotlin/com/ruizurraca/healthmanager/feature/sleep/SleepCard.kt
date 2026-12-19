@@ -100,6 +100,7 @@ private fun Value(
     accent: Color,
 ) {
     val asleep = content.asleep
+    val description = asleep ?: stringResource(R.string.sleep_no_records_value)
     Text(
         text = asleep ?: "--",
         style = HmType.cardValue,
@@ -107,9 +108,7 @@ private fun Value(
         modifier =
             Modifier
                 .testTag("sleep.value")
-                .clearAndSetSemantics {
-                    contentDescription = if (asleep == null) "No records" else asleep
-                },
+                .clearAndSetSemantics { contentDescription = description },
     )
     Text(
         text = stringResource(R.string.sleep_asleep),

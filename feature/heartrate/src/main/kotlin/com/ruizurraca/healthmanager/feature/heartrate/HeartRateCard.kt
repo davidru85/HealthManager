@@ -100,6 +100,12 @@ private fun Value(
     accent: Color,
 ) {
     val average = content.average
+    val description =
+        if (average == null) {
+            stringResource(R.string.heart_no_records_value)
+        } else {
+            stringResource(R.string.heart_value_description, average)
+        }
     Text(
         text = average ?: "--",
         style = HmType.cardValue,
@@ -107,10 +113,7 @@ private fun Value(
         modifier =
             Modifier
                 .testTag("heartrate.value")
-                .clearAndSetSemantics {
-                    contentDescription =
-                        if (average == null) "No records" else "$average bpm"
-                },
+                .clearAndSetSemantics { contentDescription = description },
     )
     Text(text = stringResource(R.string.heart_unit), style = HmType.unit, color = accent)
     secondaryLine(content)?.let { line ->

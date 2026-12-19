@@ -74,15 +74,14 @@ private fun ContentBody(content: StepsContent) {
         style = HmType.cardLabel,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    // "0 steps" and "no data" must never look the same: one is a value, the other a sentence, and
+    // both come from resources so the copy is translated.
+    val shown = content.value ?: stringResource(R.string.steps_no_data)
     Text(
-        text = content.value,
+        text = shown,
         style = HmType.heroValue,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier =
-            Modifier.testTag("steps.value").clearAndSetSemantics {
-                contentDescription =
-                    content.accessibilityValue
-            },
+        modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = shown },
     )
     Text(
         text = stringResource(R.string.steps_unit),
@@ -145,8 +144,7 @@ private fun sampleWeek() =
         StepsWeekDay("Tue", "12,345", true),
     )
 
-private fun sampleContent() =
-    StepsContent(value = "12,345", caption = "Today", week = sampleWeek(), accessibilityValue = "12,345")
+private fun sampleContent() = StepsContent(value = "12,345", week = sampleWeek())
 
 @Preview(name = "Steps content", showBackground = true)
 @Composable
