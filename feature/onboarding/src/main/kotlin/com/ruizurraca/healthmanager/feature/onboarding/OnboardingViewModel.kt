@@ -131,7 +131,10 @@ class OnboardingViewModel
                     if (state == null) {
                         PermissionUiState()
                     } else {
-                        OnboardingMappers.permissions(state)
+                        // `afterPrompt` is the only mapper that can set `showDeniedMessage` and the
+                        // settings shortcut; the plain one made a denial indistinguishable from "not
+                        // asked yet", so the user was never told or offered a way out.
+                        OnboardingMappers.afterPrompt(state, systemWillAskAgain = false)
                     }
                 if (_permissions.value.canContinue) {
                     _step.value = OnboardingStep.BACKGROUND

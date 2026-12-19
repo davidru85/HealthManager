@@ -200,6 +200,31 @@ class OnboardingViewModelTest {
         }
 
     @Test
+    fun `given the dialog returns with no grant then showDeniedMessage and showSettingsButton are true`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(emptySet()))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            val state = vm.permissions.value
+            assertTrue(state.showDeniedMessage)
+            // Only `afterPrompt` sets the shortcut; the plain mapper left a denial silent.
+            assertTrue(state.showSettingsButton)
+        }
+
+    @Test
+    fun `given a granted type when returned then showDeniedMessage stays false`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(setOf("android.permission.health.READ_STEPS")))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertFalse(vm.permissions.value.showDeniedMessage)
+        }
+
+    @Test
     fun `given initialize then the permission snapshot is published for the background step`() =
         runTest(dispatcher) {
             val all = grantedState(*HealthDataType.entries.toTypedArray())
