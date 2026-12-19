@@ -207,6 +207,34 @@ Verified on `Pixel_9_Pro` AVD (Android 17 / API 37):
 - Launching an emulator headless: `emulator -avd Pixel_9_Pro -no-snapshot-load -no-boot-anim -gpu swiftshader_indirect -no-window`; wait for `sys.boot_completed=1`, not just the device line.
 - **Simulators are ephemeral.** Start as many as a task needs, but stop each one (`o2ctl services stop emulator`, or `adb -s <serial> emu kill`) as soon as it is no longer needed, and always before ending the task that started it. A simulator left running holds several GB of RAM and CPU; leaving one behind is a defect in the task, not a convenience.
 
+## Mandatory delivery workflow
+
+Every unit of work follows this cycle. It is not advisory: the branch, the commits and the PR are the
+deliverable, and an agent that skips a step has not finished the task.
+
+1. **Branch per sub-phase.** Create the branch **before the first edit**, named for the sub-phase
+   (`task/<sub-phase>-<slug>`). Never edit on `main` — not even one file. `tools/pr-gate.py` fails a
+   working tree that is on `main`, and it has caught this twice.
+2. **Commit per task.** One commit per backlog item inside that branch. A sub-phase with three tasks
+   has three commits, each self-contained and passing on its own. Never squash a sub-phase into one
+   commit; the commit list is how a reviewer maps code to tasks.
+3. **PR per sub-phase.** One pull request containing that branch, with a body that names each commit
+   and its task, what was verified, and anything deliberately **not** done. Never open a PR for a
+   single commit of a multi-task sub-phase, and never merge two sub-phases into one PR.
+4. **Monitor the PR.** Watch it until CI is green on its own head SHA and the branch is current with
+   `main`. Treat a failure as yours to diagnose: read the job log, distinguish a real defect from
+   infrastructure (a Maven 429 or a Gradle configuration-cache error is not a code failure), and fix
+   the code or re-run the job — do not merge past it.
+5. **Auto-merge is prohibited.** `allow_auto_merge` stays `false` at repository level; `gh pr merge
+   --auto` is never used. A merge is an explicit act, after the owner approves. See the `main` is
+   protected rule below for the rest.
+6. **After the owner approves and merges:** the remote branch is deleted automatically. Then
+   **delete the local branch**, `git checkout main` + `git reset --hard origin/main`, and start the
+   next sub-phase from that synced `main`. Never reuse a branch that has been merged, and never
+   branch the next sub-phase off the previous one.
+
+An agent never approves a PR, never merges one, and never treats "the checks are green" as approval.
+
 ## Working agreement for agents
 
 - **Before starting an item**, read `docs/tasks/README.md` (protocol, hard stops, canonical names, Definition of Ready) and the item's section in `docs/tasks/P<n>.md`.
@@ -223,6 +251,8 @@ Verified on `Pixel_9_Pro` AVD (Android 17 / API 37):
 - **Every composable has a `@Preview`.** A screen, a component, a theme: each one gets a preview (light and dark where the theme matters) so it can be inspected without building a device image. A preview is also the cheapest way to notice a layout that clips at 200 % font scale. A composable without one is incomplete.
 - **A resource lands with the screen that uses it.** Lint fails an unused drawable, and it is right: adding the 19 approved icons before the cards exist makes `UnusedResources` a real error that has to be suppressed. The icons are committed with the P8 screens that consume them; the design list stays the source of truth for which ones.
 - **Keep both READMEs current in every PR.** `README.md` is the default document GitHub shows, so it stays the canonical one; `README.es.md` is its **Peninsular Spanish** translation and must be updated in the same PR whenever `README.md` changes. Both open with a language switch (`**English** · [Español (España)](README.es.md)` and its mirror), so a reader can reach the other version in one click. A translated README that lags the English one is a defect, not a nice-to-have.
+- **Stage by path, never `git add -A`.** `-A` sweeps in whatever is lying around: it committed 1.1 MB of screenshots from an excluded `mockups/` directory, and a stray build artifact before that. Add the files you edited, by name; `git status --short` first, always.
+- **A red check is not automatically a code defect.** Read the job log before touching code. A `429` from Maven Central, a Gradle configuration-cache serialisation error, or a job that stalls for twenty minutes in dependency resolution are infrastructure: re-run the job and say so. Fixing code that was never broken wastes a review cycle and hides the real cause.
 - **Delete the local branch when its PR merges.** GitHub deletes the remote branch on merge; the local one must follow, or the repository accumulates dead branches whose upstream is `gone`. After a merge: `git fetch --prune`, then `git branch -d <branch>` (or `-D` if it was rebased). Never leave a merged task branch behind, and never delete `main` or the branch you are working on.
 - **One branch and one PR per sub-phase; one commit per task.** A sub-phase is the unit of review: it gets its own branch and a single pull request. Inside that branch, every backlog task it covers is its own commit, in backlog order, with its tests and docs. Never split a sub-phase into several PRs, and never collapse several tasks into one commit: the commit history is the reviewable record of which task delivered what. A commit that covers task N must leave the tree compiling and its own tests green.
 - **`main` is protected**: every change lands through a pull request with resolved conversations and **all twelve CI checks green** (`warm caches`, `rules`, `format`, `detekt`, `lint`, `test (jvm)`, `test (core-android)`, `test (data)`, `test (features)`, `test (app)`, `coverage`, `build`), enforced for admins too; `strict` is on, so the checks must be green on the merge commit. No direct push, force-push or branch deletion. Merge commit is the only enabled merge method. No approval count is required (the only account with write access authors the PRs and GitHub forbids self-approval), so the human review is recorded in the session rather than as a GitHub gate. **Never raise `required_approving_review_count` and never enable `require_last_push_approval`**: both are unsatisfiable when one account authors every PR (INC-003). **Auto-merge stays disabled at repository level**; merging is an explicit act after the owner approves, never a reaction to a green check. **An agent never approves, dismisses or re-requests a review**: only the owner reviews, and only the owner merges. **A PR with no CI run on its own head SHA is not reviewable**: `tools/pr-gate.py` fails it. Never merge a PR without the user's approval, and never merge a chain of PRs into one to save reviews; that skips CI for every task (see `docs/INCIDENTS.md`).
