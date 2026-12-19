@@ -163,6 +163,16 @@ class SettingsViewModel
                     wipeDialogVisible = wipeState.visible,
                     wipeInFlight = wipeClaim,
                     navigateTo = wipeState.navigateTo,
+                    unlinkDialogVisible = unlinkVisible,
+                    unlinkInFlight = unlinkClaim,
+                    revocationTypes =
+                        when (revocation) {
+                            RevocationPromptUiState.Hidden -> emptyList()
+                            is RevocationPromptUiState.Visible -> revocation.types
+                            is RevocationPromptUiState.Deleting -> revocation.types
+                            is RevocationPromptUiState.Failure -> revocation.types
+                        },
+                    revocationInFlight = revocationClaim,
                 )
             }.stateIn(
                 scope = viewModelScope,

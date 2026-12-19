@@ -522,6 +522,36 @@ class SettingsViewModelTest {
         }
 
     @Test
+    fun `given settings state is collected when openUnlinkDialog then unlinkDialogVisible is true`() =
+        runTest {
+            val viewModel = viewModel()
+
+            viewModel.state.test {
+                awaitItem()
+                viewModel.openUnlinkDialog()
+                advanceUntilIdle()
+
+                // Before this fix the dialog flag was computed and then dropped from the state.
+                assertTrue(awaitWhere { it.unlinkDialogVisible }.unlinkDialogVisible)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given a pending revocation prompt for STEPS then revocationTypes is STEPS`() =
+        runTest {
+            settings.addPendingRevocationPrompt(HealthDataType.STEPS)
+            val viewModel = viewModel()
+
+            viewModel.state.test {
+                val state = awaitWhere { it.revocationTypes.isNotEmpty() }
+
+                assertEquals(listOf(HealthDataType.STEPS), state.revocationTypes)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `given two unlink clicks in one frame then only one revoke is issued`() =
         runTest {
             val viewModel = viewModel()
