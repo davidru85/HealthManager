@@ -238,7 +238,7 @@ Rows SC-26 onwards record contradictions found during refinement passes and the 
 
 `P0-08`, `P0-09`, `P3-08`, `P3-09`, `P6-08`, `P7-00`, `P7-00b`, `P8-06`, `P8-07`, `P8-08`, `P8-09`, plus the post-MVP `X-00`. Items added later by a refinement pass are tagged `*(added)*` in `BACKLOG.md` with the date of the pass; they are never renumbered.
 
-The 2026-12-19 pass added **P12-01..P12-18** (phase 12, list and detail screens). They are post-MVP (`P2`), are specified only in `docs/tasks/P12.md`, and are gated by P12-01: it records the owner's answers to the thirteen design questions (Q1-Q13) before any screen is coded. P12-01 also writes and accepts ADR-024 (hourly aggregates are stored in Room) and ADR-025 (screens live in `:feature:metrics`, routes in `:app`); neither ADR exists yet.
+The 2026-12-19 pass added **P12-01..P12-18** (phase 12, list and detail screens). They are `P1` and run before phase 11 since SC-75, are specified only in `docs/tasks/P12.md`, and are gated by P12-01: it records the owner's answers to the thirteen design questions (Q1-Q13) before any screen is coded. P12-01 also writes and accepts ADR-024 (hourly aggregates are stored in Room) and ADR-025 (screens live in `:feature:metrics`, routes in `:app`); neither ADR exists yet.
 
 ### 5.4 Editorial resolutions added in the second refinement pass
 
@@ -287,6 +287,7 @@ Phase 12 adds lists per type and details for steps, sleep and exercise. These ro
 | SC-72 | DESIGN.md §6.3 reserves one "detail" screen per type with a 7/30/90 segmented control, X-01 repeats that wording, and the mockup set designs five lists plus three detail screens with no selector | The screens of phase 12 are lists per type and details only for steps, sleep and exercise; there is **no** range selector, and the history window is a constant per type (Q7). DESIGN §6.3 and the definition are corrected by P12-01; X-01 either closes as delivered or is re-scoped to the selector alone | Resolved 2026-12-19 |
 | SC-73 | `Formatters` is constructed with a `LocaleProvider` only, but the new screens must print an instant in the record's own offset and fall back to the device zone, and nothing may read `ZoneId.systemDefault()` outside `:app/di` | `Formatters` gains a `() -> ZoneId` constructor parameter injected from `TimeModule` (P12-02); every construction site is updated in the same commit. No new locale or zone read is introduced outside `:app/di` | Resolved 2026-12-19 |
 | SC-74 | ADR-020 keeps `:feature:metrics` for post-MVP detail but never said where the routes, the argument parsing and the card callbacks live, and the card modules cannot see each other or `:feature:metrics` | ADR-025: every screen lives in `:feature:metrics`; `Routes`/`DetailRoutes` and the `NavHost` entries live in `:app`; the six card modules only gain an `onOpen: (() -> Unit)?` parameter. No feature module imports another and none imports `:core:data` | Resolved 2026-12-19 |
+| SC-75 | The definition lists the Play release as phase 11 and the detail screens as post-MVP (`After the MVP`), and DESIGN, X-01 and the backlog milestones all repeat that order; the owner wants the screens before the release | **The phase numbers stay and the execution order changes.** Phase 12 runs before phase 11; both are `P1`; the screens are no longer "post-MVP" but part of the build handed to contacts; milestones become M4 screens, M5 contacts, M6 post-MVP. The definition's `After the MVP` list and its phase list, DESIGN's screen map, the `BACKLOG.md` order and X-01's prerequisites are corrected in the same change. ADR-001 is not superseded: its decision (distribution plan) is untouched, and `docs/PLAY_RELEASE.md` only gains the ordering sentence | Resolved 2026-12-19 |
 
 ## 6. Verifying library facts (do this, never guess)
 
@@ -324,9 +325,11 @@ M1 exit: steps sync end to end on the Pixel, cache first then update.
 **Pass 2, milestone M2 (all six types):** per type in this order: **calories, weight, exercise, sleep, heart rate**, following the recipe of P5-13: P3-07 (that type's tables) → P2-07 (that type's use cases; P2-08 before weight) → DTO mapper + data source tests (P4-03/P4-06 pattern) → P5-05..P5-09 (that type's syncer; P5-10 in the weight slice **after P6-01**) → P8-08 (that type's card module; P2-07 remains `[~]` but its current-type checklist entry is the concrete dependency, not its global `[x]` status) → P8-09 (add the card). P6-06 after heart rate. A multi-type item uses its own checklist and is never treated as a missing dependency when its current-type entry is done.
 M2 exit: the 14 scenarios pass for all six types.
 
-**Then (M3):** P9-*, P10-*, then P11-* (M4).
+**Then (M3):** P9-*, P10-*.
 
-**Pass 3, milestone M5 (lists and detail screens):** P12-01 (answers and ADRs; nothing else starts before it) → P12-02 → P12-03 → P12-04 → P12-05 → P12-06 → P12-07 → P12-08 → P12-09 → P12-10 → P12-11 → P12-15 (may run in parallel with P12-11) → P12-12 → P12-13 → P12-14 → P12-16 → P12-17 → P12-18. P12-04 depends on P12-01 only; P12-05..P12-08 are the data work; P12-09..P12-17 are the eight screens plus the shared heart-rate card (P12-15, which P12-12 and P12-14 reuse); P12-18 is the only item that edits `:app` navigation. Post-MVP: the remaining X-*.
+**Pass 3, milestone M4 (lists and detail screens):** P12-01 (answers and ADRs; nothing else starts before it) → P12-02 → P12-03 → P12-04 → P12-05 → P12-06 → P12-07 → P12-08 → P12-09 → P12-10 → P12-11 → P12-15 (may run in parallel with P12-11) → P12-12 → P12-13 → P12-14 → P12-16 → P12-17 → P12-18. P12-04 depends on P12-01 only; P12-05..P12-08 are the data work; P12-09..P12-17 are the eight screens plus the shared heart-rate card (P12-15, which P12-12 and P12-14 reuse); P12-18 is the only item that edits `:app` navigation.
+
+**Pass 4, milestone M5 (Play release):** P11-01 → P11-05 → P11-02 → P11-06 → P11-03 → P11-04. It moved after phase 12 on 2026-12-19 (SC-75) so the build handed to contacts carries the screens; the item IDs keep their numbers. Post-MVP: the remaining X-*.
 
 Within a pass, never start an item before its **Depends on** items are `[x]`.
 

@@ -1,5 +1,7 @@
 # Google Play release checklist
 
+**Ordering:** this release follows phase 12 (the list and detail screens) since 2026-12-19, so the build submitted to contacts carries them. The phase numbers did not change; see `BACKLOG.md` and SC-75 in `docs/tasks/README.md`.
+
 Distribution plan (ADR-001): portfolio plus contacts via Play testing tracks; production later, not a priority. The developer account is personal and predates November 2023, so the "12 testers for 14 days" rule does not apply. A closed test already requires the Health apps declaration.
 
 ## Before the first closed test

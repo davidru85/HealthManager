@@ -50,7 +50,7 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 
 1. **Onboarding and permissions:** Health Connect availability, per-type permission request, rationale screen (mandatory), mandatory background read permission request and optional history permission request.
 2. **Dashboard:** the MVP's only data screen, with all the data for the six types, last sync indicator and status.
-3. **Per-type detail:** out of the MVP; it arrives later together with the product questions.
+3. **Lists and details per type (phase 12):** five lists (steps, sleep, weight, calories, exercise) and a detail screen for steps, sleep and exercise, designed after the MVP was declared and now part of the build handed to contacts.
 4. **Settings:** per-type sync status, granted permissions, sync now, sync frequency (1 hour by default), per-type source priority, history range, units, unlink from Health Connect and local data wipe.
 
 ### Out of scope for v1
@@ -60,7 +60,8 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 - Medical records, nutrition, hydration and any other unlisted type.
 - Cloud sync, widgets and a Wear OS app.
 - AI analysis: it arrives after the MVP, integrating several LLMs as in the previous app, through AI and insights modules built on top of this database.
-- Per-type detail and product questions: they arrive after the MVP.
+- Product questions: they arrive after the MVP.
+- A 7/30/90 range selector: the phase-12 screens use one fixed window per type; a selector is a separate item (X-01).
 
 ## Health Connect constraints that shape the design
 
@@ -101,7 +102,7 @@ flowchart TB
     onb[":feature:onboarding<br/>Permissions, status"]
     dash[":feature:dashboard<br/>Layout with slots"]
     types[":feature:steps, heartrate, sleep,<br/>weight, calories, exercise<br/>One card per data type"]
-    met[":feature:metrics<br/>Detail (post-MVP)"]
+    met[":feature:metrics<br/>Lists and details"]
     sett[":feature:settings<br/>Settings and wipe"]
   end
   subgraph dom["Domain · pure Kotlin, no Android or Health Connect"]
@@ -138,7 +139,7 @@ Arrows are compile-time dependencies. At runtime data flows from Health Connect 
 | `:core:data` | Android library | Repositories, `SyncEngine`, one syncer per type, `SyncCoordinator`, workers, settings, legacy cleanup | `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | Android library | Material 3 theme, components and layout primitives; it depends on nothing (no domain, no model) | Nothing |
 | `:core:testing` | Kotlin JVM | Repository fakes, `MainDispatcherRule`, `FakeClock`, test data builders | `:core:domain` |
-| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots; `:feature:metrics` is reserved for post-MVP detail) | `:core:model`, `:core:domain`, `:core:designsystem` |
+| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots; `:feature:metrics` holds the list and detail screens of phase 12) | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libraries | One per data type (ADR-020): the dashboard card, composable and ViewModel | `:core:model`, `:core:domain`, `:core:designsystem` |
 
 Dependency rules:
@@ -629,6 +630,17 @@ The new app installs as an update of the old one (same applicationId), so the fi
 
 **Done when:** the 500 ms goal is met and the manual matrix passes with no failures.
 
+### Phase 12. Lists and detail screens
+
+Runs **before** phase 11 since 2026-12-19: the screens ship in the build handed to contacts. The phase numbers are stable and were not renumbered (SC-75).
+
+1. A list per data type: steps (one card per day), sleep (seven-day duration chart, one card per night and per nap), weight (trend chart and entries), calories (one card per local clock hour), exercise (one card per session).
+2. A detail screen for steps (hourly distribution with the cumulative and total lines, peak hour), sleep (stage proportion, night progression and breakdown) and exercise (summary, origin app and heart-rate chart).
+3. Hourly steps and calories aggregates stored in Room, read from the Health Connect aggregate `aggregateGroupByDuration` (never summed from records), with a migration and a one-shot backfill.
+4. Navigation from the dashboard cards, with the back button and the system back preserving the previous screen's scroll position.
+
+**Done when:** every screen, state and formula in `docs/tasks/P12.md` is implemented and tested, the hourly tables survive the migration and a DST day on a device, and the owner confirms the entry points on the Pixel.
+
 ### Phase 11. Google Play release (testing with contacts and, later, production)
 
 1. Health apps declaration in Play Console, consistent with the manifest permissions.
@@ -638,10 +650,10 @@ The new app installs as an update of the old one (same applicationId), so the fi
 
 ### After the MVP
 
-1. **Per-type detail:** 7, 30 and 90 day history with chart and list. *Specified in phase 12 (`docs/tasks/P12.md`, items P12-09..P12-18) as a list per type plus a detail for steps, sleep and exercise, without a range selector; those items are blocked until the design questions Q1-Q13 are answered in P12-01. This paragraph is corrected by that item once the answers exist.*
-2. **Product questions (general health focus):** am I sleeping enough this week?, am I moving enough?, how is my weight trending? They are answered with comparisons against the personal baseline, with no health scores or medical advice.
-3. **LLM analysis:** `:core:ai` and `:feature:insights` modules with a common provider interface to integrate several LLMs, as in the previous app. They read from the domain use cases, never from Health Connect. If any provider processes data off-device, explicit consent will be required, it must be reflected in Play's data safety section, and the Health Connect policy on sharing data with third parties must be reviewed beforehand.
-4. **Google Play production release.**
+1. **Product questions (general health focus):** am I sleeping enough this week?, am I moving enough?, how is my weight trending? They are answered with comparisons against the personal baseline, with no health scores or medical advice.
+2. **LLM analysis:** `:core:ai` and `:feature:insights` modules with a common provider interface to integrate several LLMs, as in the previous app. They read from the domain use cases, never from Health Connect. If any provider processes data off-device, explicit consent will be required, it must be reflected in Play's data safety section, and the Health Connect policy on sharing data with third parties must be reviewed beforehand.
+3. **Google Play production release.**
+4. **Optional range selector:** the 7/30/90 control the original detail plan mentioned; the phase-12 screens use one fixed window per type (design question Q7) and a selector would be a separate item (X-01).
 
 ## Gaps, risks and issues
 
@@ -743,6 +755,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Calories, No. 14 (13 December 2026):** both total and active calories are read. The primary figure is the total (it includes basal metabolism) and active calories are shown as secondary when available. Both metrics are requested in the same per-day aggregation request. If a day only has active calories, the total shows as "no data". The justification for the extra permission is written for the Play declaration.
 - **Data after revoking permissions, No. 15 (13 December 2026):** when a permission is revoked, syncing that type stops. On the next app open, the app asks whether to also delete that type's local data; until the user answers, it is kept. Settings includes "Unlink from Health Connect" (revokes every permission from within the app, as the official test cases require) with the same question. The privacy policy explains this retention and deletion behaviour.
 - **Product questions and MVP scope, No. 17 (13 December 2026):** the MVP is only a dashboard with all the data, plus the essential onboarding and Settings. After the MVP come the per-type detail, general health questions (sleep, activity and weight) and integration with several LLMs to help analyse the data, as in the previous app.
+- **Screens before the Play release (19 December 2026):** the lists and detail screens (phase 12) run before the Play handoff (phase 11), so the build handed to contacts carries them. Phase and item numbers stay as they are; only the execution order and the priority (`P1`) changed. ADR-001's distribution plan is untouched. Recorded as SC-75.
 - **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and details for steps, sleep and exercise, with hourly steps and calories aggregates stored in Room. They are planned as phase 12 (`BACKLOG.md`, `docs/tasks/P12.md`). Thirteen design questions are open and owned by P12-01; the two structural decisions it must record are the hourly aggregates in Room (ADR-024) and the screens in `:feature:metrics` with routes in `:app` (ADR-025), both pending until P12-01 writes and accepts them.
 
 ## References
