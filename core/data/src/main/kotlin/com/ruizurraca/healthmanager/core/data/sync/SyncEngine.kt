@@ -21,6 +21,13 @@ class SyncEngine(
     val order: List<HealthDataType> = SYNC_ORDER,
     private val mutex: Mutex = Mutex(),
     private val clock: Clock,
+    /**
+     * Records that a type is missing its permission. The cards read this from Room; skipping the
+     * type in silence left a revoked type looking healthy and a never-granted one loading forever.
+     */
+    private val onPermissionSkipped: suspend (HealthDataType) -> Unit = {},
+    /** Clears the flag once the permission is present again, before the syncer runs. */
+    private val onPermissionPresent: suspend (HealthDataType) -> Unit = {},
 ) {
     val registeredTypes: Set<HealthDataType> get() = syncers.map { it.type }.toSet()
 
@@ -45,9 +52,12 @@ class SyncEngine(
             val granted = permissions()
             order.mapNotNull { type -> syncers.firstOrNull { it.type == type } }.forEach { syncer ->
                 if (!granted.containsAll(syncer.requiredPermissions)) {
+                    onPermissionSkipped(syncer.type)
                     results[syncer.type] = TypeSyncResult.Skipped(SkipReason.PERMISSION_MISSING)
                     return@forEach
                 }
+                // A grant that came back must clear the flag before the run touches `sync_state`.
+                onPermissionPresent(syncer.type)
                 // One type failing must not stop the rest: "sequential per type" is not "stop at the
                 // first failure", and a broken calories syncer should not cost the user their steps.
                 try {
