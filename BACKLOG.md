@@ -71,7 +71,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 - [x] **P1-07b** Re-verify the emulator/device commands in `AGENTS.md` (`installDebug`, `connectedDebugAndroidTest`, adb workarounds, ktlint coverage) on the new skeleton; record in `docs/VERIFICATION_LOG.md`.
 - [ ] **P1-07c** Adapt or remove `.claude/commands/new_build_version.md` (v1 release command: old paths, JDK 25 export, v1 signing config).
 - [x] **P1-08** Test deps in the catalog: coroutines-test, Turbine, AssertK, Robolectric, `connect-testing`, `room-testing`, `work-testing`, Compose UI Test.
-- [~] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover.
+- [x] **P1-09** GitHub Actions CI: unit tests, lint, detekt, Kover. Live and observed: `push` to `main` and `pull_request` both trigger it, and every PR since #82 has run the twelve jobs with the results recorded here. The spec's gate was an explicit authorization to push the workflow; that was granted long ago, and the runs themselves are the evidence — not the file's existence.
 - [x] **P1-10** One minimal test per module.
 - [x] **P1-11** Fill the "Commands" section of `AGENTS.md` with real commands.
 
@@ -172,7 +172,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 - [x] **P5-06** `WeightSyncer` (+ dedup by 10-minute rule). Delivered in #63.
 - [x] **P5-07** `ExerciseSyncer` (+ overlap dedup). Delivered in #63.
 - [x] **P5-08** `SleepSyncer` (stages, wake-up day; the cross-check log line and nap/split-night grouping are not implemented, see the note in #63). Delivered in #63.
-- [~] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary). **Detail storage, dedup and the summary are implemented and now covered by the named tests:** `HeartRateApplier` stores series and samples as one block with each sample's own `local_date`; `HeartRateDayResolver` clears and recomputes duplicate flags, writes the summary from survivors only and deletes the row for a day with no samples; `HeartRateSummary.of` is half-up integer arithmetic `(2*sum + n) / (2*n)` with an `Int`-overflow test. `HeartRateSummaryTest` (6) and `HeartRateDayResolverTest` (3, including two origins in one minute contributing one reading) are new. **Still open, and genuinely blocked:** the per-bucket retention summary after 30 days (P6-06/SC-57 needs the retention window decided), and the resting-heart-rate selection rules beyond storing the records. Neither is claimed here.
+- [~] **P5-09** `HeartRateSyncer` (samples, per-minute source priority, daily summary). Detail storage, per-minute dedup, the daily summary **and the post-retention bucket summary are done and tested** (`HeartRateApplier`, `HeartRateDayResolver`, `HeartRateSummary`, `HistoricalBucketSummaryTest`). **One thing genuinely remains:** `restingBpm` is written as `null` in every summary row — the RESTING_HEART_RATE records are stored, but no rule selects one per day, so the card can never show it. That selection is a product decision (latest? lowest? average of the day's resting readings?) rather than a mechanical one, and picking it silently would be inventing behaviour.
 - [x] **P5-10** Source priority: `source_priority` table, auto-append new origins, recompute-only on change. The store is delivered in #63; the coordinator-driven reorder-then-recompute is P6-02.
 
 **Done when:** All 14 engine scenarios are green and the steps slice is validated on the Pixel.
