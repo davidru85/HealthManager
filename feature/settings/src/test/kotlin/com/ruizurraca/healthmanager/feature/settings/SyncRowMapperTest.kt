@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.feature.settings
 
 import com.ruizurraca.healthmanager.core.domain.usecase.SyncOverviewRow
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import org.junit.Test
@@ -122,5 +123,39 @@ class SyncRowMapperTest {
             )
 
         assertEquals(SyncRowDetail.Syncing, state.detail)
+    }
+
+    @Test
+    fun `given an importing row with progress then the detail carries it`() {
+        val state =
+            mapper.map(
+                SyncOverviewRow(
+                    type = HealthDataType.STEPS,
+                    phase = TypePhase.IMPORTING,
+                    lastSuccessAt = null,
+                    lastFailure = null,
+                    isRunning = false,
+                    importProgress = ImportProgress(completedBlocks = 2, totalBlocks = 5),
+                ),
+            )
+
+        assertEquals(SyncRowDetail.Importing(completed = 2, total = 5), state.detail)
+    }
+
+    @Test
+    fun `given an age of two hours then the detail carries the bucket, not a bare label`() {
+        val at = now.minus(Duration.ofHours(2))
+        val state =
+            mapper.map(
+                SyncOverviewRow(
+                    type = HealthDataType.STEPS,
+                    phase = TypePhase.UP_TO_DATE,
+                    lastSuccessAt = at,
+                    lastFailure = null,
+                    isRunning = false,
+                ),
+            )
+
+        assertEquals(SyncRowDetail.LastSynced(AgeCopy.Hours(2)), state.detail)
     }
 }

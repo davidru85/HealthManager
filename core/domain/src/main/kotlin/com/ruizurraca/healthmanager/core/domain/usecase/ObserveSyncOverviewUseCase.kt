@@ -18,6 +18,8 @@ data class SyncOverviewRow(
     val lastSuccessAt: Instant?,
     val lastFailure: SyncFailure?,
     val isRunning: Boolean,
+    /** Non-null while a first import is running, so the row can say "week 2 of 5". */
+    val importProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
 )
 
 /**
@@ -40,6 +42,7 @@ class ObserveSyncOverviewUseCase(
                     lastSuccessAt = state?.lastSuccessAt,
                     lastFailure = state?.lastError,
                     isRunning = status is SyncStatus.Running && type in status.pending,
+                    importProgress = state?.importProgress,
                 )
             }
         }.distinctUntilChanged()

@@ -7,8 +7,6 @@
     <string name="settings_dismiss">Descartar</string>
     <string name="settings_error_sync">La última sincronización no pudo terminar. Se muestra lo que ya está guardado.</string>
     <string name="settings_detail_permission">Falta permiso</string>
-    <string name="settings_detail_failed">La última sincronización falló</string>
-    <string name="settings_detail_last_synced">Última sincronización</string>
     <string name="settings_detail_never">Aún no se ha sincronizado</string>
     <string name="settings_type_steps">Pasos</string>
     <string name="settings_type_heart_rate">Frecuencia cardíaca</string>
@@ -63,4 +61,31 @@
     </string-array>
     <string name="settings_privacy_section">Acerca de</string>
     <string name="settings_privacy_action">Política de privacidad</string>
+    <string name="settings_detail_just_now">Ahora mismo</string>
+    <string name="settings_failure_permission">Falta permiso</string>
+    <string name="settings_failure_unavailable">Health Connect no está disponible</string>
+    <string name="settings_failure_quota">Health Connect está ocupado. Se reintentará.</string>
+    <string name="settings_failure_transient">Problema temporal. Se reintentará.</string>
+    <string name="settings_failure_storage">No hay espacio suficiente</string>
+    <plurals name="settings_detail_last_synced_minutes">
+        <item quantity="one">Última sincronización hace %1$d minuto</item>
+        <item quantity="other">Última sincronización hace %1$d minutos</item>
+            <item quantity="many">Última sincronización hace %1$d minutos</item>
+    </plurals>
+    <plurals name="settings_detail_last_synced_hours">
+        <item quantity="one">Última sincronización hace %1$d hora</item>
+        <item quantity="other">Última sincronización hace %1$d horas</item>
+            <item quantity="many">Última sincronización hace %1$d horas</item>
+    </plurals>
+    <plurals name="settings_detail_last_synced_days">
+        <item quantity="one">Última sincronización hace %1$d día</item>
+        <item quantity="other">Última sincronización hace %1$d días</item>
+            <item quantity="many">Última sincronización hace %1$d días</item>
+    </plurals>
+    <plurals name="settings_detail_importing">
+        <item quantity="one">Importando %1$d de %2$d semanas</item>
+        <item quantity="other">Importando %1$d de %2$d semanas</item>
+        <item quantity="many">Importando %1$d de %2$d semanas</item>
+    </plurals>
+    <string name="settings_detail_failed">La última sincronización falló</string>
 </resources>

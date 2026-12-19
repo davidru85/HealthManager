@@ -93,8 +93,9 @@ class SettingsScreenTest {
             mapOf(
                 SyncRowDetail.PermissionNeeded to "Permission needed",
                 SyncRowDetail.Syncing to "Syncing…",
-                SyncRowDetail.Failed(FailureCopy.QUOTA) to "Last sync failed",
-                SyncRowDetail.LastSynced(AgeCopy.JustNow) to "Last synced",
+                SyncRowDetail.Failed(FailureCopy.QUOTA) to "Health Connect is busy",
+                // The age is now part of the line: "Last synced" alone hid how old the data was.
+                SyncRowDetail.LastSynced(AgeCopy.JustNow) to "Just now",
                 SyncRowDetail.NeverSynced to "Not synced yet",
             )
 
