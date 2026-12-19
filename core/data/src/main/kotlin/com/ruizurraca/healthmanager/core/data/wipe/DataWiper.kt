@@ -61,6 +61,11 @@ class DataWiper
             } catch (error: IllegalStateException) {
                 Log.w(TAG, "wipe failed at the settings or scheduler stage", error)
                 WipeResult.FAILURE
+            } catch (error: android.database.sqlite.SQLiteException) {
+                // The class only: the message can name a table, and a wipe that failed halfway must
+                // report a failure rather than crash the settings screen.
+                Log.w(TAG, "wipe failed: ${error::class.java.simpleName}")
+                WipeResult.FAILURE
             }
 
         /**

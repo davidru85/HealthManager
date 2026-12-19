@@ -238,6 +238,42 @@ class SyncCoordinatorTest {
         }
 
     @Test
+    fun `given a running sync when runExclusive is called then the block waits for it`() =
+        runTest {
+            val order = mutableListOf<String>()
+            val gate = CompletableDeferred<Unit>()
+            val engine =
+                object : SyncRunner {
+                    override suspend fun run(
+                        trigger: SyncTrigger,
+                        status: (Set<HealthDataType>) -> Unit,
+                    ): SyncReport {
+                        order += "sync-start"
+                        gate.await()
+                        order += "sync-end"
+                        return SyncReport(SyncTrigger.MANUAL, Instant.EPOCH, Instant.EPOCH, emptyMap())
+                    }
+                }
+            val coordinator =
+                SyncCoordinator(engine, FakeClock(start), Duration.ofMinutes(5), lastRunAtEpochMs = { null })
+
+            val sync = async { coordinator.sync(SyncTrigger.MANUAL) }
+            withTimeout(2_000) {
+                while (order.isEmpty()) kotlinx.coroutines.delay(1)
+            }
+            val wipe =
+                async {
+                    coordinator.runExclusive { order += "wipe" }
+                }
+            gate.complete(Unit)
+            sync.await()
+            wipe.await()
+
+            // A wipe during a run used to clear the tables and then let the run write them back.
+            assertThat(order).isEqualTo(listOf("sync-start", "sync-end", "wipe"))
+        }
+
+    @Test
     fun `given a classified failure then the status is published as Failed`() =
         runTest {
             val throwing =

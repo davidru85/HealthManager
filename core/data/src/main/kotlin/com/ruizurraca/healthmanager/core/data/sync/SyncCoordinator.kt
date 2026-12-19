@@ -55,13 +55,21 @@ class SyncCoordinator(
     private val lastRunAtEpochMs: suspend () -> Long?,
     private val onStatus: (SyncStatus) -> Unit = {},
 ) {
+    /** Guards the claim only: held for microseconds, never while a run happens. */
     private val mutex = Mutex()
 
     /**
-     * Runs [block] with no sync in flight. It takes the same mutex a sync holds, so a wipe waits for
-     * the current run and no new one interleaves. The block must not call `sync`.
+     * Held for the **whole** run, so a wipe waits for the current one instead of rewriting the
+     * database under it. Without this, `runExclusive` ran during a sync and the run wrote its rows,
+     * dirty days and token back into the cleared database.
      */
-    suspend fun <T> runExclusive(block: suspend () -> T): T = mutex.withLock { block() }
+    private val runMutex = Mutex()
+
+    /**
+     * Runs [block] with no sync in flight. It takes the mutex a sync holds for its whole duration, so
+     * a wipe waits for the current run and no new one interleaves. The block must not call `sync`.
+     */
+    suspend fun <T> runExclusive(block: suspend () -> T): T = runMutex.withLock { block() }
 
     private val throttle = SyncThrottle(throttleWindow)
 
@@ -94,7 +102,8 @@ class SyncCoordinator(
         if (joined != null) return joined.await()
 
         try {
-            val report = execute(trigger, onStatus)
+            // The run holds `runMutex`; the claim above was taken under the short `mutex`.
+            val report = runMutex.withLock { execute(trigger, publish) }
             claim.complete(report)
             return report
         } catch (cancellation: kotlinx.coroutines.CancellationException) {
