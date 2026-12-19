@@ -50,7 +50,7 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 
 1. **Onboarding and permissions:** Health Connect availability, per-type permission request, rationale screen (mandatory), mandatory background read permission request and optional history permission request.
 2. **Dashboard:** the MVP's only data screen, with all the data for the six types, last sync indicator and status.
-3. **Lists and details per type (phase 12):** six lists (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart rate day, weight entry), designed after the MVP was declared and now part of the build handed to contacts.
+3. **Lists and details per type (phase 11):** six lists (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart rate day, weight entry), designed after the MVP was declared and now part of the build handed to contacts.
 4. **Settings:** per-type sync status, granted permissions, sync now, sync frequency (1 hour by default), per-type source priority, history range, units, unlink from Health Connect and local data wipe.
 
 ### Out of scope for v1
@@ -61,7 +61,7 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 - Cloud sync, widgets and a Wear OS app.
 - AI analysis: it arrives after the MVP, integrating several LLMs as in the previous app, through AI and insights modules built on top of this database.
 - Product questions: they arrive after the MVP.
-- A 7/30/90 range selector: the phase-12 screens use one fixed window per type; a selector is a separate item (X-01).
+- A 7/30/90 range selector: the phase-11 screens use one fixed window per type; a selector is a separate item (X-01).
 
 ## Health Connect constraints that shape the design
 
@@ -632,18 +632,18 @@ The new app installs as an update of the old one (same applicationId), so the fi
 
 **Done when:** the 500 ms goal is met and the manual matrix passes with no failures.
 
-### Phase 12. Lists and detail screens
+### Phase 11. Lists and detail screens
 
-Runs **before** phase 11 since 2026-12-19: the screens ship in the build handed to contacts. The phase numbers are stable and were not renumbered (SC-75).
+Follows phase 10 and precedes the Play release (phase 12): the screens ship in the build handed to contacts. The two phases were renumbered on 2026-12-19 to match their order (SC-77).
 
 1. A list per data type: steps (one card per day), sleep (seven-day duration chart, one card per recorded session), weight (trend chart and clickable entries), calories (one card per local clock hour), exercise (one card per session), heart rate (one card per day with the daily summary).
 2. A detail screen for steps (hourly distribution with the cumulative and total lines, peak hour), sleep (stage proportion, night progression and breakdown), exercise (summary, origin app and heart-rate chart), a heart-rate day (sample chart with min, average and max) and a weight entry (value, signed change, trend and origin).
 3. Hourly steps and calories aggregates stored in Room, read from the Health Connect aggregate `aggregateGroupByDuration` (never summed from records), with a migration and a one-shot backfill.
 4. Navigation from the dashboard cards, with the back button and the system back preserving the previous screen's scroll position.
 
-**Done when:** every screen, state and formula in `docs/tasks/P12.md` is implemented and tested, the hourly tables survive the migration and a DST day on a device, and the owner confirms the entry points on the Pixel.
+**Done when:** every screen, state and formula in `docs/tasks/P11.md` is implemented and tested, the hourly tables survive the migration and a DST day on a device, and the owner confirms the entry points on the Pixel.
 
-### Phase 11. Google Play release (testing with contacts and, later, production)
+### Phase 12. Google Play release (testing with contacts and, later, production)
 
 1. Health apps declaration in Play Console, consistent with the manifest permissions.
 2. Data safety form and published privacy policy.
@@ -655,7 +655,7 @@ Runs **before** phase 11 since 2026-12-19: the screens ship in the build handed 
 1. **Product questions (general health focus):** am I sleeping enough this week?, am I moving enough?, how is my weight trending? They are answered with comparisons against the personal baseline, with no health scores or medical advice.
 2. **LLM analysis:** `:core:ai` and `:feature:insights` modules with a common provider interface to integrate several LLMs, as in the previous app. They read from the domain use cases, never from Health Connect. If any provider processes data off-device, explicit consent will be required, it must be reflected in Play's data safety section, and the Health Connect policy on sharing data with third parties must be reviewed beforehand.
 3. **Google Play production release.**
-4. **Optional range selector:** the 7/30/90 control the original detail plan mentioned; the phase-12 screens use one fixed window per type (design question Q7) and a selector would be a separate item (X-01).
+4. **Optional range selector:** the 7/30/90 control the original detail plan mentioned; the phase-11 screens use one fixed window per type (design question Q7) and a selector would be a separate item (X-01).
 
 ## Gaps, risks and issues
 
@@ -757,9 +757,9 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Calories, No. 14 (13 December 2026):** both total and active calories are read. The primary figure is the total (it includes basal metabolism) and active calories are shown as secondary when available. Both metrics are requested in the same per-day aggregation request. If a day only has active calories, the total shows as "no data". The justification for the extra permission is written for the Play declaration.
 - **Data after revoking permissions, No. 15 (13 December 2026):** when a permission is revoked, syncing that type stops. On the next app open, the app asks whether to also delete that type's local data; until the user answers, it is kept. Settings includes "Unlink from Health Connect" (revokes every permission from within the app, as the official test cases require) with the same question. The privacy policy explains this retention and deletion behaviour.
 - **Product questions and MVP scope, No. 17 (13 December 2026):** the MVP is only a dashboard with all the data, plus the essential onboarding and Settings. After the MVP come the per-type detail, general health questions (sleep, activity and weight) and integration with several LLMs to help analyse the data, as in the previous app.
-- **Mockup screens, answers (19 December 2026):** the thirteen design questions are answered in `docs/tasks/mockup-screens-decisions.md`: sleep duration is time **asleep**; the sleep detail header keeps the **wake date** (ADR-012 unchanged); total calories stay primary (ADR-014 unchanged); heart rate **gets a list and a day detail** and weight **gets a detail screen**, both added as P12-19 and P12-20 because the requirement had no mockup for them; the weight axis runs from the first to the last entry; calories lists 30 days and the rest 365; the AI buttons render **disabled**; the sleep list shows **recorded sessions** (ADR-026 supersedes ADR-013's presentation sentence, the merge rule stands); `SLEEPING`/`UNKNOWN` count as **Light**; the Settings button stays; dashboard card content is unchanged; the steps unit is shown once.
-- **Screens before the Play release (19 December 2026):** the lists and detail screens (phase 12) run before the Play handoff (phase 11), so the build handed to contacts carries them. Phase and item numbers stay as they are; only the execution order and the priority (`P1`) changed. ADR-001's distribution plan is untouched. Recorded as SC-75.
-- **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and detail screens, with hourly steps and calories aggregates stored in Room. They are phase 12 (`BACKLOG.md`, `docs/tasks/P12.md`). The structural decisions are written as ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`) and ADR-026 (sleep list of recorded sessions); all three are `Proposed` until the owner accepts them in P12-01, and the thirteen answers are in `docs/tasks/mockup-screens-decisions.md`.
+- **Mockup screens, answers (19 December 2026):** the thirteen design questions are answered in `docs/tasks/mockup-screens-decisions.md`: sleep duration is time **asleep**; the sleep detail header keeps the **wake date** (ADR-012 unchanged); total calories stay primary (ADR-014 unchanged); heart rate **gets a list and a day detail** and weight **gets a detail screen**, both added as P11-19 and P11-20 because the requirement had no mockup for them; the weight axis runs from the first to the last entry; calories lists 30 days and the rest 365; the AI buttons render **disabled**; the sleep list shows **recorded sessions** (ADR-026 supersedes ADR-013's presentation sentence, the merge rule stands); `SLEEPING`/`UNKNOWN` count as **Light**; the Settings button stays; dashboard card content is unchanged; the steps unit is shown once.
+- **Screens before the Play release (19 December 2026):** the lists and detail screens run before the Play handoff, so the build handed to contacts carries them. Recorded as SC-75 (the order) and SC-77 (the renumbering: screens are phase 11, the release is phase 12). ADR-001's distribution plan is untouched.
+- **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and detail screens, with hourly steps and calories aggregates stored in Room. They are phase 12 (`BACKLOG.md`, `docs/tasks/P11.md`). The structural decisions are written as ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`) and ADR-026 (sleep list of recorded sessions); all three are `Proposed` until the owner accepts them in P11-01, and the thirteen answers are in `docs/tasks/mockup-screens-decisions.md`.
 
 ## References
 

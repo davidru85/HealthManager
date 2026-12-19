@@ -2,8 +2,8 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-19
-- **Deciders:** project owner (Q9, P12-01)
-- **Context task:** P12-01
+- **Deciders:** project owner (Q9, P11-01)
+- **Context task:** P11-01
 - **Supersedes:** ADR-013's presentation rule for the sleep **list** only (the merge and nap rules stand)
 
 ## Context

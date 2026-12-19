@@ -14,7 +14,7 @@
 3. **Always show the age of the data** ("Updated 3 h ago") and warn visibly beyond 24 h.
 4. **Errors never block.** A banner or snackbar explains the problem; content stays visible.
 5. **Calm, dark-first look** with one accent colour per data type. Colour is never the only carrier of meaning (icon and text always accompany it).
-6. **Simple.** One data screen (Dashboard), one settings screen, onboarding, plus one list per type and a detail screen where it earns its place (phase 12).
+6. **Simple.** One data screen (Dashboard), one settings screen, onboarding, plus one list per type and a detail screen where it earns its place (phase 11).
 
 ## 2. What the reference screenshot shows
 
@@ -38,7 +38,7 @@ Dashboard, dark mode, Spanish UI, no data yet:
 | 2 | `0 pasos pasos`: unit duplicated | The unit is shown once, next to the value |
 | 3 | The serif zero looks like the letter "o" (`o pasos`) | Numbers use lining, tabular figures; the serif is used for the title only unless the chosen font has a clear zero |
 | 4 | `0 kcal`, `0 sesiones` shown when there is no data | `--` with caption "No records" (principle 2) |
-| 5 | Arrows suggest navigation, but no list or detail screen existed | Resolved in phase 12: the five list cards and the steps hero are clickable; sleep, weight, calories and exercise draw `ic_arrow_forward` in the top-right corner; the steps hero draws none; heart rate and weight rows stay inert unless Q4/Q5 say otherwise |
+| 5 | Arrows suggest navigation, but no list or detail screen existed | Resolved in phase 11: the five list cards and the steps hero are clickable; sleep, weight, calories and exercise draw `ic_arrow_forward` in the top-right corner; the steps hero draws none; heart rate and weight rows stay inert unless Q4/Q5 say otherwise |
 | 6 | No sync status, no freshness, no permission/error states | Added (sections 5 and 6) |
 | 7 | Odd number of cards leaves an empty cell | The last card spans both columns when the count is odd |
 | 8 | Calories caption `Activas (0 basal)` | Primary figure is **total** calories; active is secondary (ADR-014) |
@@ -297,11 +297,11 @@ Single scrolling list with section headers (eyebrow style):
 
 Confirmation dialogs use plain language and name the consequence (`Your data in Health Connect is not affected`).
 
-### 6.3 Detail per data type (phase 12, specified)
+### 6.3 Detail per data type (phase 11, specified)
 
-One list per type and a detail screen for steps, sleep and exercise, all in `:feature:metrics` (ADR-025, decided in P12-01). The visual language is this document's §3 tokens, **not** the mockups: header with a round back button, an uppercase eyebrow and a serif title, plus a refresh button on lists only; the per-type accent from §3.3; flat cards with the border and radius of §3.5. There is **no** 7/30/90 segmented control: each list uses one fixed window (`docs/tasks/P12.md`, question Q7).
+One list per type and a detail screen for steps, sleep and exercise, all in `:feature:metrics` (ADR-025, decided in P11-01). The visual language is this document's §3 tokens, **not** the mockups: header with a round back button, an uppercase eyebrow and a serif title, plus a refresh button on lists only; the per-type accent from §3.3; flat cards with the border and radius of §3.5. There is **no** 7/30/90 segmented control: each list uses one fixed window (`docs/tasks/P11.md`, question Q7).
 
-Element by element, state by state and formula by formula, the contract is `docs/tasks/P12.md` (P12-03 chrome and states, P12-09..P12-17 the screens). Where the two disagree, that file wins for layout because it was written from the mockups; this document wins for tokens, colour and type.
+Element by element, state by state and formula by formula, the contract is `docs/tasks/P11.md` (P11-03 chrome and states, P11-09..P11-17 the screens). Where the two disagree, that file wins for layout because it was written from the mockups; this document wins for tokens, colour and type.
 
 ## 7. Copy (English default / Spanish)
 
@@ -422,7 +422,7 @@ Architecture decision ADR-020: **one UI module per data section** (one per Healt
 | Weight | `:feature:weight` | card |
 | Calories | `:feature:calories` | card |
 | Exercise | `:feature:exercise` | card |
-| (all types, phase 12) | `:feature:metrics` | the five lists and three detail screens, with routes wired in `:app` |
+| (all types, phase 11) | `:feature:metrics` | the six lists and five detail screens, with routes wired in `:app` |
 | Dashboard | `:feature:dashboard` | top bar, freshness line, banners, pull to refresh, grid layout **with slots** |
 
 Composition rule: feature modules never depend on each other. `:feature:dashboard` exposes `DashboardScreen(hero: @Composable () -> Unit, cards: List<@Composable () -> Unit>)`; `:app` passes `StepsCard()` as the hero and the other five cards, in the order of section 5.1. The grid layout (two columns, last odd card spanning both) is the Dashboard's responsibility, so a card never knows its position.

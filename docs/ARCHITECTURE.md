@@ -98,7 +98,7 @@ All `@Module` classes live in `:app`, package `com.ruizurraca.healthmanager.di`.
 
 Primary key is the Health Connect id (`hc_id`). Daily totals are precomputed. See the definition, section "Room data model", for the table list; conventions are in `AGENTS.md`.
 
-## Lists and detail screens (phase 12)
+## Lists and detail screens (phase 11)
 
 ADR-025 decides where they live and ADR-024 what they read.
 
@@ -147,7 +147,7 @@ Written from the steps vertical slice in P5-13. Every new type repeats this list
 
 Two invariants that the steps slice learned the hard way: the cursor is stored only after a successful drain, and a record spanning midnight dirties both days.
 
-The list and detail screens of phase 12 are **not** a new data type: they read the existing tables through new
+The list and detail screens of phase 11 are **not** a new data type: they read the existing tables through new
 ports and use cases, and only steps and calories gain a table (the hourly ones). The "adding a data type" list
 above is unchanged by them.
 

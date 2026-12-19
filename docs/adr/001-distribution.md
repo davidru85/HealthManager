@@ -17,4 +17,4 @@ The developer account is personal and predates November 2023, so the 12 testers 
 
 ## Consequences
 
-Phase 11 (declaration, data safety form) is required before handing the app to contacts. See `docs/PLAY_RELEASE.md`.
+Phase 12 (declaration, data safety form) is required before handing the app to contacts. See `docs/PLAY_RELEASE.md`.
