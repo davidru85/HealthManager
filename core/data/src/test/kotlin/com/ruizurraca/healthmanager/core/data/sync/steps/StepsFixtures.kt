@@ -5,7 +5,11 @@ import com.ruizurraca.healthmanager.core.database.model.EpochWindow
 import com.ruizurraca.healthmanager.core.database.model.StepsChangePage
 import java.time.LocalDate
 
-/** Drives the pure rules the syncer relies on, so the five named behaviours are testable. */
+/**
+ * Drives the pure rules the syncer relies on, so the five named behaviours are testable. The rules
+ * live here, in the fixture, because the syncer now applies them through the applier and the
+ * production `StepsDays` helper was dead code.
+ */
 object StepsFixtures {
     val DAY_13: LocalDate = LocalDate.of(2026, 12, 13)
     val DAY_14: LocalDate = LocalDate.of(2026, 12, 14)
@@ -33,28 +37,57 @@ object StepsFixtures {
     }
 
     fun applierDirtyDays(page: StepsChangePage): Set<LocalDate> =
-        page.upserts.flatMap { StepsDays.dirtyDays(it.localDateStart, it.localDateEnd) }.toSet()
+        page.upserts.flatMap { dirtyDays(it.localDateStart, it.localDateEnd) }.toSet()
 
     fun candidates(ids: List<String>): List<String> {
         val spans =
             ids.map { id ->
                 when (id) {
-                    CANDIDATE_INSIDE -> StepsDays.Span(id, 1_200, 1_500)
-                    CANDIDATE_OUTSIDE -> StepsDays.Span(id, 2_100, 2_500)
-                    else -> StepsDays.Span(id, 500, 1_200)
+                    CANDIDATE_INSIDE -> Span(id, 1_200, 1_500)
+                    CANDIDATE_OUTSIDE -> Span(id, 2_100, 2_500)
+                    else -> Span(id, 500, 1_200)
                 }
             }
-        return StepsDays.reconcileCandidates(spans, window)
+        return reconcileCandidates(spans, window)
     }
 
     fun daysWithoutBucket(
         pending: List<LocalDate>,
         bucketsFor: Set<LocalDate>,
-    ): List<LocalDate> = StepsDays.daysWithoutBucket(pending, bucketsFor)
+    ): List<LocalDate> = pending.filterNot { it in bucketsFor }
 
     fun aggregationFailure(): FailureOutcome = FailureOutcome(DAY_13, dailyRowsDeleted = 0)
 
     fun applierResult(page: StepsChangePage): AppliedOutcome = AppliedOutcome(page.nextToken)
+
+    /** A record spanning midnight dirties both days, never only the one its start falls on. */
+    fun dirtyDays(
+        start: LocalDate,
+        end: LocalDate,
+    ): Set<LocalDate> {
+        val days = linkedSetOf<LocalDate>()
+        var day = start
+        while (!day.isAfter(end)) {
+            days += day
+            day = day.plusDays(1)
+        }
+        return days
+    }
+
+    /** A record counts when it actually overlaps the window, not merely when they share a date. */
+    fun reconcileCandidates(
+        records: List<Span>,
+        window: EpochWindow,
+    ): List<String> =
+        records
+            .filter { it.startEpochMs < window.endEpochMs && it.endEpochMs > window.startEpochMs }
+            .map { it.hcId }
+
+    data class Span(
+        val hcId: String,
+        val startEpochMs: Long,
+        val endEpochMs: Long,
+    )
 
     data class FailureOutcome(
         val pendingDay: LocalDate,
