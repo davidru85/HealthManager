@@ -25,7 +25,7 @@ import javax.inject.Singleton
 class ReminderNotifierImpl
     @Inject
     constructor(
-        @ApplicationContext private val context: Context,
+        @param:ApplicationContext private val context: Context,
     ) : ReminderNotifier {
         override fun areEnabled(): Boolean {
             // minSdk is 34, so POST_NOTIFICATIONS is always a runtime grant here: no API check.

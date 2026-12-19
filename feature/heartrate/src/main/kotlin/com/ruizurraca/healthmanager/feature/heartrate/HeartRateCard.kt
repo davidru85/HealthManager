@@ -130,12 +130,14 @@ private fun Value(
 @Composable
 private fun secondaryLine(content: HeartRateContent): String? {
     val parts = mutableListOf<String>()
-    if (content.minimum != null && content.maximum != null) {
-        parts += stringResource(R.string.heart_range, content.minimum, content.maximum)
-    } else if (content.minimum != null) {
-        parts += stringResource(R.string.heart_min_only, content.minimum!!)
-    } else if (content.maximum != null) {
-        parts += stringResource(R.string.heart_max_only, content.maximum!!)
+    val minimum = content.minimum
+    val maximum = content.maximum
+    if (minimum != null && maximum != null) {
+        parts += stringResource(R.string.heart_range, minimum, maximum)
+    } else if (minimum != null) {
+        parts += stringResource(R.string.heart_min_only, minimum)
+    } else if (maximum != null) {
+        parts += stringResource(R.string.heart_max_only, maximum)
     }
     content.resting?.let { parts += stringResource(R.string.heart_resting, it) }
     return if (parts.isEmpty()) null else parts.joinToString(" · ")
