@@ -18,7 +18,8 @@ class ForegroundSyncRegistration
     @Inject
     constructor(
         private val observer: ForegroundSyncObserver,
-        @com.ruizurraca.healthmanager.core.data.di.ApplicationScope private val scope: CoroutineScope,
+        private val healthAccess: com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository,
+        @param:com.ruizurraca.healthmanager.core.data.di.ApplicationScope private val scope: CoroutineScope,
         private val logger: com.ruizurraca.healthmanager.core.data.sync.SyncLogger,
     ) {
         fun register() {
@@ -28,6 +29,9 @@ class ForegroundSyncRegistration
                         scope.launch {
                             // Guarded: every foreground entry after a failed sync would otherwise crash.
                             com.ruizurraca.healthmanager.core.data.sync.guardedSuspend(logger, "foreground") {
+                                // A permission changed while the app was backgrounded is otherwise only
+                                // noticed at the next onboarding visit or unlink.
+                                healthAccess.refreshPermissionState()
                                 observer.onForeground()
                             }
                         }

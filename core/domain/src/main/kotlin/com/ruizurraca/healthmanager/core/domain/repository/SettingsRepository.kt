@@ -24,6 +24,15 @@ interface SettingsRepository {
 
     suspend fun setUnitsOverride(units: UnitSystem?)
 
+    /**
+     * The types that held a grant the last time permissions were checked. Persisted so a revocation
+     * made while the app was dead is still noticed on the next launch; an in-memory snapshot is null
+     * after a restart and the revocation was silently missed.
+     */
+    suspend fun setLastGrantedTypes(types: Set<HealthDataType>)
+
+    suspend fun lastGrantedTypes(): Set<HealthDataType>
+
     /** Resets every key to its default; used by the wipe (P9-03). */
     suspend fun resetToDefaults()
 }

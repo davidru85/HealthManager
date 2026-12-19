@@ -44,7 +44,10 @@ class HealthAccessRepositoryImpl
          */
         override fun observePermissionState(): Flow<PermissionState> =
             flow {
-                refreshPermissionState()
+                // A throwing probe must not kill the collector: the background controller collects
+                // this flow, and a dead collector stops scheduling the periodic sync.
+                runCatching { refreshPermissionState() }
+                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                 emitAll(snapshot.filterNotNull())
             }
 
@@ -68,12 +71,16 @@ class HealthAccessRepositoryImpl
                     backgroundFeatureAvailable = dataSource.isBackgroundReadAvailable(),
                     historyFeatureAvailable = dataSource.isHistoryReadAvailable(),
                 )
-            val newlyRevoked = previous?.let { it.grantedTypes - state.grantedTypes }.orEmpty()
+            // The in-memory snapshot is null after a restart; the persisted set is what makes a
+            // revocation made while the app was dead visible on the next launch.
+            val previousGranted = previous?.grantedTypes ?: settings.lastGrantedTypes()
+            val newlyRevoked = previousGranted - state.grantedTypes
             // Persisted, not just held: a revocation noticed before a process death must still be
             // answered afterwards. `addPendingRevocationPrompt` is idempotent, so repeated refreshes
             // do not duplicate the question.
             newlyRevoked.forEach { settings.addPendingRevocationPrompt(it) }
             revokedTypes.value = revokedTypes.value + newlyRevoked
+            settings.setLastGrantedTypes(state.grantedTypes)
             snapshot.value = state
         }
 

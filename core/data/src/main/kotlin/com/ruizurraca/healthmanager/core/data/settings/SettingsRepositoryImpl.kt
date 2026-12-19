@@ -64,6 +64,19 @@ class SettingsRepositoryImpl
             }
         }
 
+        /** Read by the access repository before it decides what was revoked. */
+        override suspend fun lastGrantedTypes(): Set<HealthDataType> =
+            dataStore.data
+                .first()[LAST_GRANTED]
+                .orEmpty()
+                .mapNotNull { name ->
+                    HealthDataType.entries.firstOrNull { it.name == name }
+                }.toSet()
+
+        override suspend fun setLastGrantedTypes(types: Set<HealthDataType>) {
+            dataStore.edit { it[LAST_GRANTED] = types.map { type -> type.name }.toSet() }
+        }
+
         override suspend fun setUnitsOverride(units: UnitSystem?) {
             dataStore.edit { preferences ->
                 if (units == null) preferences.remove(UNITS) else preferences[UNITS] = units.name
@@ -113,5 +126,6 @@ class SettingsRepositoryImpl
             val LAST_REMINDER = longPreferencesKey(SettingsKeys.LAST_REMINDER_AT_EPOCH_MS)
             val UNITS = stringPreferencesKey(SettingsKeys.UNITS_OVERRIDE)
             val LEGACY_CLEANUP_DONE = booleanPreferencesKey(SettingsKeys.LEGACY_CLEANUP_DONE)
+            val LAST_GRANTED = stringSetPreferencesKey(SettingsKeys.LAST_GRANTED_TYPES)
         }
     }

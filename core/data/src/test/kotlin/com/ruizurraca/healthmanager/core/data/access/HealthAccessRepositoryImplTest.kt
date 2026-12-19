@@ -244,4 +244,39 @@ class HealthAccessRepositoryImplTest {
             assertEquals(1, dataSource.revokes)
             assertEquals(emptySet(), repository.revokedTypes.value)
         }
+
+    @Test
+    fun `given stored granted types and no current grant then a fresh repository still prompts`() =
+        runTest {
+            // Exactly the restart case: the in-memory snapshot is null, so only the persisted set
+            // knows that STEPS used to be granted.
+            settings.setLastGrantedTypes(setOf(HealthDataType.STEPS))
+            dataSource.granted = emptySet()
+
+            HealthAccessRepositoryImpl(dataSource, settings).refreshPermissionState()
+
+            assertEquals(
+                setOf(HealthDataType.STEPS),
+                settings.settings.first().pendingRevocationPrompts,
+            )
+        }
+
+    @Test
+    fun `given a throwing probe on first observation then the collector survives`() =
+        runTest {
+            val throwing =
+                object : HealthConnectDataSource by dataSource {
+                    override suspend fun grantedPermissions(): Set<String> = throw java.io.IOException("binder died")
+                }
+            val repository = HealthAccessRepositoryImpl(throwing, settings)
+
+            // A dead collector here stops the periodic scheduler, so the flow must not throw; it
+            // waits for a snapshot instead of completing with an exception.
+            val emitted =
+                kotlinx.coroutines.withTimeoutOrNull(100) {
+                    repository.observePermissionState().first()
+                }
+
+            assertEquals(null, emitted)
+        }
 }
