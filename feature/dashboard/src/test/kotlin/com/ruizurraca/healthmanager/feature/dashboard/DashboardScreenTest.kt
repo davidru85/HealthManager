@@ -16,6 +16,7 @@ import java.time.Duration
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The screen is stateless, so these tests use fake slots and assert only what the dashboard owns:
@@ -169,5 +170,31 @@ class DashboardScreenTest {
         render(cards = emptyList())
 
         composeRule.onNodeWithTag("dashboard.card_slot.0").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given font scale two then the settings and refresh labels are not clipped`() {
+        composeRule.setContent {
+            HmTheme {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides
+                        androidx.compose.ui.unit
+                            .Density(density = 1f, fontScale = 2f),
+                ) {
+                    DashboardScreen(
+                        state = DashboardUiState.initial,
+                        onRefresh = {},
+                        onOpenSettings = {},
+                        onBannerAction = {},
+                        hero = {},
+                        cards = emptyList(),
+                    )
+                }
+            }
+        }
+
+        // Inside a 40 dp IconButton the text truncated to "Setti/ngs"; a TextButton shows it whole.
+        composeRule.onNodeWithTag("dashboard.settings_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("dashboard.refresh_button").assertIsDisplayed()
     }
 }
