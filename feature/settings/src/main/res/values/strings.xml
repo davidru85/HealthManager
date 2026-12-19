@@ -61,4 +61,6 @@
         <item>Sleep</item>
         <item>Heart rate</item>
     </string-array>
+    <string name="settings_privacy_section">About</string>
+    <string name="settings_privacy_action">Privacy policy</string>
 </resources>

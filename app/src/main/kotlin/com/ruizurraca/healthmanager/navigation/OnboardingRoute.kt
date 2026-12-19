@@ -31,6 +31,8 @@ fun OnboardingRoute(
     onFinished: () -> Unit,
     requestPermissions: () -> Unit,
     permissionState: com.ruizurraca.healthmanager.core.model.PermissionState? = null,
+    privacyLink: com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink =
+        com.ruizurraca.healthmanager.PrivacyPolicyLinkImpl(),
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val viewModel: OnboardingViewModel = hiltViewModel()
@@ -70,6 +72,7 @@ fun OnboardingRoute(
                 requestPermissions = requestPermissions,
                 onFinished = onFinished,
             ),
+        privacyLink = privacyLink,
     )
 }
 
@@ -81,13 +84,14 @@ fun OnboardingRoute(
 private fun OnboardingStepContent(
     state: OnboardingStepState,
     actions: OnboardingActions,
+    privacyLink: com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink,
 ) {
     when (state.step) {
         OnboardingStep.RATIONALE ->
             RationaleScreen(
                 onContinue = { actions.viewModel.goTo(OnboardingStep.AVAILABILITY) },
                 // A real intent, never "finish the flow": opening the policy is not consent.
-                onOpenPrivacyPolicy = { openPrivacyPolicy(state.context) },
+                onOpenPrivacyPolicy = { openPrivacyPolicy(state.context, privacyLink) },
             )
 
         OnboardingStep.AVAILABILITY ->
@@ -143,19 +147,20 @@ private fun OnboardingStepContent(
 }
 
 /**
- * The privacy policy. It points at SECURITY.md until a hosted policy exists (P9-05): the alternative
- * was a dead button, and a wrong link to a real document is better than a button that does nothing.
+ * Opening the policy is not consent, so it opens a document and leaves the flow where it is.
+ *
+ * The URL comes from `PrivacyPolicyLink`, the single source both this row and Settings use; the
+ * previous literal pointed at `SECURITY.md` because no hosted policy existed yet.
  */
-private const val PRIVACY_URL: String =
-    "https://github.com/davidru85/HealthManager/blob/main/SECURITY.md"
-
-/** Opening the policy is not consent, so it opens a document and leaves the flow where it is. */
-private fun openPrivacyPolicy(context: android.content.Context) {
+private fun openPrivacyPolicy(
+    context: android.content.Context,
+    link: com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink,
+) {
     runCatching {
         context.startActivity(
             android.content.Intent(
                 android.content.Intent.ACTION_VIEW,
-                PRIVACY_URL.toUri(),
+                link.url.toUri(),
             ),
         )
     }

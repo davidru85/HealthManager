@@ -36,6 +36,9 @@ class VerifyProjectRulesPlugin : Plugin<Project> {
             migrationsEnabled.set(
                 providers.gradleProperty("hm.migrations").map { it.toBoolean() }.orElse(false),
             )
+            releaseEnabled.set(
+                providers.gradleProperty("hm.release").map { it.toBoolean() }.orElse(false),
+            )
         }
         gradle.projectsEvaluated {
             verify.configure { dependencyViolations.set(readProjectDependencies()) }
@@ -117,11 +120,16 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
     @get:Input
     abstract val migrationsEnabled: Property<Boolean>
 
+    /** `-Phm.release=true` turns on the no-placeholder privacy guard (P9-05). */
+    @get:Input
+    abstract val releaseEnabled: Property<Boolean>
+
     @TaskAction
     fun verify() {
         val failures = mutableListOf<String>()
         failures += dependencyViolations.get().lines().filter { it.isNotBlank() }
         if (migrationsEnabled.getOrElse(false)) failures += checkMigrations(java.io.File(sourceRoot.get()))
+        if (releaseEnabled.getOrElse(false)) failures += checkPrivacyIsFinal(java.io.File(sourceRoot.get()))
 
         val root = java.io.File(sourceRoot.get())
         val testFixturesAllowed = java.io.File(root, "core/healthconnect/src/testFixtures")
@@ -194,6 +202,51 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
                     java.io.File(root, "core/database/src/test").walkTopDown()
                         .any { it.isFile && it.name == "Migration${from}To${to}Test.kt" }
                 if (!hasTest) failures += "version $to has no Migration${from}To${to}Test"
+            }
+        }
+        return failures
+    }
+
+    /**
+     * A release build must carry a real policy: a placeholder URL or an unresolved token ships as a
+     * promise the app cannot keep. It scans the **files**, not an expected value, so any of them can
+     * be the offender and the failure names it.
+     */
+    private fun checkPrivacyIsFinal(root: java.io.File): List<String> {
+        val files =
+            listOf(
+                "app/src/main/kotlin/com/ruizurraca/healthmanager/PrivacyPolicyLinkImpl.kt",
+                "docs/PRIVACY_POLICY.md",
+                "docs/PLAY_RELEASE.md",
+            ).map { java.io.File(root, it) }
+        val roots =
+            listOf(
+                "app/src/main",
+                "feature/onboarding/src/main",
+                "feature/settings/src/main",
+            ).map { java.io.File(root, it) }.filter { it.exists() }
+        val scanned =
+            roots.flatMap { dir ->
+                dir.walkTopDown().filter { it.isFile && (it.extension == "kt" || it.extension == "xml") }.toList()
+            } + files.filter { it.exists() }
+        val failures = mutableListOf<String>()
+        if (files.none { it.exists() }) {
+            failures += "no privacy policy file found (docs/PRIVACY_POLICY.md)"
+        }
+        val placeholders = listOf("example.invalid", "<contact", "TODO", "TBD", "PENDING")
+        scanned.forEach { file ->
+            val text = runCatching { file.readText() }.getOrNull() ?: return@forEach
+            placeholders.forEach { token ->
+                if (text.contains(token)) failures += "${file.path}: contains placeholder '$token'"
+            }
+        }
+        val impl = files.first()
+        if (impl.exists()) {
+            val url =
+                Regex("\"https?://[^\"]+\"").find(impl.readText())?.value?.trim('"')
+            when {
+                url == null -> failures += "${impl.path}: no policy URL"
+                !url.startsWith("https://") -> failures += "${impl.path}: policy URL is not https: $url"
             }
         }
         return failures

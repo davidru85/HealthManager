@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ruizurraca.healthmanager.feature.settings.DataActions
@@ -14,6 +15,7 @@ fun AppSettingsRoute(onWiped: () -> Unit) {
     val viewModel: SettingsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sources by viewModel.sources.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     // One-shot: a completed wipe leaves for onboarding, where a fresh import starts.
     androidx.compose.runtime.LaunchedEffect(state.navigateTo) {
@@ -40,5 +42,18 @@ fun AppSettingsRoute(onWiped: () -> Unit) {
                 keepRevoked = viewModel::keepRevokedData,
                 deleteRevoked = viewModel::deleteRevokedData,
             ),
+        privacyUrl =
+            com.ruizurraca.healthmanager
+                .PrivacyPolicyLinkImpl()
+                .url,
+        onOpenPrivacy = { url ->
+            // The system browser, not an in-app view: the app has no network permission and must not
+            // learn anything about what the user does after leaving.
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(android.content.Intent.ACTION_VIEW, url.toUri()),
+                )
+            }
+        },
     )
 }
