@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,7 +37,13 @@ fun PermissionScreen(
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.padding(HmSpacing.SCREEN_MARGIN.dp)) {
+        Column(
+            // With a large font scale or a small screen the action buttons fell off the bottom.
+            modifier =
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(HmSpacing.SCREEN_MARGIN.dp),
+        ) {
             Text(
                 text = stringResource(R.string.onboarding_permissions_title),
                 style = HmType.title,
