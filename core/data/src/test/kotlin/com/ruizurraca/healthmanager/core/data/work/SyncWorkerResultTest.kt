@@ -15,6 +15,7 @@ import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -103,6 +104,63 @@ class SyncWorkerResultTest {
     fun `given an unexpected failure then the worker does not retry`() =
         runTest {
             assertThat(resultOf(SyncFailure.Unexpected("boom"))).isEqualTo(ListenableWorker.Result.success())
+        }
+
+    private fun workerReturning(
+        report: SyncReport,
+        attempt: Int,
+    ): ListenableWorker {
+        val coordinator =
+            SyncCoordinator(
+                runner = SyncRunner { _, _ -> report },
+                clock = Clock.fixed(java.time.Instant.EPOCH, ZoneOffset.UTC),
+                throttleWindow = Duration.ofMinutes(5),
+                lastRunAtEpochMs = { null },
+            )
+        val logger = Recorder()
+        val factory =
+            object : WorkerFactory() {
+                override fun createWorker(
+                    appContext: android.content.Context,
+                    workerClassName: String,
+                    workerParameters: WorkerParameters,
+                ): ListenableWorker = SyncWorker(appContext, workerParameters, coordinator, logger)
+            }
+        return TestListenableWorkerBuilder
+            .from(ApplicationProvider.getApplicationContext(), SyncWorker::class.java)
+            .setWorkerFactory(factory)
+            .setRunAttemptCount(attempt)
+            .build()
+    }
+
+    private fun reportWith(failure: SyncFailure?): SyncReport =
+        SyncReport(
+            SyncTrigger.PERIODIC,
+            java.time.Instant.EPOCH,
+            java.time.Instant.EPOCH,
+            failure?.let { mapOf(HealthDataType.STEPS to TypeSyncResult.Failed(it)) } ?: emptyMap(),
+        )
+
+    @Test
+    fun `given a report with a Transient type failure then doWork returns retry`() =
+        runTest {
+            // The old code always saw a normal return and answered success, so the retry was dead.
+            assertThat((workerReturning(reportWith(SyncFailure.Transient), attempt = 0) as SyncWorker).doWork())
+                .isEqualTo(ListenableWorker.Result.retry())
+        }
+
+    @Test
+    fun `given a transient report on the third attempt then doWork returns success`() =
+        runTest {
+            assertThat((workerReturning(reportWith(SyncFailure.Transient), attempt = 3) as SyncWorker).doWork())
+                .isEqualTo(ListenableWorker.Result.success())
+        }
+
+    @Test
+    fun `given a report with a terminal type failure then doWork returns success`() =
+        runTest {
+            assertThat((workerReturning(reportWith(SyncFailure.PermissionMissing), attempt = 0) as SyncWorker).doWork())
+                .isEqualTo(ListenableWorker.Result.success())
         }
 
     @Test
