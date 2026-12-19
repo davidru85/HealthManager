@@ -72,6 +72,7 @@ class DashboardViewModelTest {
 
     private inner class FakeSync(
         var statusFlow: MutableStateFlow<SyncStatus> = MutableStateFlow(SyncStatus.Idle(null)),
+        var syncFailure: Throwable? = null,
     ) : SyncRepository {
         val triggers = mutableListOf<SyncTrigger>()
 
@@ -81,6 +82,7 @@ class DashboardViewModelTest {
 
         override suspend fun sync(trigger: SyncTrigger): SyncReport {
             triggers += trigger
+            syncFailure?.let { throw it }
             return SyncReport(trigger, now, now, emptyMap())
         }
     }
@@ -194,6 +196,22 @@ class DashboardViewModelTest {
             settled()
 
             assertEquals(listOf(SyncTrigger.MANUAL), sync.triggers)
+        }
+
+    @Test
+    fun `given requestSync throws when onRefresh then no exception escapes`() =
+        runTest(dispatcher) {
+            // The coordinator rethrows SyncRunFailure after publishing Failed; an uncaught exception
+            // in viewModelScope kills the process, so the dashboard must swallow it here.
+            val sync = FakeSync(syncFailure = IllegalStateException("boom"))
+            val vm = vm(sync)
+            settled()
+
+            vm.onRefresh()
+            settled()
+
+            assertEquals(listOf(SyncTrigger.MANUAL), sync.triggers)
+            assertFalse(vm.uiState.value.isRefreshing)
         }
 
     @Test

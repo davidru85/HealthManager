@@ -81,7 +81,12 @@ class DashboardViewModel
         }
 
         fun onRefresh() {
-            viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
+            viewModelScope.launch {
+                // The coordinator publishes SyncStatus.Failed before it throws, so the banner reports
+                // the reason; letting it escape here would kill the process instead.
+                runCatching { requestSync(SyncTrigger.MANUAL) }
+                    .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            }
         }
 
         fun onBannerAction(action: BannerAction) {

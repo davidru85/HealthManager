@@ -161,6 +161,9 @@ class SyncCoordinator(
             throw publish(lastRun, failure)
         } catch (failure: SecurityException) {
             throw publish(lastRun, failure)
+        } catch (failure: android.os.RemoteException) {
+            // Health Connect's binder can fail without a sync type seeing it; it is transient.
+            throw publish(lastRun, failure)
         } catch (failure: IllegalStateException) {
             throw publish(lastRun, failure)
         }
@@ -179,6 +182,7 @@ class SyncCoordinator(
     fun classify(error: Throwable): SyncFailure =
         when (error) {
             is SecurityException -> SyncFailure.PermissionMissing
+            is android.os.RemoteException -> SyncFailure.Transient
             is HealthConnectUnavailableException -> SyncFailure.Unavailable
             is SyncRunFailure -> error.failure
             is java.io.IOException -> SyncFailure.Transient
