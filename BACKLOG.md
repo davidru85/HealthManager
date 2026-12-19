@@ -22,7 +22,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 | M2 All six types | 2-8 (remaining types) | 14 engine scenarios pass for all six types |
 | M3 MVP complete | 9-10 | 500 ms start goal met; manual matrix passes; SQLCipher on |
 | M4 Contacts release | 11 | Google approves health apps declaration |
-| M5 Post-MVP | After MVP | Detail screens, product questions, LLM analysis |
+| M5 Post-MVP | After MVP | Detail screens (phase 12), product questions, LLM analysis |
 
 ---
 
@@ -317,10 +317,55 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ---
 
+## Phase 12. List and detail screens (P2)
+
+Goal: the dashboard opens a list per data type, and steps, sleep and exercise open a detail screen, with every number computed by a tested formula and every screen reading Room only. Source: the mockup set (`mockups/`, git-ignored, real health data, never committed or quoted) and its requirement document, transcribed into `docs/tasks/P12.md`. Full specs, contracts, tests and the Q1-Q13 decision table: `docs/tasks/P12.md`.
+
+**Gate:** every item below is blocked until **P12-01** is `[x]`. It records the owner's answers to Q1-Q13 in `docs/tasks/mockup-screens-decisions.md`, writes and accepts ADR-024 (hourly aggregates in Room) and ADR-025 (screens in `:feature:metrics`, routes in `:app`), and supersedes the accepted ADRs an answer changes; no screen is coded while a question it depends on is unanswered.
+
+**Out of scope here:** heart-rate screens unless Q4=B, a weight detail unless Q5=B, calories detail, date-range selectors, editing or deleting records, AI buttons (Q8).
+
+### 12.1 Decisions, shared pieces and schema
+
+- [ ] **P12-01** Owner decisions Q1-Q13, ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`), and the document sync they force: definition, DESIGN §6.3, ARCHITECTURE, SYNC_ENGINE, V-13/V-14, X-01 scope note. *(added 2026-12-19)* Documentation only: no Kotlin, Gradle or resource file changes. **Done when:** all thirteen answers are recorded verbatim with their date, both ADRs are `Accepted` and indexed, every superseded ADR is marked and its decision text untouched, and the five documents agree with `docs/tasks/P12.md`.
+- [ ] **P12-02** Formatters for the new copy: `shortDateTime` (`19/12/2026 09:42`), `longDate`, `time`, hour label, hour range (`23:00–24:00`), hourly duration (`8.6h`), percent, signed weight, list day label. *(added 2026-12-19)* The record's own offset wins over the injected device zone; the eight existing `Formatters(...)` construction sites move to the new constructor in the same commit. **Done when:** each function has its boundary test (00:00, 23:59, rounding, negative sign, es-ES/en-US) and no formatter exists outside `:core:domain`.
+- [ ] **P12-03** Shared screen chrome and states in `:feature:metrics`: header (back, eyebrow, serif title, refresh on lists only), indeterminate progress only while syncing, freshness line with the >24 h warning, loading skeleton without a spinner, `No records`, permission state, non-blocking banner, `MetricsCard` (one merged semantics node, 48 dp), `MetricsBarChart`, `MetricsLineChart`. *(added 2026-12-19)* "Zero" and "no data" are different inputs to both charts. **Done when:** every composable has light and dark previews, the 200 % font scale test passes, and the icons land with the screen that uses them.
+- [ ] **P12-04** Schema version 2: `hourly_steps` and `hourly_calories` (primary key `local_date` + `hour`), `Migration(1, 2)`, its test, the exported `2.json`, and the DAO. *(added 2026-12-19)* No data copy, no destructive fallback, `1.json` untouched. **Done when:** the migration test proves the upgrade from a seeded version-1 file, both tables and indices match the entities, and `verifyProjectRules -Phm.migrations=true` passes.
+- [ ] **P12-05** `aggregateHourly` at the SDK boundary: `AggregateGroupByDurationRequest` sliced by `Duration.ofHours(1)` on a `LocalDateTime` range, steps and calories, active calories only when granted, plus the fake decorator that answers it. *(added 2026-12-19)* Verify the SDK method and slicer against `connect-client` 1.1.0 before implementing (hard stop otherwise). **Done when:** one call returns one bucket per hour, an unmapped type throws, and V-14 records the artifact and the bucket boundary rule.
+- [ ] **P12-06** Hourly writers: a dirty day recomputes its hours in the same drain as its daily row, one aggregate call per contiguous group of at most 31 days, hours with no bucket deleted, a real zero kept. *(added 2026-12-19)* Never a per-hour call, never a sum of `steps_record`/`calories_record`. **Done when:** applying the same page twice leaves the hourly table identical and an aggregate failure leaves `dirty_day` pending.
+- [ ] **P12-07** One-shot hourly backfill for the Q7 window, chunks of at most 30 days, newest first, cursor persisted only after the chunk's transaction, resumable after a crash, quota failures leave the cursor, wipe clears it. *(added 2026-12-19)* Runs inside `SyncCoordinator.runExclusive` after the engine run; never blocks the first frame. **Done when:** a kill between chunks resumes with no gap and no duplicate, and the result equals a normal dirty-day recompute.
+- [ ] **P12-08** DST and 23/25-hour days: tests for both 2026 transitions and the device observation in V-13. *(added 2026-12-19)* If two buckets map to one (`local_date`, `hour`): STOP and ask, do not collapse or add them. **Done when:** both transition days have a test and the observation is recorded with date, zone and hour keys only.
+
+### 12.2 Steps
+
+- [ ] **P12-09** Steps list (`steps`): one clickable card per day with a `daily_steps` row, newest first, `Today`/`Yesterday`/`WEEKDAY DAY MON`, unit per Q13, opening `steps/{date}`. *(added 2026-12-19)* Window per Q7. **Done when:** the window boundary is tested on both sides, a real zero is `0`, and the refresh button issues exactly one `SyncTrigger.MANUAL` per click.
+- [ ] **P12-10** Steps day detail (`steps/{date}`): total, hourly bars with the cumulative line, the dashed total line and the legend, and the peak hour and value. *(added 2026-12-19)* Formulas in `StepsChartMath` (peak ties to the earliest hour, cumulative scale, stop at the current hour for today); no hourly data hides the chart and the peak cards. **Done when:** every figure comes from a tested function and the screen survives 200 % font scale.
+
+### 12.3 Sleep
+
+- [ ] **P12-11** Sleep list (`sleep`): seven-day duration chart with average and best, then one card per night and per nap (or per session per Q9), newest end first, opening `sleep/{sessionId}`. *(added 2026-12-19)* Naps excluded from the chart; duration per Q1. **Done when:** a split night yields one card, the average ignores missing dates, and the chart is absent when the week has no night.
+- [ ] **P12-12** Sleep detail (`sleep/{sessionId}`): proportion bar, night progression with four rows, breakdown with floored percentages of time in bed, and the shared heart-rate card for the interval. *(added 2026-12-19)* Stage mapping exhaustive over `SleepStageType`; `SLEEPING`/`UNKNOWN` per Q10; header date per Q2. **Done when:** both denominators are pinned by tests and a night without stages shows `sleep_no_stages`.
+
+### 12.4 Exercise, weight and calories
+
+- [ ] **P12-13** Exercise list (`exercise`): one clickable card per deduplicated session, newest start first, localised type name, title only when non-blank and different from the type, opening `exercise/{sessionId}`. *(added 2026-12-19)* **Done when:** the raw type code never reaches the screen and the title rule is tested on both sides.
+- [ ] **P12-14** Exercise detail (`exercise/{sessionId}`): date, type and time block, summary rows, heart-rate card, and origin through `AppLabelRepository`. *(added 2026-12-19)* **Done when:** a deleted id renders the header plus `No records`, and the origin falls back to the package name.
+- [ ] **P12-15** Heart-rate range contract and chart card: `observeRange(start, end)` using detail samples when present and the preferred source's 5-minute buckets otherwise, gaps above 10 minutes, min/avg/max, and the card shared by sleep and exercise detail. *(added 2026-12-19)* The bucket selection is extracted so the retention path and the card share one implementation. **Done when:** the gap and bucket arithmetic have boundary tests, no two origins are summed, and a no-data interval composes no card.
+- [ ] **P12-16** Weight list (`weight`): trend chart with three Y labels, dashed latest line, four statistics, and one non-clickable row per entry (no chevron per Q5). *(added 2026-12-19)* X axis per Q6. **Done when:** the axis, the change (including `0.0` for one entry) and the units are tested in both unit systems.
+- [ ] **P12-17** Calories list (`calories`): one non-clickable card per local clock hour, never per record, main figure per Q3, `--` when the main figure is missing, `23:00–24:00` as the last caption, no chart. *(added 2026-12-19)* **Done when:** an hour with neither figure has no card, the current hour shows its partial value, and the list is formula-tested against the Q3 option.
+
+### 12.5 Navigation
+
+- [ ] **P12-18** Routes, dashboard entry points and real-graph tests: `steps`, `steps/{date}`, `sleep`, `sleep/{sessionId}`, `weight`, `calories`, `exercise`, `exercise/{sessionId}`; cards gain `onOpen` and the arrow where the answers allow it (steps hero none, heart rate per Q4, weight per Q5, settings per Q11); back and scroll retention proven through the real `HmApp`. *(added 2026-12-19)* **Done when:** every route is reached and popped in a test, a `Grant access` tap does not open the list, a deleted id shows `No records`, `./gradlew check` and `tools/ci-local.sh` are green, and the owner confirms the five entry points on the Pixel.
+
+**Done when:** all eight screens exist with every element, state and formula tested, the hourly tables survive the migration and a DST day, and `docs/tasks/P12.md`'s acceptance lines are true.
+
+---
+
 ## After the MVP (P2)
 
 - [ ] **X-00** Write the detailed task spec for an X item (prerequisites, exact contracts, tests, verification) and get the user's review **before** any code. X items are not executable until this is done (SC-40).
-- [ ] **X-01** Per-type detail screens: 7/30/90 day history with chart and list.
+- [ ] **X-01** Per-type detail screens: 7/30/90 day history with chart and list. **Scope moved:** the list and detail screens are delivered by phase 12 (P12-09..P12-18) without a 7/30/90 selector; this item stays `[ ]` until they are merged and then closes as delivered by that phase, or is re-scoped to the range selector alone.
 - [ ] **X-02** Product questions (sleep enough? moving enough? weight trend?) via personal baseline; no health scores or medical advice.
 - [ ] **X-03** `:core:ai` and `:feature:insights` with a common LLM provider interface; reads domain use cases only. Requires explicit consent, Play data-safety update, review of Health Connect third-party sharing policy.
 - [ ] **X-04** Google Play production release.
