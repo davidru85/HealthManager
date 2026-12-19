@@ -98,6 +98,33 @@ All `@Module` classes live in `:app`, package `com.ruizurraca.healthmanager.di`.
 
 Primary key is the Health Connect id (`hc_id`). Daily totals are precomputed. See the definition, section "Room data model", for the table list; conventions are in `AGENTS.md`.
 
+## Lists and detail screens (phase 12)
+
+ADR-025 decides where they live and ADR-024 what they read.
+
+- **Module.** Every list and detail screen is in `:feature:metrics`, one package per screen (`steps/`,
+  `sleep/`, `exercise/`, `weight/`, `calories/`, `heartrate/`) plus `ui/` for the chrome (scaffold, states, card,
+  charts, skeleton, the AI pill). It depends only on `:core:model`, `:core:domain` and `:core:designsystem`;
+  it never imports `:core:data`, `:core:healthconnect` or another feature, and no other feature imports it.
+- **Composition.** The card modules keep their cards and gain one parameter, `onOpen: (() -> Unit)? = null`.
+  `:app` owns `Routes` (every route string and its builder), `DetailRoutes.kt` (the `composable` entries with
+  their `navArgument`s) and `AppDashboardRoute` (which passes each card's `onOpen`). A feature never knows a
+  route.
+- **Arguments.** Detail routes take a `String` argument read from `SavedStateHandle`: an ISO `yyyy-MM-dd` date
+  (`LocalDate.parse`, an invalid value becomes `NoData`), a sleep session id, an exercise session id, a
+  heart-rate date and a weight entry id. Ids are `Uri.encode`d in the builder and decoded by the framework.
+- **One use case per screen**, in `:core:domain`, implemented in `:core:data` from the existing repository
+  ports. A ViewModel is `@HiltViewModel`, obtained with `hiltViewModel()`, and exposes a `StateFlow` with
+  `stateIn(WhileSubscribed(5_000))`; the screen collects with `collectAsStateWithLifecycle()`. A list uses
+  `LazyColumn`.
+- **Room only.** No screen, ViewModel or mapper calls Health Connect. The hourly values the steps detail and
+  the calories list show come from `hourly_steps`/`hourly_calories`, written by the sync engine (see
+  `SYNC_ENGINE.md`), never computed at render time and never summed from `steps_record`/`calories_record`.
+- **Shared components.** `MetricsScreen` (header, progress, freshness, body), `MetricsCard`, `MetricsBarChart`,
+  `MetricsLineChart`, `MetricsSkeletonCard`, `MetricsNoRecords`, `MetricsPermission`, `MetricsBanner` and
+  `AiPill` (disabled). The dashboard keeps its own freshness line and banners; the metrics module copies the
+  visual language, not the code.
+
 ## Presentation
 
 - Each screen subscribes to Room and `SyncStatus`; first value comes from disk.
@@ -119,6 +146,10 @@ Written from the steps vertical slice in P5-13. Every new type repeats this list
 9. **Binding and slot** — the Hilt binding in `:app/di`, the engine runner registered in `:app`, and the card slotted into `:feature:dashboard`. Then the scenarios that belong to the type, one at a time, red before green.
 
 Two invariants that the steps slice learned the hard way: the cursor is stored only after a successful drain, and a record spanning midnight dirties both days.
+
+The list and detail screens of phase 12 are **not** a new data type: they read the existing tables through new
+ports and use cases, and only steps and calories gain a table (the hourly ones). The "adding a data type" list
+above is unchanged by them.
 
 ## ViewModels and Hilt
 

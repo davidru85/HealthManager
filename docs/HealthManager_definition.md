@@ -50,7 +50,7 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 
 1. **Onboarding and permissions:** Health Connect availability, per-type permission request, rationale screen (mandatory), mandatory background read permission request and optional history permission request.
 2. **Dashboard:** the MVP's only data screen, with all the data for the six types, last sync indicator and status.
-3. **Lists and details per type (phase 12):** five lists (steps, sleep, weight, calories, exercise) and a detail screen for steps, sleep and exercise, designed after the MVP was declared and now part of the build handed to contacts.
+3. **Lists and details per type (phase 12):** six lists (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart rate day, weight entry), designed after the MVP was declared and now part of the build handed to contacts.
 4. **Settings:** per-type sync status, granted permissions, sync now, sync frequency (1 hour by default), per-type source priority, history range, units, unlink from Health Connect and local data wipe.
 
 ### Out of scope for v1
@@ -229,6 +229,8 @@ Every record is stored with its Health Connect id as the primary key, which make
 | `dirty_day` | (`data_type`, `local_date`) | enqueued\_at | Persistent queue of days pending recomputation |
 | `source_priority` | (`data_type`, `origin_package`) | rank | Per-type source priority used by deduplication |
 | `heart_rate_bucket` | (`origin_package`, `bucket_start_epoch_ms`) | local\_date, min\_bpm, bpm\_sum, avg\_bpm, max\_bpm, samples\_count | Condensed preferred-source samples older than 30 days (ADR-011); one row per source/bucket; exact integer sum prevents merge drift |
+| `hourly_steps` | (`local_date`, `hour`) | total, computed\_at | One row per local clock hour, from the Health Connect aggregate with a one-hour slicer (ADR-024, schema version 2); never summed from `steps_record` |
+| `hourly_calories` | (`local_date`, `hour`) | total\_kcal (nullable), active\_kcal (nullable), computed\_at | Same, for total and active energy; an hour with neither has no row |
 
 ### Write rules
 
@@ -634,8 +636,8 @@ The new app installs as an update of the old one (same applicationId), so the fi
 
 Runs **before** phase 11 since 2026-12-19: the screens ship in the build handed to contacts. The phase numbers are stable and were not renumbered (SC-75).
 
-1. A list per data type: steps (one card per day), sleep (seven-day duration chart, one card per night and per nap), weight (trend chart and entries), calories (one card per local clock hour), exercise (one card per session).
-2. A detail screen for steps (hourly distribution with the cumulative and total lines, peak hour), sleep (stage proportion, night progression and breakdown) and exercise (summary, origin app and heart-rate chart).
+1. A list per data type: steps (one card per day), sleep (seven-day duration chart, one card per recorded session), weight (trend chart and clickable entries), calories (one card per local clock hour), exercise (one card per session), heart rate (one card per day with the daily summary).
+2. A detail screen for steps (hourly distribution with the cumulative and total lines, peak hour), sleep (stage proportion, night progression and breakdown), exercise (summary, origin app and heart-rate chart), a heart-rate day (sample chart with min, average and max) and a weight entry (value, signed change, trend and origin).
 3. Hourly steps and calories aggregates stored in Room, read from the Health Connect aggregate `aggregateGroupByDuration` (never summed from records), with a migration and a one-shot backfill.
 4. Navigation from the dashboard cards, with the back button and the system back preserving the previous screen's scroll position.
 
@@ -755,8 +757,9 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Calories, No. 14 (13 December 2026):** both total and active calories are read. The primary figure is the total (it includes basal metabolism) and active calories are shown as secondary when available. Both metrics are requested in the same per-day aggregation request. If a day only has active calories, the total shows as "no data". The justification for the extra permission is written for the Play declaration.
 - **Data after revoking permissions, No. 15 (13 December 2026):** when a permission is revoked, syncing that type stops. On the next app open, the app asks whether to also delete that type's local data; until the user answers, it is kept. Settings includes "Unlink from Health Connect" (revokes every permission from within the app, as the official test cases require) with the same question. The privacy policy explains this retention and deletion behaviour.
 - **Product questions and MVP scope, No. 17 (13 December 2026):** the MVP is only a dashboard with all the data, plus the essential onboarding and Settings. After the MVP come the per-type detail, general health questions (sleep, activity and weight) and integration with several LLMs to help analyse the data, as in the previous app.
+- **Mockup screens, answers (19 December 2026):** the thirteen design questions are answered in `docs/tasks/mockup-screens-decisions.md`: sleep duration is time **asleep**; the sleep detail header keeps the **wake date** (ADR-012 unchanged); total calories stay primary (ADR-014 unchanged); heart rate **gets a list and a day detail** and weight **gets a detail screen**, both added as P12-19 and P12-20 because the requirement had no mockup for them; the weight axis runs from the first to the last entry; calories lists 30 days and the rest 365; the AI buttons render **disabled**; the sleep list shows **recorded sessions** (ADR-026 supersedes ADR-013's presentation sentence, the merge rule stands); `SLEEPING`/`UNKNOWN` count as **Light**; the Settings button stays; dashboard card content is unchanged; the steps unit is shown once.
 - **Screens before the Play release (19 December 2026):** the lists and detail screens (phase 12) run before the Play handoff (phase 11), so the build handed to contacts carries them. Phase and item numbers stay as they are; only the execution order and the priority (`P1`) changed. ADR-001's distribution plan is untouched. Recorded as SC-75.
-- **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and details for steps, sleep and exercise, with hourly steps and calories aggregates stored in Room. They are planned as phase 12 (`BACKLOG.md`, `docs/tasks/P12.md`). Thirteen design questions are open and owned by P12-01; the two structural decisions it must record are the hourly aggregates in Room (ADR-024) and the screens in `:feature:metrics` with routes in `:app` (ADR-025), both pending until P12-01 writes and accepts them.
+- **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and detail screens, with hourly steps and calories aggregates stored in Room. They are phase 12 (`BACKLOG.md`, `docs/tasks/P12.md`). The structural decisions are written as ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`) and ADR-026 (sleep list of recorded sessions); all three are `Proposed` until the owner accepts them in P12-01, and the thirteen answers are in `docs/tasks/mockup-screens-decisions.md`.
 
 ## References
 

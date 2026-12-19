@@ -121,6 +121,33 @@ Steps and calories: HC aggregate. Others: own priority + overlap detection. Dupl
 - Night sessions from the same origin with gap < 2 h merge into one night (gap counts as awake), assigned to the last session's wake-up day.
 - Stages optional; show "no stages" when missing.
 
+## 11. Hourly aggregates (phase 12)
+
+ADR-024. Two tables, `hourly_steps` and `hourly_calories`, keyed by (`local_date`, `hour` 0..23), answer the
+steps detail and the calories list. Nothing in the UI or in a repository ever sums `steps_record` or
+`calories_record` (principle 6); the hourly values come from the Health Connect aggregate like the daily ones.
+
+- **Read.** `HealthConnectDataSource.aggregateHourly(type, start, endExclusive, recordClasses)` uses
+  `AggregateGroupByDurationRequest` with a **one-hour `Duration`** slicer on a `LocalDateTime` range. Steps map
+  `StepsRecord.COUNT_TOTAL`; calories map `TotalCaloriesBurnedRecord.ENERGY_TOTAL` always and
+  `ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL` only when the optional permission is granted, in the same
+  request. A type with no hourly mapping throws, as `aggregateDaily` does.
+- **Write.** A dirty day recomputes its daily row and its hours in the same drain, one aggregate call per
+  contiguous group of at most 31 days (`groupContiguousDays`), then one transaction that deletes that group's
+  hours and inserts the new ones. An hour with no bucket loses its row; a real zero is stored as `0`; calories
+  keep `total_kcal`/`active_kcal` nullable. `computed_at_epoch_ms` is the injected clock.
+- **Backfill.** After the migration, one one-shot pass fills the window each screen reads (calories 30 days,
+  the other hourly-backed types 365), in chunks of at most 30 days, newest first. The cursor is persisted only
+  after a chunk's transaction returns, so a kill resumes without a gap or a duplicate; quota and transient
+  failures leave the cursor; a wipe clears the cursor and the flag. It runs inside `SyncCoordinator`'s exclusive
+  lock, after the engine run, and never blocks the first frame.
+- **Deletion.** A dirty day's hours are deleted with the day; `deleteLocalData(type)` and the full wipe delete
+  the type's hours too.
+- **DST.** A 23- or 25-hour day may not have 24 buckets. V-13 records what the device returns; if two buckets
+  land on the same (`local_date`, `hour`), the implementation stops and asks rather than summing or overwriting.
+- **Boundary.** V-14 verifies the SDK's bucket boundaries against the artifact before P12-05 writes a line of
+  code; the table keys depend on it and a wrong assumption shifts every bar by one hour.
+
 ## What is wired, and what is not
 
 - **Paging.** Every block read follows `nextPageToken` until exhausted; the import cursor advances only
