@@ -144,4 +144,46 @@ class SyncEngineTest {
 
             assertEquals(emptyList(), overlap)
         }
+
+    @Test
+    fun `given no steps permission when syncAll then the STEPS state is marked permission missing`() =
+        runTest {
+            val skipped = mutableListOf<HealthDataType>()
+            val present = mutableListOf<HealthDataType>()
+            val engine =
+                SyncEngine(
+                    syncers = listOf(Syncer(HealthDataType.STEPS, requiredPermissions = setOf("READ_STEPS"))),
+                    clock = java.time.Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC),
+                    permissions = { emptySet() },
+                    availability = { true },
+                    order = SYNC_ORDER,
+                    onPermissionSkipped = { skipped += it },
+                    onPermissionPresent = { present += it },
+                )
+
+            engine.syncAll("manual")
+
+            // The cards read this flag from Room; without it a revoked type looked healthy.
+            assertEquals(listOf(HealthDataType.STEPS), skipped)
+            assertTrue(present.isEmpty())
+        }
+
+    @Test
+    fun `given the permission back when syncAll then the flag is cleared before the run`() =
+        runTest {
+            val order = mutableListOf<String>()
+            val engine =
+                SyncEngine(
+                    syncers = listOf(Syncer(HealthDataType.STEPS, requiredPermissions = setOf("READ_STEPS"))),
+                    clock = java.time.Clock.fixed(java.time.Instant.EPOCH, java.time.ZoneOffset.UTC),
+                    permissions = { setOf("READ_STEPS") },
+                    availability = { true },
+                    order = SYNC_ORDER,
+                    onPermissionPresent = { order += "present:$it" },
+                )
+
+            engine.syncAll("manual")
+
+            assertEquals(listOf("present:STEPS"), order)
+        }
 }

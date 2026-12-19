@@ -50,6 +50,9 @@ class DailyAggregatorTest {
             recordClasses: Set<HcRecordClass>,
         ) = HcRecordsPage(emptyList(), null)
 
+        /** Only these days come back from the aggregate call; the rest are days without data. */
+        var presentDays: Set<LocalDate>? = null
+
         override suspend fun aggregateDaily(
             type: HealthDataType,
             days: ClosedRange<LocalDate>,
@@ -57,7 +60,11 @@ class DailyAggregatorTest {
         ): List<HcDailyAggregate> {
             calls += days
             if (failOnSecond && calls.size == 2) error("aggregate failed")
-            return listOf(HcDailyAggregate(days.start, mapOf(HcMetric.STEPS_COUNT to 10.0)))
+            val present =
+                presentDays ?: return listOf(HcDailyAggregate(days.start, mapOf(HcMetric.STEPS_COUNT to 10.0)))
+            return present
+                .filter { it in days }
+                .map { HcDailyAggregate(it, mapOf(HcMetric.STEPS_COUNT to 10.0)) }
         }
 
         override suspend fun revokeAllPermissions() = Unit
@@ -118,6 +125,24 @@ class DailyAggregatorTest {
 
             assertTrue(failure.isFailure)
             assertEquals(1, written.size)
+        }
+
+    @Test
+    fun `given days 1 and 3 empty and day 2 with data then clear receives only 1 and 3`() =
+        runTest {
+            val dataSource = RecordingDataSource().apply { presentDays = setOf(TestDates.day(2)) }
+            val aggregator = DailyAggregator(dataSource)
+            val cleared = mutableListOf<ClosedRange<LocalDate>>()
+
+            aggregator.drain(
+                HealthDataType.STEPS,
+                listOf(TestDates.day(1), TestDates.day(2), TestDates.day(3)),
+                CLASSES,
+                clear = { cleared += it },
+            ) { _, _ -> }
+
+            // `clear(first..last)` used to include day 2 and delete the row that still had data.
+            assertEquals(listOf(TestDates.day(1)..TestDates.day(1), TestDates.day(3)..TestDates.day(3)), cleared)
         }
 
     @Test

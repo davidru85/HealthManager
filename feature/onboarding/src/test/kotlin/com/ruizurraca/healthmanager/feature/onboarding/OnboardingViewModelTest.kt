@@ -73,6 +73,10 @@ class OnboardingViewModelTest {
 
         override suspend fun setUnitsOverride(units: UnitSystem?) = Unit
 
+        override suspend fun setLastGrantedTypes(types: Set<HealthDataType>) = Unit
+
+        override suspend fun lastGrantedTypes(): Set<HealthDataType> = emptySet()
+
         override suspend fun resetToDefaults() = Unit
     }
 
@@ -193,6 +197,78 @@ class OnboardingViewModelTest {
             vm.on(OnboardingEvent.PermissionResult(emptyState(), systemWillAskAgain = false))
 
             assertTrue(vm.permissions.value.showSettingsButton)
+        }
+
+    @Test
+    fun `given the dialog returns with no grant then showDeniedMessage and showSettingsButton are true`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(emptySet()))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            val state = vm.permissions.value
+            assertTrue(state.showDeniedMessage)
+            // Only `afterPrompt` sets the shortcut; the plain mapper left a denial silent.
+            assertTrue(state.showSettingsButton)
+        }
+
+    @Test
+    fun `given a granted type when returned then showDeniedMessage stays false`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(setOf("android.permission.health.READ_STEPS")))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertFalse(vm.permissions.value.showDeniedMessage)
+        }
+
+    @Test
+    fun `given initialize then the permission snapshot is published for the background step`() =
+        runTest(dispatcher) {
+            val all = grantedState(*HealthDataType.entries.toTypedArray())
+            val vm = OnboardingViewModel(FakeAccess(state = all), FakeSettings())
+
+            vm.initialize()
+            dispatcher.scheduler.advanceUntilIdle()
+
+            // The background step derives both cards from this snapshot; it used to receive null.
+            assertEquals(all, vm.permissionState.value)
+        }
+
+    @Test
+    fun `given background and history requests then each asks the repository for its own grant`() =
+        runTest(dispatcher) {
+            val requests = mutableListOf<HealthPermissionRequest>()
+            val access =
+                object : HealthAccessRepository by FakeAccess(state = emptyState()) {
+                    override fun permissionsToRequest(request: HealthPermissionRequest): Set<String> {
+                        requests += request
+                        return setOf("p")
+                    }
+                }
+            val vm = OnboardingViewModel(access, FakeSettings())
+
+            vm.backgroundPermissions()
+            vm.historyPermissions()
+
+            assertEquals(false, requests[0].includeHistory)
+            assertEquals(true, requests[0].includeBackground)
+            assertEquals(true, requests[1].includeHistory)
+            assertEquals(false, requests[1].includeBackground)
+        }
+
+    @Test
+    fun `given a permissions return then the snapshot is refreshed for the background step`() =
+        runTest(dispatcher) {
+            val access = FakeAccess(state = grantedState(HealthDataType.STEPS))
+            val vm = OnboardingViewModel(access, FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(emptySet()))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(access.state, vm.permissionState.value)
         }
 
     @Test

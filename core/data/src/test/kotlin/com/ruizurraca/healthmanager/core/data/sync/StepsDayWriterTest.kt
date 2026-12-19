@@ -82,4 +82,26 @@ class StepsDayWriterTest {
             assertThat(db.stepsDao().countDaily(day, day)).isEqualTo(0)
             db.close()
         }
+
+    @Test
+    fun `given an aggregate without STEPS_COUNT then no row is written`() =
+        runTest {
+            val db = database()
+            val day = LocalDate.of(2026, 12, 14)
+            db.stepsDao().upsertDaily(listOf(DailyStepsEntity(day, 999, 0)))
+            val writer =
+                StepsDayWriter(
+                    // The aggregate came back for the day but without the metric we read.
+                    DailyAggregator(Source(listOf(HcDailyAggregate(day, mapOf(HcMetric.ENERGY_TOTAL_KCAL to 1.0))))),
+                    runner,
+                    db,
+                    Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC),
+                )
+
+            writer.drain(listOf(day))
+
+            // Storing 0 here is exactly what the definition forbids: no data is not zero steps.
+            assertThat(db.stepsDao().countDaily(day, day)).isEqualTo(0)
+            db.close()
+        }
 }

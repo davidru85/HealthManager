@@ -21,6 +21,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The calories card. Total is the headline; active is a secondary line and is never added to it.
@@ -34,7 +35,7 @@ fun CaloriesCard(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = HmAccents.dark(AccentKey.CALORIES)
+    val accent = hmAccent(AccentKey.CALORIES)
     Surface(
         modifier = modifier.fillMaxWidth().testTag("calories.card"),
         shape =

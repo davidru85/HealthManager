@@ -142,6 +142,7 @@ object SyncModule {
         stateStore: SyncStateStore,
         applier: CaloriesChangeApplier,
         dayWriter: CaloriesDayWriter,
+        database: HealthDatabase,
         shared: SyncSharedDependencies,
     ): TypeSyncer =
         CaloriesSyncer(
@@ -162,6 +163,7 @@ object SyncModule {
             },
             historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
             grantedPermissions = { dataSource.grantedPermissions() },
+            storedActiveIds = { database.caloriesDao().idsOfKind(CaloriesSyncer.ACTIVE_KIND) },
         )
 
     @Provides
@@ -170,10 +172,13 @@ object SyncModule {
         syncers: Set<@JvmSuppressWildcards TypeSyncer>,
         dataSource: HealthConnectDataSource,
         clock: java.time.Clock,
+        stateStore: SyncStateStore,
     ): SyncEngine =
         SyncEngine(
             syncers = syncers.toList(),
             clock = clock,
+            onPermissionSkipped = { type -> stateStore.markPermissionMissing(type, true) },
+            onPermissionPresent = { type -> stateStore.markPermissionMissing(type, false) },
             // The real grants: a runner is skipped exactly when Health Connect has not granted its
             // permission. Hardcoding an empty set made every type look unauthorized on device.
             permissions = { dataSource.grantedPermissions() },

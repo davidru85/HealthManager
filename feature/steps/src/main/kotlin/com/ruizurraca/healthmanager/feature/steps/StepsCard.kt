@@ -30,6 +30,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The steps hero card. Stateless: every value comes from the mapper, and the only outbound action is
@@ -73,20 +74,19 @@ private fun ContentBody(content: StepsContent) {
         style = HmType.cardLabel,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    // "0 steps" and "no data" must never look the same: one is a value, the other a sentence, and
+    // both come from resources so the copy is translated.
+    val shown = content.value ?: stringResource(R.string.steps_no_data)
     Text(
-        text = content.value,
+        text = shown,
         style = HmType.heroValue,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier =
-            Modifier.testTag("steps.value").clearAndSetSemantics {
-                contentDescription =
-                    content.accessibilityValue
-            },
+        modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = shown },
     )
     Text(
         text = stringResource(R.string.steps_unit),
         style = HmType.unit,
-        color = HmAccents.dark(AccentKey.STEPS),
+        color = hmAccent(AccentKey.STEPS),
     )
     WeekChart(days = content.week)
 }
@@ -135,17 +135,16 @@ private fun PermissionBody(
 
 private fun sampleWeek() =
     listOf(
-        StepsWeekDay("Wed", "3,100", false),
+        StepsWeekDay("Wed", "3,100", false, count = 3_100),
         StepsWeekDay("Thu", null, false),
-        StepsWeekDay("Fri", "9,800", false),
-        StepsWeekDay("Sat", "0", false),
-        StepsWeekDay("Sun", "4,020", false),
-        StepsWeekDay("Mon", "7,400", false),
-        StepsWeekDay("Tue", "12,345", true),
+        StepsWeekDay("Fri", "9,800", false, count = 9_800),
+        StepsWeekDay("Sat", "0", false, count = 0),
+        StepsWeekDay("Sun", "4,020", false, count = 4_020),
+        StepsWeekDay("Mon", "7,400", false, count = 7_400),
+        StepsWeekDay("Tue", "12,345", true, count = 12_345),
     )
 
-private fun sampleContent() =
-    StepsContent(value = "12,345", caption = "Today", week = sampleWeek(), accessibilityValue = "12,345")
+private fun sampleContent() = StepsContent(value = "12,345", week = sampleWeek())
 
 @Preview(name = "Steps content", showBackground = true)
 @Composable

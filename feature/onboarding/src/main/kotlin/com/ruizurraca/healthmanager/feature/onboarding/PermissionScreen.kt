@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,7 +37,13 @@ fun PermissionScreen(
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.padding(HmSpacing.SCREEN_MARGIN.dp)) {
+        Column(
+            // With a large font scale or a small screen the action buttons fell off the bottom.
+            modifier =
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(HmSpacing.SCREEN_MARGIN.dp),
+        ) {
             Text(
                 text = stringResource(R.string.onboarding_permissions_title),
                 style = HmType.title,
@@ -57,12 +65,16 @@ fun PermissionScreen(
                     modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
                 )
             }
-            Button(
-                onClick = onRequest,
-                enabled = !state.requestInFlight,
-                modifier = Modifier.padding(top = HmSpacing.SCREEN_MARGIN.dp),
-            ) {
-                Text(stringResource(R.string.onboarding_allow_access))
+            // Hidden once every row is granted: "Allow access" after a full grant is a dead button.
+            val allGranted = state.rows.isNotEmpty() && state.rows.all { it.granted }
+            if (!allGranted) {
+                Button(
+                    onClick = onRequest,
+                    enabled = !state.requestInFlight,
+                    modifier = Modifier.padding(top = HmSpacing.SCREEN_MARGIN.dp),
+                ) {
+                    Text(stringResource(R.string.onboarding_allow_access))
+                }
             }
             if (state.canContinue) {
                 Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
@@ -91,6 +103,11 @@ private fun PermissionRowItem(row: PermissionRow) {
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
+        if (row.granted) {
+            // An icon as well as the colour: "granted" was colour-only, which fails a colour-blind
+            // reader and the accessibility rule that colour never carries meaning alone.
+            Text(text = "✓", style = HmType.unit, color = MaterialTheme.colorScheme.primary)
+        }
         Text(
             text = stringResource(if (row.granted) R.string.onboarding_granted else R.string.onboarding_not_granted),
             style = HmType.unit,

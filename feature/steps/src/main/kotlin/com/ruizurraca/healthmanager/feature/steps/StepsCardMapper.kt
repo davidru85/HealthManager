@@ -51,21 +51,17 @@ class StepsCardMapper(
                     label = formatters.dayLabel(date),
                     steps = byDate[date]?.let { formatters.formatSteps(it.total) },
                     isToday = date == today,
+                    count = byDate[date]?.total,
                 )
             }
         val todayTotal = summary.today?.total
         return StepsContent(
-            value = todayTotal?.let { formatters.formatSteps(it) } ?: NO_VALUE,
-            caption = CAPTION,
+            value = todayTotal?.let { formatters.formatSteps(it) },
             week = week,
-            accessibilityValue = todayTotal?.let { formatters.formatSteps(it) } ?: NO_DATA_ACCESSIBILITY,
         )
     }
 
     private companion object {
         const val WEEK = 7
-        const val NO_VALUE = "--"
-        const val CAPTION = "Today"
-        const val NO_DATA_ACCESSIBILITY = "No data"
     }
 }

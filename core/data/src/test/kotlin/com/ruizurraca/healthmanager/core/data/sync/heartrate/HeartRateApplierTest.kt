@@ -57,7 +57,7 @@ class HeartRateApplierTest {
     fun `given one series then its header and samples are stored together`() =
         runTest {
             val db = database()
-            val applier = HeartRateApplier(access(db)) { utc }
+            val applier = HeartRateApplier(access(db), nowEpochMs = { 0L }) { utc }
 
             val result = applier.apply(page(series()))
 
@@ -69,7 +69,7 @@ class HeartRateApplierTest {
     fun `given a sample in another offset then it belongs to the day the writer saw`() =
         runTest {
             val db = database()
-            val applier = HeartRateApplier(access(db)) { utc }
+            val applier = HeartRateApplier(access(db), nowEpochMs = { 0L }) { utc }
             // 23:30Z with a +2h offset is 01:30 on the 17th for the writer.
             val record =
                 series(
@@ -88,7 +88,7 @@ class HeartRateApplierTest {
         runTest {
             val db = database()
             val tokyo = ZoneId.of("Asia/Tokyo")
-            val applier = HeartRateApplier(access(db)) { tokyo }
+            val applier = HeartRateApplier(access(db), nowEpochMs = { 0L }) { tokyo }
             val record =
                 series(
                     start = Instant.parse("2026-12-16T22:00:00Z"),
@@ -105,7 +105,7 @@ class HeartRateApplierTest {
     fun `given a re-upsert then the old samples are replaced, not merged`() =
         runTest {
             val db = database()
-            val applier = HeartRateApplier(access(db)) { utc }
+            val applier = HeartRateApplier(access(db), nowEpochMs = { 0L }) { utc }
             applier.apply(page(series(samples = listOf(Instant.parse("2026-12-16T22:30:00Z")))))
 
             applier.apply(
@@ -124,10 +124,51 @@ class HeartRateApplierTest {
         }
 
     @Test
+    fun `given a day that already has buckets then a re-imported old sample is not merged again`() =
+        runTest {
+            val db = database()
+            val cutoff = Instant.parse("2026-11-16T00:00:00Z")
+            val applier =
+                HeartRateApplier(
+                    access(db),
+                    nowEpochMs = { Instant.parse("2026-12-16T00:00:00Z").toEpochMilli() },
+                    retentionCutoffEpochMs = { cutoff.toEpochMilli() },
+                ) { utc }
+            // The day was condensed earlier: its bucket already counts that sample.
+            db.heartRateDao().upsertDaily(emptyList())
+            db.heartRateRetentionDao().insertBuckets(
+                listOf(
+                    com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity(
+                        originPackage = "com.test",
+                        bucketStartEpochMs = Instant.parse("2026-11-15T10:00:00Z").toEpochMilli(),
+                        localDate = LocalDate.of(2026, 11, 15),
+                        minBpm = 60,
+                        bpmSum = 60,
+                        avgBpm = 60,
+                        maxBpm = 60,
+                        samplesCount = 1,
+                    ),
+                ),
+            )
+            val oldRecord =
+                series(
+                    id = "s-old",
+                    start = Instant.parse("2026-11-15T09:30:00Z"),
+                    samples = listOf(Instant.parse("2026-11-15T10:00:00Z")),
+                )
+
+            applier.apply(page(oldRecord))
+
+            // Bucketing the same sample again doubles its count; the sample must be skipped.
+            assertEquals(0, db.heartRateDao().countSamples())
+            db.close()
+        }
+
+    @Test
     fun `given a deletion then the days it occupied are reported dirty`() =
         runTest {
             val db = database()
-            val applier = HeartRateApplier(access(db)) { utc }
+            val applier = HeartRateApplier(access(db), nowEpochMs = { 0L }) { utc }
             applier.apply(page(series()))
 
             // A changes page carries ids only: the record type is absent, so the id is a deletion.

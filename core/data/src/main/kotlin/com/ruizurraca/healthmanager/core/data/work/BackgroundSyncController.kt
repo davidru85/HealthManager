@@ -67,6 +67,9 @@ class BackgroundSyncController(
             reminderScheduler.cancel()
             return
         }
+        // A wipe cancels the retention pass; only the process start used to schedule it again, so a
+        // user who never killed the app lost detail condensation until the next launch.
+        retentionScheduler.scheduleDaily()
         if (decision.allowed) {
             scheduler.schedule(decision.syncInterval)
             // A working background sync makes the nudge unnecessary.

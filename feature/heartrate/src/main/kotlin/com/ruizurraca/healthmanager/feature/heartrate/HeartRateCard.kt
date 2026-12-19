@@ -23,6 +23,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The heart-rate card. The secondary line joins the parts that exist and omits the rest, so a missing
@@ -34,7 +35,7 @@ fun HeartRateCard(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = HmAccents.dark(AccentKey.HEART_RATE)
+    val accent = hmAccent(AccentKey.HEART_RATE)
     Surface(
         modifier = modifier.fillMaxWidth().testTag("heartrate.card"),
         shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),
@@ -99,6 +100,12 @@ private fun Value(
     accent: Color,
 ) {
     val average = content.average
+    val description =
+        if (average == null) {
+            stringResource(R.string.heart_no_records_value)
+        } else {
+            stringResource(R.string.heart_value_description, average)
+        }
     Text(
         text = average ?: "--",
         style = HmType.cardValue,
@@ -106,10 +113,7 @@ private fun Value(
         modifier =
             Modifier
                 .testTag("heartrate.value")
-                .clearAndSetSemantics {
-                    contentDescription =
-                        if (average == null) "No records" else "$average bpm"
-                },
+                .clearAndSetSemantics { contentDescription = description },
     )
     Text(text = stringResource(R.string.heart_unit), style = HmType.unit, color = accent)
     secondaryLine(content)?.let { line ->
@@ -126,12 +130,14 @@ private fun Value(
 @Composable
 private fun secondaryLine(content: HeartRateContent): String? {
     val parts = mutableListOf<String>()
-    if (content.minimum != null && content.maximum != null) {
-        parts += stringResource(R.string.heart_range, content.minimum, content.maximum)
-    } else if (content.minimum != null) {
-        parts += stringResource(R.string.heart_min_only, content.minimum!!)
-    } else if (content.maximum != null) {
-        parts += stringResource(R.string.heart_max_only, content.maximum!!)
+    val minimum = content.minimum
+    val maximum = content.maximum
+    if (minimum != null && maximum != null) {
+        parts += stringResource(R.string.heart_range, minimum, maximum)
+    } else if (minimum != null) {
+        parts += stringResource(R.string.heart_min_only, minimum)
+    } else if (maximum != null) {
+        parts += stringResource(R.string.heart_max_only, maximum)
     }
     content.resting?.let { parts += stringResource(R.string.heart_resting, it) }
     return if (parts.isEmpty()) null else parts.joinToString(" · ")

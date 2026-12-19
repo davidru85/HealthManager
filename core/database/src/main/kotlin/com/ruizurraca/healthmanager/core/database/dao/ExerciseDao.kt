@@ -59,6 +59,9 @@ interface ExerciseDao {
     )
     suspend fun candidatesForDates(dates: List<LocalDate>): List<ExerciseCandidate>
 
+    @Query("SELECT DISTINCT local_date_start FROM exercise_session ORDER BY local_date_start")
+    suspend fun distinctDates(): List<LocalDate>
+
     @Query("SELECT COUNT(*) FROM exercise_session")
     suspend fun countRecords(): Int
 

@@ -19,15 +19,24 @@ class ExerciseDuplicateResolver(
     private val exerciseDao: ExerciseDao,
     private val sourcePriorityDao: SourcePriorityDao,
     private val transactionRunner: TransactionRunner,
+    private val sourcePriorityStore: com.ruizurraca.healthmanager.core.data.sync.SourcePriorityStore? = null,
 ) {
     suspend fun resolve(requested: Set<LocalDate>) {
         if (requested.isEmpty()) return
-        val priority = SourcePriority(sourcePriorityDao.ordered(HealthDataType.EXERCISE.name))
         val from = requested.minOf { it }.minusDays(1)
         val to = requested.maxOf { it }.plusDays(1)
         transactionRunner.run {
-            val candidates = exerciseDao.candidatesForDates(daysBetween(from, to))
+            val candidates =
+                daysBetween(from, to)
+                    .chunked(com.ruizurraca.healthmanager.core.domain.DomainConstants.IN_CLAUSE_CHUNK)
+                    .flatMap { exerciseDao.candidatesForDates(it) }
             if (candidates.isEmpty()) return@run
+            // Candidates first, then the ranking: a brand-new app must be rankable in this same run.
+            sourcePriorityStore?.appendNewOrigins(
+                HealthDataType.EXERCISE,
+                candidates.map { it.originPackage }.distinct(),
+            )
+            val priority = SourcePriority(sourcePriorityDao.ordered(HealthDataType.EXERCISE.name))
             val flags =
                 IntervalDeduplicator(priority).resolve(
                     candidates.map {
@@ -39,7 +48,10 @@ class ExerciseDuplicateResolver(
                         )
                     },
                 )
-            exerciseDao.clearDuplicates(candidates.map { it.hcId })
+            candidates
+                .map { it.hcId }
+                .chunked(com.ruizurraca.healthmanager.core.domain.DomainConstants.IN_CLAUSE_CHUNK)
+                .forEach { exerciseDao.clearDuplicates(it) }
             flags.forEach { (id, winner) -> exerciseDao.markDuplicate(id, winner) }
         }
     }

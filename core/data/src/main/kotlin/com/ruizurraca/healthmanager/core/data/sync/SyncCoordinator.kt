@@ -7,10 +7,16 @@ import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -50,22 +56,42 @@ class SyncCoordinator(
     private val lastRunAtEpochMs: suspend () -> Long?,
     private val onStatus: (SyncStatus) -> Unit = {},
 ) {
+    /** Guards the claim only: held for microseconds, never while a run happens. */
     private val mutex = Mutex()
 
     /**
-     * Runs [block] with no sync in flight. It takes the same mutex a sync holds, so a wipe waits for
-     * the current run and no new one interleaves. The block must not call `sync`.
+     * Held for the **whole** run, so a wipe waits for the current one instead of rewriting the
+     * database under it. Without this, `runExclusive` ran during a sync and the run wrote its rows,
+     * dirty days and token back into the cleared database.
      */
-    suspend fun <T> runExclusive(block: suspend () -> T): T = mutex.withLock { block() }
+    private val runMutex = Mutex()
+
+    /**
+     * Runs [block] with no sync in flight. It takes the mutex a sync holds for its whole duration, so
+     * a wipe waits for the current run and no new one interleaves. The block must not call `sync`.
+     */
+    suspend fun <T> runExclusive(block: suspend () -> T): T = runMutex.withLock { block() }
 
     private val throttle = SyncThrottle(throttleWindow)
 
     private var inFlight: Deferred<SyncReport>? = null
 
+    /**
+     * The process-wide status, updated by **every** trigger: a periodic or foreground run published
+     * only through the caller's callback left the dashboard showing "not synced yet" after each
+     * process start. The repository reads this flow directly.
+     */
+    private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle(lastSuccessAt = null))
+    val status: StateFlow<SyncStatus> = _status.asStateFlow()
+
     suspend fun sync(
         trigger: SyncTrigger,
         onStatus: (SyncStatus) -> Unit = this.onStatus,
     ): SyncReport {
+        val publish: (SyncStatus) -> Unit = { status ->
+            _status.value = status
+            onStatus(status)
+        }
         val claim = CompletableDeferred<SyncReport>()
         val joined =
             mutex.withLock {
@@ -77,7 +103,8 @@ class SyncCoordinator(
         if (joined != null) return joined.await()
 
         try {
-            val report = execute(trigger, onStatus)
+            // The run holds `runMutex`; the claim above was taken under the short `mutex`.
+            val report = runMutex.withLock { execute(trigger, publish) }
             claim.complete(report)
             return report
         } catch (cancellation: kotlinx.coroutines.CancellationException) {
@@ -89,7 +116,14 @@ class SyncCoordinator(
             claim.completeExceptionally(error)
             throw error
         } finally {
-            mutex.withLock { if (inFlight === claim) inFlight = null }
+            // Never leave a joiner suspended: a RuntimeException used to skip completion entirely and
+            // every caller that joined the run waited forever.
+            if (!claim.isCompleted) {
+                claim.completeExceptionally(IllegalStateException("sync run ended without a result"))
+            }
+            withContext(NonCancellable) {
+                mutex.withLock { if (inFlight === claim) inFlight = null }
+            }
         }
     }
 
@@ -107,7 +141,16 @@ class SyncCoordinator(
 
         onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = emptySet()))
         val report = runOrPublish(lastRun, trigger, onStatus)
-        onStatus(SyncStatus.Idle(clock.instant()))
+        // A type that failed inside the report is still a failed run for the user: the engine returns
+        // one result per type instead of throwing, so the status has to read the report.
+        val failed =
+            report.results.values
+                .filterIsInstance<TypeSyncResult.Failed>()
+                .firstOrNull()
+        val latest = lastRunAtEpochMs()?.let(Instant::ofEpochMilli)
+        onStatus(
+            if (failed != null) SyncStatus.Failed(latest, failed.failure) else SyncStatus.Idle(latest),
+        )
         return report
     }
 
@@ -135,6 +178,9 @@ class SyncCoordinator(
             throw publish(lastRun, failure)
         } catch (failure: SecurityException) {
             throw publish(lastRun, failure)
+        } catch (failure: android.os.RemoteException) {
+            // Health Connect's binder can fail without a sync type seeing it; it is transient.
+            throw publish(lastRun, failure)
         } catch (failure: IllegalStateException) {
             throw publish(lastRun, failure)
         }
@@ -153,6 +199,7 @@ class SyncCoordinator(
     fun classify(error: Throwable): SyncFailure =
         when (error) {
             is SecurityException -> SyncFailure.PermissionMissing
+            is android.os.RemoteException -> SyncFailure.Transient
             is HealthConnectUnavailableException -> SyncFailure.Unavailable
             is SyncRunFailure -> error.failure
             is java.io.IOException -> SyncFailure.Transient

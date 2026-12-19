@@ -96,6 +96,7 @@ class AllSyncersErrorBranchesTest {
                         s,
                         st,
                         { _, _ -> applied() },
+                        { dayCount(it.toList()) },
                         mapper,
                         clock,
                     )
@@ -117,9 +118,10 @@ class AllSyncersErrorBranchesTest {
                         s,
                         st,
                         { applied() },
-                        { dayCount(it.toList()) },
-                        mapper,
-                        clock,
+                        applyChanges = { applied() },
+                        resolveDays = { dayCount(it.toList()) },
+                        mapper = mapper,
+                        clock = clock,
                     )
                 },
         )

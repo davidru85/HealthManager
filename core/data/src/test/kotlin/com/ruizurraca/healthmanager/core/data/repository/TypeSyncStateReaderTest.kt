@@ -164,4 +164,13 @@ class TypeSyncStateReaderTest {
             }
             db.close()
         }
+
+    @Test
+    fun `given a failed first import then the phase is FAILED, not NEVER_SYNCED`() =
+        runTest {
+            // A failed first import used to read as "loading", so the card spun forever.
+            val state = read(state(failures = 1, error = "Transient"))[HealthDataType.STEPS]
+
+            assertEquals(TypePhase.FAILED, state?.phase)
+        }
 }

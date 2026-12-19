@@ -101,24 +101,39 @@ class StepsSyncer
             do {
                 val page = dataSource.read(type, window, token, CLASSES)
                 seen += page.records.map { it.id }
-                // The applier owns the reconciliation: it deletes local ids inside the window that the
-                // SDK did not return, and only for a class still in the token's signature.
+                // No reconciliation window and no token per page: page 1 would delete every row that
+                // only page 2 returns, and storing the token on page 1 makes that loss permanent if
+                // the run is interrupted. Both are the final page's job, once everything was read.
                 counts.add(
                     applyPage(
-                        StepsPageMapping.toChangePage(
-                            page = page,
-                            type = type,
-                            nextToken = freshToken,
-                            now = at,
-                            zone = zone(),
-                            reconciliationWindow = windowSpan,
-                            seenIds = seen,
-                        ),
+                        StepsPageMapping
+                            .toChangePage(
+                                page = page,
+                                type = type,
+                                nextToken = freshToken,
+                                now = at,
+                                zone = zone(),
+                            ).copy(nextToken = null),
                         null,
                     ),
                 )
                 token = page.nextPageToken
             } while (token != null)
+            // One final, atomic page: delete what disappeared inside the window and store the token.
+            counts.add(
+                applyPage(
+                    com.ruizurraca.healthmanager.core.database.model.StepsChangePage(
+                        upserts = emptyList(),
+                        deletedIds = emptyList(),
+                        nextToken = freshToken,
+                        tokenObtainedAtEpochMs = at.toEpochMilli(),
+                        tokenRecordClasses = CLASSES.map { it.name }.toSet(),
+                        reconciliationWindow = windowSpan,
+                        seenIds = seen,
+                    ),
+                    null,
+                ),
+            )
             // Every day of the window is dirty: the reconciliation may have changed any of them.
             counts.dirty += plan.dirtyDays(zone())
             counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
@@ -185,7 +200,9 @@ class StepsSyncer
         }
 
         private suspend fun incremental(): Counts {
-            val stored = store.get(type)?.changesToken ?: return Counts()
+            // A completed type with no token read nothing forever and reported success; restart the
+            // import instead of pretending to be up to date.
+            val stored = store.get(type)?.changesToken ?: return restartImport()
             var token = stored
             var more = true
             val counts = Counts()
@@ -199,6 +216,11 @@ class StepsSyncer
             }
             counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
             return counts
+        }
+
+        private suspend fun restartImport(): Counts {
+            store.resetImport(type)
+            return initialImport()
         }
 
         /**

@@ -23,6 +23,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The sleep card. Stages and naps are separate lines, and a night without stage data says so instead of
@@ -34,7 +35,7 @@ fun SleepCard(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = HmAccents.dark(AccentKey.SLEEP)
+    val accent = hmAccent(AccentKey.SLEEP)
     Surface(
         modifier = modifier.fillMaxWidth().testTag("sleep.card"),
         shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),
@@ -99,6 +100,7 @@ private fun Value(
     accent: Color,
 ) {
     val asleep = content.asleep
+    val description = asleep ?: stringResource(R.string.sleep_no_records_value)
     Text(
         text = asleep ?: "--",
         style = HmType.cardValue,
@@ -106,9 +108,7 @@ private fun Value(
         modifier =
             Modifier
                 .testTag("sleep.value")
-                .clearAndSetSemantics {
-                    contentDescription = if (asleep == null) "No records" else asleep
-                },
+                .clearAndSetSemantics { contentDescription = description },
     )
     Text(
         text = stringResource(R.string.sleep_asleep),

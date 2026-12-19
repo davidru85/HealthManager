@@ -10,4 +10,6 @@
     <string name="heart_no_data">No records yet</string>
     <string name="heart_need_access">Access needed</string>
     <string name="heartrate_grant">Grant access</string>
+    <string name="heart_no_records_value">No records</string>
+    <string name="heart_value_description">%1$s bpm</string>
 </resources>

@@ -47,6 +47,10 @@ class ExpiryReminderWorkerTest {
 
         override suspend fun setUnitsOverride(units: UnitSystem?) = Unit
 
+        override suspend fun setLastGrantedTypes(types: Set<HealthDataType>) = Unit
+
+        override suspend fun lastGrantedTypes(): Set<HealthDataType> = emptySet()
+
         override suspend fun resetToDefaults() = Unit
     }
 

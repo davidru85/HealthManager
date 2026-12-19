@@ -21,5 +21,18 @@ object HeartRateApplierModule {
     fun heartRateApplier(
         databaseAccess: DatabaseAccess,
         deviceZone: @kotlin.jvm.JvmSuppressWildcards () -> ZoneId,
-    ): HeartRateApplier = HeartRateApplier(databaseAccess) { deviceZone() }
+        clock: java.time.Clock,
+    ): HeartRateApplier =
+        HeartRateApplier(
+            databaseAccess = databaseAccess,
+            nowEpochMs = { clock.millis() },
+            // A sample older than the retention window, on a day that already has buckets, was already
+            // condensed: merging it again would double count.
+            retentionCutoffEpochMs = {
+                clock
+                    .instant()
+                    .minus(com.ruizurraca.healthmanager.core.domain.DomainConstants.HR_DETAIL_RETENTION)
+                    .toEpochMilli()
+            },
+        ) { deviceZone() }
 }

@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink
 import com.ruizurraca.healthmanager.core.domain.navigation.StartDestination
 import com.ruizurraca.healthmanager.core.domain.navigation.StartDestinationPolicy
 
@@ -23,7 +24,7 @@ object Routes {
 fun HmApp(
     navController: NavHostController = rememberNavController(),
     start: StartDestination,
-    onRequestPermissions: () -> Unit = {},
+    privacyLink: PrivacyPolicyLink,
 ) {
     HmTheme {
         NavHost(
@@ -39,17 +40,17 @@ fun HmApp(
                             launchSingleTop = true
                         }
                     },
-                    requestPermissions = { },
+                    privacyLink = privacyLink,
                 )
             }
             composable(Routes.DASHBOARD) {
                 com.ruizurraca.healthmanager.dashboard.AppDashboardRoute(
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onRequestPermissions = onRequestPermissions,
                 )
             }
             composable(Routes.SETTINGS) {
                 com.ruizurraca.healthmanager.settings.AppSettingsRoute(
+                    privacyLink = privacyLink,
                     // A wipe returns to onboarding and clears the whole back stack: the deleted
                     // dashboard must not be reachable with Back.
                     onWiped = {

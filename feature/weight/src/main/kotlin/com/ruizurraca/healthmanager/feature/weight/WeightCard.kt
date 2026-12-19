@@ -23,6 +23,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The weight card. The trend carries an arrow and a sign, never colour alone, and the value node's
@@ -34,7 +35,7 @@ fun WeightCard(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = HmAccents.dark(AccentKey.WEIGHT)
+    val accent = hmAccent(AccentKey.WEIGHT)
     Surface(
         modifier = modifier.fillMaxWidth().testTag("weight.card"),
         shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),

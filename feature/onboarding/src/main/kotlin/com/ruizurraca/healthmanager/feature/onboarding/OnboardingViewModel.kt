@@ -34,6 +34,14 @@ class OnboardingViewModel
         private val _step = MutableStateFlow(OnboardingStep.RATIONALE)
         val step: StateFlow<OnboardingStep> = _step.asStateFlow()
 
+        /**
+         * The last snapshot the repository gave us. The background step draws its cards from this and
+         * nothing ever supplied it before, so both cards were permanently hidden.
+         */
+        private val _permissionState = MutableStateFlow<com.ruizurraca.healthmanager.core.model.PermissionState?>(null)
+        val permissionState: StateFlow<com.ruizurraca.healthmanager.core.model.PermissionState?> =
+            _permissionState.asStateFlow()
+
         private var initialized = false
 
         /**
@@ -52,6 +60,7 @@ class OnboardingViewModel
                         .getOrDefault(com.ruizurraca.healthmanager.core.model.HealthAvailability.UNAVAILABLE)
                 _availability.value = AvailabilityUiState(checking = false, availability = availability)
                 val state = runCatching { healthAccess.permissionState() }.getOrNull()
+                _permissionState.value = state
                 _permissions.value =
                     if (state == null) {
                         PermissionUiState()
@@ -100,8 +109,10 @@ class OnboardingViewModel
             viewModelScope.launch {
                 // Refresh the snapshot so the rows reflect what the system actually holds, not a cache.
                 healthAccess.refreshPermissionState()
+                val state = healthAccess.permissionState()
+                _permissionState.value = state
                 _permissions.value =
-                    OnboardingMappers.permissions(healthAccess.permissionState()).copy(requestInFlight = false)
+                    OnboardingMappers.permissions(state).copy(requestInFlight = false)
             }
         }
 
@@ -115,11 +126,15 @@ class OnboardingViewModel
             viewModelScope.launch {
                 runCatching { healthAccess.refreshPermissionState() }
                 val state = runCatching { healthAccess.permissionState() }.getOrNull()
+                _permissionState.value = state
                 _permissions.value =
                     if (state == null) {
                         PermissionUiState()
                     } else {
-                        OnboardingMappers.permissions(state)
+                        // `afterPrompt` is the only mapper that can set `showDeniedMessage` and the
+                        // settings shortcut; the plain one made a denial indistinguishable from "not
+                        // asked yet", so the user was never told or offered a way out.
+                        OnboardingMappers.afterPrompt(state, systemWillAskAgain = false)
                     }
                 if (_permissions.value.canContinue) {
                     _step.value = OnboardingStep.BACKGROUND
@@ -136,6 +151,26 @@ class OnboardingViewModel
                             .toSet(),
                     includeBackground = true,
                     includeOptional = true,
+                ),
+            )
+
+        /** The background step's own request: the background read, without the data types again. */
+        fun backgroundPermissions(): Set<String> =
+            healthAccess.permissionsToRequest(
+                com.ruizurraca.healthmanager.core.model.HealthPermissionRequest(
+                    types = emptySet(),
+                    includeBackground = true,
+                    includeOptional = false,
+                ),
+            )
+
+        /** The history request: without it an import is capped at 30 days. */
+        fun historyPermissions(): Set<String> =
+            healthAccess.permissionsToRequest(
+                com.ruizurraca.healthmanager.core.model.HealthPermissionRequest(
+                    types = emptySet(),
+                    includeHistory = true,
+                    includeOptional = false,
                 ),
             )
 

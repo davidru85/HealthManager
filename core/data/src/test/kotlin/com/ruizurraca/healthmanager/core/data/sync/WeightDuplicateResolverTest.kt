@@ -97,6 +97,39 @@ class WeightDuplicateResolverTest {
         }
 
     @Test
+    fun `given a flagged duplicate 60 days ago when today is resolved then it stays flagged`() =
+        runTest {
+            val db = db()
+            db.sourcePriorityDao().upsert(
+                listOf(
+                    SourcePriorityEntity(HealthDataType.WEIGHT.name, "com.best", 0),
+                    SourcePriorityEntity(HealthDataType.WEIGHT.name, "com.worse", 1),
+                ),
+            )
+            val old = LocalDate.of(2026, 10, 15)
+            val oldBase = Instant.parse("2026-10-15T09:00:00Z")
+            db.weightDao().upsertRecords(
+                listOf(
+                    record("old-winner", "com.best", oldBase, old),
+                    record("old-dup", "com.worse", oldBase.plusSeconds(60), old),
+                ),
+            )
+            db.weightDao().markDuplicate("old-dup", "old-winner")
+            val base = Instant.parse("2026-12-14T10:00:00Z")
+            db.weightDao().upsertRecords(
+                listOf(record("today", "com.best", base, day)),
+            )
+
+            // Only today is resolved; the old pair is outside the candidate window.
+            resolver(db).resolve(setOf(day))
+
+            // Clearing every flag in the database used to erase this one and the old pair reappeared.
+            val storedOld = db.weightDao().recordsBetween(old, old).associate { it.hcId to it.duplicateOf }
+            assertThat(storedOld["old-dup"]).isEqualTo("old-winner")
+            db.close()
+        }
+
+    @Test
     fun `given a pair across midnight then the adjacent-day window still sees it`() =
         runTest {
             val db = db()

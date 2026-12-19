@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.database.entity.HeartRateSampleEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSeriesEntity
 import com.ruizurraca.healthmanager.core.database.entity.RestingHeartRateEntity
 import com.ruizurraca.healthmanager.core.database.model.RecordDates
+import com.ruizurraca.healthmanager.core.database.model.RecordVersion
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -37,6 +38,22 @@ interface HeartRateDao {
 
     @Query("DELETE FROM heart_rate_series WHERE hc_id IN (:ids)")
     suspend fun deleteSeries(ids: List<String>)
+
+    /** Series ids whose span overlaps the resync window, for orphan reconciliation. */
+    @Query(
+        "SELECT hc_id FROM heart_rate_series " +
+            "WHERE start_epoch_ms < :windowEndEpochMs AND end_epoch_ms > :windowStartEpochMs",
+    )
+    suspend fun seriesIdsInWindow(
+        windowStartEpochMs: Long,
+        windowEndEpochMs: Long,
+    ): List<String>
+
+    @Query(
+        "SELECT hc_id, last_modified_epoch_ms, local_date_start, local_date_end " +
+            "FROM heart_rate_series WHERE hc_id IN (:ids)",
+    )
+    suspend fun findSeriesVersions(ids: List<String>): List<RecordVersion>
 
     /** The days a series occupied, read before deleting it: a deletion carries only the id. */
     @Query(
@@ -71,14 +88,14 @@ interface HeartRateDao {
     )
     suspend fun findDates(ids: List<String>): List<RecordDates>
 
+    @Query("SELECT DISTINCT local_date FROM heart_rate_sample ORDER BY local_date")
+    suspend fun distinctDates(): List<LocalDate>
+
     @Query("SELECT COUNT(*) FROM heart_rate_sample")
     suspend fun countSamples(): Int
 
     @Query("SELECT * FROM daily_heart_rate WHERE local_date IN (:dates)")
     suspend fun dailySnapshot(dates: List<LocalDate>): List<DailyHeartRateEntity>
-
-    @Query("SELECT COUNT(*) FROM heart_rate_bucket")
-    suspend fun countBuckets(): Int
 
     /** Retained buckets for one local date, for the historical summary. */
     @Query("SELECT * FROM heart_rate_bucket WHERE local_date = :date")

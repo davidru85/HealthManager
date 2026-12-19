@@ -40,9 +40,7 @@ class FontScaleTest {
     private fun aStepsContent() =
         com.ruizurraca.healthmanager.feature.steps.StepsContent(
             value = "1,234",
-            caption = "Today",
             week = emptyList(),
-            accessibilityValue = "1,234 steps",
         )
 
     @Test

@@ -7,8 +7,6 @@
     <string name="settings_dismiss">Dismiss</string>
     <string name="settings_error_sync">The last sync could not finish. Showing what is already stored.</string>
     <string name="settings_detail_permission">Permission needed</string>
-    <string name="settings_detail_failed">Last sync failed</string>
-    <string name="settings_detail_last_synced">Last synced</string>
     <string name="settings_detail_never">Not synced yet</string>
     <string name="settings_type_steps">Steps</string>
     <string name="settings_type_heart_rate">Heart rate</string>
@@ -63,4 +61,27 @@
     </string-array>
     <string name="settings_privacy_section">About</string>
     <string name="settings_privacy_action">Privacy policy</string>
+    <string name="settings_detail_just_now">Just now</string>
+    <string name="settings_failure_permission">Permission needed</string>
+    <string name="settings_failure_unavailable">Health Connect is unavailable</string>
+    <string name="settings_failure_quota">Health Connect is busy. Will retry.</string>
+    <string name="settings_failure_transient">Temporary problem. Will retry.</string>
+    <string name="settings_failure_storage">Not enough storage</string>
+    <plurals name="settings_detail_last_synced_minutes">
+        <item quantity="one">Last synced %1$d minute ago</item>
+        <item quantity="other">Last synced %1$d minutes ago</item>
+    </plurals>
+    <plurals name="settings_detail_last_synced_hours">
+        <item quantity="one">Last synced %1$d hour ago</item>
+        <item quantity="other">Last synced %1$d hours ago</item>
+    </plurals>
+    <plurals name="settings_detail_last_synced_days">
+        <item quantity="one">Last synced %1$d day ago</item>
+        <item quantity="other">Last synced %1$d days ago</item>
+    </plurals>
+    <plurals name="settings_detail_importing">
+        <item quantity="one">Importing %1$d of %2$d weeks</item>
+        <item quantity="other">Importing %1$d of %2$d weeks</item>
+    </plurals>
+    <string name="settings_detail_failed">Last sync failed</string>
 </resources>

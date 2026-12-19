@@ -28,8 +28,10 @@ class SyncWorker
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result =
             try {
-                coordinator.sync(SyncTrigger.PERIODIC)
-                Result.success()
+                val report = coordinator.sync(SyncTrigger.PERIODIC)
+                // The engine turns a type failure into a result instead of throwing, so the old code
+                // always returned success and `Result.retry()` was practically unreachable.
+                resultFor(report)
             } catch (cancellation: kotlinx.coroutines.CancellationException) {
                 // The worker was stopped; WorkManager decides what happens next.
                 throw cancellation
@@ -37,17 +39,33 @@ class SyncWorker
                 resultFor(failure.failure)
             }
 
-        /**
-         * Only a transient failure is worth an immediate retry. A missing permission, an unavailable
-         * Health Connect or an unexpected defect cannot be fixed by retrying, and retrying burns the
-         * quota; the next periodic run is soon enough.
-         */
+        /** A whole-run failure: the engine itself threw before it could produce results. */
         private fun resultFor(failure: com.ruizurraca.healthmanager.core.model.SyncFailure): Result {
             logger.logFailure("periodic sync: ${failure::class.simpleName}")
-            return if (failure is com.ruizurraca.healthmanager.core.model.SyncFailure.Transient) {
+            return retryOrSucceed(failure == com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
+        }
+
+        /** A partial failure: any type reporting a transient reason is worth another attempt. */
+        private fun resultFor(report: com.ruizurraca.healthmanager.core.model.SyncReport): Result {
+            val transient =
+                report.results.values.any {
+                    it is com.ruizurraca.healthmanager.core.model.TypeSyncResult.Failed &&
+                        it.failure == com.ruizurraca.healthmanager.core.model.SyncFailure.Transient
+                }
+            if (transient) logger.logFailure("periodic sync: transient type failure")
+            return retryOrSucceed(transient)
+        }
+
+        /**
+         * Only a transient failure is worth an immediate retry, and WorkManager's own attempt count
+         * is the cap: after `SYNC_MAX_RETRIES` attempts the periodic schedule takes over. A missing
+         * permission, an unavailable Health Connect or an unexpected defect cannot be fixed by
+         * retrying, and retrying burns the quota.
+         */
+        private fun retryOrSucceed(retry: Boolean): Result =
+            if (retry && runAttemptCount < com.ruizurraca.healthmanager.core.domain.DomainConstants.SYNC_MAX_RETRIES) {
                 Result.retry()
             } else {
                 Result.success()
             }
-        }
     }

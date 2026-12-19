@@ -18,12 +18,22 @@ class HeartRateRetention(
     private val transactionRunner: TransactionRunner,
     private val clock: Clock,
 ) {
-    /** Returns the number of dates processed. */
+    /**
+     * Returns the number of dates processed.
+     *
+     * Only whole days are condensed. The cutoff is an instant, so the day it falls on is half detail
+     * and half bucket; condensing it would leave the day with buckets only after the day resolver
+     * already used its detail, and a later run would merge the same samples again. Dates come from a
+     * `DISTINCT` query, so a year of samples is not loaded just to learn which days exist.
+     */
     suspend fun run(): Int {
         val cutoff = clock.instant().minus(DomainConstants.HR_DETAIL_RETENTION)
-        val eligible = heartRateDao.eligibleSamples(cutoff.toEpochMilli())
-        if (eligible.isEmpty()) return 0
-        val dates = eligible.map { it.localDate }.distinct().sorted()
+        val lastWholeDay = cutoff.atZone(java.time.ZoneOffset.UTC).toLocalDate().minusDays(1)
+        val dates =
+            heartRateDao
+                .eligibleDates(cutoff.toEpochMilli())
+                .filter { it <= lastWholeDay }
+                .sorted()
         dates.forEach { date -> condense(date, cutoff) }
         return dates.size
     }

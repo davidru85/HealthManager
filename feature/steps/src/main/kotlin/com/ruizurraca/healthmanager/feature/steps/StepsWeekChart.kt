@@ -20,6 +20,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmAccents
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 
 /**
  * The seven-day strip, in its own file so the card stays within the function threshold.
@@ -29,7 +30,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
  */
 @Composable
 internal fun WeekChart(days: List<StepsWeekDay>) {
-    val accent = HmAccents.dark(AccentKey.STEPS)
+    val accent = hmAccent(AccentKey.STEPS)
     Column(modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
         Canvas(
             modifier =
@@ -39,11 +40,12 @@ internal fun WeekChart(days: List<StepsWeekDay>) {
                     .testTag("steps.week_chart"),
         ) {
             if (days.isEmpty()) return@Canvas
-            val max = days.mapNotNull { it.steps?.replace(",", "")?.toLongOrNull() }.maxOrNull() ?: 1L
+            // The raw count, not the formatted string: parsing the user's locale broke every bar.
+            val max = (days.mapNotNull { it.count }.maxOrNull() ?: 0L).coerceAtLeast(1L)
             val gap = size.width * BAR_GAP_RATIO / days.size
             val barWidth = (size.width - gap * (days.size - 1)) / days.size
             days.forEachIndexed { index, day ->
-                val value = day.steps?.replace(",", "")?.toLongOrNull()
+                val value = day.count
                 val height = if (value == null) 0f else (size.height * (value.toFloat() / max)).coerceAtLeast(1f)
                 drawRect(
                     color = if (day.isToday) accent else accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA),

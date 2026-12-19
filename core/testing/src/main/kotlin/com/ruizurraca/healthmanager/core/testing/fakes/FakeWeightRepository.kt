@@ -13,4 +13,10 @@ class FakeWeightRepository : WeightRepository {
     override fun observeEntries(days: ClosedRange<LocalDate>): Flow<List<WeightEntry>> = data
 
     override fun observeLatest(): Flow<WeightEntry?> = latest
+
+    override fun observeNewest(limit: Int): Flow<List<WeightEntry>> =
+        kotlinx.coroutines.flow.combine(data, latest) { entries, newest ->
+            val all = (entries + listOfNotNull(newest)).distinctBy { it.id }
+            all.sortedByDescending { it.time }.take(limit)
+        }
 }

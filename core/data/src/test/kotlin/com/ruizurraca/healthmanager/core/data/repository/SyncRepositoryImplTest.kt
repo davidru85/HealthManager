@@ -68,7 +68,28 @@ class SyncRepositoryImplTest {
 
             assertEquals(SyncTrigger.MANUAL, result.trigger)
             assertEquals(TypeSyncResult.Synced(4, 1, 2), result.results[HealthDataType.STEPS])
-            assertEquals(SyncStatus.Idle(now), repository.status.value)
+            // No persisted success exists in this fake database, and the status no longer invents
+            // one from the clock: the age the dashboard shows comes from Room.
+            assertEquals(SyncStatus.Idle(null), repository.status.value)
+        }
+
+    @Test
+    fun `given a FOREGROUND sync through the coordinator then repository status changes`() =
+        runTest {
+            val coordinator =
+                SyncCoordinator(
+                    runner = SyncRunner { _, _ -> report() },
+                    clock = clock,
+                    throttleWindow = Duration.ofMinutes(5),
+                    lastRunAtEpochMs = { null },
+                )
+            val repository = SyncRepositoryImpl(coordinator) { emptyFlow() }
+
+            // The foreground trigger does not go through `SyncRepository.sync`: the status still has
+            // to move, or the dashboard stays "not synced yet" while the rows say otherwise.
+            coordinator.sync(SyncTrigger.FOREGROUND)
+
+            assertIs<SyncStatus.Idle>(repository.status.value)
         }
 
     @Test

@@ -31,7 +31,10 @@ class DailyAggregator(
                     .takeWhile { it <= group.endInclusive }
                     .filterNot { it in present }
                     .toList()
-            if (empty.isNotEmpty()) clear(empty.first()..empty.last())
+            // Only the days that actually lost their data: clearing the span from the first to the
+            // last empty day also deleted the non-empty days in between. For calories that removed
+            // the previous row before `writeRows` read it, losing the stored active value.
+            groupContiguousDays(empty, MAX_RANGE_DAYS).forEach { clear(it) }
             write(group, aggregates)
         }
     }

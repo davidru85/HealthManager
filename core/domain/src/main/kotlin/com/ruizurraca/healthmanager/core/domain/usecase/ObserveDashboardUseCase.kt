@@ -15,10 +15,13 @@ class ObserveDashboardUseCase(
             observeToday(),
             syncRepository.status,
             healthAccessRepository.observePermissionState(),
-        ) { today, status, permission ->
+            syncRepository.observeTypeStates(),
+        ) { today, status, permission, types ->
             DashboardState(
                 today = today,
-                lastSuccessAt = status.lastSuccessAt,
+                // The persisted per-type rows are the only success that survives process death: the
+                // in-memory status is born null, which showed "not synced yet" after every restart.
+                lastSuccessAt = types.values.mapNotNull { it.lastSuccessAt }.maxOrNull() ?: status.lastSuccessAt,
                 syncStatus = status,
                 degradedMode = degradedMode(permission.backgroundGranted, permission.backgroundFeatureAvailable),
             )

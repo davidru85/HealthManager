@@ -23,6 +23,10 @@ interface WeightDao {
     @Query("SELECT * FROM weight_record WHERE duplicate_of IS NULL ORDER BY time_epoch_ms DESC LIMIT 1")
     fun observeLatest(): Flow<WeightRecordEntity?>
 
+    /** The newest non-duplicate entries, newest first: the trend's "previous" has no day limit. */
+    @Query("SELECT * FROM weight_record WHERE duplicate_of IS NULL ORDER BY time_epoch_ms DESC LIMIT :limit")
+    fun observeNewest(limit: Int): Flow<List<WeightRecordEntity>>
+
     @Query(
         "SELECT hc_id, last_modified_epoch_ms, local_date AS local_date_start, local_date AS local_date_end " +
             "FROM weight_record WHERE hc_id IN (:ids)",
@@ -53,6 +57,9 @@ interface WeightDao {
     @Query("SELECT hc_id FROM weight_record WHERE local_date = :date")
     suspend fun idsOnDate(date: LocalDate): List<String>
 
+    @Query("SELECT DISTINCT local_date FROM weight_record ORDER BY local_date")
+    suspend fun distinctDates(): List<LocalDate>
+
     @Query("SELECT COUNT(*) FROM weight_record")
     suspend fun countRecords(): Int
 
@@ -61,9 +68,6 @@ interface WeightDao {
         from: LocalDate,
         to: LocalDate,
     ): List<WeightRecordEntity>
-
-    @Query("UPDATE weight_record SET duplicate_of = NULL")
-    suspend fun clearAllDuplicates()
 
     /** Ids whose measurement falls inside the resync window, for orphan reconciliation. */
     @Query(

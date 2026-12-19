@@ -30,6 +30,15 @@ class SyncRowMapper(
         when {
             // Permission outranks everything: nothing can run without it, running included.
             row.phase == TypePhase.PERMISSION_MISSING -> SyncRowDetail.PermissionNeeded
+            // An import says how far it is: the bar is the only thing that makes a long first sync
+            // look like progress rather than a hang.
+            row.phase == TypePhase.IMPORTING && row.importProgress != null ->
+                row.importProgress?.let { progress ->
+                    SyncRowDetail.Importing(
+                        completed = progress.completedBlocks,
+                        total = progress.totalBlocks,
+                    )
+                } ?: SyncRowDetail.Syncing
             row.isRunning -> runningDetail()
             row.phase == TypePhase.FAILED -> SyncRowDetail.Failed(failureCopy(row.lastFailure))
             row.lastSuccessAt != null -> SyncRowDetail.LastSynced(ageCopy(row.lastSuccessAt!!))

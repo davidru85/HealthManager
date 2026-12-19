@@ -43,6 +43,7 @@ class SettingsViewModel
         private val sourcePriority: com.ruizurraca.healthmanager.core.domain.repository.SourcePriorityRepository,
         private val labels: com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository,
         private val dataLifecycle: DataLifecycleCollaborators,
+        private val healthAccess: com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository,
         clock: Clock,
     ) : ViewModel() {
         private val mapper = SyncRowMapper(clock)
@@ -77,8 +78,24 @@ class SettingsViewModel
          * stay true here; the route decides them from the permission and background state.
          */
         private val valuesMapper = SettingsValuesMapper()
-        private val valuesFlow =
-            settingsRepository.settings.map { valuesMapper.map(it, true, true) }
+
+        /**
+         * A frequency choice needs background access to have any effect, and a history choice above
+         * 30 days needs the history grant. Both were always enabled, so picking 365 days promised an
+         * import the app could not perform.
+         */
+        private val valuesFlow: Flow<SettingsValues> =
+            combine(
+                settingsRepository.settings,
+                healthAccess.observePermissionState(),
+            ) { settings, permission ->
+                valuesMapper.map(
+                    settings = settings,
+                    syncChoicesEnabled = permission.backgroundGranted && permission.backgroundFeatureAvailable,
+                    // The 30-day choice is always valid; the longer ones need the grant.
+                    historyChoicesEnabled = permission.historyGranted,
+                )
+            }
 
         /** The four types with a per-source choice, each observed independently. */
         val sources: StateFlow<Map<HealthDataType, List<SourceRow>>> =
@@ -146,6 +163,16 @@ class SettingsViewModel
                     wipeDialogVisible = wipeState.visible,
                     wipeInFlight = wipeClaim,
                     navigateTo = wipeState.navigateTo,
+                    unlinkDialogVisible = unlinkVisible,
+                    unlinkInFlight = unlinkClaim,
+                    revocationTypes =
+                        when (revocation) {
+                            RevocationPromptUiState.Hidden -> emptyList()
+                            is RevocationPromptUiState.Visible -> revocation.types
+                            is RevocationPromptUiState.Deleting -> revocation.types
+                            is RevocationPromptUiState.Failure -> revocation.types
+                        },
+                    revocationInFlight = revocationClaim,
                 )
             }.stateIn(
                 scope = viewModelScope,

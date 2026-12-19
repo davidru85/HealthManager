@@ -12,4 +12,5 @@
         <item quantity="other">+ %1$d naps · %2$s</item>
     </plurals>
     <string name="sleep_grant">Grant access</string>
+    <string name="sleep_no_records_value">No records</string>
 </resources>

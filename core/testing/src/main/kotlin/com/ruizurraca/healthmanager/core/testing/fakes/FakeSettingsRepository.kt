@@ -43,6 +43,14 @@ class FakeSettingsRepository : SettingsRepository {
         state.value = state.value.copy(unitsOverride = units)
     }
 
+    var lastGrantedTypes: Set<HealthDataType> = emptySet()
+
+    override suspend fun setLastGrantedTypes(types: Set<HealthDataType>) {
+        lastGrantedTypes = types
+    }
+
+    override suspend fun lastGrantedTypes(): Set<HealthDataType> = lastGrantedTypes
+
     override suspend fun resetToDefaults() {
         resetCalls += 1
         state.value = AppSettings()

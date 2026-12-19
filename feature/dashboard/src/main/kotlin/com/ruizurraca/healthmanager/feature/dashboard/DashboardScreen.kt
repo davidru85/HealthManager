@@ -136,19 +136,10 @@ private fun PullToRefresh(
                 )
             }
             val spans = GridLayoutPolicy.spans(cards.size)
-            itemsIndexed(cards) { index, card ->
-                Column(
-                    modifier =
-                        Modifier
-                            .testTag("dashboard.card_slot.$index")
-                            .then(
-                                if (spans.getOrNull(index) == 2) {
-                                    Modifier.fillMaxWidth()
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                ) {
+            // The span comes from the policy: the last card of an odd count takes the full row, and
+            // without passing it here that decision never reached the grid.
+            itemsIndexed(cards, span = { index, _ -> GridItemSpan(spans.getOrElse(index) { 1 }) }) { index, card ->
+                Column(modifier = Modifier.fillMaxWidth().testTag("dashboard.card_slot.$index")) {
                     card()
                 }
             }
@@ -181,10 +172,18 @@ private fun DashboardTopBar(
                 modifier = Modifier.semantics { heading() },
             )
         }
-        IconButton(onClick = onOpenSettings, modifier = Modifier.testTag("dashboard.settings_button")) {
+        // Text buttons, not icon buttons: the label inside a 40 dp box clipped to "Setti/ngs" and
+        // "Refre/sh" on device, and in Spanish it was worse.
+        androidx.compose.material3.TextButton(
+            onClick = onOpenSettings,
+            modifier = Modifier.testTag("dashboard.settings_button"),
+        ) {
             Text(stringResource(R.string.dashboard_settings))
         }
-        IconButton(onClick = onRefresh, modifier = Modifier.testTag("dashboard.refresh_button")) {
+        androidx.compose.material3.TextButton(
+            onClick = onRefresh,
+            modifier = Modifier.testTag("dashboard.refresh_button"),
+        ) {
             Text(stringResource(R.string.dashboard_refresh))
         }
     }
@@ -215,7 +214,10 @@ private fun DashboardBannerRow(
             modifier = Modifier.weight(1f),
         )
         banner.action?.let { action ->
-            androidx.compose.material3.TextButton(onClick = onAction) {
+            androidx.compose.material3.TextButton(
+                onClick = onAction,
+                modifier = Modifier.testTag("dashboard.banner_action"),
+            ) {
                 Text(stringResource(action.stringRes()))
             }
         }

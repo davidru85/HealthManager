@@ -24,6 +24,11 @@ class TypeSyncStateReader(
         val phase =
             when {
                 permissionMissing -> TypePhase.PERMISSION_MISSING
+                // A failed **first** import used to read as NEVER_SYNCED, which is what makes the
+                // steps card say "Loading…" forever instead of "could not sync".
+                initialSyncCompletedAtEpochMs == null &&
+                    importCompletedBlocks == null &&
+                    consecutiveFailures > 0 -> TypePhase.FAILED
                 initialSyncCompletedAtEpochMs == null && changesToken == null -> TypePhase.NEVER_SYNCED
                 initialSyncCompletedAtEpochMs == null && importCompletedBlocks != null && importTotalBlocks != null ->
                     TypePhase.IMPORTING

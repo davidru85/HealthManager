@@ -10,9 +10,9 @@ A type whose `requiredPermissions` are not all granted is skipped and the rest s
 Health Connect is unavailable the whole run reports `skippedUnavailable` and touches nothing.
 `recompute(type)` requires exactly one runner for that type and only drains local pending days.
 
-- **`SyncCoordinator`** (application scope): receives triggers, throttles, guarantees one sync at a time, publishes `SyncStatus`. Local source-priority writes and recompute use the same exclusive lock.
+- **`SyncCoordinator`** (application scope): receives triggers, throttles, guarantees one sync at a time, owns the process-wide `SyncStatus` every trigger publishes, and exposes `runExclusive` (a second mutex held for a whole run) for a wipe or a source-priority recompute so neither can interleave with a sync.
 - **`SyncEngine`**: checks availability and permissions, runs permitted types' syncers sequentially.
-- **`TypeSyncer`** (Strategy): `applyPage(PageUpdate)`, `localIdsInWindow`, `pendingDays`, `recomputeDays`, `enqueueDays`. One per type. Initial import, incremental and resync live in the shared `TypeSyncRunner` (P5 shared design), not in each syncer.
+- **`TypeSyncer`** (Strategy): `sync(trigger)`. One per type, each owning its own initial import, incremental and resync: the recovery window differs per type (heart rate reconciles series ids, calories reconciles an optional class), so a shared runner would have to ask each of them which path to take. The shape is identical by convention and enforced by one recovery test per type.
 - **`DailyAggregator`**: drains `dirty_day`, groups contiguous days into ranges of <= 31 days, one aggregation call per range.
 
 ## Health Connect constraints that drive the design
@@ -129,7 +129,15 @@ Steps and calories: HC aggregate. Others: own priority + overlap detection. Dupl
 - **Token on resume.** A resumed import reuses the stored token; requesting a new one would drop the
   changes made between the two requests.
 - **Failure isolation.** One type failing does not stop the rest; the report lists the failed types.
-- **Expired token (P5-04) is NOT wired.** `ResyncPlan` and `OrphanReconciliation` exist and are tested,
-  but no syncer calls them. An expired token currently throws on every run. This section used to
-  describe behaviour that did not exist.
-- **Retry/backoff (P5-11) is NOT wired.** `RetryPolicy` and `AttemptCounter` are dead code.
+- **Expired token (P5-04).** Every type recovers: fresh token first, bounded re-read as upserts only,
+  then one final page that reconciles the window and stores the token. One recovery test per type
+  (`TokenExpiredAllTypesTest`, `TokenExpiredSyncerRecoveryTest`) asserts on Room state, and a safety
+  net in `SyncEngine` makes a syncer that forgets it a failed type instead of an aborted run.
+- **Retry (P5-11).** `SyncWorker` reads the report: a `TypeSyncResult.Failed(Transient)` returns
+  `Result.retry()` until `DomainConstants.SYNC_MAX_RETRIES` attempts, then success. The in-run
+  `RetryPolicy`/`AttemptCounter` helpers are unused by any runner (`TypeSyncRunner` that used them was
+  dead code and is gone); the retry that matters is WorkManager's, driven by the attempt count.
+- **Status (P6-01).** `SyncCoordinator` owns one status flow that every trigger updates, and a type
+  that failed inside the report ends the run as `Failed`, not `Idle`.
+- **`runExclusive`.** A wipe and a source-priority recompute take a second mutex held for a whole
+  run, so neither can write into a database a sync is filling.
