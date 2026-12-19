@@ -180,6 +180,64 @@ class SyncCoordinatorTest {
         }
 
     @Test
+    fun `given a report with a Failed type then the final status is Failed`() =
+        runTest {
+            val reporting =
+                object : SyncRunner {
+                    override suspend fun run(
+                        trigger: SyncTrigger,
+                        status: (Set<HealthDataType>) -> Unit,
+                    ): SyncReport =
+                        SyncReport(
+                            SyncTrigger.MANUAL,
+                            Instant.EPOCH,
+                            Instant.EPOCH,
+                            mapOf(
+                                HealthDataType.STEPS to TypeSyncResult.Synced(1, 0, 1),
+                                HealthDataType.CALORIES to
+                                    TypeSyncResult.Failed(
+                                        com.ruizurraca.healthmanager.core.model.SyncFailure.Transient,
+                                    ),
+                            ),
+                        )
+                }
+            val statuses = mutableListOf<com.ruizurraca.healthmanager.core.model.SyncStatus>()
+            val coordinator =
+                SyncCoordinator(reporting, FakeClock(start), Duration.ofMinutes(5), lastRunAtEpochMs = { null })
+
+            coordinator.sync(SyncTrigger.MANUAL) { statuses += it }
+
+            // The engine turns a type failure into a result instead of throwing, so the coordinator
+            // must read the report; otherwise the banner never appears for a partial failure.
+            assertThat(statuses.last() is com.ruizurraca.healthmanager.core.model.SyncStatus.Failed)
+                .isEqualTo(true)
+        }
+
+    @Test
+    fun `given a report with only successes then the final status is idle`() =
+        runTest {
+            val coordinator = coordinator(FakeEngine(), FakeClock(start))
+
+            coordinator.sync(SyncTrigger.MANUAL)
+
+            assertThat(coordinator.status.value is com.ruizurraca.healthmanager.core.model.SyncStatus.Idle)
+                .isEqualTo(true)
+        }
+
+    @Test
+    fun `given a foreground run through the coordinator then the published status is kept`() =
+        runTest {
+            val engine = FakeEngine()
+            val coordinator = coordinator(engine, FakeClock(start))
+
+            // No callback: the periodic and foreground triggers publish through the flow alone.
+            coordinator.sync(SyncTrigger.FOREGROUND)
+
+            assertThat(coordinator.status.value is com.ruizurraca.healthmanager.core.model.SyncStatus.Idle)
+                .isEqualTo(true)
+        }
+
+    @Test
     fun `given a classified failure then the status is published as Failed`() =
         runTest {
             val throwing =

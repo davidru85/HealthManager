@@ -7,8 +7,13 @@ import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
@@ -62,10 +67,22 @@ class SyncCoordinator(
 
     private var inFlight: Deferred<SyncReport>? = null
 
+    /**
+     * The process-wide status, updated by **every** trigger: a periodic or foreground run published
+     * only through the caller's callback left the dashboard showing "not synced yet" after each
+     * process start. The repository reads this flow directly.
+     */
+    private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle(lastSuccessAt = null))
+    val status: StateFlow<SyncStatus> = _status.asStateFlow()
+
     suspend fun sync(
         trigger: SyncTrigger,
         onStatus: (SyncStatus) -> Unit = this.onStatus,
     ): SyncReport {
+        val publish: (SyncStatus) -> Unit = { status ->
+            _status.value = status
+            onStatus(status)
+        }
         val claim = CompletableDeferred<SyncReport>()
         val joined =
             mutex.withLock {
@@ -107,7 +124,16 @@ class SyncCoordinator(
 
         onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = emptySet()))
         val report = runOrPublish(lastRun, trigger, onStatus)
-        onStatus(SyncStatus.Idle(clock.instant()))
+        // A type that failed inside the report is still a failed run for the user: the engine returns
+        // one result per type instead of throwing, so the status has to read the report.
+        val failed =
+            report.results.values
+                .filterIsInstance<TypeSyncResult.Failed>()
+                .firstOrNull()
+        val latest = lastRunAtEpochMs()?.let(Instant::ofEpochMilli)
+        onStatus(
+            if (failed != null) SyncStatus.Failed(latest, failed.failure) else SyncStatus.Idle(latest),
+        )
         return report
     }
 
