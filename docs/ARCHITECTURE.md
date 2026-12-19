@@ -44,7 +44,7 @@ sealed interface SyncStatus {
 // Card use cases (ADR-020, `:core:domain` package `...core.domain.usecase`): ObserveStepsCardUseCase,
 // ObserveCaloriesCardUseCase, ObserveExerciseCardUseCase, ObserveSleepCardUseCase,
 // ObserveWeightCardUseCase, ObserveHeartRateCardUseCase, plus ObserveDashboardUseCase,
-// ObserveImportProgressUseCase, ObserveSyncStatusUseCase, ObserveTodayUseCase and RequestSyncUseCase.
+// ObserveSyncOverviewUseCase, ObserveRevocationPromptUseCase, ObserveTodayUseCase and RequestSyncUseCase.
 // Repository ports (`:core:domain`, package `...core.domain.repository`): StepsRepository,
 // CaloriesRepository, ExerciseRepository, SleepRepository, WeightRepository, HeartRateRepository,
 // SourcePriorityRepository, SettingsRepository, HealthAccessRepository, DataLifecycleRepository.
@@ -112,7 +112,7 @@ Written from the steps vertical slice in P5-13. Every new type repeats this list
 2. **Entity and DAO** — `:core:database/entity/<Type>Entity.kt` with `hc_id` as the primary key, `origin_package`, `last_modified_epoch_ms` and an indexed `local_date`; the DAO exposes upsert, version lookup, delete-by-id, dates-by-id and an interval query for reconciliation. Chunk every `IN (:ids)` at 500.
 3. **Migration and its test** — bump the version, add the migration, export the schema and write its own migration test. A schema change without all four is not a change.
 4. **`Hc` mapper** — `:core:healthconnect/mapping/<Type>Mapper.kt` turns SDK records into the entity; the SDK type never leaves that module.
-5. **Syncer** — `:core:data/sync/<type>/<Type>Syncer.kt` implementing `TypeSyncer`: token before any read, fixed blocks newest first, `TypeSyncRunner` for the order, `OrphanReconciliation` for what a resync may delete.
+5. **Syncer** — `:core:data/sync/<type>/<Type>Syncer.kt` implementing `TypeSyncer`: token before any read, fixed blocks newest first, its own expired-token resync (one per type, because the reconciliation differs), and the applier's `reconciliationWindow`/`seenIds` for what a resync may delete.
 6. **Repository** — interface in `:core:domain`, implementation in `:core:data`, reading only Room, emitting flows that omit days without data instead of zero.
 7. **Card use case** — `:core:domain/usecase/Observe<Type>CardUseCase.kt` on top of `typeCardFlow`, so the dashboard card and the engine share one state shape.
 8. **Feature module** — `:feature:<type>` with the card composable, depending only on `:core:model`, `:core:domain` and `:core:designsystem`.
