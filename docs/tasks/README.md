@@ -326,7 +326,7 @@ M2 exit: the 14 scenarios pass for all six types.
 
 **Then (M3):** P9-*, P10-*, then P11-* (M4).
 
-**Pass 3, milestone M5 (lists and detail screens):** P12-01 (answers and ADRs; nothing else starts before it) → P12-02 → P12-03 → P12-04 → P12-05 → P12-06 → P12-07 → P12-08 → P12-09 → P12-10 → P12-11 → P12-15 (may run in parallel with P12-11) → P12-12 → P12-13 → P12-14 → P12-16 → P12-17 → P12-18. P12-04 depends on P12-01 only; P12-05..P12-08 are the data work; P12-09..P12-17 are the nine screens; P12-18 is the only item that edits `:app` navigation. Post-MVP: the remaining X-*.
+**Pass 3, milestone M5 (lists and detail screens):** P12-01 (answers and ADRs; nothing else starts before it) → P12-02 → P12-03 → P12-04 → P12-05 → P12-06 → P12-07 → P12-08 → P12-09 → P12-10 → P12-11 → P12-15 (may run in parallel with P12-11) → P12-12 → P12-13 → P12-14 → P12-16 → P12-17 → P12-18. P12-04 depends on P12-01 only; P12-05..P12-08 are the data work; P12-09..P12-17 are the eight screens plus the shared heart-rate card (P12-15, which P12-12 and P12-14 reuse); P12-18 is the only item that edits `:app` navigation. Post-MVP: the remaining X-*.
 
 Within a pass, never start an item before its **Depends on** items are `[x]`.
 
