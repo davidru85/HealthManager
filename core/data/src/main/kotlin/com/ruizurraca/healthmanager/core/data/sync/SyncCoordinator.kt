@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -115,7 +116,14 @@ class SyncCoordinator(
             claim.completeExceptionally(error)
             throw error
         } finally {
-            mutex.withLock { if (inFlight === claim) inFlight = null }
+            // Never leave a joiner suspended: a RuntimeException used to skip completion entirely and
+            // every caller that joined the run waited forever.
+            if (!claim.isCompleted) {
+                claim.completeExceptionally(IllegalStateException("sync run ended without a result"))
+            }
+            withContext(NonCancellable) {
+                mutex.withLock { if (inFlight === claim) inFlight = null }
+            }
         }
     }
 

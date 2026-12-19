@@ -238,6 +238,37 @@ class SyncCoordinatorTest {
         }
 
     @Test
+    fun `given the runner throws an unclassified error then a joined caller fails instead of hanging`() =
+        runTest {
+            val started = CompletableDeferred<Unit>()
+            val gate = CompletableDeferred<Unit>()
+            val broken =
+                object : SyncRunner {
+                    override suspend fun run(
+                        trigger: SyncTrigger,
+                        status: (Set<HealthDataType>) -> Unit,
+                    ): SyncReport {
+                        started.complete(Unit)
+                        gate.await()
+                        error("not a classified failure")
+                    }
+                }
+            val coordinator =
+                SyncCoordinator(broken, FakeClock(start), Duration.ofMinutes(5), lastRunAtEpochMs = { null })
+
+            val owner = async { runCatching { coordinator.sync(SyncTrigger.MANUAL) } }
+            started.await()
+            val joiner = async { runCatching { coordinator.sync(SyncTrigger.FOREGROUND) } }
+            gate.complete(Unit)
+
+            // Before the fix only SyncRunFailure completed the claim; any other exception skipped the
+            // completion and this await never returned.
+            val joined = withTimeout(2_000) { joiner.await() }
+            assertThat(joined.isFailure).isEqualTo(true)
+            owner.await()
+        }
+
+    @Test
     fun `given a running sync when runExclusive is called then the block waits for it`() =
         runTest {
             val order = mutableListOf<String>()
