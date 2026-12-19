@@ -17,6 +17,22 @@ out/
 .idea/
 *.iml
 .vscode/
+# Claude Code's per-machine settings, which are never shared. Kept here rather than relying on a
+# developer's global gitignore, so a fresh clone does not commit them.
+.claude/settings.local.json
+
+# Android build artifacts that can land outside `build/` (assembleRelease with a custom output dir,
+# or an APK copied by hand for `adb install`). A signed artifact is not source.
+*.apk
+*.aab
+*.aar
+
+# Coverage and profiler output
+*.exec
+*.ec
+coverage.bin
+*.trace
+perfetto-trace*
 
 # OS
 .DS_Store
@@ -31,10 +47,12 @@ google-services.json
 keystore.properties
 secrets.properties
 
-# Databases written by tests
+# Databases written by tests. `-wal`/`-shm` also match SQLite's side files next to a real DB.
 *.db
 *.db-journal
 *.db.lck
+*.db-wal
+*.db-shm
 *-wal
 *-shm
 
@@ -42,3 +60,7 @@ secrets.properties
 /design_screenshots
 *.hprof
 *.log
+*.hprof.zip
+mockups/
+# Robolectric and work-manager scratch directories
+.robolectric/

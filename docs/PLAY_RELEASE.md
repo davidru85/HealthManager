@@ -61,7 +61,32 @@ inaccurate. Flagged for the owner's review, not decided here.
   device; no developer or third-party transmission; no `INTERNET` permission. Under that architecture
   the proposed answer to "does your app collect or share required user data types?" is **No** — which
   is a compliance interpretation for the owner to confirm, not one this document decides.
-- [ ] Justification text for each sensitive permission, including total/active calories, `READ_HEALTH_DATA_IN_BACKGROUND` and `READ_HEALTH_DATA_HISTORY`.
+- [x] Justification text for each sensitive permission, including total/active calories, `READ_HEALTH_DATA_IN_BACKGROUND` and `READ_HEALTH_DATA_IN_HISTORY`.
+  Written and measured in the ten-row table above (101–140 chars each, limit 500). No longer pending.
+
+### Discrepancy to resolve before submitting: the policy and `ACCESS_NETWORK_STATE`
+
+The published page says *"The app has no internet permission"*. That is **true** — `INTERNET` is absent
+from the merged manifest. It is also **incomplete**: the merged manifest declares
+`ACCESS_NETWORK_STATE`, inherited from `androidx.work:work-runtime`.
+
+| Document | Says |
+| --- | --- |
+| `docs/PRIVACY_POLICY.md` (mirror of the live page) | "no internet permission" — accurate, silent on `ACCESS_NETWORK_STATE` |
+| this file | names `ACCESS_NETWORK_STATE` explicitly |
+
+The app makes no network request; `ACCESS_NETWORK_STATE` is a read-only connectivity query. But Play's
+Data safety questionnaire asks about network permissions, and a reviewer comparing the form to the
+policy would find a permission the policy does not mention. Two honest options, both the owner's:
+
+1. **Add one sentence to the published policy** naming `ACCESS_NETWORK_STATE` as a WorkManager
+   connectivity check with no data transmitted, then update the mirror.
+2. **Remove the permission** with a `tools:node="remove"` manifest merge rule, if WorkManager works
+   without it — needs device verification first, because WorkManager uses it for constraints.
+
+Not decided here: option 1 touches a published legal document and option 2 changes a dependency's
+behaviour. Flagged so the submission does not happen over an unmentioned permission.
+
 - [ ] Data safety form completed (no data leaves the device in v1).
 - [x] Privacy policy published at a public URL and reachable from the app; explains retention and deletion behaviour after permission revocation (ADR-015).
   - **URL:** <https://davidru85.github.io/privacy/healthmanager/> (`PrivacyPolicyLinkImpl`, single source in `:app`).

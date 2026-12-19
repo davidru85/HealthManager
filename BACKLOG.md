@@ -301,10 +301,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 ### 11.1 Play declarations
 
 - [~] **P11-01** Health apps declaration in Play Console, consistent with the manifest permissions. **Drafted and verified locally; the console submission is the owner's.** `tools/check-health-permissions.rb` parses the actual merged release manifest with REXML and prints `health permissions: 10; table differences: none`; it exits 2 when the manifest is missing, proven by moving the file aside. Ten justifications measured at 101–140 chars, all under 500. **A finding the spec did not predict:** the merged manifest carries five non-health permissions, not one — `FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `ACCESS_NETWORK_STATE` arrive from `androidx.work:work-runtime:2.12.0`. `INTERNET` is absent and there is no network client in the source, but `ACCESS_NETWORK_STATE` is a network permission and must be declared honestly in the Data safety form. Recorded in `PLAY_RELEASE.md` for the owner's review; not decided here.
-- [ ] **P11-02** Data safety form and published privacy policy.
-
-### 11.2 Release and verification
-
+- [~] **P11-02** Data safety form and published privacy policy. **Drafted; submission is the owner's.** Policy live and verified (see P9-05). Justification texts were already written in P11-01 and are marked done here. **A discrepancy found while cross-checking the documents:** the published policy says "no internet permission", which is true (`INTERNET` is absent) but silent on `ACCESS_NETWORK_STATE`, which the merged manifest declares via `androidx.work:work-runtime`. Play's questionnaire asks about network permissions, so a reviewer comparing the form to the policy would find an unmentioned one. Two options recorded — add a sentence to the policy, or strip the permission with `tools:node="remove"` after device verification — and both are the owner's to choose. The collection/sharing answer stays a legal interpretation, not a document decision.
 - [ ] **P11-03** Closed testing track with contacts.
 
 ### 11.3 Release checks
