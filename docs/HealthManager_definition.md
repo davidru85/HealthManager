@@ -638,7 +638,7 @@ The new app installs as an update of the old one (same applicationId), so the fi
 
 ### After the MVP
 
-1. **Per-type detail:** 7, 30 and 90 day history with chart and list.
+1. **Per-type detail:** 7, 30 and 90 day history with chart and list. *Specified in phase 12 (`docs/tasks/P12.md`, items P12-09..P12-18) as a list per type plus a detail for steps, sleep and exercise, without a range selector; those items are blocked until the design questions Q1-Q13 are answered in P12-01. This paragraph is corrected by that item once the answers exist.*
 2. **Product questions (general health focus):** am I sleeping enough this week?, am I moving enough?, how is my weight trending? They are answered with comparisons against the personal baseline, with no health scores or medical advice.
 3. **LLM analysis:** `:core:ai` and `:feature:insights` modules with a common provider interface to integrate several LLMs, as in the previous app. They read from the domain use cases, never from Health Connect. If any provider processes data off-device, explicit consent will be required, it must be reflected in Play's data safety section, and the Health Connect policy on sharing data with third parties must be reviewed beforehand.
 4. **Google Play production release.**
@@ -743,6 +743,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Calories, No. 14 (13 December 2026):** both total and active calories are read. The primary figure is the total (it includes basal metabolism) and active calories are shown as secondary when available. Both metrics are requested in the same per-day aggregation request. If a day only has active calories, the total shows as "no data". The justification for the extra permission is written for the Play declaration.
 - **Data after revoking permissions, No. 15 (13 December 2026):** when a permission is revoked, syncing that type stops. On the next app open, the app asks whether to also delete that type's local data; until the user answers, it is kept. Settings includes "Unlink from Health Connect" (revokes every permission from within the app, as the official test cases require) with the same question. The privacy policy explains this retention and deletion behaviour.
 - **Product questions and MVP scope, No. 17 (13 December 2026):** the MVP is only a dashboard with all the data, plus the essential onboarding and Settings. After the MVP come the per-type detail, general health questions (sleep, activity and weight) and integration with several LLMs to help analyse the data, as in the previous app.
+- **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and details for steps, sleep and exercise, with hourly steps and calories aggregates stored in Room. They are planned as phase 12 (`BACKLOG.md`, `docs/tasks/P12.md`). Thirteen design questions are open and owned by P12-01; the two structural decisions it must record are the hourly aggregates in Room (ADR-024) and the screens in `:feature:metrics` with routes in `:app` (ADR-025), both pending until P12-01 writes and accepts them.
 
 ## References
 

@@ -6,7 +6,7 @@ Step-by-step specs for every item in `BACKLOG.md`. They are written so that an a
 - `docs/tasks/P<n>.md` = how, for each item. Ticking a step inside a task file is progress inside the item, not item status.
 - Sources of truth, in order: `docs/HealthManager_definition.md`, `docs/adr/*`, `AGENTS.md`, then `docs/ARCHITECTURE.md`, `docs/SYNC_ENGINE.md`, `docs/TESTING.md`, then this folder. If this folder contradicts a higher source, the higher source wins and you must report the contradiction.
 
-Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11](P11.md) · [X (post-MVP)](X.md)
+Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11](P11.md) · [P12 (lists and detail screens)](P12.md) · [X (post-MVP)](X.md)
 
 ---
 
@@ -238,6 +238,8 @@ Rows SC-26 onwards record contradictions found during refinement passes and the 
 
 `P0-08`, `P0-09`, `P3-08`, `P3-09`, `P6-08`, `P7-00`, `P7-00b`, `P8-06`, `P8-07`, `P8-08`, `P8-09`, plus the post-MVP `X-00`. Items added later by a refinement pass are tagged `*(added)*` in `BACKLOG.md` with the date of the pass; they are never renumbered.
 
+The 2026-12-19 pass added **P12-01..P12-18** (phase 12, list and detail screens). They are post-MVP (`P2`), are specified only in `docs/tasks/P12.md`, and are gated by P12-01: it records the owner's answers to the thirteen design questions (Q1-Q13) before any screen is coded. P12-01 also writes and accepts ADR-024 (hourly aggregates are stored in Room) and ADR-025 (screens live in `:feature:metrics`, routes in `:app`); neither ADR exists yet.
+
 ### 5.4 Editorial resolutions added in the second refinement pass
 
 These rows resolve spec-only omissions; none silently changes an Accepted ADR. Rows whose proposed behaviour touches a closed product decision are **blocked pending user approval** instead of being implemented.
@@ -273,6 +275,18 @@ The following corrections are normative and already applied to the referenced ta
 | SC-67 | Routine task verification omitted the repository-wide final gate | Every item from P1-07 ends with `./gradlew check`; named scoped tests provide fast feedback, not completion evidence | Resolved 2026-12-13 |
 | SC-68 | UI navigation/settings/start policy had incompatible types/owners | Domain `HealthPermissionRequest`, `DATA_TYPE_ORDER` and `StartDestinationPolicy(onboardingCompleted)` are canonical. `AppDashboardRoute` is the sole stateful Dashboard route; P2-06 owns import progress | Resolved 2026-12-13 |
 | SC-69 | DESIGN.md linked a missing screenshot and allowed pre-approval UI code | The missing link is removed; P0-09 must obtain the image or explicit text-only-review approval and close Q1-Q10 before any P7/P8 UI implementation | Resolved 2026-12-13 |
+
+### 5.6 Fourth refinement: list and detail screens (2026-12-19)
+
+Phase 12 adds lists per type and details for steps, sleep and exercise. These rows resolve the spec-only gaps the mockup requirement exposed; none changes an Accepted ADR silently (P12-01 supersedes the ones the owner's answers contradict).
+
+| ID | Conflict or omission | Binding resolution | Status |
+| --- | --- | --- | --- |
+| SC-70 | The hourly tables arrive after the schema was first written, and SC-18 says the schema is edited in place "until the first build is distributed"; nothing says what happens if a task opens the migration ledger early | The hourly tables bump `HealthDatabase` to **version 2** with a real `Migration(1, 2)`, its own test and the exported `2.json` in the same commit (P12-04), regardless of whether version 1 was distributed. In-place editing stops at this point: every later schema change follows the same three-part rule. `1.json` is never edited | Resolved 2026-12-19 |
+| SC-71 | `docs/HealthManager_definition.md` states "Steps and calories: always the Health Connect aggregate, never sum records locally", but the list and detail screens need per-hour values that no existing table stores; nothing said which query is allowed | Hourly values come **only** from `aggregateHourly` (`AggregateGroupByDurationRequest`, one-hour slices, `LocalDateTime` ranges) and are persisted by a dirty-day writer (P12-04..P12-06). No screen, repository or DAO ever sums `steps_record` or `calories_record`; a missing hour is a missing row, and a real zero is a stored `0` | Resolved 2026-12-19 |
+| SC-72 | DESIGN.md §6.3 reserves one "detail" screen per type with a 7/30/90 segmented control, X-01 repeats that wording, and the mockup set designs five lists plus three detail screens with no selector | The screens of phase 12 are lists per type and details only for steps, sleep and exercise; there is **no** range selector, and the history window is a constant per type (Q7). DESIGN §6.3 and the definition are corrected by P12-01; X-01 either closes as delivered or is re-scoped to the selector alone | Resolved 2026-12-19 |
+| SC-73 | `Formatters` is constructed with a `LocaleProvider` only, but the new screens must print an instant in the record's own offset and fall back to the device zone, and nothing may read `ZoneId.systemDefault()` outside `:app/di` | `Formatters` gains a `() -> ZoneId` constructor parameter injected from `TimeModule` (P12-02); every construction site is updated in the same commit. No new locale or zone read is introduced outside `:app/di` | Resolved 2026-12-19 |
+| SC-74 | ADR-020 keeps `:feature:metrics` for post-MVP detail but never said where the routes, the argument parsing and the card callbacks live, and the card modules cannot see each other or `:feature:metrics` | ADR-025: every screen lives in `:feature:metrics`; `Routes`/`DetailRoutes` and the `NavHost` entries live in `:app`; the six card modules only gain an `onOpen: (() -> Unit)?` parameter. No feature module imports another and none imports `:core:data` | Resolved 2026-12-19 |
 
 ## 6. Verifying library facts (do this, never guess)
 
@@ -310,7 +324,9 @@ M1 exit: steps sync end to end on the Pixel, cache first then update.
 **Pass 2, milestone M2 (all six types):** per type in this order: **calories, weight, exercise, sleep, heart rate**, following the recipe of P5-13: P3-07 (that type's tables) → P2-07 (that type's use cases; P2-08 before weight) → DTO mapper + data source tests (P4-03/P4-06 pattern) → P5-05..P5-09 (that type's syncer; P5-10 in the weight slice **after P6-01**) → P8-08 (that type's card module; P2-07 remains `[~]` but its current-type checklist entry is the concrete dependency, not its global `[x]` status) → P8-09 (add the card). P6-06 after heart rate. A multi-type item uses its own checklist and is never treated as a missing dependency when its current-type entry is done.
 M2 exit: the 14 scenarios pass for all six types.
 
-**Then (M3):** P9-*, P10-*, then P11-* (M4). Post-MVP: X-*.
+**Then (M3):** P9-*, P10-*, then P11-* (M4).
+
+**Pass 3, milestone M5 (lists and detail screens):** P12-01 (answers and ADRs; nothing else starts before it) → P12-02 → P12-03 → P12-04 → P12-05 → P12-06 → P12-07 → P12-08 → P12-09 → P12-10 → P12-11 → P12-15 (may run in parallel with P12-11) → P12-12 → P12-13 → P12-14 → P12-16 → P12-17 → P12-18. P12-04 depends on P12-01 only; P12-05..P12-08 are the data work; P12-09..P12-17 are the nine screens; P12-18 is the only item that edits `:app` navigation. Post-MVP: the remaining X-*.
 
 Within a pass, never start an item before its **Depends on** items are `[x]`.
 
