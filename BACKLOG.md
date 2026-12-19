@@ -2,8 +2,10 @@
 
 Derived from the development plan in `docs/HealthManager_definition.md`. Work in phase order. Phases 2-8 are walked first for **steps only** (vertical slice) to validate the sync engine early, then repeated per type.
 
+**Execution order differs from the numbering on purpose.** Item IDs and phase numbers are stable and are never renumbered, so a phase keeps its number even when it moves. Since 2026-12-19 the order is: 0-10 (as numbered) → **12** (lists and detail screens) → **11** (Play release), so the build handed to contacts carries the screens. Read the milestone table and the section order below, not the numeric order, as the sequence.
+
 **Status legend:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
-**Priority:** P0 critical path · P1 required for MVP · P2 post-MVP
+**Priority:** P0 critical path · P1 required for MVP · P2 post-MVP. Phase 12 was `P2` when it was written and is `P1` since 2026-12-19, because its screens ship in the build handed to contacts.
 
 Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15 restructuring regrouped items by deliverable and **never renumbered them**, so every id keeps its original meaning.
 
@@ -21,8 +23,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 | M1 Steps vertical slice | 2-8 (steps only) | P5-12 validates the engine on the Pixel; P8-04 validates cache-first-then-update. Both are required |
 | M2 All six types | 2-8 (remaining types) | 14 engine scenarios pass for all six types |
 | M3 MVP complete | 9-10 | 500 ms start goal met; manual matrix passes; SQLCipher on |
-| M4 Contacts release | 11 | Google approves health apps declaration |
-| M5 Post-MVP | After MVP | Detail screens (phase 12), product questions, LLM analysis |
+| M4 Screens complete | 12 | Five lists and three details (P12-09..P12-18) merged and verified on the Pixel; hourly tables survive the migration and a DST day |
+| M5 Contacts release | 11 | Google approves health apps declaration |
+| M6 Post-MVP | After MVP | Product questions (phase X-02), LLM analysis (X-03), production (X-04) |
 
 ---
 
@@ -298,26 +301,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ---
 
-## Phase 11. Google Play release (P1)
-
-
-### 11.1 Play declarations
-
-- [~] **P11-01** Health apps declaration in Play Console, consistent with the manifest permissions. **Drafted and verified locally; the console submission is the owner's.** `tools/check-health-permissions.rb` parses the actual merged release manifest with REXML and prints `health permissions: 10; table differences: none`; it exits 2 when the manifest is missing, proven by moving the file aside. Ten justifications measured at 101–140 chars, all under 500. **A finding the spec did not predict:** the merged manifest carries five non-health permissions, not one — `FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `ACCESS_NETWORK_STATE` arrive from `androidx.work:work-runtime:2.12.0`. `INTERNET` is absent and there is no network client in the source, but `ACCESS_NETWORK_STATE` is a network permission and must be declared honestly in the Data safety form. Recorded in `PLAY_RELEASE.md` for the owner's review; not decided here.
-- [ ] **P11-05** Submit the Health apps declaration in Play Console. *(split out of P11-01, which is drafted and verified locally)* The ten-permission table matches the merged manifest and every justification is measured. The submission, its status and its date are the owner's. **Done when:** the console shows it submitted, with date and status text recorded in `PLAY_RELEASE.md`.
-- [~] **P11-02** Data safety form and published privacy policy. **Drafted; submission is the owner's.** Policy live and verified (see P9-05). Justification texts were already written in P11-01 and are marked done here. **A discrepancy found while cross-checking the documents:** the published policy says "no internet permission", which is true (`INTERNET` is absent) but silent on `ACCESS_NETWORK_STATE`, which the merged manifest declares via `androidx.work:work-runtime`. Play's questionnaire asks about network permissions, so a reviewer comparing the form to the policy would find an unmentioned one. Two options recorded — add a sentence to the policy, or strip the permission with `tools:node="remove"` after device verification — and both are the owner's to choose. The collection/sharing answer stays a legal interpretation, not a document decision.
-- [ ] **P11-06** Submit Data safety, after settling `ACCESS_NETWORK_STATE`. *(split out of P11-02)* The questionnaire draft exists, but the published policy says "no internet permission" and is **silent on `ACCESS_NETWORK_STATE`**, which the merged manifest declares via WorkManager. Submitting over that mismatch ships a policy a reviewer can catch. **Decide first:** one sentence in the published policy, or a `tools:node="remove"` merge rule verified on a device. **Done when:** the policy and the form agree, the form is submitted, and the date/status is recorded.
-- [ ] **P11-03** Closed testing track with contacts.
-
-### 11.3 Release checks
-
-- [ ] **P11-04** Verify the release checklist end to end on the Play track before production promotion. *(added 2026-12-15: the release phase needs a close-out check of its own; the post-MVP items below are not release work)*
-
-**Done when:** The Play declarations are approved and the release is verified.
-
----
-
-## Phase 12. List and detail screens (P2)
+## Phase 12. List and detail screens (P1, before the Play release)
 
 Goal: the dashboard opens a list per data type, and steps, sleep and exercise open a detail screen, with every number computed by a tested formula and every screen reading Room only. Source: the mockup set (`mockups/`, git-ignored, real health data, never committed or quoted) and its requirement document, transcribed into `docs/tasks/P12.md`. Full specs, contracts, tests and the Q1-Q13 decision table: `docs/tasks/P12.md`.
 
@@ -359,6 +343,26 @@ Goal: the dashboard opens a list per data type, and steps, sleep and exercise op
 - [ ] **P12-18** Routes, dashboard entry points and real-graph tests: `steps`, `steps/{date}`, `sleep`, `sleep/{sessionId}`, `weight`, `calories`, `exercise`, `exercise/{sessionId}`; cards gain `onOpen` and the arrow where the answers allow it (steps hero none, heart rate per Q4, weight per Q5, settings per Q11); back and scroll retention proven through the real `HmApp`. *(added 2026-12-19)* **Done when:** every route is reached and popped in a test, a `Grant access` tap does not open the list, a deleted id shows `No records`, `./gradlew check` and `tools/ci-local.sh` are green, and the owner confirms the five entry points on the Pixel.
 
 **Done when:** all eight screens exist with every element, state and formula tested, the hourly tables survive the migration and a DST day, and `docs/tasks/P12.md`'s acceptance lines are true.
+
+---
+
+## Phase 11. Google Play release (P1)
+
+**Why it now comes after phase 12:** the owner moved the list and detail screens ahead of the Play handoff on 2026-12-19, so the first build that reaches contacts carries them. Item IDs keep their numbers (they are stable); only the execution order changed, and the phase-12 priority moved from `P2` to `P1` because those screens are now part of the build that ships.
+
+### 11.1 Play declarations
+
+- [~] **P11-01** Health apps declaration in Play Console, consistent with the manifest permissions. **Drafted and verified locally; the console submission is the owner's.** `tools/check-health-permissions.rb` parses the actual merged release manifest with REXML and prints `health permissions: 10; table differences: none`; it exits 2 when the manifest is missing, proven by moving the file aside. Ten justifications measured at 101–140 chars, all under 500. **A finding the spec did not predict:** the merged manifest carries five non-health permissions, not one — `FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `ACCESS_NETWORK_STATE` arrive from `androidx.work:work-runtime:2.12.0`. `INTERNET` is absent and there is no network client in the source, but `ACCESS_NETWORK_STATE` is a network permission and must be declared honestly in the Data safety form. Recorded in `PLAY_RELEASE.md` for the owner's review; not decided here.
+- [ ] **P11-05** Submit the Health apps declaration in Play Console. *(split out of P11-01, which is drafted and verified locally)* The ten-permission table matches the merged manifest and every justification is measured. The submission, its status and its date are the owner's. **Done when:** the console shows it submitted, with date and status text recorded in `PLAY_RELEASE.md`.
+- [~] **P11-02** Data safety form and published privacy policy. **Drafted; submission is the owner's.** Policy live and verified (see P9-05). Justification texts were already written in P11-01 and are marked done here. **A discrepancy found while cross-checking the documents:** the published policy says "no internet permission", which is true (`INTERNET` is absent) but silent on `ACCESS_NETWORK_STATE`, which the merged manifest declares via `androidx.work:work-runtime`. Play's questionnaire asks about network permissions, so a reviewer comparing the form to the policy would find an unmentioned one. Two options recorded — add a sentence to the policy, or strip the permission with `tools:node="remove"` after device verification — and both are the owner's to choose. The collection/sharing answer stays a legal interpretation, not a document decision.
+- [ ] **P11-06** Submit Data safety, after settling `ACCESS_NETWORK_STATE`. *(split out of P11-02)* The questionnaire draft exists, but the published policy says "no internet permission" and is **silent on `ACCESS_NETWORK_STATE`**, which the merged manifest declares via WorkManager. Submitting over that mismatch ships a policy a reviewer can catch. **Decide first:** one sentence in the published policy, or a `tools:node="remove"` merge rule verified on a device. **Done when:** the policy and the form agree, the form is submitted, and the date/status is recorded.
+- [ ] **P11-03** Closed testing track with contacts.
+
+### 11.3 Release checks
+
+- [ ] **P11-04** Verify the release checklist end to end on the Play track before production promotion. *(added 2026-12-15: the release phase needs a close-out check of its own; the post-MVP X items are not release work)*
+
+**Done when:** The Play declarations are approved and the release is verified.
 
 ---
 

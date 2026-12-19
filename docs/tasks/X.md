@@ -25,7 +25,7 @@
 7/30/90 selector. This item stays `[ ]` until those items are merged; it then closes as delivered by that phase,
 or is re-scoped to the range selector alone. Do not plan the screens twice.
 
-**Planning prerequisites:** P11-03 (MVP distributed), all P2-07 pass-through/card use cases, P8-02 ADR-022, P8-08/P8-09, P9-02 units/source behavior, P10-04 accessibility. M2 alone is not a sufficient item dependency. DESIGN §6.3 is currently reserved, so X-00 must include a UI/UX refinement and user approval rather than treating it as an existing design.
+**Planning prerequisites:** P11-03 (MVP distributed), all P2-07 pass-through/card use cases, P8-02 ADR-022, P8-08/P8-09, P9-02 units/source behavior, P10-04 accessibility, and **phase 12 merged** (`P12-09..P12-18`): the lists and details exist and DESIGN §6.3 is now specified in `docs/tasks/P12.md`, so X-00 plans only what phase 12 left out, namely the 7/30/90 selector and any extra per-type visualisation. M2 alone is not a sufficient item dependency.
 
 **Required deliverables in `docs/tasks/X-01.md`:**
 - Exact route/state/module/navigation file list, chart mappers/components, EN/ES strings, app navigation bindings and test files. If `:feature:metrics` is selected, explain its shared UI without feature-to-feature dependencies; if per-type modules are selected, identify each changed module and any superseding ADR-020 change requiring approval. The user chooses; the agent does not default silently.

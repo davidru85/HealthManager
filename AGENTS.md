@@ -238,7 +238,7 @@ An agent never approves a PR, never merges one, and never treats "the checks are
 ## Working agreement for agents
 
 - **Before starting an item**, read `docs/tasks/README.md` (protocol, hard stops, canonical names, Definition of Ready) and the item's section in `docs/tasks/P<n>.md`.
-- **Pick work from `BACKLOG.md`**, in phase order. Phases 2-8 are first done for **steps only** (vertical slice), then repeated for the other types.
+- **Pick work from `BACKLOG.md`**, in the order its sections appear, which is **not always numeric**: phase 12 runs before phase 11, and phases 2-8 are first done for **steps only** (vertical slice), then repeated for the other types. Item and phase numbers are stable and are never renumbered to match the order.
 - Update the item's status in `BACKLOG.md` when you start and finish it.
 - A new decision, or a change to a closed one, requires a new/updated ADR in `docs/adr/` and an entry in the decision log of the definition. Do not reopen closed decisions without the user.
 - Resolve a "Pending verification" item by recording the result in `docs/VERIFICATION_LOG.md` and, if it changes the design, an ADR.
@@ -259,4 +259,4 @@ An agent never approves a PR, never merges one, and never treats "the checks are
 
 ## Out of scope for v1 (do not build)
 
-Writing to Health Connect; exercise routes; medical records, nutrition, hydration and other unlisted types; cloud sync; widgets; Wear OS; AI analysis; per-type detail screens and product questions (all post-MVP).
+Writing to Health Connect; exercise routes; medical records, nutrition, hydration and other unlisted types; cloud sync; widgets; Wear OS; AI analysis and product questions (post-MVP). The per-type lists and detail screens are **not** out of scope: phase 12 delivers them, before the Play release.
