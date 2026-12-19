@@ -207,6 +207,34 @@ Verified on `Pixel_9_Pro` AVD (Android 17 / API 37):
 - Launching an emulator headless: `emulator -avd Pixel_9_Pro -no-snapshot-load -no-boot-anim -gpu swiftshader_indirect -no-window`; wait for `sys.boot_completed=1`, not just the device line.
 - **Simulators are ephemeral.** Start as many as a task needs, but stop each one (`o2ctl services stop emulator`, or `adb -s <serial> emu kill`) as soon as it is no longer needed, and always before ending the task that started it. A simulator left running holds several GB of RAM and CPU; leaving one behind is a defect in the task, not a convenience.
 
+## Mandatory delivery workflow
+
+Every unit of work follows this cycle. It is not advisory: the branch, the commits and the PR are the
+deliverable, and an agent that skips a step has not finished the task.
+
+1. **Branch per sub-phase.** Create the branch **before the first edit**, named for the sub-phase
+   (`task/<sub-phase>-<slug>`). Never edit on `main` — not even one file. `tools/pr-gate.py` fails a
+   working tree that is on `main`, and it has caught this twice.
+2. **Commit per task.** One commit per backlog item inside that branch. A sub-phase with three tasks
+   has three commits, each self-contained and passing on its own. Never squash a sub-phase into one
+   commit; the commit list is how a reviewer maps code to tasks.
+3. **PR per sub-phase.** One pull request containing that branch, with a body that names each commit
+   and its task, what was verified, and anything deliberately **not** done. Never open a PR for a
+   single commit of a multi-task sub-phase, and never merge two sub-phases into one PR.
+4. **Monitor the PR.** Watch it until CI is green on its own head SHA and the branch is current with
+   `main`. Treat a failure as yours to diagnose: read the job log, distinguish a real defect from
+   infrastructure (a Maven 429 or a Gradle configuration-cache error is not a code failure), and fix
+   the code or re-run the job — do not merge past it.
+5. **Auto-merge is prohibited.** `allow_auto_merge` stays `false` at repository level; `gh pr merge
+   --auto` is never used. A merge is an explicit act, after the owner approves. See the `main` is
+   protected rule below for the rest.
+6. **After the owner approves and merges:** the remote branch is deleted automatically. Then
+   **delete the local branch**, `git checkout main` + `git reset --hard origin/main`, and start the
+   next sub-phase from that synced `main`. Never reuse a branch that has been merged, and never
+   branch the next sub-phase off the previous one.
+
+An agent never approves a PR, never merges one, and never treats "the checks are green" as approval.
+
 ## Working agreement for agents
 
 - **Before starting an item**, read `docs/tasks/README.md` (protocol, hard stops, canonical names, Definition of Ready) and the item's section in `docs/tasks/P<n>.md`.
