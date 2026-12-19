@@ -303,11 +303,11 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ## Phase 11. List and detail screens
 
-Goal: the dashboard opens a list per data type, and steps, sleep and exercise open a detail screen, with every number computed by a tested formula and every screen reading Room only. Source: the mockup set (`mockups/`, git-ignored, real health data, never committed or quoted) and its requirement document, transcribed into `docs/tasks/P11.md`. Full specs, contracts, tests and the Q1-Q13 decision table: `docs/tasks/P11.md`.
+Goal: the dashboard opens a list per data type, and five types open a detail screen (steps day, sleep night, exercise session, heart-rate day, weight entry), with every number computed by a tested formula and every screen reading Room only. Source: the mockup set (`mockups/`, git-ignored, real health data, never committed or quoted) and its requirement document, transcribed into `docs/tasks/P11.md`. Full specs, contracts, tests and the Q1-Q13 decision table: `docs/tasks/P11.md`.
 
 **Gate:** every item below is blocked until **P11-01** is `[x]`. It records the owner's answers to Q1-Q13 in `docs/tasks/mockup-screens-decisions.md`, writes and accepts ADR-024 (hourly aggregates in Room) and ADR-025 (screens in `:feature:metrics`, routes in `:app`), and supersedes the accepted ADRs an answer changes; no screen is coded while a question it depends on is unanswered.
 
-**Out of scope here:** heart-rate screens unless Q4=B, a weight detail unless Q5=B, calories detail, date-range selectors, editing or deleting records, AI buttons (Q8).
+**Out of scope here:** a calories detail screen, date-range selectors (X-01), editing or deleting records, and the AI action behind the disabled pill (X-03). Heart rate and weight are **in** scope: Q4=B and Q5=B added them as P11-19 and P11-20.
 
 ### 11.1 Decisions, shared pieces and schema
 
