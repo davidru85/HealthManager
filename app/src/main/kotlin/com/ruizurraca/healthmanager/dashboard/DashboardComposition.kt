@@ -71,6 +71,7 @@ class DashboardCardsViewModel
         observeToday: ObserveTodayUseCase,
         private val formatters: Formatters,
         private val units: UnitSystemResolver,
+        private val localeProvider: com.ruizurraca.healthmanager.core.domain.format.LocaleProvider,
         settings: SettingsRepository,
     ) : ViewModel() {
         private val observeSteps get() = sources.steps
@@ -95,7 +96,8 @@ class DashboardCardsViewModel
                     formatters = formatters,
                     units = units,
                     unitsOverride = appSettings.unitsOverride,
-                    region = null,
+                    // The region is what "system default" means: without it a US user saw kilograms.
+                    region = localeProvider.region(),
                     today = day,
                 ).map(card)
             }
