@@ -136,19 +136,10 @@ private fun PullToRefresh(
                 )
             }
             val spans = GridLayoutPolicy.spans(cards.size)
-            itemsIndexed(cards) { index, card ->
-                Column(
-                    modifier =
-                        Modifier
-                            .testTag("dashboard.card_slot.$index")
-                            .then(
-                                if (spans.getOrNull(index) == 2) {
-                                    Modifier.fillMaxWidth()
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                ) {
+            // The span comes from the policy: the last card of an odd count takes the full row, and
+            // without passing it here that decision never reached the grid.
+            itemsIndexed(cards, span = { index, _ -> GridItemSpan(spans.getOrElse(index) { 1 }) }) { index, card ->
+                Column(modifier = Modifier.fillMaxWidth().testTag("dashboard.card_slot.$index")) {
                     card()
                 }
             }
