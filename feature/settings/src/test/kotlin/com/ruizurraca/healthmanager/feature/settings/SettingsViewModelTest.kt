@@ -116,6 +116,7 @@ class SettingsViewModelTest {
                     com.ruizurraca.healthmanager.core.domain.usecase
                         .ObserveRevocationPromptUseCase(settings),
             ),
+        healthAccess = access,
         clock = Clock.fixed(TestDates.NOW, ZoneOffset.UTC),
     )
 
@@ -330,6 +331,50 @@ class SettingsViewModelTest {
                         .first()
                         .label,
                 )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given background denied then the frequency choices are disabled`() =
+        runTest {
+            access.setPermissionState(
+                com.ruizurraca.healthmanager.core.model.PermissionState(
+                    grantedTypes = setOf(HealthDataType.STEPS),
+                    backgroundGranted = false,
+                    historyGranted = false,
+                    backgroundFeatureAvailable = true,
+                    historyFeatureAvailable = true,
+                ),
+            )
+            val viewModel = viewModel()
+
+            viewModel.state.test {
+                val state = awaitWhere { !it.values.syncChoicesEnabled }
+                assertFalse(state.values.syncChoicesEnabled)
+                // History access is a separate grant, so its longer choices stay disabled too.
+                assertFalse(state.values.historyChoicesEnabled)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given background and history granted then both choice groups are enabled`() =
+        runTest {
+            access.setPermissionState(
+                com.ruizurraca.healthmanager.core.model.PermissionState(
+                    grantedTypes = setOf(HealthDataType.STEPS),
+                    backgroundGranted = true,
+                    historyGranted = true,
+                    backgroundFeatureAvailable = true,
+                    historyFeatureAvailable = true,
+                ),
+            )
+            val viewModel = viewModel()
+
+            viewModel.state.test {
+                val state = awaitWhere { it.values.syncChoicesEnabled && it.values.historyChoicesEnabled }
+                assertTrue(state.values.historyChoicesEnabled)
                 cancelAndIgnoreRemainingEvents()
             }
         }
