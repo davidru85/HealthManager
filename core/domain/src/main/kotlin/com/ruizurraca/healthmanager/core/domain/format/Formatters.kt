@@ -3,19 +3,26 @@ package com.ruizurraca.healthmanager.core.domain.format
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 import java.text.NumberFormat
 import java.time.Duration
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import java.time.ZoneId
 import java.util.Locale
 
 /**
- * Every user-visible number and date goes through here, so rounding and grouping are decided once.
+ * Every user-visible number goes through here, so rounding and grouping are decided once; dates live in
+ * [DateFormatters], reached through [dates].
  *
- * Nothing reads a default locale or zone: the locale comes in, the date comes in. That is what makes
- * these functions testable for `es-ES` and `en-US` in the same run.
+ * Nothing reads a default locale or zone: the locale comes in. That is what makes these functions
+ * testable for `es-ES` and `en-US` in the same run.
+ *
+ * [deviceZone] is required rather than defaulted: a default would let any caller silently fall back to
+ * the system zone, which is exactly what the injected-clock rule forbids.
  */
 class Formatters(
     private val localeProvider: LocaleProvider,
+    deviceZone: () -> ZoneId,
 ) {
+    /** Dates and times, sharing this object's locale and zone. */
+    val dates: DateFormatters = DateFormatters(localeProvider, deviceZone)
+
     /** Seconds are dropped: a steps count is whole, and `1,234` is easier to scan than `1,234.0`. */
     fun formatSteps(value: Long): String = number().format(value)
 
@@ -28,11 +35,7 @@ class Formatters(
     fun formatWeight(
         kg: Double,
         unitSystem: UnitSystem,
-    ): String =
-        when (unitSystem) {
-            UnitSystem.METRIC -> "${oneDecimal(kg)} kg"
-            UnitSystem.IMPERIAL -> "${oneDecimal(Conversions.kgToLb(kg))} lb"
-        }
+    ): String = "${formatWeightValue(kg, unitSystem)} ${weightUnit(unitSystem)}"
 
     fun formatWeightValue(
         kg: Double,
@@ -69,11 +72,40 @@ class Formatters(
         return if (hours > 0) "$hours h $minutes min" else "$minutes min"
     }
 
-    /** `Mon`, in the injected locale; the pattern is fixed so the label cannot drift by region. */
-    fun dayLabel(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("EEE", localeProvider.locale()))
+    /** `8.6h`, one decimal and no space: the unit is part of the figure on the sleep chart. */
+    fun formatHourlyDuration(duration: Duration): String {
+        val hours = duration.toMinutes() / MINUTES_PER_HOUR.toDouble()
+        return "${oneDecimal(hours)}h"
+    }
 
-    /** `4 Dec` — short, unambiguous with the day label beside it, and localized. */
-    fun shortDate(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("d MMM", localeProvider.locale()))
+    /**
+     * `38 %`: the integer, a space, the sign, in that order for every locale.
+     *
+     * The space is written here rather than taken from the percent formatter because that one drops it
+     * in `en-US` and uses a non-breaking space in `es-ES`, which would make the same column of a card
+     * misalign between languages.
+     */
+    fun formatPercent(percent: Int): String = "${number().format(percent)} %"
+
+    /**
+     * `+0.3 kg`, `−0.3 kg`, `0.0 kg`. A negative sign is U+2212, not a hyphen: in a value column a
+     * hyphen reads as a separator. Zero keeps its sign slot filled with a plain value, so the column
+     * does not jump.
+     */
+    fun formatSignedWeight(
+        kg: Double,
+        unitSystem: UnitSystem,
+    ): String {
+        val value = if (unitSystem == UnitSystem.IMPERIAL) Conversions.kgToLb(kg) else kg
+        val magnitude = oneDecimal(kotlin.math.abs(value))
+        val sign =
+            when {
+                value > ZERO_THRESHOLD -> "+"
+                value < -ZERO_THRESHOLD -> "\u2212"
+                else -> ""
+            }
+        return "$sign$magnitude ${weightUnit(unitSystem)}"
+    }
 
     private fun oneDecimal(value: Double): String = ONE_DECIMAL.format(localeProvider.locale(), value)
 
@@ -90,3 +122,4 @@ class DefaultLocaleProvider : LocaleProvider {
 private const val MINUTES_PER_HOUR = 60L
 private const val METERS_PER_KM = 1000.0
 private const val ONE_DECIMAL = "%.1f"
+private const val ZERO_THRESHOLD = 0.05

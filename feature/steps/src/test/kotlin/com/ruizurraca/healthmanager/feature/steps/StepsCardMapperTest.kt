@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import org.junit.Test
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -25,7 +26,7 @@ class StepsCardMapperTest {
 
             override fun region(): String? = "US"
         }
-    private val formatters = Formatters(locale)
+    private val formatters = Formatters(locale, deviceZone = { ZoneId.of("UTC") })
     private val today = LocalDate.of(2026, 12, 15)
     private val mapper = StepsCardMapper(formatters, today)
 
@@ -62,7 +63,7 @@ class StepsCardMapperTest {
 
                 override fun region(): String? = "ES"
             }
-        val spanishMapper = StepsCardMapper(Formatters(spanish), today)
+        val spanishMapper = StepsCardMapper(Formatters(spanish, deviceZone = { ZoneId.of("UTC") }), today)
         val day = today.minusDays(1)
         val state =
             spanishMapper.map(

@@ -50,7 +50,7 @@ class WeightCardMapper(
                 when (latest.localDate) {
                     today -> WeightDate.Today
                     today.minusDays(1) -> WeightDate.Yesterday
-                    else -> WeightDate.Absolute(formatters.shortDate(latest.localDate))
+                    else -> WeightDate.Absolute(formatters.dates.shortDate(latest.localDate))
                 },
             trend =
                 delta?.let {
