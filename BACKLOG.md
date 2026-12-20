@@ -376,7 +376,7 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 ## After the MVP (P2)
 
 - [ ] **X-00** Write the detailed task spec for an X item (prerequisites, exact contracts, tests, verification) and get the user's review **before** any code. X items are not executable until this is done (SC-40).
-- [ ] **X-01** Per-type detail screens: 7/30/90 day history with chart and list. **Scope moved:** the list and detail screens are delivered by phase 11 (P11-09..P11-20) without a 7/30/90 selector; this item stays `[ ]` until they are merged and then closes as delivered by that phase, or is re-scoped to the range selector alone.
+- [x] **X-01** Per-type detail screens: 7/30/90 day history with chart and list. **Scope moved:** the list and detail screens are delivered by phase 11 (P11-09..P11-20) without a 7/30/90 selector; this item stays `[ ]` until they are merged and then closes as delivered by that phase, or is re-scoped to the range selector alone. **State:** closed 2026-12-20, delivered by phase 11: six lists (`steps`, `sleep`, `exercise`, `weight`, `calories`, `heartrate`) and five details (`steps/{date}`, `sleep/{sessionId}`, `exercise/{sessionId}`, `heartrate/{date}`, `weight/{weightId}`), all merged. The 7/30/90 selector was explicitly out of scope, so no range control exists and this item does not become one.
 - [ ] **X-02** Product questions (sleep enough? moving enough? weight trend?) via personal baseline; no health scores or medical advice.
 - [ ] **X-03** `:core:ai` and `:feature:insights` with a common LLM provider interface; reads domain use cases only. Requires explicit consent, Play data-safety update, review of Health Connect third-party sharing policy.
 - [ ] **X-04** Google Play production release.
