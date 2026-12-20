@@ -29,4 +29,9 @@
     <string name="sleep_group_light">Light</string>
     <string name="sleep_group_deep">Deep</string>
     <string name="sleep_detail_no_stages">No stage data</string>
+    <string name="heart_label">Heart rate</string>
+    <string name="hr_min">Min</string>
+    <string name="hr_avg">Average</string>
+    <string name="hr_max">Max</string>
+    <string name="bpm_unit">bpm</string>
 </resources>

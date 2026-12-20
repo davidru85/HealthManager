@@ -29,4 +29,9 @@
     <string name="sleep_group_light">Ligero</string>
     <string name="sleep_group_deep">Profundo</string>
     <string name="sleep_detail_no_stages">Sin datos de fases</string>
+    <string name="heart_label">Frecuencia cardiaca</string>
+    <string name="hr_min">Mín</string>
+    <string name="hr_avg">Media</string>
+    <string name="hr_max">Máx</string>
+    <string name="bpm_unit">lpm</string>
 </resources>

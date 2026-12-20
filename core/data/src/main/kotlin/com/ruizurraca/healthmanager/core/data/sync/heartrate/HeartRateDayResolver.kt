@@ -72,16 +72,22 @@ class HeartRateDayResolver(
         day: LocalDate,
         ranks: Map<String, Int>,
     ): HeartRateSummary? {
+        // One implementation of the rule (SC-57): the retention path and the chart card share it.
         val winners =
-            heartRateDao
-                .retainedBucketsOn(day)
-                .groupBy { it.bucketStartEpochMs }
-                .values
-                .mapNotNull { candidates ->
-                    candidates.minWithOrNull(
-                        compareBy({ ranks[it.originPackage] ?: Int.MAX_VALUE }, { it.originPackage }),
+            com.ruizurraca.healthmanager.core.domain.metrics.PreferredBucketSelection.pick(
+                heartRateDao.retainedBucketsOn(day).map {
+                    com.ruizurraca.healthmanager.core.domain.metrics.PreferredBucket(
+                        originPackage = it.originPackage,
+                        bucketStart = java.time.Instant.ofEpochMilli(it.bucketStartEpochMs),
+                        minBpm = it.minBpm,
+                        bpmSum = it.bpmSum,
+                        avgBpm = it.avgBpm,
+                        maxBpm = it.maxBpm,
+                        samplesCount = it.samplesCount,
                     )
-                }
+                },
+                ranks,
+            )
         val count = winners.sumOf { it.samplesCount }.toLong()
         return if (count == 0L) {
             null

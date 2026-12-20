@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.database.dao.CaloriesDao
 import com.ruizurraca.healthmanager.core.database.dao.DirtyDayDao
 import com.ruizurraca.healthmanager.core.database.dao.ExerciseDao
 import com.ruizurraca.healthmanager.core.database.dao.HeartRateDao
+import com.ruizurraca.healthmanager.core.database.dao.HeartRateRangeDao
 import com.ruizurraca.healthmanager.core.database.dao.HeartRateRetentionDao
 import com.ruizurraca.healthmanager.core.database.dao.HourlyDao
 import com.ruizurraca.healthmanager.core.database.dao.SleepDao
@@ -82,6 +83,8 @@ abstract class HealthDatabase : RoomDatabase() {
     abstract fun heartRateDao(): HeartRateDao
 
     abstract fun heartRateRetentionDao(): HeartRateRetentionDao
+
+    abstract fun heartRateRangeDao(): HeartRateRangeDao
 
     abstract fun hourlyDao(): HourlyDao
 }
