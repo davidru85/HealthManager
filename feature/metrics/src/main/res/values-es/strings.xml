@@ -34,4 +34,5 @@
     <string name="hr_avg">Media</string>
     <string name="hr_max">Máx</string>
     <string name="bpm_unit">lpm</string>
+    <string name="exercise_label">Ejercicio</string>
 </resources>

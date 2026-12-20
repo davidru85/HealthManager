@@ -34,4 +34,5 @@
     <string name="hr_avg">Average</string>
     <string name="hr_max">Max</string>
     <string name="bpm_unit">bpm</string>
+    <string name="exercise_label">Exercise</string>
 </resources>

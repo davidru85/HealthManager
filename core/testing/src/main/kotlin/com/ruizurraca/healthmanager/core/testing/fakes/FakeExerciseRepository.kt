@@ -9,5 +9,10 @@ import java.time.LocalDate
 class FakeExerciseRepository : ExerciseRepository {
     val data = MutableStateFlow<List<ExerciseSession>>(emptyList())
 
-    override fun observeSessions(days: ClosedRange<LocalDate>): Flow<List<ExerciseSession>> = data
+    var observed: ClosedRange<LocalDate>? = null
+
+    override fun observeSessions(days: ClosedRange<LocalDate>): Flow<List<ExerciseSession>> {
+        observed = days
+        return data
+    }
 }
