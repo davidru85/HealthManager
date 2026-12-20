@@ -1,0 +1,169 @@
+package com.ruizurraca.healthmanager.feature.metrics.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.HmShape
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.designsystem.R as DsR
+
+/**
+ * The loading placeholder: static shapes, no shimmer and no spinner.
+ *
+ * The design forbids an all-screen loader, and this state lasts only until Room's first emission.
+ */
+@Composable
+fun MetricsSkeletonCard(modifier: Modifier = Modifier) {
+    Surface(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(SKELETON_HEIGHT.dp)
+                .testTag("metrics.skeleton"),
+        shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+        ) {
+            // Two neutral bars, nothing animated: a pulse would be a spinner by another name.
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth(
+                            SKELETON_FIRST_BAR_FRACTION,
+                        ).height(BAR_HEIGHT.dp)
+                        .testTag("metrics.skeleton.bar"),
+            )
+            Box(modifier = Modifier.fillMaxWidth(SKELETON_SECOND_BAR_FRACTION).height(BAR_HEIGHT.dp))
+        }
+    }
+}
+
+/** One centred line. Deliberately not a value: a type with no rows is not a type with zero. */
+@Composable
+fun MetricsNoRecords(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.no_records),
+        style = HmType.body,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.fillMaxWidth().padding(vertical = HmSpacing.SCREEN_MARGIN.dp).testTag("metrics.no_records"),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
+}
+
+/** Lock, caption and the one button that can fix it. */
+@Composable
+fun MetricsPermission(
+    onGrant: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = HmSpacing.CARD_GAP.dp).testTag("metrics.permission"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+    ) {
+        Icon(
+            painter = painterResource(DsR.drawable.ic_lock),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(HmShape.ICON_SIZE.dp),
+        )
+        Text(
+            text = stringResource(R.string.permission_needed),
+            style = HmType.body,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onGrant, modifier = Modifier.testTag("metrics.grant")) {
+            Text(stringResource(R.string.grant_access))
+        }
+    }
+}
+
+/**
+ * A non-blocking banner. It sits above the content it explains, never over it: the cache stays readable
+ * while the user decides what to do.
+ */
+@Composable
+fun MetricsBanner(
+    text: String,
+    modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().testTag("metrics.banner"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+    ) {
+        Text(
+            text = text,
+            style = HmType.caption,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.weight(1f),
+        )
+        if (actionLabel != null && onAction != null) {
+            TextButton(onClick = onAction, modifier = Modifier.testTag("metrics.banner_action")) {
+                Text(actionLabel)
+            }
+        }
+    }
+}
+
+private const val SKELETON_HEIGHT = 96
+private const val BAR_HEIGHT = 14
+private const val SKELETON_FIRST_BAR_FRACTION = 0.35f
+private const val SKELETON_SECOND_BAR_FRACTION = 0.6f
+
+@Preview(name = "Skeleton, light", showBackground = true)
+@Preview(name = "Skeleton, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun MetricsSkeletonPreview() {
+    HmTheme { MetricsSkeletonCard() }
+}
+
+@Preview(name = "No records, light", showBackground = true)
+@Preview(name = "No records, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun MetricsNoRecordsPreview() {
+    HmTheme { MetricsNoRecords() }
+}
+
+@Preview(name = "Permission, light", showBackground = true)
+@Preview(name = "Permission, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun MetricsPermissionPreview() {
+    HmTheme { MetricsPermission(onGrant = {}) }
+}
+
+@Preview(name = "Banner, light", showBackground = true)
+@Preview(name = "Banner, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun MetricsBannerPreview() {
+    HmTheme { MetricsBanner(text = "Could not refresh. Showing saved data.", actionLabel = "Retry", onAction = {}) }
+}

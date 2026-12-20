@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="no_records">No records</string>
+    <string name="permission_needed">Permission needed</string>
+    <string name="grant_access">Grant access</string>
+    <string name="ai_analysis">AI analysis</string>
+</resources>
