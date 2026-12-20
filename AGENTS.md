@@ -209,31 +209,112 @@ Verified on `Pixel_9_Pro` AVD (Android 17 / API 37):
 
 ## Mandatory delivery workflow
 
-Every unit of work follows this cycle. It is not advisory: the branch, the commits and the PR are the
-deliverable, and an agent that skips a step has not finished the task.
+This is the binding protocol for every unit of work in this repository. It is not advisory: the branch, the
+commits, the pull request and the continuation into the next sub-phase are the deliverable, and an agent that
+writes correct code and stops before them has not finished the task. An agent that departs from the numbered
+list below has failed the task, whatever the quality of its code.
 
-1. **Branch per sub-phase.** Create the branch **before the first edit**, named for the sub-phase
-   (`task/<sub-phase>-<slug>`). Never edit on `main` — not even one file. `tools/pr-gate.py` fails a
-   working tree that is on `main`, and it has caught this twice.
-2. **Commit per task.** One commit per backlog item inside that branch. A sub-phase with three tasks
-   has three commits, each self-contained and passing on its own. Never squash a sub-phase into one
-   commit; the commit list is how a reviewer maps code to tasks.
-3. **PR per sub-phase.** One pull request containing that branch, with a body that names each commit
-   and its task, what was verified, and anything deliberately **not** done. Never open a PR for a
-   single commit of a multi-task sub-phase, and never merge two sub-phases into one PR.
-4. **Monitor the PR.** Watch it until CI is green on its own head SHA and the branch is current with
-   `main`. Treat a failure as yours to diagnose: read the job log, distinguish a real defect from
-   infrastructure (a Maven 429 or a Gradle configuration-cache error is not a code failure), and fix
-   the code or re-run the job — do not merge past it.
-5. **Auto-merge is prohibited.** `allow_auto_merge` stays `false` at repository level; `gh pr merge
-   --auto` is never used. A merge is an explicit act, after the owner approves. See the `main` is
-   protected rule below for the rest.
-6. **After the owner approves and merges:** the remote branch is deleted automatically. Then
-   **delete the local branch**, `git checkout main` + `git reset --hard origin/main`, and start the
-   next sub-phase from that synced `main`. Never reuse a branch that has been merged, and never
-   branch the next sub-phase off the previous one.
+### The protocol (1-11)
 
-An agent never approves a PR, never merges one, and never treats "the checks are green" as approval.
+1. **One branch per sub-phase.** Created **before the first edit**, named `task/<sub-phase>-<slug>`. Never
+   edit on `main`, not even one file, not even to move the changes afterwards.
+2. **One commit per task.** Every backlog item of the sub-phase is its own commit, in backlog order, with its
+   tests and its documentation. Never squash a sub-phase into one commit; the commit list is how a reviewer
+   maps code to tasks.
+3. **TDD for every task.** The failing test comes first and is seen failing **for the right reason**, then the
+   minimum code to pass it, then the refactor with the tests green. Where an item allows it, mutate the code
+   the test protects and confirm the test fails: a test that cannot fail is not evidence.
+4. **Local CI/CD before the PR.** When the sub-phase is complete, run `./gradlew check` and
+   `tools/ci-local.sh` (all twelve jobs). Any failure is the agent's to diagnose and fix before opening the
+   PR: read the job log, separate a real defect from infrastructure, and never push to let GitHub find it.
+5. **Open the PR only after local CI/CD is green.** One PR per sub-phase, with a body that names each commit
+   and its task, what was verified, and anything deliberately not done. Never one PR per commit of a
+   sub-phase, and never two sub-phases in one PR.
+6. **Monitor the PR.** Watch it until every check is green on its **own head SHA**. A green run on an older
+   SHA is not a green PR; `tools/pr-gate.py` enforces exactly that.
+7. **A red check on GitHub is the agent's to fix.** Diagnose it, push the fix, and monitor again. Never merge
+   past a red check and never wait for the reviewer to report it.
+8. **The PR is reviewed manually on GitHub by a human reviewer.** The agent never approves a PR, never merges
+   one, never enables auto-merge and never dismisses or re-requests a review. A green CI is not an approval.
+9. **The reviewer approves and merges into `main`.** The remote branch is deleted automatically on merge.
+10. **On approval, the agent stops monitoring.** It detects the merge itself, deletes the **local** branch,
+    and synchronizes `main` (`git checkout main`, `git reset --hard origin/main`, `git fetch --prune`). It
+    never asks whether to continue.
+11. **Then it repeats the process for the next sub-phase**, starting from the synchronized `main`, with the
+    next item from `BACKLOG.md` in the order its sections appear.
+
+Steps 1-11 are the protocol; the sections below add the detail that makes them checkable.
+
+### Detail that makes the protocol checkable
+
+**Who does what.** The agent creates the branch, writes the commits, opens the PR, verifies it, watches it,
+detects the merge and continues. The owner reviews, approves, merges, decides design and accepts or rejects
+ADRs. A PR merges because the owner approves it, **not** because CI is green.
+
+**Verification order** (steps 3-5), without shortcuts:
+
+1. **Red first.** The test fails for the right reason before any production code.
+2. **`./gradlew check`** green, never filtered through `tail`/`head`: the filter hides the exit code. Look for
+   `BUILD SUCCESSFUL` in the log.
+3. **`tools/ci-local.sh`** with all twelve jobs `PASS`. The stamp it leaves (`/tmp/ci-local.result`) must be
+   for the **exact HEAD**; if you commit afterwards, run it again.
+4. **`tools/pr-gate.py`** at `FAILURES: 0`, **after** `ci-local.sh`. The gate checks what local CI cannot:
+   check-runs exist on the exact SHA, the branch does not conflict with its base, no conflict marker is
+   tracked, and the work is not on `main`.
+5. **Proof the test bites.** Mutate the code the test protects and confirm the test fails.
+
+**A red job is not automatically a code defect.** Read the job log first. A `429` from Maven Central, a Gradle
+configuration-cache serialisation error or a job stalled for twenty minutes resolving dependencies is
+**infrastructure**: re-run that job and say so. Fixing code that was never broken wastes a review cycle and
+hides the real cause.
+
+**PR states** (steps 6-10) and the mandatory action for each:
+
+| Observed state | Action |
+|---|---|
+| Open, CI pending | Watch it. Do not report it as green. |
+| Open, CI green on the head SHA | Run `pr-gate.py`, report the **SHA** that green belongs to, wait for the reviewer |
+| Open, CI red | Read the log, separate defect from infrastructure, fix and push, monitor again |
+| Open, changes requested | Fix on the same branch and verify again |
+| **`MERGED`** | Steps 10-11, **without being asked** |
+| Closed without merging | The only case where you ask: whether the work should be resumed |
+
+**Merge detection is self-driven** (step 10). An agent that reports "PR waiting for approval" and is then
+told by the owner that it already merged has **failed** the protocol. It has happened in this repository and
+must not happen again.
+
+- **At the start of every turn**, before any other work:
+
+  ```bash
+  gh pr list --state open
+  gh pr view <n> --json state,mergedAt,headRefOid
+  git fetch --prune && git log --oneline -3 origin/main
+  ```
+
+- **At every checkpoint** while a PR is open (after each push and before yielding the turn): `gh pr checks <n>`
+  and the same `gh pr view`.
+- `MERGED` means: `git checkout main`, `git reset --hard origin/main`, `git branch -d <merged-branch>`, then
+  `git checkout -b task/<next>`. Never ask "may I continue?" and never idle waiting for an approval.
+
+**While the PR is open**, the sub-phase's remaining items are **further commits on the same branch** (one
+commit per item), pushed and re-verified. That is not stacking: it is the same unit of review, and step 5
+forbids splitting a sub-phase across several PRs. What is forbidden is branching the **next** sub-phase off an
+unmerged one, or putting two sub-phases in one PR.
+
+**Legitimate stops.** Work stops only for a real blocker, with evidence, and the list is closed:
+
+1. **An unanswered design question** the item declares blocking (an unanswered `[Qn]`).
+2. **A hard stop in the item itself** (for example, an SDK artifact that does not match the specification).
+3. **A step marked "User action required"**: a device, a Play Console submission, an ADR the owner must accept.
+4. **Tools that cannot reach the information** after a genuine attempt.
+
+Everything else is reachable work and gets done: a red CI is diagnosed, a conflict is resolved, and a gap in
+the specification is reported and corrected in the same change.
+
+**Non-negotiable invariants** (steps 8-10): no auto-merge in the repository and no `gh pr merge --auto`; the
+agent never approves or merges; `main` is entered only through a PR with the twelve checks green on the merge
+SHA and the conversations resolved; a merged branch is never rewritten and never reused; every merged branch
+is also deleted locally after `git fetch --prune`.
 
 ## Working agreement for agents
 
@@ -254,9 +335,10 @@ An agent never approves a PR, never merges one, and never treats "the checks are
 - **Stage by path, never `git add -A`.** `-A` sweeps in whatever is lying around: it committed 1.1 MB of screenshots from an excluded `mockups/` directory, and a stray build artifact before that. Add the files you edited, by name; `git status --short` first, always.
 - **A red check is not automatically a code defect.** Read the job log before touching code. A `429` from Maven Central, a Gradle configuration-cache serialisation error, or a job that stalls for twenty minutes in dependency resolution are infrastructure: re-run the job and say so. Fixing code that was never broken wastes a review cycle and hides the real cause.
 - **Delete the local branch when its PR merges.** GitHub deletes the remote branch on merge; the local one must follow, or the repository accumulates dead branches whose upstream is `gone`. After a merge: `git fetch --prune`, then `git branch -d <branch>` (or `-D` if it was rebased). Never leave a merged task branch behind, and never delete `main` or the branch you are working on.
+- **A merged PR is the instruction to continue.** Check the state of your own PRs at the start of every turn and at every checkpoint (`gh pr view <n> --json state,mergedAt,headRefOid`, plus `git fetch --prune`), and act on `MERGED` without being told: sync `main`, delete the local branch, and start the next backlog item. Reporting a PR as "waiting for approval" when it has already merged is a failure of the workflow, not a misunderstanding. While a PR is open, further tasks of **the same** sub-phase go on that branch as more commits; only a **different** sub-phase waits for the merge. See "Mandatory delivery workflow", steps 10-11 and the detail below them.
 - **One branch and one PR per sub-phase; one commit per task.** A sub-phase is the unit of review: it gets its own branch and a single pull request. Inside that branch, every backlog task it covers is its own commit, in backlog order, with its tests and docs. Never split a sub-phase into several PRs, and never collapse several tasks into one commit: the commit history is the reviewable record of which task delivered what. A commit that covers task N must leave the tree compiling and its own tests green.
 - **`main` is protected**: every change lands through a pull request with resolved conversations and **all twelve CI checks green** (`warm caches`, `rules`, `format`, `detekt`, `lint`, `test (jvm)`, `test (core-android)`, `test (data)`, `test (features)`, `test (app)`, `coverage`, `build`), enforced for admins too; `strict` is on, so the checks must be green on the merge commit. No direct push, force-push or branch deletion. Merge commit is the only enabled merge method. No approval count is required (the only account with write access authors the PRs and GitHub forbids self-approval), so the human review is recorded in the session rather than as a GitHub gate. **Never raise `required_approving_review_count` and never enable `require_last_push_approval`**: both are unsatisfiable when one account authors every PR (INC-003). **Auto-merge stays disabled at repository level**; merging is an explicit act after the owner approves, never a reaction to a green check. **An agent never approves, dismisses or re-requests a review**: only the owner reviews, and only the owner merges. **A PR with no CI run on its own head SHA is not reviewable**: `tools/pr-gate.py` fails it. Never merge a PR without the user's approval, and never merge a chain of PRs into one to save reviews; that skips CI for every task (see `docs/INCIDENTS.md`).
 
 ## Out of scope for v1 (do not build)
 
-Writing to Health Connect; exercise routes; medical records, nutrition, hydration and other unlisted types; cloud sync; widgets; Wear OS; AI analysis and product questions (post-MVP). The per-type lists and detail screens are **not** out of scope: phase 12 delivers them, before the Play release.
+Writing to Health Connect; exercise routes; medical records, nutrition, hydration and other unlisted types; cloud sync; widgets; Wear OS; AI analysis and product questions (post-MVP). The per-type lists and detail screens are **not** out of scope: phase 11 delivers them, before the Play release.
