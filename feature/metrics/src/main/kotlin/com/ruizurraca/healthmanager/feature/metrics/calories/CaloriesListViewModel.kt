@@ -1,0 +1,57 @@
+package com.ruizurraca.healthmanager.feature.metrics.calories
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
+import com.ruizurraca.healthmanager.core.domain.format.Formatters
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveCaloriesListUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.HourlyCalories
+import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.core.model.TypePhase
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** The calories list state: no chart, no click, and an hour without either figure never appears. */
+class CaloriesListViewModel
+    @Inject
+    constructor(
+        observeList: ObserveCaloriesListUseCase,
+        private val requestSync: RequestSyncUseCase,
+        private val mapper: CaloriesListMapper,
+    ) : ViewModel() {
+        val state: StateFlow<MetricsUiState<List<CaloriesHourRow>>> =
+            observeList()
+                .map { card ->
+                    val hours = card.content
+                    if (hours == null) {
+                        return@map when (card.phase) {
+                            TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = null)
+                            TypePhase.NEVER_SYNCED, TypePhase.IMPORTING, TypePhase.UP_TO_DATE, TypePhase.FAILED ->
+                                MetricsUiState.NoData
+                        }
+                    }
+                    val rows = mapper.rows(hours)
+                    when (card.phase) {
+                        TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = rows)
+                        else -> MetricsUiState.Content(rows)
+                    }
+                }.stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = MetricsUiState.Loading,
+                )
+
+        fun refresh() {
+            viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
+    }

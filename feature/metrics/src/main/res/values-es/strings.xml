@@ -48,4 +48,7 @@
     <string name="weight_min">Mín</string>
     <string name="weight_max">Máx</string>
     <string name="weight_change">Cambio</string>
+    <string name="calories_label">Calorías</string>
+    <string name="calories_total_hour">Total</string>
+    <string name="calories_active_hour">Activa</string>
 </resources>
