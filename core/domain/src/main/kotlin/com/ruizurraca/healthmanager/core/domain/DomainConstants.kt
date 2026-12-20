@@ -24,6 +24,9 @@ object DomainConstants {
     val NAP_START_FROM: LocalTime = LocalTime.of(9, 0)
     val NAP_START_TO: LocalTime = LocalTime.of(20, 0)
     val NAP_MAX_DURATION: Duration = Duration.ofHours(3)
+
+    /** A line on the heart-rate chart breaks past this gap; nothing is drawn across it. */
+    val HEART_RATE_CHART_GAP: Duration = Duration.ofMinutes(10)
     val SPLIT_NIGHT_MAX_GAP: Duration = Duration.ofHours(2)
     val REMINDER_MIN_INTERVAL: Duration = Duration.ofDays(7)
     val SLEEP_CROSSCHECK_TOLERANCE: Duration = Duration.ofSeconds(60)

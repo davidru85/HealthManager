@@ -2,12 +2,18 @@ package com.ruizurraca.healthmanager.feature.metrics.sleep
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardMapper
+import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -17,12 +23,15 @@ import javax.inject.Inject
  * The night detail state. A detail is opened for one id, so the flow is bound at construction; an id
  * that no longer resolves emits null, not an error.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class SleepDetailViewModel
     @Inject
     constructor(
         private val observeDetail: ObserveSleepDetailUseCase,
         private val requestSync: RequestSyncUseCase,
         private val detailMapper: SleepDetailMapper,
+        private val observeHeartRateRange: ObserveHeartRateRangeUseCase,
+        private val heartRateMapper: HeartRateCardMapper,
         sessionId: String,
     ) : ViewModel() {
         val state: StateFlow<MetricsUiState<SleepDetailUi?>> =
@@ -32,6 +41,23 @@ class SleepDetailViewModel
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = MetricsUiState.Loading,
+                )
+
+        /** The night's own interval; the card is absent when nothing was recorded inside it. */
+        val heartRate: StateFlow<HeartRateCardUi?> =
+            observeDetail(sessionId)
+                .flatMapLatest { detail ->
+                    if (detail == null) {
+                        flowOf(null)
+                    } else {
+                        observeHeartRateRange(detail.start, detail.end).map { range ->
+                            range?.let { heartRateMapper.map(it) }
+                        }
+                    }
+                }.stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
                 )
 
         fun refresh() {

@@ -2,9 +2,11 @@ package com.ruizurraca.healthmanager.di
 
 import com.ruizurraca.healthmanager.core.domain.DayAssigner
 import com.ruizurraca.healthmanager.core.domain.SleepAssembler
+import com.ruizurraca.healthmanager.core.domain.repository.HeartRateRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase
@@ -36,6 +38,10 @@ object MetricsUseCasesModule {
     @Provides
     fun observeSleepDetail(repository: SleepRepository): ObserveSleepDetailUseCase =
         ObserveSleepDetailUseCase(repository)
+
+    @Provides
+    fun observeHeartRateRange(repository: HeartRateRepository): ObserveHeartRateRangeUseCase =
+        ObserveHeartRateRangeUseCase(repository)
 
     @Provides
     fun observeSleepList(
