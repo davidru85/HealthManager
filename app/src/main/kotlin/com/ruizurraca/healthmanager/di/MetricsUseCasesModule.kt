@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.domain.repository.HeartRateRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
+import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
@@ -16,6 +17,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseTypeLabels
 import dagger.Module
 import dagger.Provides
@@ -57,6 +59,13 @@ object MetricsUseCasesModule {
         labels: AppLabelRepository,
         typeLabels: ExerciseTypeLabels,
     ): ObserveExerciseDetailUseCase = ObserveExerciseDetailUseCase(repository, labels, typeLabels::label)
+
+    @Provides
+    fun observeWeightList(
+        observeToday: ObserveTodayUseCase,
+        syncRepository: SyncRepository,
+        repository: WeightRepository,
+    ): ObserveWeightListUseCase = ObserveWeightListUseCase(observeToday, syncRepository, repository)
 
     @Provides
     fun observeHeartRateRange(repository: HeartRateRepository): ObserveHeartRateRangeUseCase =
