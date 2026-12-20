@@ -121,7 +121,7 @@ Steps and calories: HC aggregate. Others: own priority + overlap detection. Dupl
 - Night sessions from the same origin with gap < 2 h merge into one night (gap counts as awake), assigned to the last session's wake-up day.
 - Stages optional; show "no stages" when missing.
 
-## 11. Hourly aggregates (phase 12)
+## 11. Hourly aggregates (phase 11)
 
 ADR-024. Two tables, `hourly_steps` and `hourly_calories`, keyed by (`local_date`, `hour` 0..23), answer the
 steps detail and the calories list. Nothing in the UI or in a repository ever sums `steps_record` or
@@ -145,7 +145,7 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   the type's hours too.
 - **DST.** A 23- or 25-hour day may not have 24 buckets. V-13 records what the device returns; if two buckets
   land on the same (`local_date`, `hour`), the implementation stops and asks rather than summing or overwriting.
-- **Boundary.** V-14 verifies the SDK's bucket boundaries against the artifact before P12-05 writes a line of
+- **Boundary.** V-14 verifies the SDK's bucket boundaries against the artifact before P11-05 writes a line of
   code; the table keys depend on it and a wrong assumption shifts every bar by one hour.
 
 ## What is wired, and what is not

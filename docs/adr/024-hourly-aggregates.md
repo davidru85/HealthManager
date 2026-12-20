@@ -2,12 +2,12 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-19
-- **Deciders:** project owner (P12-01)
-- **Context task:** P12-01
+- **Deciders:** project owner (P11-01)
+- **Context task:** P11-01
 
 ## Context
 
-Two phase-12 screens need per-hour data that nothing stores today:
+Two phase-11 screens need per-hour data that nothing stores today:
 
 - **Steps day detail** draws one bar per hour of a day, a running-total line and the peak hour.
 - **Calories list** shows one card per local clock hour, never one per record.

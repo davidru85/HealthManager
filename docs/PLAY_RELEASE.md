@@ -1,6 +1,6 @@
 # Google Play release checklist
 
-**Ordering:** this release follows phase 12 (the list and detail screens) since 2026-12-19, so the build submitted to contacts carries them. The phase numbers did not change; see `BACKLOG.md` and SC-75 in `docs/tasks/README.md`.
+**Ordering:** this release is phase 12 and follows phase 11 (the list and detail screens) since 2026-12-19, so the build submitted to contacts carries them. See `BACKLOG.md` and SC-75/SC-77 in `docs/tasks/README.md`.
 
 Distribution plan (ADR-001): portfolio plus contacts via Play testing tracks; production later, not a priority. The developer account is personal and predates November 2023, so the "12 testers for 14 days" rule does not apply. A closed test already requires the Health apps declaration.
 
@@ -59,7 +59,7 @@ WorkManager dependency rather than from this app's manifest.
 asks about network permissions; answering "no network permission" without the qualifier would be
 inaccurate. Flagged for the owner's review, not decided here.
 
-- [ ] Data safety answers submitted (P11-02). **Draft:** health records are read and stored on the
+- [ ] Data safety answers submitted (P12-02). **Draft:** health records are read and stored on the
   device; no developer or third-party transmission; no `INTERNET` permission. Under that architecture
   the proposed answer to "does your app collect or share required user data types?" is **No** — which
   is a compliance interpretation for the owner to confirm, not one this document decides.

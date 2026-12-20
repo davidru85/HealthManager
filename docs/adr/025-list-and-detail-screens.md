@@ -2,8 +2,8 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-19
-- **Deciders:** project owner (P12-01)
-- **Context task:** P12-01
+- **Deciders:** project owner (P11-01)
+- **Context task:** P11-01
 
 ## Context
 
@@ -11,7 +11,7 @@ ADR-020 gave every data type its own feature module holding its dashboard card, 
 as a slot layout composed by `:app`, and kept `:feature:metrics` for post-MVP detail without saying what
 "detail" meant.
 
-Phase 12 adds nine screens: five lists (steps, sleep, weight, calories, exercise, plus heart rate from
+Phase 11 adds eleven screens: six lists (steps, sleep, weight, calories, exercise, heart rate) and five
 Q4=B) and three details (steps day, sleep night, exercise session, plus heart rate day and weight entry from
 Q4=B/Q5=B). Three placements are possible:
 
@@ -33,7 +33,7 @@ details, and the weight detail reuses the weight chart the weight list draws.
    exactly one parameter, `onOpen: (() -> Unit)? = null`; the composable becomes clickable when it is
    non-null and draws the arrow the design requires. No card imports `:feature:metrics` and vice versa.
 3. **Routes, argument parsing and composition live in `:app`**: `Routes` gains the eight (eleven with
-   P12-19/P12-20) route constants, `DetailRoutes.kt` holds the `composable(...)` entries with `navArgument`,
+   P11-19/P11-20) route constants, `DetailRoutes.kt` holds the `composable(...)` entries with `navArgument`,
    and `AppDashboardRoute` passes each card's `onOpen` lambda. `:app` is the only module that knows both a
    screen and its card.
 4. `:feature:metrics` depends only on `:core:model`, `:core:domain` and `:core:designsystem`; it never touches
