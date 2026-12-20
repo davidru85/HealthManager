@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.feature.metrics.exercise
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
@@ -34,8 +35,10 @@ class ExerciseDetailViewModel
         dates: DateFormatters,
         rowLabels: ExerciseDetailRowLabels,
         private val heartRateMapper: HeartRateCardMapper,
-        sessionId: String,
+        savedState: SavedStateHandle,
     ) : ViewModel() {
+        private val sessionId: String = savedState.get<String>("sessionId").orEmpty()
+
         private val mapper = ExerciseDetailMapper(formatters, dates, rowLabels)
 
         private val detail = observeDetail(sessionId)

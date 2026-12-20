@@ -27,7 +27,14 @@ import com.ruizurraca.healthmanager.permission.PermissionViewModel
  * button and the "turn on" banner do nothing.
  */
 @Composable
-fun AppDashboardRoute(onOpenSettings: () -> Unit) {
+fun AppDashboardRoute(
+    onOpenSettings: () -> Unit,
+    onOpenSteps: () -> Unit = {},
+    onOpenSleep: () -> Unit = {},
+    onOpenWeight: () -> Unit = {},
+    onOpenCalories: () -> Unit = {},
+    onOpenExercise: () -> Unit = {},
+) {
     val header: com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel = hiltViewModel()
     val cards: DashboardCardsViewModel = hiltViewModel()
     val permissions: PermissionViewModel = hiltViewModel()
@@ -57,14 +64,14 @@ fun AppDashboardRoute(onOpenSettings: () -> Unit) {
                 BannerAction.TURN_ON_BACKGROUND -> requestPermissions()
             }
         },
-        hero = { StepsCard(cardsState.steps, onGrant = requestPermissions) },
+        hero = { StepsCard(cardsState.steps, onGrant = requestPermissions, onOpen = onOpenSteps) },
         cards =
             listOf(
                 { HeartRateCard(cardsState.heartRate, onGrant = requestPermissions) },
-                { WeightCard(cardsState.weight, onGrant = requestPermissions) },
-                { CaloriesCard(cardsState.calories, onGrant = requestPermissions) },
-                { SleepCard(cardsState.sleep, onGrant = requestPermissions) },
-                { ExerciseCard(cardsState.exercise, onGrant = requestPermissions) },
+                { WeightCard(cardsState.weight, onGrant = requestPermissions, onOpen = onOpenWeight) },
+                { CaloriesCard(cardsState.calories, onGrant = requestPermissions, onOpen = onOpenCalories) },
+                { SleepCard(cardsState.sleep, onGrant = requestPermissions, onOpen = onOpenSleep) },
+                { ExerciseCard(cardsState.exercise, onGrant = requestPermissions, onOpen = onOpenExercise) },
             ),
     )
 }

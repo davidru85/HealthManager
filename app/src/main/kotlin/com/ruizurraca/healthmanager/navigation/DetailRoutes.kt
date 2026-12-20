@@ -1,0 +1,140 @@
+package com.ruizurraca.healthmanager.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
+import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListViewModel
+import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScreen
+import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailViewModel
+import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListScreen
+import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListViewModel
+import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailScreen
+import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailViewModel
+import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepListScreen
+import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepListViewModel
+import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailScreen
+import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailViewModel
+import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListScreen
+import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListViewModel
+import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
+import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListViewModel
+import java.time.LocalDate
+
+/**
+ * The detail and list routes whose screens exist (P11-18). Each `composable` declares its argument
+ * with `navArgument`, reads it from the back stack entry, and hands it to the screen; the ViewModel
+ * reads the same value from its `SavedStateHandle`, so `hiltViewModel()` gets it for free.
+ */
+fun NavGraphBuilder.metricRoutes(
+    onBack: () -> Unit,
+    onOpenSession: (String) -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
+    onOpenExercise: (String) -> Unit,
+) {
+    stepsRoutes(onBack, onOpenDay)
+    sleepRoutes(onBack, onOpenSession)
+    weightAndCaloriesRoutes(onBack)
+    exerciseRoutes(onBack, onOpenExercise)
+}
+
+private fun NavGraphBuilder.stepsRoutes(
+    onBack: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
+) {
+    composable(Routes.STEPS) {
+        val viewModel: StepsListViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        StepsListScreen(
+            state = state,
+            onBack = onBack,
+            onRefresh = viewModel::refresh,
+            onGrant = {},
+            onOpenDay = onOpenDay,
+        )
+    }
+    composable(
+        route = Routes.STEPS_DAY,
+        arguments = listOf(navArgument("date") { type = NavType.StringType }),
+    ) {
+        val viewModel: StepsDetailViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        StepsDetailScreen(state = state, onBack = onBack, onGrant = {})
+    }
+}
+
+private fun NavGraphBuilder.sleepRoutes(
+    onBack: () -> Unit,
+    onOpenSession: (String) -> Unit,
+) {
+    composable(Routes.SLEEP) {
+        val viewModel: SleepListViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        SleepListScreen(
+            state = state,
+            onBack = onBack,
+            onOpenSession = onOpenSession,
+            onRefresh = viewModel::refresh,
+            onGrant = {},
+        )
+    }
+    composable(
+        route = Routes.SLEEP_DETAIL,
+        arguments = listOf(navArgument("sessionId") { type = NavType.StringType }),
+    ) {
+        val viewModel: SleepDetailViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
+        SleepDetailScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
+    }
+}
+
+private fun NavGraphBuilder.weightAndCaloriesRoutes(onBack: () -> Unit) {
+    composable(Routes.WEIGHT) {
+        val viewModel: WeightListViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        WeightListScreen(
+            state = state,
+            onBack = onBack,
+            onOpenEntry = { /* P11-20 adds the entry detail */ },
+            onRefresh = viewModel::refresh,
+            onGrant = {},
+        )
+    }
+    composable(Routes.CALORIES) {
+        val viewModel: CaloriesListViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        CaloriesListScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, onGrant = {})
+    }
+}
+
+private fun NavGraphBuilder.exerciseRoutes(
+    onBack: () -> Unit,
+    onOpenExercise: (String) -> Unit,
+) {
+    composable(Routes.EXERCISE) {
+        val viewModel: ExerciseListViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        ExerciseListScreen(
+            state = state,
+            onBack = onBack,
+            onOpenSession = onOpenExercise,
+            onRefresh = viewModel::refresh,
+            onGrant = {},
+        )
+    }
+    composable(
+        route = Routes.EXERCISE_DETAIL,
+        arguments = listOf(navArgument("sessionId") { type = NavType.StringType }),
+    ) {
+        val viewModel: ExerciseDetailViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
+        ExerciseDetailScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
+    }
+}
