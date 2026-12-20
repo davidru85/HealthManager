@@ -1,7 +1,12 @@
 package com.ruizurraca.healthmanager.di
 
+import com.ruizurraca.healthmanager.core.domain.DayAssigner
+import com.ruizurraca.healthmanager.core.domain.SleepAssembler
+import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
@@ -27,4 +32,23 @@ object MetricsUseCasesModule {
 
     @Provides
     fun observeStepsDay(repository: StepsRepository): ObserveStepsDayUseCase = ObserveStepsDayUseCase(repository)
+
+    @Provides
+    fun observeSleepDetail(repository: SleepRepository): ObserveSleepDetailUseCase =
+        ObserveSleepDetailUseCase(repository)
+
+    @Provides
+    fun observeSleepList(
+        observeToday: ObserveTodayUseCase,
+        syncRepository: SyncRepository,
+        repository: SleepRepository,
+        dayAssigner: DayAssigner,
+    ): ObserveSleepListUseCase =
+        // The nap rule has one owner (ADR-013); the list asks it, it does not reimplement it.
+        ObserveSleepListUseCase(
+            observeToday = observeToday,
+            syncRepository = syncRepository,
+            sleepRepository = repository,
+            isNap = SleepAssembler(dayAssigner)::isNap,
+        )
 }

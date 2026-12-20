@@ -18,4 +18,15 @@
     <string name="steps_legend_total">Total (%1$s)</string>
     <string name="steps_peak_hour">Hora pico</string>
     <string name="steps_peak_value">Pico de pasos</string>
+    <string name="sleep_label">Sueño</string>
+    <string name="sleep_session">Sesión de sueño</string>
+    <string name="sleep_nap">Siesta</string>
+    <string name="sleep_week_title">Últimas 7 noches</string>
+    <string name="sleep_average">Media %1$s</string>
+    <string name="sleep_best">Mejor %1$s</string>
+    <string name="sleep_group_awake">Despierto</string>
+    <string name="sleep_group_rem">REM</string>
+    <string name="sleep_group_light">Ligero</string>
+    <string name="sleep_group_deep">Profundo</string>
+    <string name="sleep_detail_no_stages">Sin datos de fases</string>
 </resources>

@@ -18,4 +18,15 @@
     <string name="steps_legend_total">Total (%1$s)</string>
     <string name="steps_peak_hour">Peak hour</string>
     <string name="steps_peak_value">Peak steps</string>
+    <string name="sleep_label">Sleep</string>
+    <string name="sleep_session">Sleep session</string>
+    <string name="sleep_nap">Nap</string>
+    <string name="sleep_week_title">Last 7 nights</string>
+    <string name="sleep_average">Avg %1$s</string>
+    <string name="sleep_best">Best %1$s</string>
+    <string name="sleep_group_awake">Awake</string>
+    <string name="sleep_group_rem">REM</string>
+    <string name="sleep_group_light">Light</string>
+    <string name="sleep_group_deep">Deep</string>
+    <string name="sleep_detail_no_stages">No stage data</string>
 </resources>

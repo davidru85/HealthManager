@@ -74,6 +74,10 @@ interface SleepDao {
     )
     suspend fun candidatesForDates(dates: List<LocalDate>): List<SleepCandidate>
 
+    /** The wake date of one session, so the detail can read exactly the days it needs. */
+    @Query("SELECT wake_date FROM sleep_session WHERE hc_id = :id")
+    fun observeWakeDate(id: String): Flow<LocalDate?>
+
     @Query("SELECT DISTINCT wake_date FROM sleep_session ORDER BY wake_date")
     suspend fun distinctDates(): List<LocalDate>
 
