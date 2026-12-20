@@ -5,6 +5,7 @@ import com.ruizurraca.healthmanager.core.data.mapping.toDomain
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.domain.repository.CaloriesRepository
 import com.ruizurraca.healthmanager.core.model.DailyCalories
+import com.ruizurraca.healthmanager.core.model.HourlyCalories
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -24,5 +25,20 @@ class CaloriesRepositoryImpl
                 .observe { it.caloriesDao().observeDaily(days.start, days.endInclusive) }
                 .map { rows -> rows.map { it.toDomain() } }
                 .flowOn(default)
+                .distinctUntilChanged()
+
+        override fun observeHourly(days: ClosedRange<LocalDate>): Flow<List<HourlyCalories>> =
+            databaseAccess
+                .observe { it.hourlyDao().observeCalories(days.start, days.endInclusive) }
+                .map { rows ->
+                    rows.map { row ->
+                        HourlyCalories(
+                            date = row.localDate,
+                            hour = row.hour,
+                            totalKcal = row.totalKcal,
+                            activeKcal = row.activeKcal,
+                        )
+                    }
+                }.flowOn(default)
                 .distinctUntilChanged()
     }
