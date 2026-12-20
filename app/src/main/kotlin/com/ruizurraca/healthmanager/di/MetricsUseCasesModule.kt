@@ -13,6 +13,8 @@ import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveCaloriesListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseListUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateDayUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
@@ -75,10 +77,6 @@ object MetricsUseCasesModule {
         syncRepository: SyncRepository,
         repository: CaloriesRepository,
     ): ObserveCaloriesListUseCase = ObserveCaloriesListUseCase(observeToday, syncRepository, repository)
-
-    @Provides
-    fun observeHeartRateRange(repository: HeartRateRepository): ObserveHeartRateRangeUseCase =
-        ObserveHeartRateRangeUseCase(repository)
 
     @Provides
     fun observeSleepList(

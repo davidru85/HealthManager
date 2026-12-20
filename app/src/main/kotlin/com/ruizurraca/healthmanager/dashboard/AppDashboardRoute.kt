@@ -34,6 +34,7 @@ fun AppDashboardRoute(
     onOpenWeight: () -> Unit = {},
     onOpenCalories: () -> Unit = {},
     onOpenExercise: () -> Unit = {},
+    onOpenHeartRate: () -> Unit = {},
 ) {
     val header: com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel = hiltViewModel()
     val cards: DashboardCardsViewModel = hiltViewModel()
@@ -67,7 +68,7 @@ fun AppDashboardRoute(
         hero = { StepsCard(cardsState.steps, onGrant = requestPermissions, onOpen = onOpenSteps) },
         cards =
             listOf(
-                { HeartRateCard(cardsState.heartRate, onGrant = requestPermissions) },
+                { HeartRateCard(cardsState.heartRate, onGrant = requestPermissions, onOpen = onOpenHeartRate) },
                 { WeightCard(cardsState.weight, onGrant = requestPermissions, onOpen = onOpenWeight) },
                 { CaloriesCard(cardsState.calories, onGrant = requestPermissions, onOpen = onOpenCalories) },
                 { SleepCard(cardsState.sleep, onGrant = requestPermissions, onOpen = onOpenSleep) },

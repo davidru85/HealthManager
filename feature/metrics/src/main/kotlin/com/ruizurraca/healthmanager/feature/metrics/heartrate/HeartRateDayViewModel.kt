@@ -1,0 +1,86 @@
+package com.ruizurraca.healthmanager.feature.metrics.heartrate
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
+import com.ruizurraca.healthmanager.core.domain.format.Formatters
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateDayUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+import javax.inject.Inject
+
+/** The day detail state; the chart is P11-15's card and is absent when the day has no points. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class HeartRateDayViewModel
+    @Inject
+    constructor(
+        private val observeDay: ObserveHeartRateDayUseCase,
+        private val observeRange: ObserveHeartRateRangeUseCase,
+        private val requestSync: RequestSyncUseCase,
+        formatters: Formatters,
+        dates: DateFormatters,
+        labels: HeartRateListLabels,
+        private val heartRateMapper: com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardMapper,
+        savedState: SavedStateHandle,
+    ) : ViewModel() {
+        /** A malformed date is null, and the screen renders its header plus No records. */
+        private val date: LocalDate? =
+            savedState.get<String>("date")?.let {
+                try {
+                    LocalDate.parse(it)
+                } catch (_: DateTimeParseException) {
+                    null
+                }
+            }
+
+        private val mapper = HeartRateDayMapper(formatters, dates, labels)
+
+        private val day =
+            date?.let { observeDay(it) } ?: flowOf(null)
+
+        val state: StateFlow<MetricsUiState<HeartRateDayUi>> =
+            day
+                .map { value ->
+                    value?.let { MetricsUiState.Content(mapper.map(it)) } ?: MetricsUiState.NoData
+                }.stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = MetricsUiState.Loading,
+                )
+
+        val heartRate: StateFlow<HeartRateCardUi?> =
+            day
+                .flatMapLatest { value ->
+                    val range = value?.range
+                    if (range == null) {
+                        flowOf(null)
+                    } else {
+                        observeRange(range.start, range.end).map { r -> r?.let { heartRateMapper.map(it) } }
+                    }
+                }.stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
+                )
+
+        fun refresh() {
+            viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
+    }

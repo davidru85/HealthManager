@@ -51,4 +51,8 @@
     <string name="calories_label">Calories</string>
     <string name="calories_total_hour">Total</string>
     <string name="calories_active_hour">Active</string>
+    <string name="heart_detail_title">Heart rate day</string>
+    <string name="hr_resting">Resting %1$s</string>
+    <string name="hr_samples">%1$s readings</string>
+    <string name="hr_no_samples">No readings this day</string>
 </resources>
