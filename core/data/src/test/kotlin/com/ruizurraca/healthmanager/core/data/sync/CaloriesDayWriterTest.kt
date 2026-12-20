@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.entity.DailyCaloriesEntity
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDurationAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcMetric
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -34,6 +35,14 @@ class CaloriesDayWriterTest {
             days: ClosedRange<LocalDate>,
             recordClasses: Set<HcRecordClass>,
         ): List<HcDailyAggregate> = rows.filter { it.date in days }
+
+        /** The daily writer now also drains the day's hours; this fake stores none. */
+        override suspend fun aggregateHourly(
+            type: HealthDataType,
+            start: java.time.LocalDateTime,
+            endExclusive: java.time.LocalDateTime,
+            recordClasses: Set<HcRecordClass>,
+        ): List<HcDurationAggregate> = emptyList()
     }
 
     private val runner =
@@ -61,6 +70,7 @@ class CaloriesDayWriterTest {
                     database,
                     clock(),
                     { setOf(CaloriesSyncer.PERMISSION_READ_TOTAL) },
+                    HourlyDayWriter(Source(emptyList()), runner, database, clock()),
                 )
 
             writer.drain(listOf(day))
@@ -83,6 +93,7 @@ class CaloriesDayWriterTest {
                     database,
                     clock(),
                     { setOf(CaloriesSyncer.PERMISSION_READ_TOTAL) },
+                    HourlyDayWriter(Source(emptyList()), runner, database, clock()),
                 )
 
             writer.drain(listOf(day))
@@ -105,6 +116,7 @@ class CaloriesDayWriterTest {
                     database,
                     clock(),
                     { setOf(CaloriesSyncer.PERMISSION_READ_TOTAL, CaloriesSyncer.PERMISSION_READ_ACTIVE) },
+                    HourlyDayWriter(Source(emptyList()), runner, database, clock()),
                 )
 
             writer.drain(listOf(day))
@@ -126,6 +138,7 @@ class CaloriesDayWriterTest {
                     database,
                     clock(),
                     { setOf(CaloriesSyncer.PERMISSION_READ_TOTAL) },
+                    HourlyDayWriter(Source(emptyList()), runner, database, clock()),
                 )
 
             writer.drain(listOf(day))
@@ -145,6 +158,7 @@ class CaloriesDayWriterTest {
                     database,
                     clock(),
                     { setOf(CaloriesSyncer.PERMISSION_READ_TOTAL, CaloriesSyncer.PERMISSION_READ_ACTIVE) },
+                    HourlyDayWriter(Source(emptyList()), runner, database, clock()),
                 )
 
             writer.drain(listOf(day))

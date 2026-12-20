@@ -14,6 +14,7 @@ Health Connect is unavailable the whole run reports `skippedUnavailable` and tou
 - **`SyncEngine`**: checks availability and permissions, runs permitted types' syncers sequentially.
 - **`TypeSyncer`** (Strategy): `sync(trigger)`. One per type, each owning its own initial import, incremental and resync: the recovery window differs per type (heart rate reconciles series ids, calories reconciles an optional class), so a shared runner would have to ask each of them which path to take. The shape is identical by convention and enforced by one recovery test per type.
 - **`DailyAggregator`**: drains `dirty_day`, groups contiguous days into ranges of <= 31 days, one aggregation call per range.
+- **`HourlyDayWriter`**: called by `StepsDayWriter` and `CaloriesDayWriter` after the daily write of the same drain. One `aggregateHourly` call per contiguous group of <= 31 days, then one transaction that deletes the group's hours and writes the buckets (ADR-024). A failure propagates before the syncer clears `dirty_day`, so the days stay queued.
 
 ## Health Connect constraints that drive the design
 

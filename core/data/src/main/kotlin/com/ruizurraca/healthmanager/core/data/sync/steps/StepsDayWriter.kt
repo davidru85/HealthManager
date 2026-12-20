@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.core.data.sync.steps
 
 import com.ruizurraca.healthmanager.core.data.sync.DailyAggregator
+import com.ruizurraca.healthmanager.core.data.sync.HourlyDayWriter
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.entity.DailyStepsEntity
@@ -19,6 +20,7 @@ class StepsDayWriter(
     private val transactionRunner: TransactionRunner,
     private val database: HealthDatabase,
     private val clock: Clock,
+    private val hourlyWriter: HourlyDayWriter,
 ) {
     suspend fun drain(pending: List<LocalDate>) {
         aggregator.drain(
@@ -46,6 +48,9 @@ class StepsDayWriter(
                 }
             },
         )
+        // The hours follow the daily row of the same group: if this call fails, the syncer's drain
+        // throws before `clearDirtyDays`, so the day stays queued and both tables recompute again.
+        hourlyWriter.drainSteps(pending)
     }
 
     private fun daysOf(range: ClosedRange<LocalDate>): List<LocalDate> =

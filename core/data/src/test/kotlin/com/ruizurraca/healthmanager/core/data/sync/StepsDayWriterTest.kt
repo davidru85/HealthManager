@@ -7,6 +7,7 @@ import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.entity.DailyStepsEntity
 import com.ruizurraca.healthmanager.core.database.entity.DirtyDayEntity
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDurationAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcMetric
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -30,6 +31,14 @@ class StepsDayWriterTest {
             days: ClosedRange<LocalDate>,
             recordClasses: Set<HcRecordClass>,
         ): List<HcDailyAggregate> = rows.filter { it.date in days }
+
+        /** The daily writer now also drains the day's hours; this fake stores none. */
+        override suspend fun aggregateHourly(
+            type: HealthDataType,
+            start: java.time.LocalDateTime,
+            endExclusive: java.time.LocalDateTime,
+            recordClasses: Set<HcRecordClass>,
+        ): List<HcDurationAggregate> = emptyList()
     }
 
     private fun database() =
@@ -55,6 +64,12 @@ class StepsDayWriterTest {
                     runner,
                     db,
                     Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC),
+                    HourlyDayWriter(
+                        Source(emptyList()),
+                        runner,
+                        db,
+                        Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC),
+                    ),
                 )
 
             writer.drain(listOf(day))
@@ -75,6 +90,12 @@ class StepsDayWriterTest {
                     runner,
                     db,
                     Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC),
+                    HourlyDayWriter(
+                        Source(emptyList()),
+                        runner,
+                        db,
+                        Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC),
+                    ),
                 )
 
             writer.drain(listOf(day))
@@ -96,6 +117,12 @@ class StepsDayWriterTest {
                     runner,
                     db,
                     Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC),
+                    HourlyDayWriter(
+                        Source(emptyList()),
+                        runner,
+                        db,
+                        Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC),
+                    ),
                 )
 
             writer.drain(listOf(day))
