@@ -10,7 +10,12 @@ class FakeWeightRepository : WeightRepository {
     val data = MutableStateFlow<List<WeightEntry>>(emptyList())
     val latest = MutableStateFlow<WeightEntry?>(null)
 
-    override fun observeEntries(days: ClosedRange<LocalDate>): Flow<List<WeightEntry>> = data
+    var observed: ClosedRange<LocalDate>? = null
+
+    override fun observeEntries(days: ClosedRange<LocalDate>): Flow<List<WeightEntry>> {
+        observed = days
+        return data
+    }
 
     override fun observeLatest(): Flow<WeightEntry?> = latest
 

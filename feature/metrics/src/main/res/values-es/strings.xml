@@ -41,4 +41,11 @@
     <string name="exercise_row_start">Inicio</string>
     <string name="exercise_row_end">Fin</string>
     <string name="exercise_row_source">Origen</string>
+    <string name="weight_label">Peso</string>
+    <string name="weight_chart_title">Tendencia (último año)</string>
+    <string name="weight_entry">Registro de peso</string>
+    <string name="weight_current">Actual</string>
+    <string name="weight_min">Mín</string>
+    <string name="weight_max">Máx</string>
+    <string name="weight_change">Cambio</string>
 </resources>

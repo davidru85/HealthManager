@@ -1,0 +1,66 @@
+package com.ruizurraca.healthmanager.feature.metrics.weight
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
+import com.ruizurraca.healthmanager.core.domain.format.Formatters
+import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
+import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.core.model.TypePhase
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** The weight list state; the unit system is resolved from settings, the rows and stats follow it. */
+class WeightListViewModel
+    @Inject
+    constructor(
+        observeList: ObserveWeightListUseCase,
+        private val requestSync: RequestSyncUseCase,
+        private val formatters: Formatters,
+        private val dates: DateFormatters,
+        private val unitSystem: UnitSystemResolver,
+        private val localeProvider: com.ruizurraca.healthmanager.core.domain.format.LocaleProvider,
+        private val settings: SettingsRepository,
+        private val labels: WeightStatLabels,
+    ) : ViewModel() {
+        private val mapper = WeightListMapper(formatters, dates, labels)
+
+        val state: StateFlow<MetricsUiState<WeightListUi>> =
+            combine(observeList(), settings.settings) { card, appSettings ->
+                val system = unitSystem.resolve(appSettings.unitsOverride, localeProvider.region())
+                val entries = card.content
+                if (entries == null) {
+                    return@combine when (card.phase) {
+                        TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = null)
+                        TypePhase.NEVER_SYNCED, TypePhase.IMPORTING, TypePhase.UP_TO_DATE, TypePhase.FAILED ->
+                            MetricsUiState.NoData
+                    }
+                }
+                val ui = mapper.map(entries, system)
+                when (card.phase) {
+                    TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = ui)
+                    else -> MetricsUiState.Content(ui)
+                }
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                initialValue = MetricsUiState.Loading,
+            )
+
+        fun refresh() {
+            viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
+        }
+
+        private companion object {
+            const val STOP_TIMEOUT_MS = 5_000L
+        }
+    }
