@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * The controller is the only place that decides whether background sync is even possible. The
@@ -70,6 +71,17 @@ class BackgroundSyncControllerTest {
         override suspend fun setLastGrantedTypes(types: Set<HealthDataType>) = Unit
 
         override suspend fun lastGrantedTypes(): Set<HealthDataType> = emptySet()
+
+        override suspend fun hourlyBackfillCursor(type: HealthDataType): LocalDate? = null
+
+        override suspend fun setHourlyBackfillCursor(
+            type: HealthDataType,
+            date: LocalDate?,
+        ) = Unit
+
+        override suspend fun hourlyBackfillDone(): Boolean = false
+
+        override suspend fun setHourlyBackfillDone(done: Boolean) = Unit
 
         override suspend fun resetToDefaults() = Unit
     }

@@ -45,6 +45,16 @@ Loop `changes(token)`; if `tokenExpired` → resync. Per page, in one transactio
 
 The changelog is ordered by write time, not record time, so backdated records arrive as ordinary upserts; their days are enqueued and recomputed.
 
+**One-shot hourly backfill (ADR-024, P11-07).** After the engine's run and inside the same
+`runExclusive` block, `SyncRunner` calls `HourlyBackfill.runIfNeeded()`. It fills the `[Q7]` window
+(steps 365 days, calories 30) in chunks of at most 30 calendar days, newest first, writing each chunk
+through the same `HourlyDayWriter` a dirty day uses, so the result is identical to a normal drain.
+The cursor for each type is stored only after its chunk's transaction returned and the `done` flag
+only after the oldest chunk of both types completed; a quota, transient or permission failure leaves
+both untouched and the next sync resumes without a gap or a duplicate. A failure is logged as a
+class-only line and never marks a type failed: the backfill is not a sync. Nothing runs on a
+ViewModel's path and no second WorkManager job exists.
+
 ## 4. Expired token
 
 1. New token first.

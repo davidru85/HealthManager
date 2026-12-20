@@ -27,12 +27,12 @@ class HourlyDayWriter(
     private val transactionRunner: TransactionRunner,
     private val database: HealthDatabase,
     private val clock: Clock,
-) {
-    suspend fun drainSteps(pending: List<LocalDate>) {
+) : HourlyWriter {
+    override suspend fun drainSteps(pending: List<LocalDate>) {
         drain(HealthDataType.STEPS, pending, setOf(HcRecordClass.STEPS))
     }
 
-    suspend fun drainCalories(
+    override suspend fun drainCalories(
         pending: List<LocalDate>,
         recordClasses: Set<HcRecordClass>,
     ) {

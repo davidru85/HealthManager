@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.model.UnitSystem
 import kotlinx.coroutines.flow.Flow
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 
 interface SettingsRepository {
     val settings: Flow<AppSettings>
@@ -32,6 +33,22 @@ interface SettingsRepository {
     suspend fun setLastGrantedTypes(types: Set<HealthDataType>)
 
     suspend fun lastGrantedTypes(): Set<HealthDataType>
+
+    /**
+     * The oldest local date the one-shot hourly backfill has already covered for [type], or null
+     * when it has not completed a chunk yet. App state, not a preference the Settings screen shows;
+     * `resetToDefaults()` clears it with the wipe.
+     */
+    suspend fun hourlyBackfillCursor(type: HealthDataType): LocalDate?
+
+    suspend fun setHourlyBackfillCursor(
+        type: HealthDataType,
+        date: LocalDate?,
+    )
+
+    suspend fun hourlyBackfillDone(): Boolean
+
+    suspend fun setHourlyBackfillDone(done: Boolean)
 
     /** Resets every key to its default; used by the wipe (P9-03). */
     suspend fun resetToDefaults()

@@ -18,6 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 
 /** The worker decides show-or-not from Room plus settings; it never reads the coordinator's flow. */
@@ -50,6 +51,17 @@ class ExpiryReminderWorkerTest {
         override suspend fun setLastGrantedTypes(types: Set<HealthDataType>) = Unit
 
         override suspend fun lastGrantedTypes(): Set<HealthDataType> = emptySet()
+
+        override suspend fun hourlyBackfillCursor(type: HealthDataType): LocalDate? = null
+
+        override suspend fun setHourlyBackfillCursor(
+            type: HealthDataType,
+            date: LocalDate?,
+        ) = Unit
+
+        override suspend fun hourlyBackfillDone(): Boolean = false
+
+        override suspend fun setHourlyBackfillDone(done: Boolean) = Unit
 
         override suspend fun resetToDefaults() = Unit
     }

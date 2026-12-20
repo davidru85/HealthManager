@@ -16,6 +16,11 @@ object SettingsKeys {
      */
     const val LEGACY_CLEANUP_DONE = "legacy_cleanup_done_v2"
 
+    /** P11-07 progress: app state, never rendered by the Settings screen. Cleared by the wipe. */
+    const val HOURLY_BACKFILL_CURSOR_STEPS = "hourly_backfill_cursor_steps"
+    const val HOURLY_BACKFILL_CURSOR_CALORIES = "hourly_backfill_cursor_calories"
+    const val HOURLY_BACKFILL_DONE = "hourly_backfill_done"
+
     const val DEFAULT_SYNC_INTERVAL_MINUTES = 60L
     const val DEFAULT_HISTORY_RANGE_DAYS = 365L
     const val MIN_SYNC_INTERVAL_MINUTES = 15L
