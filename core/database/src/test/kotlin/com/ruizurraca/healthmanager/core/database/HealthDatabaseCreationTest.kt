@@ -52,6 +52,8 @@ class HealthDatabaseCreationTest {
                     "heart_rate_bucket",
                     "daily_heart_rate",
                     "resting_heart_rate_record",
+                    "hourly_steps",
+                    "hourly_calories",
                 ),
             ),
         )
@@ -60,6 +62,25 @@ class HealthDatabaseCreationTest {
         assertTrue(objects.keys.contains("index_steps_record_local_date_end"))
         connection.close()
         database.close()
+    }
+
+    @Test
+    fun `given the exported schema when it is parsed then version two carries both hourly tables`() {
+        val schema = File(findSchemaRoot(), "2.json")
+
+        assertTrue(schema.exists(), "missing ${schema.absolutePath}")
+        val text = schema.readText()
+        assertTrue(text.contains("\"version\": 2"))
+        listOf("hourly_steps", "hourly_calories").forEach {
+            assertTrue(text.contains("\"tableName\": \"$it\""), "missing table $it")
+        }
+    }
+
+    @Test
+    fun `given the version one schema when it is parsed then it still declares version one`() {
+        // The shipped baseline is frozen: editing it would make every existing install unmigratable.
+        val schema = File(findSchemaRoot(), "1.json")
+        assertTrue(schema.readText().contains("\"version\": 1"))
     }
 
     @Test

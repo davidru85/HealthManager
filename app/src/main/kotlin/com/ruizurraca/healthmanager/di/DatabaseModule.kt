@@ -5,6 +5,7 @@ import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.ruizurraca.healthmanager.core.data.di.IoDispatcher
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
+import com.ruizurraca.healthmanager.core.database.Migrations
 import com.ruizurraca.healthmanager.core.database.RoomTransactionRunner
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
@@ -35,7 +36,7 @@ object DatabaseModule {
         @ApplicationContext context: Context,
         driver: SQLiteDriver,
         @IoDispatcher io: CoroutineDispatcher,
-    ): HealthDatabase = buildHealthDatabase(context, DATABASE_NAME, driver, io)
+    ): HealthDatabase = buildHealthDatabase(context, DATABASE_NAME, driver, io, Migrations.MIGRATION_1_2)
 
     @Provides
     fun stepsDao(database: HealthDatabase): StepsDao = database.stepsDao()

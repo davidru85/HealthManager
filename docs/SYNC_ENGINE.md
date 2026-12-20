@@ -127,6 +127,10 @@ ADR-024. Two tables, `hourly_steps` and `hourly_calories`, keyed by (`local_date
 steps detail and the calories list. Nothing in the UI or in a repository ever sums `steps_record` or
 `calories_record` (principle 6); the hourly values come from the Health Connect aggregate like the daily ones.
 
+- **Storage.** `hourly_steps` and `hourly_calories` exist from schema version 2 (P11-04). Both are keyed by
+  (`local_date`, `hour`) with an index on `local_date`; a hour with no bucket has no row, a real zero is `0`, and
+  `hourly_calories`' two energy columns are null when that figure was not recorded or not permitted. The tables
+  ship empty: the writer (P11-06) and the one-shot backfill (P11-07) fill them, never the migration.
 - **Read.** `HealthConnectDataSource.aggregateHourly(type, start, endExclusive, recordClasses)` uses
   `AggregateGroupByDurationRequest` with a **one-hour `Duration`** slicer on a `LocalDateTime` range. Steps map
   `StepsRecord.COUNT_TOTAL`; calories map `TotalCaloriesBurnedRecord.ENERGY_TOTAL` always and

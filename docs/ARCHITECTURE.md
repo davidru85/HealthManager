@@ -98,6 +98,12 @@ All `@Module` classes live in `:app`, package `com.ruizurraca.healthmanager.di`.
 
 Primary key is the Health Connect id (`hc_id`). Daily totals are precomputed. See the definition, section "Room data model", for the table list; conventions are in `AGENTS.md`.
 
+**Schema version 2** (P11-04) appends the two hourly tables of ADR-024. `1.json` is the shipped baseline and is
+never edited; `Migrations.MIGRATION_1_2` creates exactly what the entities declare and `Migration1To2Test` proves
+it against the exported `2.json`, including that a seeded daily row survives. `ALL_MIGRATIONS` is the one list
+`buildHealthDatabase` applies, and `verifyProjectRules -Phm.migrations=true` fails when a committed schema has
+no `Migration(n, n+1)` or no `Migration<n>To<n+1>Test`.
+
 ## Lists and detail screens (phase 11)
 
 ADR-025 decides where they live and ADR-024 what they read.
