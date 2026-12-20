@@ -299,9 +299,9 @@ Confirmation dialogs use plain language and name the consequence (`Your data in 
 
 ### 6.3 Detail per data type (phase 11, specified)
 
-One list per type and a detail screen for steps, sleep and exercise, all in `:feature:metrics` (ADR-025, decided in P11-01). The visual language is this document's §3 tokens, **not** the mockups: header with a round back button, an uppercase eyebrow and a serif title, plus a refresh button on lists only; the per-type accent from §3.3; flat cards with the border and radius of §3.5. There is **no** 7/30/90 segmented control: each list uses one fixed window (`docs/tasks/P11.md`, question Q7).
+One list per type (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart-rate day and weight entry, the last two added by questions Q4 and Q5), all in `:feature:metrics` (ADR-025, accepted in P11-01). The visual language is this document's §3 tokens, **not** the mockups: header with a round back button, an uppercase eyebrow and a serif title, plus a refresh button on lists only; the per-type accent from §3.3; flat cards with the border and radius of §3.5. There is **no** 7/30/90 segmented control: each list uses one fixed window (`docs/tasks/P11.md`, question Q7).
 
-Element by element, state by state and formula by formula, the contract is `docs/tasks/P11.md` (P11-03 chrome and states, P11-09..P11-17 the screens). Where the two disagree, that file wins for layout because it was written from the mockups; this document wins for tokens, colour and type.
+Element by element, state by state and formula by formula, the contract is `docs/tasks/P11.md` (P11-03 chrome and states, P11-09..P11-17 and P11-19/P11-20 the screens). Where the two disagree, that file wins for layout because it was written from the mockups; this document wins for tokens, colour and type.
 
 ## 7. Copy (English default / Spanish)
 

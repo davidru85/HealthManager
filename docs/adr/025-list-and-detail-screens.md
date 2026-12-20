@@ -1,6 +1,6 @@
 # ADR-025: Lists and detail screens live in `:feature:metrics`
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** project owner (P11-01)
 - **Context task:** P11-01
@@ -12,8 +12,8 @@ as a slot layout composed by `:app`, and kept `:feature:metrics` for post-MVP de
 "detail" meant.
 
 Phase 11 adds eleven screens: six lists (steps, sleep, weight, calories, exercise, heart rate) and five
-Q4=B) and three details (steps day, sleep night, exercise session, plus heart rate day and weight entry from
-Q4=B/Q5=B). Three placements are possible:
+details (steps day, sleep night, exercise session, and heart rate day and weight entry from Q4=B/Q5=B).
+Three placements are possible:
 
 1. Each screen in its type's module (`:feature:steps` gets the steps list and detail).
 2. All of them in `:feature:metrics`.
