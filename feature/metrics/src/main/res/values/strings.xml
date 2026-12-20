@@ -5,4 +5,10 @@
     <string name="permission_needed">Permission needed</string>
     <string name="grant_access">Grant access</string>
     <string name="ai_analysis">AI analysis</string>
+    <string name="metrics_eyebrow">Telemetry and metrics</string>
+    <string name="steps_label">Steps</string>
+    <string name="today">Today</string>
+    <string name="steps_unit">steps</string>
+    <string name="steps_list_count">Days with data: %1$d</string>
+    <string name="yesterday">Yesterday</string>
 </resources>

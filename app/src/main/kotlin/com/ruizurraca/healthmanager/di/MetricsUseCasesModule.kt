@@ -1,0 +1,26 @@
+package com.ruizurraca.healthmanager.di
+
+import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
+import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+/**
+ * List and detail use cases of phase 11 (ADR-025). They live apart from `DomainModule` because that
+ * one already sits at detekt's function threshold, and one module per screen family keeps the list
+ * readable as the phase adds screens.
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+object MetricsUseCasesModule {
+    @Provides
+    fun observeStepsList(
+        observeToday: ObserveTodayUseCase,
+        syncRepository: SyncRepository,
+        repository: StepsRepository,
+    ): ObserveStepsListUseCase = ObserveStepsListUseCase(observeToday, syncRepository, repository)
+}
