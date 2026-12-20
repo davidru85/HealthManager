@@ -34,4 +34,11 @@
     <string name="hr_avg">Media</string>
     <string name="hr_max">Máx</string>
     <string name="bpm_unit">lpm</string>
+    <string name="exercise_label">Ejercicio</string>
+    <string name="exercise_detail_title">Detalle de ejercicio</string>
+    <string name="exercise_row_type">Tipo</string>
+    <string name="exercise_row_duration">Duración</string>
+    <string name="exercise_row_start">Inicio</string>
+    <string name="exercise_row_end">Fin</string>
+    <string name="exercise_row_source">Origen</string>
 </resources>

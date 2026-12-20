@@ -2,16 +2,21 @@ package com.ruizurraca.healthmanager.di
 
 import com.ruizurraca.healthmanager.core.domain.DayAssigner
 import com.ruizurraca.healthmanager.core.domain.SleepAssembler
+import com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository
+import com.ruizurraca.healthmanager.core.domain.repository.ExerciseRepository
 import com.ruizurraca.healthmanager.core.domain.repository.HeartRateRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseDetailUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
+import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseTypeLabels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,6 +43,20 @@ object MetricsUseCasesModule {
     @Provides
     fun observeSleepDetail(repository: SleepRepository): ObserveSleepDetailUseCase =
         ObserveSleepDetailUseCase(repository)
+
+    @Provides
+    fun observeExerciseList(
+        observeToday: ObserveTodayUseCase,
+        syncRepository: SyncRepository,
+        repository: ExerciseRepository,
+    ): ObserveExerciseListUseCase = ObserveExerciseListUseCase(observeToday, syncRepository, repository)
+
+    @Provides
+    fun observeExerciseDetail(
+        repository: ExerciseRepository,
+        labels: AppLabelRepository,
+        typeLabels: ExerciseTypeLabels,
+    ): ObserveExerciseDetailUseCase = ObserveExerciseDetailUseCase(repository, labels, typeLabels::label)
 
     @Provides
     fun observeHeartRateRange(repository: HeartRateRepository): ObserveHeartRateRangeUseCase =
