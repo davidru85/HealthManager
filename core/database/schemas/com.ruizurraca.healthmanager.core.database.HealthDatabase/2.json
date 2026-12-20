@@ -1,0 +1,1182 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "91736b69f646986ee879a1245dc697a9",
+    "entities": [
+      {
+        "tableName": "steps_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `start_epoch_ms` INTEGER NOT NULL, `start_offset_s` INTEGER, `end_epoch_ms` INTEGER NOT NULL, `end_offset_s` INTEGER, `count` INTEGER NOT NULL, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date_start` TEXT NOT NULL, `local_date_end` TEXT NOT NULL, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "count",
+            "columnName": "count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateStart",
+            "columnName": "local_date_start",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateEnd",
+            "columnName": "local_date_end",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_steps_record_local_date_start",
+            "unique": false,
+            "columnNames": [
+              "local_date_start"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_steps_record_local_date_start` ON `${TABLE_NAME}` (`local_date_start`)"
+          },
+          {
+            "name": "index_steps_record_local_date_end",
+            "unique": false,
+            "columnNames": [
+              "local_date_end"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_steps_record_local_date_end` ON `${TABLE_NAME}` (`local_date_end`)"
+          }
+        ]
+      },
+      {
+        "tableName": "daily_steps",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`local_date` TEXT NOT NULL, `total` INTEGER NOT NULL, `computed_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`local_date`))",
+        "fields": [
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "total",
+            "columnName": "total",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "computedAtEpochMs",
+            "columnName": "computed_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "local_date"
+          ]
+        }
+      },
+      {
+        "tableName": "sync_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`data_type` TEXT NOT NULL, `changes_token` TEXT, `token_obtained_at_epoch_ms` INTEGER, `last_success_at_epoch_ms` INTEGER, `initial_sync_completed_at_epoch_ms` INTEGER, `import_cursor_epoch_ms` INTEGER, `import_window_start_epoch_ms` INTEGER, `import_window_end_epoch_ms` INTEGER, `import_total_blocks` INTEGER, `import_completed_blocks` INTEGER, `permission_missing` INTEGER NOT NULL, `token_record_classes` TEXT, `last_error` TEXT, `consecutive_failures` INTEGER NOT NULL, PRIMARY KEY(`data_type`))",
+        "fields": [
+          {
+            "fieldPath": "dataType",
+            "columnName": "data_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "changesToken",
+            "columnName": "changes_token",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tokenObtainedAtEpochMs",
+            "columnName": "token_obtained_at_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastSuccessAtEpochMs",
+            "columnName": "last_success_at_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "initialSyncCompletedAtEpochMs",
+            "columnName": "initial_sync_completed_at_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "importCursorEpochMs",
+            "columnName": "import_cursor_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "importWindowStartEpochMs",
+            "columnName": "import_window_start_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "importWindowEndEpochMs",
+            "columnName": "import_window_end_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "importTotalBlocks",
+            "columnName": "import_total_blocks",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "importCompletedBlocks",
+            "columnName": "import_completed_blocks",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "permissionMissing",
+            "columnName": "permission_missing",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tokenRecordClasses",
+            "columnName": "token_record_classes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastError",
+            "columnName": "last_error",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "consecutiveFailures",
+            "columnName": "consecutive_failures",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "data_type"
+          ]
+        }
+      },
+      {
+        "tableName": "dirty_day",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`data_type` TEXT NOT NULL, `local_date` TEXT NOT NULL, `enqueued_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`data_type`, `local_date`))",
+        "fields": [
+          {
+            "fieldPath": "dataType",
+            "columnName": "data_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "enqueuedAtEpochMs",
+            "columnName": "enqueued_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "data_type",
+            "local_date"
+          ]
+        }
+      },
+      {
+        "tableName": "calories_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `start_epoch_ms` INTEGER NOT NULL, `start_offset_s` INTEGER, `end_epoch_ms` INTEGER NOT NULL, `end_offset_s` INTEGER, `kcal` REAL NOT NULL, `kind` TEXT NOT NULL, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date_start` TEXT NOT NULL, `local_date_end` TEXT NOT NULL, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "kcal",
+            "columnName": "kcal",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateStart",
+            "columnName": "local_date_start",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateEnd",
+            "columnName": "local_date_end",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_calories_record_local_date_start",
+            "unique": false,
+            "columnNames": [
+              "local_date_start"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_calories_record_local_date_start` ON `${TABLE_NAME}` (`local_date_start`)"
+          },
+          {
+            "name": "index_calories_record_local_date_end",
+            "unique": false,
+            "columnNames": [
+              "local_date_end"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_calories_record_local_date_end` ON `${TABLE_NAME}` (`local_date_end`)"
+          }
+        ]
+      },
+      {
+        "tableName": "daily_calories",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`local_date` TEXT NOT NULL, `total_kcal` REAL, `active_kcal` REAL, `computed_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`local_date`))",
+        "fields": [
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalKcal",
+            "columnName": "total_kcal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "activeKcal",
+            "columnName": "active_kcal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "computedAtEpochMs",
+            "columnName": "computed_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "local_date"
+          ]
+        }
+      },
+      {
+        "tableName": "weight_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `time_epoch_ms` INTEGER NOT NULL, `zone_offset_s` INTEGER, `weight_kg` REAL NOT NULL, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date` TEXT NOT NULL, `duplicate_of` TEXT, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeEpochMs",
+            "columnName": "time_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zoneOffsetSeconds",
+            "columnName": "zone_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "weightKg",
+            "columnName": "weight_kg",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duplicateOf",
+            "columnName": "duplicate_of",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_weight_record_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_weight_record_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ]
+      },
+      {
+        "tableName": "source_priority",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`data_type` TEXT NOT NULL, `origin_package` TEXT NOT NULL, `rank` INTEGER NOT NULL, PRIMARY KEY(`data_type`, `origin_package`))",
+        "fields": [
+          {
+            "fieldPath": "dataType",
+            "columnName": "data_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rank",
+            "columnName": "rank",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "data_type",
+            "origin_package"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_source_priority_data_type_rank",
+            "unique": false,
+            "columnNames": [
+              "data_type",
+              "rank"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_source_priority_data_type_rank` ON `${TABLE_NAME}` (`data_type`, `rank`)"
+          }
+        ]
+      },
+      {
+        "tableName": "exercise_session",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `exercise_type` INTEGER NOT NULL, `title` TEXT, `notes` TEXT, `start_epoch_ms` INTEGER NOT NULL, `start_offset_s` INTEGER, `end_epoch_ms` INTEGER NOT NULL, `end_offset_s` INTEGER, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date_start` TEXT NOT NULL, `local_date_end` TEXT NOT NULL, `duplicate_of` TEXT, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "exerciseType",
+            "columnName": "exercise_type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateStart",
+            "columnName": "local_date_start",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateEnd",
+            "columnName": "local_date_end",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duplicateOf",
+            "columnName": "duplicate_of",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_exercise_session_local_date_start",
+            "unique": false,
+            "columnNames": [
+              "local_date_start"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_exercise_session_local_date_start` ON `${TABLE_NAME}` (`local_date_start`)"
+          },
+          {
+            "name": "index_exercise_session_local_date_end",
+            "unique": false,
+            "columnNames": [
+              "local_date_end"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_exercise_session_local_date_end` ON `${TABLE_NAME}` (`local_date_end`)"
+          }
+        ]
+      },
+      {
+        "tableName": "sleep_session",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `start_epoch_ms` INTEGER NOT NULL, `start_offset_s` INTEGER, `end_epoch_ms` INTEGER NOT NULL, `end_offset_s` INTEGER, `title` TEXT, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `wake_date` TEXT NOT NULL, `duplicate_of` TEXT, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wakeDate",
+            "columnName": "wake_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "duplicateOf",
+            "columnName": "duplicate_of",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_sleep_session_wake_date",
+            "unique": false,
+            "columnNames": [
+              "wake_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_sleep_session_wake_date` ON `${TABLE_NAME}` (`wake_date`)"
+          }
+        ]
+      },
+      {
+        "tableName": "sleep_stage",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`session_hc_id` TEXT NOT NULL, `start_epoch_ms` INTEGER NOT NULL, `end_epoch_ms` INTEGER NOT NULL, `stage_type` TEXT NOT NULL, PRIMARY KEY(`session_hc_id`, `start_epoch_ms`), FOREIGN KEY(`session_hc_id`) REFERENCES `sleep_session`(`hc_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "sessionHcId",
+            "columnName": "session_hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stageType",
+            "columnName": "stage_type",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "session_hc_id",
+            "start_epoch_ms"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_sleep_stage_session_hc_id",
+            "unique": false,
+            "columnNames": [
+              "session_hc_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_sleep_stage_session_hc_id` ON `${TABLE_NAME}` (`session_hc_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "sleep_session",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "session_hc_id"
+            ],
+            "referencedColumns": [
+              "hc_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "heart_rate_series",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `start_epoch_ms` INTEGER NOT NULL, `start_offset_s` INTEGER, `end_epoch_ms` INTEGER NOT NULL, `end_offset_s` INTEGER, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date_start` TEXT NOT NULL, `local_date_end` TEXT NOT NULL, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startEpochMs",
+            "columnName": "start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startOffsetSeconds",
+            "columnName": "start_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "endEpochMs",
+            "columnName": "end_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endOffsetSeconds",
+            "columnName": "end_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateStart",
+            "columnName": "local_date_start",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDateEnd",
+            "columnName": "local_date_end",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_heart_rate_series_local_date_start",
+            "unique": false,
+            "columnNames": [
+              "local_date_start"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_series_local_date_start` ON `${TABLE_NAME}` (`local_date_start`)"
+          },
+          {
+            "name": "index_heart_rate_series_local_date_end",
+            "unique": false,
+            "columnNames": [
+              "local_date_end"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_series_local_date_end` ON `${TABLE_NAME}` (`local_date_end`)"
+          }
+        ]
+      },
+      {
+        "tableName": "heart_rate_sample",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`series_hc_id` TEXT NOT NULL, `time_epoch_ms` INTEGER NOT NULL, `local_date` TEXT NOT NULL, `bpm` INTEGER NOT NULL, `is_duplicate` INTEGER NOT NULL, PRIMARY KEY(`series_hc_id`, `time_epoch_ms`), FOREIGN KEY(`series_hc_id`) REFERENCES `heart_rate_series`(`hc_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "seriesHcId",
+            "columnName": "series_hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeEpochMs",
+            "columnName": "time_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bpm",
+            "columnName": "bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isDuplicate",
+            "columnName": "is_duplicate",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "series_hc_id",
+            "time_epoch_ms"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_heart_rate_sample_time_epoch_ms",
+            "unique": false,
+            "columnNames": [
+              "time_epoch_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_sample_time_epoch_ms` ON `${TABLE_NAME}` (`time_epoch_ms`)"
+          },
+          {
+            "name": "index_heart_rate_sample_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_sample_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "heart_rate_series",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "series_hc_id"
+            ],
+            "referencedColumns": [
+              "hc_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "heart_rate_bucket",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`origin_package` TEXT NOT NULL, `bucket_start_epoch_ms` INTEGER NOT NULL, `local_date` TEXT NOT NULL, `min_bpm` INTEGER NOT NULL, `bpm_sum` INTEGER NOT NULL, `avg_bpm` INTEGER NOT NULL, `max_bpm` INTEGER NOT NULL, `samples_count` INTEGER NOT NULL, PRIMARY KEY(`origin_package`, `bucket_start_epoch_ms`))",
+        "fields": [
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bucketStartEpochMs",
+            "columnName": "bucket_start_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minBpm",
+            "columnName": "min_bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bpmSum",
+            "columnName": "bpm_sum",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avgBpm",
+            "columnName": "avg_bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "maxBpm",
+            "columnName": "max_bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "samplesCount",
+            "columnName": "samples_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "origin_package",
+            "bucket_start_epoch_ms"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_heart_rate_bucket_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_heart_rate_bucket_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ]
+      },
+      {
+        "tableName": "daily_heart_rate",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`local_date` TEXT NOT NULL, `min_bpm` INTEGER, `avg_bpm` INTEGER, `max_bpm` INTEGER, `resting_bpm` INTEGER, `samples_count` INTEGER NOT NULL, `computed_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`local_date`))",
+        "fields": [
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minBpm",
+            "columnName": "min_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "avgBpm",
+            "columnName": "avg_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "maxBpm",
+            "columnName": "max_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "restingBpm",
+            "columnName": "resting_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "samplesCount",
+            "columnName": "samples_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "computedAtEpochMs",
+            "columnName": "computed_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "local_date"
+          ]
+        }
+      },
+      {
+        "tableName": "resting_heart_rate_record",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hc_id` TEXT NOT NULL, `time_epoch_ms` INTEGER NOT NULL, `zone_offset_s` INTEGER, `bpm` INTEGER NOT NULL, `origin_package` TEXT NOT NULL, `last_modified_epoch_ms` INTEGER NOT NULL, `local_date` TEXT NOT NULL, PRIMARY KEY(`hc_id`))",
+        "fields": [
+          {
+            "fieldPath": "hcId",
+            "columnName": "hc_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeEpochMs",
+            "columnName": "time_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zoneOffsetSeconds",
+            "columnName": "zone_offset_s",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bpm",
+            "columnName": "bpm",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "originPackage",
+            "columnName": "origin_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastModifiedEpochMs",
+            "columnName": "last_modified_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hc_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_resting_heart_rate_record_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_resting_heart_rate_record_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ]
+      },
+      {
+        "tableName": "hourly_steps",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`local_date` TEXT NOT NULL, `hour` INTEGER NOT NULL, `total` INTEGER NOT NULL, `computed_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`local_date`, `hour`))",
+        "fields": [
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hour",
+            "columnName": "hour",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "total",
+            "columnName": "total",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "computedAtEpochMs",
+            "columnName": "computed_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "local_date",
+            "hour"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_hourly_steps_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_hourly_steps_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ]
+      },
+      {
+        "tableName": "hourly_calories",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`local_date` TEXT NOT NULL, `hour` INTEGER NOT NULL, `total_kcal` REAL, `active_kcal` REAL, `computed_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`local_date`, `hour`))",
+        "fields": [
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hour",
+            "columnName": "hour",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalKcal",
+            "columnName": "total_kcal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "activeKcal",
+            "columnName": "active_kcal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "computedAtEpochMs",
+            "columnName": "computed_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "local_date",
+            "hour"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_hourly_calories_local_date",
+            "unique": false,
+            "columnNames": [
+              "local_date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_hourly_calories_local_date` ON `${TABLE_NAME}` (`local_date`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '91736b69f646986ee879a1245dc697a9')"
+    ]
+  }
+}

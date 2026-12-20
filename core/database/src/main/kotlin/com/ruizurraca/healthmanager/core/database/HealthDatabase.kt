@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.database.dao.DirtyDayDao
 import com.ruizurraca.healthmanager.core.database.dao.ExerciseDao
 import com.ruizurraca.healthmanager.core.database.dao.HeartRateDao
 import com.ruizurraca.healthmanager.core.database.dao.HeartRateRetentionDao
+import com.ruizurraca.healthmanager.core.database.dao.HourlyDao
 import com.ruizurraca.healthmanager.core.database.dao.SleepDao
 import com.ruizurraca.healthmanager.core.database.dao.SourcePriorityDao
 import com.ruizurraca.healthmanager.core.database.dao.StepsDao
@@ -24,6 +25,8 @@ import com.ruizurraca.healthmanager.core.database.entity.ExerciseSessionEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSampleEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSeriesEntity
+import com.ruizurraca.healthmanager.core.database.entity.HourlyCaloriesEntity
+import com.ruizurraca.healthmanager.core.database.entity.HourlyStepsEntity
 import com.ruizurraca.healthmanager.core.database.entity.RestingHeartRateEntity
 import com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity
 import com.ruizurraca.healthmanager.core.database.entity.SleepStageEntity
@@ -50,8 +53,10 @@ import com.ruizurraca.healthmanager.core.database.entity.WeightRecordEntity
         HeartRateBucketEntity::class,
         DailyHeartRateEntity::class,
         RestingHeartRateEntity::class,
+        HourlyStepsEntity::class,
+        HourlyCaloriesEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @ColumnTypeConverters(Converters::class)
@@ -77,4 +82,6 @@ abstract class HealthDatabase : RoomDatabase() {
     abstract fun heartRateDao(): HeartRateDao
 
     abstract fun heartRateRetentionDao(): HeartRateRetentionDao
+
+    abstract fun hourlyDao(): HourlyDao
 }
