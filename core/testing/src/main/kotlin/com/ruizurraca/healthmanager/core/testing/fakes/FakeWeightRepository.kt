@@ -4,6 +4,8 @@ import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import com.ruizurraca.healthmanager.core.model.WeightEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 class FakeWeightRepository : WeightRepository {
@@ -16,6 +18,19 @@ class FakeWeightRepository : WeightRepository {
         observed = days
         return data
     }
+
+    val sessions = MutableStateFlow<Map<String, WeightEntry>>(emptyMap())
+    val previous = MutableStateFlow<Map<String, WeightEntry?>>(emptyMap())
+
+    override fun observeEntry(id: String): Flow<WeightEntry?> = sessions.map { it[id] }
+
+    override fun observePreviousBefore(time: java.time.Instant): Flow<WeightEntry?> =
+        combine(data, sessions) { entries, byId ->
+            entries
+                .filter { it.time < time }
+                .maxByOrNull { it.time }
+                ?: byId.values.filter { it.time < time }.maxByOrNull { it.time }
+        }
 
     override fun observeLatest(): Flow<WeightEntry?> = latest
 

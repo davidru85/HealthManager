@@ -21,6 +21,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseTypeLabels
 import dagger.Module
@@ -70,6 +71,12 @@ object MetricsUseCasesModule {
         syncRepository: SyncRepository,
         repository: WeightRepository,
     ): ObserveWeightListUseCase = ObserveWeightListUseCase(observeToday, syncRepository, repository)
+
+    @Provides
+    fun observeWeightDetail(
+        repository: WeightRepository,
+        labels: AppLabelRepository,
+    ): ObserveWeightDetailUseCase = ObserveWeightDetailUseCase(repository, labels)
 
     @Provides
     fun observeCaloriesList(

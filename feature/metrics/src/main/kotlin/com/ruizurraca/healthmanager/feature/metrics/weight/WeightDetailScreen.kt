@@ -1,0 +1,166 @@
+package com.ruizurraca.healthmanager.feature.metrics.weight
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsLineChart
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+
+/**
+ * `weight/{weightId}`: the entry's value, its date, its signed change against the previous entry,
+ * the trend with a dashed line at this value, and the origin app. One dot is not a trend, so the
+ * chart is absent with a single entry.
+ */
+@Composable
+fun WeightDetailScreen(
+    state: MetricsUiState<WeightDetailUi>,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    MetricsScreen(
+        eyebrow = state.eyebrowOrEmpty(),
+        title = stringResource(R.string.weight_detail_title),
+        onBack = onBack,
+        modifier = modifier,
+    ) {
+        when (state) {
+            MetricsUiState.Loading -> Unit
+            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.PermissionMissing -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Content -> {
+                val ui = state.value
+                item(key = "weight_hero") { WeightHero(ui) }
+                ui.chart?.let { chart ->
+                    item(key = "weight_chart") {
+                        MetricsStaticCard(
+                            accent = AccentKey.WEIGHT,
+                            modifier = Modifier.testTag("weight.detail.chart"),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.weight_chart_title),
+                                style = HmType.cardLabel,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            MetricsLineChart(
+                                points = chart.points,
+                                yMin = chart.yMin,
+                                yMax = chart.yMax,
+                                description = stringResource(R.string.weight_chart_title),
+                                accent = AccentKey.WEIGHT,
+                            )
+                        }
+                    }
+                }
+                item(key = "weight_rows") { WeightRows(ui) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeightHero(ui: WeightDetailUi) {
+    MetricsStaticCard(accent = AccentKey.WEIGHT) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.weight_label),
+                style = HmType.cardLabel,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HmCardCaption(text = ui.date)
+            Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
+                Text(
+                    text = ui.value,
+                    style = HmType.heroValue,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("weight.detail.value"),
+                )
+                Text(
+                    text = ui.unit,
+                    style = HmType.unit,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = HmSpacing.GRID.dp),
+                )
+            }
+            ui.change?.let {
+                Text(
+                    text = it,
+                    style = HmType.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("weight.detail.change"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeightRows(ui: WeightDetailUi) {
+    MetricsStaticCard(accent = AccentKey.WEIGHT) {
+        ui.rows.forEach { row ->
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = HmSpacing.GRID.dp)
+                        .testTag("weight.detail.row.${row.labelKey}"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(row.labelKey),
+                    style = HmType.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(text = row.value, style = HmType.body, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+/** The eyebrow is the entry's long date while the state has one; empty otherwise. */
+private fun MetricsUiState<WeightDetailUi>.eyebrowOrEmpty(): String =
+    (this as? MetricsUiState.Content)?.value?.eyebrow.orEmpty()
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Weight detail", showBackground = true)
+@Composable
+private fun WeightDetailPreview() =
+    com.ruizurraca.healthmanager.core.designsystem.HmTheme {
+        WeightDetailScreen(
+            state =
+                MetricsUiState.Content(
+                    WeightDetailUi(
+                        eyebrow = "TUESDAY, 15 DECEMBER",
+                        date = "15/12/2026 09:00",
+                        value = "75.0",
+                        unit = "kg",
+                        change = "\u22125.0 kg",
+                        chart = null,
+                        rows =
+                            listOf(
+                                WeightDetailRow(R.string.weight_row_date, "15/12/2026 09:00"),
+                                WeightDetailRow(R.string.weight_row_change, "\u22125.0 kg"),
+                                WeightDetailRow(R.string.weight_row_source, "Fitbit"),
+                                WeightDetailRow(R.string.weight_value, "75.0 kg"),
+                            ),
+                    ),
+                ),
+            onBack = {},
+        )
+    }

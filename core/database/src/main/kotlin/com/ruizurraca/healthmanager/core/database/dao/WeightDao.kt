@@ -27,6 +27,19 @@ interface WeightDao {
     @Query("SELECT * FROM weight_record WHERE duplicate_of IS NULL ORDER BY time_epoch_ms DESC LIMIT :limit")
     fun observeNewest(limit: Int): Flow<List<WeightRecordEntity>>
 
+    @Query("SELECT * FROM weight_record WHERE hc_id = :id AND duplicate_of IS NULL")
+    fun observeEntry(id: String): Flow<WeightRecordEntity?>
+
+    /**
+     * The newest non-duplicate entry strictly before [timeEpochMs], or null. Strictly: an entry with
+     * the same instant is not "previous", and the change is never computed against itself.
+     */
+    @Query(
+        "SELECT * FROM weight_record WHERE duplicate_of IS NULL AND time_epoch_ms < :timeEpochMs " +
+            "ORDER BY time_epoch_ms DESC LIMIT 1",
+    )
+    fun observePreviousBefore(timeEpochMs: Long): Flow<WeightRecordEntity?>
+
     @Query(
         "SELECT hc_id, last_modified_epoch_ms, local_date AS local_date_start, local_date AS local_date_end " +
             "FROM weight_record WHERE hc_id IN (:ids)",

@@ -26,6 +26,8 @@ import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailViewModel
 import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListScreen
 import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListViewModel
+import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen
+import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailViewModel
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListViewModel
 import java.time.LocalDate
@@ -41,11 +43,12 @@ fun NavGraphBuilder.metricRoutes(
     onOpenDay: (LocalDate) -> Unit,
     onOpenExercise: (String) -> Unit,
     onOpenHeartRateDay: (LocalDate) -> Unit,
+    onOpenWeightEntry: (String) -> Unit,
 ) {
     stepsRoutes(onBack, onOpenDay)
     heartRateRoutes(onBack, onOpenHeartRateDay)
     sleepRoutes(onBack, onOpenSession)
-    weightAndCaloriesRoutes(onBack)
+    weightAndCaloriesRoutes(onBack, onOpenWeightEntry)
     exerciseRoutes(onBack, onOpenExercise)
 }
 
@@ -126,17 +129,28 @@ private fun NavGraphBuilder.sleepRoutes(
     }
 }
 
-private fun NavGraphBuilder.weightAndCaloriesRoutes(onBack: () -> Unit) {
+private fun NavGraphBuilder.weightAndCaloriesRoutes(
+    onBack: () -> Unit,
+    onOpenWeightEntry: (String) -> Unit,
+) {
     composable(Routes.WEIGHT) {
         val viewModel: WeightListViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         WeightListScreen(
             state = state,
             onBack = onBack,
-            onOpenEntry = { /* P11-20 adds the entry detail */ },
+            onOpenEntry = onOpenWeightEntry,
             onRefresh = viewModel::refresh,
             onGrant = {},
         )
+    }
+    composable(
+        route = Routes.WEIGHT_DETAIL,
+        arguments = listOf(navArgument("weightId") { type = NavType.StringType }),
+    ) {
+        val viewModel: WeightDetailViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        WeightDetailScreen(state = state, onBack = onBack)
     }
     composable(Routes.CALORIES) {
         val viewModel: CaloriesListViewModel = hiltViewModel()

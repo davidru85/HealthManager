@@ -31,6 +31,20 @@ class WeightRepositoryImpl
                 .observe { it.weightDao().observeNewest(limit) }
                 .map { rows -> rows.map { it.toDomain() } }
 
+        override fun observeEntry(id: String): Flow<WeightEntry?> =
+            databaseAccess
+                .observe { it.weightDao().observeEntry(id) }
+                .map { row -> row?.toDomain() }
+                .flowOn(default)
+                .distinctUntilChanged()
+
+        override fun observePreviousBefore(time: java.time.Instant): Flow<WeightEntry?> =
+            databaseAccess
+                .observe { it.weightDao().observePreviousBefore(time.toEpochMilli()) }
+                .map { row -> row?.toDomain() }
+                .flowOn(default)
+                .distinctUntilChanged()
+
         override fun observeLatest(): Flow<WeightEntry?> =
             databaseAccess
                 .observe { it.weightDao().observeLatest() }
