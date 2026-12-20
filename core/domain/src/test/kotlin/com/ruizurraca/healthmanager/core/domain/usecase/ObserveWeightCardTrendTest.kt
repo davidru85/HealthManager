@@ -49,6 +49,10 @@ class ObserveWeightCardTrendTest {
 
                     override fun observeNewest(limit: Int) =
                         kotlinx.coroutines.flow.flowOf(listOf(weight.latest.value!!, old))
+
+                    override fun observeEntry(id: String) = kotlinx.coroutines.flow.flowOf(null)
+
+                    override fun observePreviousBefore(time: java.time.Instant) = kotlinx.coroutines.flow.flowOf(null)
                 }
             val useCase =
                 ObserveWeightCardUseCase(

@@ -1,0 +1,99 @@
+package com.ruizurraca.healthmanager.feature.metrics.weight
+
+import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
+import com.ruizurraca.healthmanager.core.domain.format.Formatters
+import com.ruizurraca.healthmanager.core.domain.metrics.WeightChartMath
+import com.ruizurraca.healthmanager.core.domain.usecase.WeightDetail
+import com.ruizurraca.healthmanager.core.model.UnitSystem
+import com.ruizurraca.healthmanager.core.model.WeightEntry
+
+/** One label/value row of the detail's second card. */
+data class WeightDetailRow(
+    val labelKey: Int,
+    val value: String,
+)
+
+data class WeightDetailUi(
+    val eyebrow: String,
+    val date: String,
+    val value: String,
+    val unit: String,
+    val change: String?,
+    /** Null when the window has one entry: one dot is not a trend. */
+    val chart: WeightDetailChart?,
+    val rows: List<WeightDetailRow>,
+)
+
+/** The chart input: normalised points and this entry's own value as a fraction of the axis. */
+data class WeightDetailChart(
+    val points: List<com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint>,
+    val yMin: Double,
+    val yMax: Double,
+    val dashedFraction: Float,
+)
+
+/**
+ * The detail's pure mapping. The change is `entry - previous entry` (never a daily aggregate), the
+ * dashed line sits at **this** entry rather than the latest, and the chart reuses P11-16's
+ * `WeightChartMath.axis` instead of a second implementation.
+ */
+class WeightDetailMapper(
+    private val formatters: Formatters,
+    private val dates: DateFormatters,
+    private val labels: WeightDetailLabels,
+) {
+    fun map(
+        detail: WeightDetail,
+        unitSystem: UnitSystem,
+    ): WeightDetailUi {
+        val entry = detail.entry
+        val axis = WeightChartMath.axis(detail.trend)
+        val span = if (axis != null) (axis.maxLabel - axis.minLabel).takeIf { it > 0.0 } ?: 1.0 else 1.0
+        val chart =
+            if (detail.trend.size < 2 || axis == null) {
+                null
+            } else {
+                WeightDetailChart(
+                    points =
+                        detail.trend.map { e ->
+                            com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint(
+                                fraction(e, detail.trend),
+                                e.kg,
+                            )
+                        },
+                    yMin = axis.minLabel,
+                    yMax = axis.maxLabel,
+                    dashedFraction = ((entry.kg - axis.minLabel) / span).toFloat().coerceIn(0f, 1f),
+                )
+            }
+        val change = detail.change
+        return WeightDetailUi(
+            eyebrow = dates.longDate(entry.time, entry.offsetSeconds).uppercase(java.util.Locale.ROOT),
+            date = dates.shortDateTime(entry.time, entry.offsetSeconds),
+            value = formatters.formatWeightValue(entry.kg, unitSystem),
+            unit = formatters.weightUnit(unitSystem),
+            change = change?.let { formatters.formatSignedWeight(it, unitSystem) },
+            chart = chart,
+            rows =
+                listOf(
+                    WeightDetailRow(labels.date(), dates.shortDateTime(entry.time, entry.offsetSeconds)),
+                    WeightDetailRow(
+                        labels.change(),
+                        change?.let { formatters.formatSignedWeight(it, unitSystem) } ?: labels.noPreviousText(),
+                    ),
+                    WeightDetailRow(labels.source(), detail.sourceLabel),
+                    WeightDetailRow(labels.weight(), formatters.formatWeight(entry.kg, unitSystem)),
+                ),
+        )
+    }
+
+    private fun fraction(
+        e: WeightEntry,
+        trend: List<WeightEntry>,
+    ): Float {
+        val first = trend.minOf { it.time }
+        val last = trend.maxOf { it.time }
+        val total = (last.toEpochMilli() - first.toEpochMilli()).takeIf { it > 0 } ?: 1L
+        return ((e.time.toEpochMilli() - first.toEpochMilli()).toFloat() / total).coerceIn(0f, 1f)
+    }
+}

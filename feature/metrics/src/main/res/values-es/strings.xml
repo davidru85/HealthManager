@@ -55,4 +55,10 @@
     <string name="hr_resting">Reposo %1$s</string>
     <string name="hr_samples">%1$s lecturas</string>
     <string name="hr_no_samples">Sin lecturas este día</string>
+    <string name="weight_detail_title">Registro de peso</string>
+    <string name="weight_row_date">Fecha</string>
+    <string name="weight_row_change">Cambio</string>
+    <string name="weight_row_source">Origen</string>
+    <string name="weight_value">Peso</string>
+    <string name="weight_no_previous">Sin registro anterior</string>
 </resources>

@@ -97,4 +97,75 @@ class WeightDaoTest : TestDb() {
             assertEquals(day, version.localDateEnd)
             db.close()
         }
+
+    @Test
+    fun `given three entries when asking the previous before the newest then the second newest wins`() =
+        runTest {
+            val db = openDatabase()
+            db.weightDao().upsertRecords(
+                listOf(record("a", time = 1_000), record("b", time = 2_000), record("c", time = 3_000)),
+            )
+
+            assertEquals(
+                "b",
+                db
+                    .weightDao()
+                    .observePreviousBefore(3_000)
+                    .first()
+                    ?.hcId,
+            )
+            db.close()
+        }
+
+    @Test
+    fun `given the oldest entry when asking for a previous then null`() =
+        runTest {
+            val db = openDatabase()
+            db.weightDao().upsertRecords(listOf(record("a", time = 1_000), record("b", time = 2_000)))
+
+            assertNull(db.weightDao().observePreviousBefore(1_000).first())
+            db.close()
+        }
+
+    @Test
+    fun `given an entry with the same instant when asking for a previous then it is not previous`() =
+        runTest {
+            val db = openDatabase()
+            db.weightDao().upsertRecords(listOf(record("a", time = 2_000), record("b", time = 2_000)))
+
+            // Strictly before: neither is the other's previous, so the change is never against itself.
+            assertNull(db.weightDao().observePreviousBefore(2_000).first())
+            db.close()
+        }
+
+    @Test
+    fun `given a duplicate entry when asking for a previous then it is ignored`() =
+        runTest {
+            val db = openDatabase()
+            // Only a duplicate sits before the cutoff: with it ignored there is no previous entry.
+            db.weightDao().upsertRecords(
+                listOf(record("a", time = 3_000), record("dup", time = 2_000, duplicateOf = "a")),
+            )
+
+            assertNull(db.weightDao().observePreviousBefore(3_000).first())
+            db.close()
+        }
+
+    @Test
+    fun `given an id then the entry is read back, and a duplicate id reads nothing`() =
+        runTest {
+            val db = openDatabase()
+            db.weightDao().upsertRecords(listOf(record("a"), record("dup", duplicateOf = "a")))
+
+            assertEquals(
+                "a",
+                db
+                    .weightDao()
+                    .observeEntry("a")
+                    .first()
+                    ?.hcId,
+            )
+            assertNull(db.weightDao().observeEntry("dup").first())
+            db.close()
+        }
 }
