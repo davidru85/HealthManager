@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.healthconnect.dto
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 data class HcChangesPage(
     val upserts: List<HcRecord>,
@@ -29,5 +30,15 @@ enum class HcMetric { STEPS_COUNT, ENERGY_TOTAL_KCAL, ENERGY_ACTIVE_KCAL, SLEEP_
 
 data class HcDailyAggregate(
     val date: LocalDate,
+    val values: Map<HcMetric, Double>,
+)
+
+/**
+ * One `Duration`-sliced aggregate bucket (ADR-024). The bucket is half-open in the platform's terms,
+ * `[bucketStart, bucketStart + slicer)`; the writer derives the hour from [bucketStart] and never
+ * re-slices across a local midnight.
+ */
+data class HcDurationAggregate(
+    val bucketStart: LocalDateTime,
     val values: Map<HcMetric, Double>,
 )

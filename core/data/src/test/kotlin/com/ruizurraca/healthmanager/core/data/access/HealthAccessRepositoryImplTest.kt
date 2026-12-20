@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDurationAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
@@ -15,6 +16,7 @@ import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -58,6 +60,13 @@ class HealthAccessRepositoryImplTest {
             days: ClosedRange<LocalDate>,
             recordClasses: Set<HcRecordClass>,
         ): List<HcDailyAggregate> = emptyList()
+
+        override suspend fun aggregateHourly(
+            type: HealthDataType,
+            start: LocalDateTime,
+            endExclusive: LocalDateTime,
+            recordClasses: Set<HcRecordClass>,
+        ): List<HcDurationAggregate> = emptyList()
 
         override suspend fun revokeAllPermissions() {
             revokes += 1

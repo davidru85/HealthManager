@@ -68,6 +68,15 @@ Source-priority changes run under the coordinator lock and recompute the last 30
 
 Days HC does not return = "no data", never zero.
 
+**Hourly rows (ADR-024).** The same drain also recomputes the day's hours for steps and calories:
+`aggregateGroupByDuration` with a one-hour `Duration` slicer (never a `Period`) on the same whole-day
+`LocalDateTime` range, one call per contiguous group, into `hourly_steps` / `hourly_calories`. The local
+hour comes from the bucket's own `startTime` plus its `zoneOffset`, so a record from another zone lands on
+the clock hour the user saw and a DST day keeps both of its repeated hour. The bucket is half-open,
+`[start, start + 1 h)`: a record at `10:00` belongs to hour 10. A bucket whose metric map lacks the type's
+metric is skipped, and a day with no bucket has **no** hourly row (never zero); a real zero is stored as
+`0`. V-14 records the artifact, the boundary rule and the DST consequence.
+
 ## 6. Write rules
 
 1. Conditional upsert in Kotlin (`last_modified` equal or newer).

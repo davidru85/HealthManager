@@ -2,6 +2,8 @@ package com.ruizurraca.healthmanager.core.healthconnect
 
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.HealthConnectFeatures
+import androidx.health.connect.client.aggregate.AggregateMetric
+import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
@@ -11,12 +13,15 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ChangesTokenRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.Energy
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDurationAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcMetric
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
@@ -32,7 +37,9 @@ import com.ruizurraca.healthmanager.core.healthconnect.mapping.toHcWeightRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.Period
 import kotlin.reflect.KClass
 
@@ -147,23 +154,53 @@ class HealthConnectDataSourceImpl(
                     timeRangeSlicer = Period.ofDays(1),
                 )
             client().require().aggregateGroupByPeriod(request).mapNotNull { bucket ->
-                val values =
-                    buildMap {
-                        metrics.forEach { (metric, name) ->
-                            when (val value = bucket.result.get(metric)) {
-                                is Long -> put(name, value.toDouble())
-                                is Double -> put(name, value)
-                                else -> Unit
-                            }
-                        }
-                    }
+                val values = bucket.result.toValues(metrics)
                 if (values.isEmpty()) null else HcDailyAggregate(bucket.startTime.toLocalDate(), values)
+            }
+        }
+
+    override suspend fun aggregateHourly(
+        type: HealthDataType,
+        start: LocalDateTime,
+        endExclusive: LocalDateTime,
+        recordClasses: Set<HcRecordClass>,
+    ): List<HcDurationAggregate> =
+        withContext(io) {
+            require(start < endExclusive) { "empty hourly range" }
+            val metrics = metricsFor(type, recordClasses)
+            val request =
+                AggregateGroupByDurationRequest(
+                    metrics = metrics.keys,
+                    timeRangeFilter = TimeRangeFilter.between(start, endExclusive),
+                    timeRangeSlicer = HOURLY_SLICER,
+                )
+            client().require().aggregateGroupByDuration(request).mapNotNull { bucket ->
+                val values = bucket.result.toValues(metrics)
+                // The bucket's own offset, never the device zone: a record from another zone must
+                // land on the clock hour the user saw it at, and a DST day must keep both buckets.
+                val start = bucket.startTime.atOffset(bucket.zoneOffset).toLocalDateTime()
+                if (values.isEmpty()) null else HcDurationAggregate(start, values)
             }
         }
 
     override suspend fun revokeAllPermissions() {
         withContext(io) { client().require().permissionController.revokeAllPermissions() }
     }
+
+    private fun AggregationResult.toValues(metrics: Map<AggregateMetric<*>, HcMetric>): Map<HcMetric, Double> =
+        buildMap {
+            metrics.forEach { (metric, name) ->
+                // A metric's converter decides its Kotlin type: `COUNT_TOTAL` yields a `Long` and
+                // both energy totals yield an `Energy`. Handling only `Double` dropped every
+                // calorie value, so the daily and hourly writers saw days without data.
+                when (val value = this@toValues[metric]) {
+                    is Long -> put(name, value.toDouble())
+                    is Double -> put(name, value)
+                    is Energy -> put(name, value.inKilocalories)
+                    else -> Unit
+                }
+            }
+        }
 
     private suspend fun featureAvailable(feature: Int): Boolean {
         val client = provider.clientOrNull() ?: return false
@@ -229,5 +266,8 @@ class HealthConnectDataSourceImpl(
 
     companion object {
         const val READ_PAGE_SIZE: Int = 1000
+
+        /** Fixed, never a `Period`: the Duration slicer is the only one the hourly call accepts. */
+        private val HOURLY_SLICER: Duration = Duration.ofHours(1)
     }
 }

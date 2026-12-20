@@ -64,6 +64,12 @@ interface HealthConnectDataSource {
     suspend fun changes(token: String): HcChangesPage
     suspend fun read(type: HealthDataType, window: TimeWindow, pageToken: String?): HcRecordsPage
     suspend fun aggregateDaily(type: HealthDataType, days: ClosedRange<LocalDate>): List<HcDailyAggregate>
+    suspend fun aggregateHourly(
+        type: HealthDataType,
+        start: LocalDateTime,
+        endExclusive: LocalDateTime,
+        recordClasses: Set<HcRecordClass>,
+    ): List<HcDurationAggregate>
 }
 ```
 
