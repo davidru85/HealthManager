@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.feature.metrics.sleep
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
@@ -32,8 +33,10 @@ class SleepDetailViewModel
         private val detailMapper: SleepDetailMapper,
         private val observeHeartRateRange: ObserveHeartRateRangeUseCase,
         private val heartRateMapper: HeartRateCardMapper,
-        sessionId: String,
+        savedState: SavedStateHandle,
     ) : ViewModel() {
+        private val sessionId: String = savedState.get<String>("sessionId").orEmpty()
+
         val state: StateFlow<MetricsUiState<SleepDetailUi?>> =
             observeDetail(sessionId)
                 .map { detail -> detail?.let { MetricsUiState.Content(detailMapper.map(it)) } ?: MetricsUiState.NoData }

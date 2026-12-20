@@ -1,17 +1,23 @@
 package com.ruizurraca.healthmanager.feature.exercise
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -19,11 +25,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmAccents
+import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
+import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmCardClickable
 import com.ruizurraca.healthmanager.core.model.ExerciseType
 
 /**
@@ -35,39 +44,36 @@ fun ExerciseCard(
     state: ExerciseCardUiState,
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.EXERCISE)
     Surface(
-        modifier = modifier.fillMaxWidth().testTag("exercise.card"),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag("exercise.card")
+                .hmCardClickable(onOpen),
         shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(HmShape.CARD_BORDER.dp, accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
     ) {
         Column(modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp)) {
-            Text(
-                text = stringResource(R.string.exercise_caption),
-                style = HmType.cardLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            HmCardHeader(
+                label = stringResource(R.string.exercise_caption),
+                accent = accent,
+                onOpenTag = if (onOpen != null) "exercise.open" else null,
             )
             when (state) {
                 is ExerciseCardUiState.Content -> Value(state.content, accent)
                 is ExerciseCardUiState.Importing ->
                     if (state.content == null) {
-                        Text(
-                            text = stringResource(R.string.exercise_loading),
-                            style = HmType.caption,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        HmCardCaption(text = stringResource(R.string.exercise_loading))
                     } else {
                         Value(state.content, accent)
                     }
 
                 is ExerciseCardUiState.PermissionMissing -> {
-                    Text(
-                        text = stringResource(R.string.exercise_need_access),
-                        style = HmType.unit,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    HmCardCaption(text = stringResource(R.string.exercise_need_access), style = HmType.unit)
                     androidx.compose.material3.TextButton(
                         onClick = onGrant,
                         modifier = Modifier.testTag("exercise.grant_button"),
@@ -78,18 +84,10 @@ fun ExerciseCard(
                 }
 
                 ExerciseCardUiState.Loading ->
-                    Text(
-                        text = stringResource(R.string.exercise_loading),
-                        style = HmType.caption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    HmCardCaption(text = stringResource(R.string.exercise_loading))
 
                 ExerciseCardUiState.NoData ->
-                    Text(
-                        text = stringResource(R.string.exercise_no_data),
-                        style = HmType.caption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    HmCardCaption(text = stringResource(R.string.exercise_no_data))
             }
         }
     }

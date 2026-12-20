@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.feature.steps
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmCardClickable
 
 /**
  * The steps hero card. Stateless: every value comes from the mapper, and the only outbound action is
@@ -45,8 +47,15 @@ fun StepsCard(
     state: StepsCardUiState,
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)? = null,
 ) {
-    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+    OutlinedCard(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // The hero has no arrow: it opens the list but draws no affordance the design omits.
+                .hmCardClickable(onOpen),
+    ) {
         Column(modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp)) {
             when (state) {
                 StepsCardUiState.Loading -> LoadingBody()
