@@ -35,4 +35,10 @@
     <string name="hr_max">Max</string>
     <string name="bpm_unit">bpm</string>
     <string name="exercise_label">Exercise</string>
+    <string name="exercise_detail_title">Exercise details</string>
+    <string name="exercise_row_type">Type</string>
+    <string name="exercise_row_duration">Duration</string>
+    <string name="exercise_row_start">Start</string>
+    <string name="exercise_row_end">End</string>
+    <string name="exercise_row_source">Source</string>
 </resources>

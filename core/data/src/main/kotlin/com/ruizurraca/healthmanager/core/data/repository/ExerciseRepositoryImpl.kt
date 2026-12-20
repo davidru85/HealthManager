@@ -25,4 +25,11 @@ class ExerciseRepositoryImpl
                 .map { rows -> rows.map { it.toDomain() } }
                 .flowOn(default)
                 .distinctUntilChanged()
+
+        override fun observeSession(id: String): Flow<ExerciseSession?> =
+            databaseAccess
+                .observe { it.exerciseDao().observeSession(id) }
+                .map { row -> row?.toDomain() }
+                .flowOn(default)
+                .distinctUntilChanged()
     }

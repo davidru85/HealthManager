@@ -20,6 +20,9 @@ interface ExerciseDao {
         to: LocalDate,
     ): Flow<List<ExerciseSessionEntity>>
 
+    @Query("SELECT * FROM exercise_session WHERE hc_id = :id AND duplicate_of IS NULL")
+    fun observeSession(id: String): kotlinx.coroutines.flow.Flow<ExerciseSessionEntity?>
+
     @Query(
         "SELECT hc_id, last_modified_epoch_ms, local_date_start, local_date_end " +
             "FROM exercise_session WHERE hc_id IN (:ids)",
