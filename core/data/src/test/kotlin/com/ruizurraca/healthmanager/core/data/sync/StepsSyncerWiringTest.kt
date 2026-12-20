@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDurationAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
@@ -16,6 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -87,6 +89,13 @@ class StepsSyncerWiringTest {
             days: ClosedRange<LocalDate>,
             recordClasses: Set<HcRecordClass>,
         ) = emptyList<HcDailyAggregate>()
+
+        override suspend fun aggregateHourly(
+            type: HealthDataType,
+            start: LocalDateTime,
+            endExclusive: LocalDateTime,
+            recordClasses: Set<HcRecordClass>,
+        ): List<HcDurationAggregate> = emptyList()
 
         override suspend fun revokeAllPermissions() = Unit
     }

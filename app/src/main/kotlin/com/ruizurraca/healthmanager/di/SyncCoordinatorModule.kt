@@ -1,10 +1,18 @@
 package com.ruizurraca.healthmanager.di
 
 import com.ruizurraca.healthmanager.core.data.sync.ForegroundSyncObserver
+import com.ruizurraca.healthmanager.core.data.sync.HourlyBackfill
+import com.ruizurraca.healthmanager.core.data.sync.HourlyDayWriter
 import com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator
 import com.ruizurraca.healthmanager.core.data.sync.SyncEngine
+import com.ruizurraca.healthmanager.core.data.sync.SyncLogger
 import com.ruizurraca.healthmanager.core.data.sync.SyncRunner
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
+import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
+import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,11 +27,47 @@ import javax.inject.Singleton
 object SyncCoordinatorModule {
     @Provides
     @Singleton
-    fun syncRunner(engine: SyncEngine): SyncRunner =
+    fun hourlyBackfill(
+        writer: HourlyDayWriter,
+        settings: SettingsRepository,
+        clock: Clock,
+        dataSource: HealthConnectDataSource,
+        logger: SyncLogger,
+    ): HourlyBackfill =
+        HourlyBackfill(
+            writer = writer,
+            settings = settings,
+            clock = clock,
+            grantedClasses = {
+                // SC-48: the active class is requested only while its own permission is granted.
+                val granted = dataSource.grantedPermissions()
+                buildSet {
+                    add(HcRecordClass.CALORIES_TOTAL)
+                    if (HealthPermissions.optional(HealthDataType.CALORIES).all { it in granted }) {
+                        add(HcRecordClass.CALORIES_ACTIVE)
+                    }
+                }
+            },
+            logger = logger,
+        )
+
+    /**
+     * The one runner every trigger goes through. The hourly backfill runs **after** the engine and
+     * inside the same exclusive lock, so it never interleaves with a sync; its failure is logged
+     * and swallowed because it is not a sync and must not mark a type failed.
+     */
+    @Provides
+    @Singleton
+    fun syncRunner(
+        engine: SyncEngine,
+        backfill: HourlyBackfill,
+    ): SyncRunner =
         SyncRunner { trigger, status ->
             // The engine's own report is the coordinator's answer; the pending set comes from its order.
             status(engine.registeredTypes)
-            engine.syncAll(trigger.name)
+            val report = engine.syncAll(trigger.name)
+            backfill.runIfNeeded()
+            report
         }
 
     @Provides

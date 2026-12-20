@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 
 class SettingsRepositoryImpl
@@ -83,6 +84,31 @@ class SettingsRepositoryImpl
             }
         }
 
+        /**
+         * The cursor is the oldest local date a chunk has already covered. Steps and calories carry
+         * their own cursor because they are two independent tables with different `[Q7]` windows.
+         */
+        override suspend fun hourlyBackfillCursor(type: HealthDataType): LocalDate? {
+            val key = cursorKey(type) ?: return null
+            return dataStore.data.first()[key]?.let(LocalDate::parse)
+        }
+
+        override suspend fun setHourlyBackfillCursor(
+            type: HealthDataType,
+            date: LocalDate?,
+        ) {
+            val key = cursorKey(type) ?: return
+            dataStore.edit { preferences ->
+                if (date == null) preferences.remove(key) else preferences[key] = date.toString()
+            }
+        }
+
+        override suspend fun hourlyBackfillDone(): Boolean = dataStore.data.first()[BACKFILL_DONE] == true
+
+        override suspend fun setHourlyBackfillDone(done: Boolean) {
+            dataStore.edit { it[BACKFILL_DONE] = done }
+        }
+
         override suspend fun resetToDefaults() {
             dataStore.edit { preferences ->
                 val cleanupDone = preferences[LEGACY_CLEANUP_DONE]
@@ -127,5 +153,21 @@ class SettingsRepositoryImpl
             val UNITS = stringPreferencesKey(SettingsKeys.UNITS_OVERRIDE)
             val LEGACY_CLEANUP_DONE = booleanPreferencesKey(SettingsKeys.LEGACY_CLEANUP_DONE)
             val LAST_GRANTED = stringSetPreferencesKey(SettingsKeys.LAST_GRANTED_TYPES)
+            val BACKFILL_STEPS = stringPreferencesKey(SettingsKeys.HOURLY_BACKFILL_CURSOR_STEPS)
+            val BACKFILL_CALORIES = stringPreferencesKey(SettingsKeys.HOURLY_BACKFILL_CURSOR_CALORIES)
+            val BACKFILL_DONE = booleanPreferencesKey(SettingsKeys.HOURLY_BACKFILL_DONE)
+
+            /**
+             * Only the two types with an hourly table have a cursor. Asking for any other type is a
+             * caller bug, not a reason to invent a key the wipe would have to learn about.
+             */
+            fun cursorKey(type: HealthDataType): Preferences.Key<String>? =
+                when (type) {
+                    HealthDataType.STEPS -> BACKFILL_STEPS
+                    HealthDataType.CALORIES -> BACKFILL_CALORIES
+                    HealthDataType.EXERCISE, HealthDataType.SLEEP, HealthDataType.WEIGHT,
+                    HealthDataType.HEART_RATE,
+                    -> null
+                }
         }
     }

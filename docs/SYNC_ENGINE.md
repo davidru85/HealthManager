@@ -14,6 +14,7 @@ Health Connect is unavailable the whole run reports `skippedUnavailable` and tou
 - **`SyncEngine`**: checks availability and permissions, runs permitted types' syncers sequentially.
 - **`TypeSyncer`** (Strategy): `sync(trigger)`. One per type, each owning its own initial import, incremental and resync: the recovery window differs per type (heart rate reconciles series ids, calories reconciles an optional class), so a shared runner would have to ask each of them which path to take. The shape is identical by convention and enforced by one recovery test per type.
 - **`DailyAggregator`**: drains `dirty_day`, groups contiguous days into ranges of <= 31 days, one aggregation call per range.
+- **`HourlyDayWriter`**: called by `StepsDayWriter` and `CaloriesDayWriter` after the daily write of the same drain. One `aggregateHourly` call per contiguous group of <= 31 days, then one transaction that deletes the group's hours and writes the buckets (ADR-024). A failure propagates before the syncer clears `dirty_day`, so the days stay queued.
 
 ## Health Connect constraints that drive the design
 
@@ -44,6 +45,16 @@ Loop `changes(token)`; if `tokenExpired` → resync. Per page, in one transactio
 
 The changelog is ordered by write time, not record time, so backdated records arrive as ordinary upserts; their days are enqueued and recomputed.
 
+**One-shot hourly backfill (ADR-024, P11-07).** After the engine's run and inside the same
+`runExclusive` block, `SyncRunner` calls `HourlyBackfill.runIfNeeded()`. It fills the `[Q7]` window
+(steps 365 days, calories 30) in chunks of at most 30 calendar days, newest first, writing each chunk
+through the same `HourlyDayWriter` a dirty day uses, so the result is identical to a normal drain.
+The cursor for each type is stored only after its chunk's transaction returned and the `done` flag
+only after the oldest chunk of both types completed; a quota, transient or permission failure leaves
+both untouched and the next sync resumes without a gap or a duplicate. A failure is logged as a
+class-only line and never marks a type failed: the backfill is not a sync. Nothing runs on a
+ViewModel's path and no second WorkManager job exists.
+
 ## 4. Expired token
 
 1. New token first.
@@ -67,6 +78,15 @@ Source-priority changes run under the coordinator lock and recompute the last 30
 | Weight | Day's latest value from preferred source |
 
 Days HC does not return = "no data", never zero.
+
+**Hourly rows (ADR-024).** The same drain also recomputes the day's hours for steps and calories:
+`aggregateGroupByDuration` with a one-hour `Duration` slicer (never a `Period`) on the same whole-day
+`LocalDateTime` range, one call per contiguous group, into `hourly_steps` / `hourly_calories`. The local
+hour comes from the bucket's own `startTime` plus its `zoneOffset`, so a record from another zone lands on
+the clock hour the user saw and a DST day keeps both of its repeated hour. The bucket is half-open,
+`[start, start + 1 h)`: a record at `10:00` belongs to hour 10. A bucket whose metric map lacks the type's
+metric is skipped, and a day with no bucket has **no** hourly row (never zero); a real zero is stored as
+`0`. V-14 records the artifact, the boundary rule and the DST consequence.
 
 ## 6. Write rules
 

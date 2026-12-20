@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 
 class FakeSettingsRepository : SettingsRepository {
     val state = MutableStateFlow(AppSettings())
@@ -51,8 +52,28 @@ class FakeSettingsRepository : SettingsRepository {
 
     override suspend fun lastGrantedTypes(): Set<HealthDataType> = lastGrantedTypes
 
+    private val cursors = mutableMapOf<HealthDataType, LocalDate?>()
+    private var backfillDone = false
+
+    override suspend fun hourlyBackfillCursor(type: HealthDataType): LocalDate? = cursors[type]
+
+    override suspend fun setHourlyBackfillCursor(
+        type: HealthDataType,
+        date: LocalDate?,
+    ) {
+        cursors[type] = date
+    }
+
+    override suspend fun hourlyBackfillDone(): Boolean = backfillDone
+
+    override suspend fun setHourlyBackfillDone(done: Boolean) {
+        backfillDone = done
+    }
+
     override suspend fun resetToDefaults() {
         resetCalls += 1
+        cursors.clear()
+        backfillDone = false
         state.value = AppSettings()
     }
 }

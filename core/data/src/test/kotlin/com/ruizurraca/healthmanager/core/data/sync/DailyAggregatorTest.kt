@@ -4,6 +4,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDurationAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcMetric
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
@@ -12,6 +13,7 @@ import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.testing.TestDates
 import kotlinx.coroutines.test.runTest
 import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -66,6 +68,13 @@ class DailyAggregatorTest {
                 .filter { it in days }
                 .map { HcDailyAggregate(it, mapOf(HcMetric.STEPS_COUNT to 10.0)) }
         }
+
+        override suspend fun aggregateHourly(
+            type: HealthDataType,
+            start: LocalDateTime,
+            endExclusive: LocalDateTime,
+            recordClasses: Set<HcRecordClass>,
+        ): List<HcDurationAggregate> = emptyList()
 
         override suspend fun revokeAllPermissions() = Unit
     }

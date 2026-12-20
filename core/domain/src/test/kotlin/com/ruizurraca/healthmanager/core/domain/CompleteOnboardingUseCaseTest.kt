@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import kotlin.test.assertEquals
 
 /** The use case has one job; the test asserts it does that and nothing else observable. */
@@ -40,6 +41,17 @@ class CompleteOnboardingUseCaseTest {
         override suspend fun setLastGrantedTypes(types: Set<HealthDataType>) = Unit
 
         override suspend fun lastGrantedTypes(): Set<HealthDataType> = emptySet()
+
+        override suspend fun hourlyBackfillCursor(type: HealthDataType): LocalDate? = null
+
+        override suspend fun setHourlyBackfillCursor(
+            type: HealthDataType,
+            date: LocalDate?,
+        ) = Unit
+
+        override suspend fun hourlyBackfillDone(): Boolean = false
+
+        override suspend fun setHourlyBackfillDone(done: Boolean) = Unit
 
         override suspend fun resetToDefaults() = Unit
     }

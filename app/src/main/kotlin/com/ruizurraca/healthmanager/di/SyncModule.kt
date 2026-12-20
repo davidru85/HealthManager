@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.di
 
 import com.ruizurraca.healthmanager.core.data.sync.DailyAggregator
+import com.ruizurraca.healthmanager.core.data.sync.HourlyDayWriter
 import com.ruizurraca.healthmanager.core.data.sync.SyncEngine
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
@@ -58,17 +59,34 @@ object SyncModule {
 
     @Provides
     @Singleton
+    fun hourlyDayWriter(
+        dataSource: HealthConnectDataSource,
+        transactionRunner: TransactionRunner,
+        database: HealthDatabase,
+        clock: java.time.Clock,
+    ): HourlyDayWriter =
+        HourlyDayWriter(
+            dataSource = dataSource,
+            transactionRunner = transactionRunner,
+            database = database,
+            clock = clock,
+        )
+
+    @Provides
+    @Singleton
     fun stepsDayWriter(
         aggregator: DailyAggregator,
         transactionRunner: TransactionRunner,
         database: HealthDatabase,
         clock: java.time.Clock,
+        hourlyWriter: HourlyDayWriter,
     ): StepsDayWriter =
         StepsDayWriter(
             aggregator = aggregator,
             transactionRunner = transactionRunner,
             database = database,
             clock = clock,
+            hourlyWriter = hourlyWriter,
         )
 
     /** The steps runner, registered for real: it maps each SDK page and applies it in one transaction. */
@@ -109,6 +127,7 @@ object SyncModule {
         database: HealthDatabase,
         dataSource: HealthConnectDataSource,
         clock: java.time.Clock,
+        hourlyWriter: HourlyDayWriter,
     ): CaloriesDayWriter =
         CaloriesDayWriter(
             aggregator = aggregator,
@@ -116,6 +135,7 @@ object SyncModule {
             database = database,
             clock = clock,
             grantedPermissions = { dataSource.grantedPermissions() },
+            hourlyWriter = hourlyWriter,
         )
 
     @Provides

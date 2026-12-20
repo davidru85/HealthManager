@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.core.data.sync.calories
 
 import com.ruizurraca.healthmanager.core.data.sync.DailyAggregator
+import com.ruizurraca.healthmanager.core.data.sync.HourlyDayWriter
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.entity.DailyCaloriesEntity
@@ -20,6 +21,7 @@ class CaloriesDayWriter(
     private val database: HealthDatabase,
     private val clock: Clock,
     private val grantedPermissions: suspend () -> Set<String>,
+    private val hourlyWriter: HourlyDayWriter,
 ) {
     suspend fun drain(pending: List<LocalDate>) {
         val granted = grantedPermissions()
@@ -40,6 +42,9 @@ class CaloriesDayWriter(
                 transactionRunner.run { writeRows(rows, activeGranted) }
             },
         )
+        // Same rule as steps: the group's hours follow its daily rows, and a failure here leaves the
+        // days queued so nothing is stored as half-recomputed.
+        hourlyWriter.drainCalories(pending, classes)
     }
 
     private suspend fun writeRows(

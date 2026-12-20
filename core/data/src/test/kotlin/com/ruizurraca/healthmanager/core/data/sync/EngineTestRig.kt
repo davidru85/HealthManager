@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDurationAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 
 /**
@@ -167,6 +169,13 @@ class FakeDataSource : HealthConnectDataSource {
         days: ClosedRange<LocalDate>,
         recordClasses: Set<HcRecordClass>,
     ): List<HcDailyAggregate> = emptyList()
+
+    override suspend fun aggregateHourly(
+        type: HealthDataType,
+        start: LocalDateTime,
+        endExclusive: LocalDateTime,
+        recordClasses: Set<HcRecordClass>,
+    ): List<HcDurationAggregate> = emptyList()
 
     override suspend fun revokeAllPermissions() {
         grants = emptySet()

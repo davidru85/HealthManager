@@ -82,6 +82,17 @@ class DashboardCardsRegionTest {
 
         override suspend fun lastGrantedTypes(): Set<HealthDataType> = emptySet()
 
+        override suspend fun hourlyBackfillCursor(type: HealthDataType): LocalDate? = null
+
+        override suspend fun setHourlyBackfillCursor(
+            type: HealthDataType,
+            date: LocalDate?,
+        ) = Unit
+
+        override suspend fun hourlyBackfillDone(): Boolean = false
+
+        override suspend fun setHourlyBackfillDone(done: Boolean) = Unit
+
         override suspend fun resetToDefaults() = Unit
     }
 
