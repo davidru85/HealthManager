@@ -32,6 +32,9 @@ class ObserveSleepListUseCaseTest {
         val data: Flow<List<SleepDay>>,
     ) : com.ruizurraca.healthmanager.core.domain.repository.SleepRepository {
         override fun observeDays(days: ClosedRange<LocalDate>): Flow<List<SleepDay>> = data
+
+        override fun observeDetail(sessionId: String): Flow<com.ruizurraca.healthmanager.core.model.SleepDetail?> =
+            kotlinx.coroutines.flow.flowOf(null)
     }
 
     private fun useCase(days: List<SleepDay>) =
@@ -229,4 +232,7 @@ private class RecordingSleepRepository : com.ruizurraca.healthmanager.core.domai
         observed = days
         return kotlinx.coroutines.flow.flowOf(emptyList())
     }
+
+    override fun observeDetail(sessionId: String): Flow<com.ruizurraca.healthmanager.core.model.SleepDetail?> =
+        kotlinx.coroutines.flow.flowOf(null)
 }

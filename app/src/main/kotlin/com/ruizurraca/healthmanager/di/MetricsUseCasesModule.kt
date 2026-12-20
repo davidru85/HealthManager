@@ -5,6 +5,7 @@ import com.ruizurraca.healthmanager.core.domain.SleepAssembler
 import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
@@ -31,6 +32,10 @@ object MetricsUseCasesModule {
 
     @Provides
     fun observeStepsDay(repository: StepsRepository): ObserveStepsDayUseCase = ObserveStepsDayUseCase(repository)
+
+    @Provides
+    fun observeSleepDetail(repository: SleepRepository): ObserveSleepDetailUseCase =
+        ObserveSleepDetailUseCase(repository)
 
     @Provides
     fun observeSleepList(

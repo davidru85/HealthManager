@@ -24,4 +24,9 @@
     <string name="sleep_week_title">Last 7 nights</string>
     <string name="sleep_average">Avg %1$s</string>
     <string name="sleep_best">Best %1$s</string>
+    <string name="sleep_group_awake">Awake</string>
+    <string name="sleep_group_rem">REM</string>
+    <string name="sleep_group_light">Light</string>
+    <string name="sleep_group_deep">Deep</string>
+    <string name="sleep_detail_no_stages">No stage data</string>
 </resources>
