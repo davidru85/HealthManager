@@ -131,6 +131,24 @@ ADR-025 decides where they live and ADR-024 what they read.
 - App-open sequence: NavHost mounts → ViewModel subscribes → Room emits cache → `ON_START` triggers sync if due (> 5 min) → `Running` → engine writes → Flows re-emit → `Idle`.
 - Startup budget: first frame with cached data < 500 ms (Baseline Profile + Macrobenchmark).
 
+### Formatting
+
+`Formatters` (`:core:domain`, `format/`) is the only place a user-visible number, date or duration is
+turned into text; no feature formats one itself (SC-43). It is split in two by concern: numbers and
+durations on `Formatters` itself, calendar strings on `DateFormatters`, reached as `formatters.dates` so a
+screen still injects one object. The split exists because one class holding both passed detekt's function
+budget (`TooManyFunctions`, 20 in a class) and stopped being scannable; it is not a layering choice. It takes two collaborators: the `LocaleProvider`
+and a `() -> ZoneId` device-zone provider, both built in `:app/di`. The zone is a function so travel and a
+DST change are seen without rebuilding the object, and it is consulted **only** when a record carries no
+offset of its own — a record with `offsetSeconds` is printed in that offset, which is what keeps a session
+that crossed midnight in two time zones readable.
+
+Date and number patterns are derived from the locale rather than hard-coded: the short date-time uses the
+locale's SHORT order with a four-digit year plus `HH:mm` (never the localized time style, which would print
+`AM/PM` in the US), and the long date uses the locale's FULL pattern with the year removed (so the Spanish
+connector `de` and the US month-first order are CLDR's, not ours). Every list, detail and card goes through
+this class, which is what makes `es-ES`, `en-GB` and `en-US` testable in one run.
+
 ## Adding a data type
 
 Written from the steps vertical slice in P5-13. Every new type repeats this list in order, **one commit per type**, and nothing here may be skipped because a type "looks simpler".

@@ -1,6 +1,6 @@
 # ADR-024: Hourly aggregates are stored in Room
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** project owner (P11-01)
 - **Context task:** P11-01

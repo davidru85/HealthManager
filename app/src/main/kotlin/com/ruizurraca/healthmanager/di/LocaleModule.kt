@@ -8,6 +8,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import java.time.ZoneId
 import javax.inject.Singleton
 
 /** The one place a real locale is read (AGENTS.md allows exactly one). */
@@ -20,7 +21,10 @@ object LocaleModule {
 
     @Provides
     @Singleton
-    fun formatters(localeProvider: LocaleProvider): Formatters = Formatters(localeProvider)
+    fun formatters(
+        localeProvider: LocaleProvider,
+        deviceZone: @JvmSuppressWildcards () -> ZoneId,
+    ): Formatters = Formatters(localeProvider, deviceZone)
 
     @Provides
     @Singleton

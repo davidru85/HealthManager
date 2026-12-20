@@ -11,6 +11,7 @@ import com.ruizurraca.healthmanager.core.model.TypePhase
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -29,6 +30,7 @@ class SleepCardMapperTest {
 
                     override fun region(): String? = "US"
                 },
+                deviceZone = { ZoneId.of("UTC") },
             ),
         )
 

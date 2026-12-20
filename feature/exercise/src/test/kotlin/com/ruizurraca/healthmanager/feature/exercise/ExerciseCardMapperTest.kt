@@ -10,6 +10,7 @@ import com.ruizurraca.healthmanager.core.model.TypePhase
 import org.junit.Test
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -26,6 +27,7 @@ class ExerciseCardMapperTest {
 
                 override fun region(): String? = "US"
             },
+            deviceZone = { ZoneId.of("UTC") },
         )
     private val mapper = ExerciseCardMapper(formatters)
     private val base = Instant.parse("2026-12-15T10:00:00Z")

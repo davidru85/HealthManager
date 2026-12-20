@@ -1,6 +1,6 @@
 # ADR-026: The sleep list presents recorded sessions
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Deciders:** project owner (Q9, P11-01)
 - **Context task:** P11-01

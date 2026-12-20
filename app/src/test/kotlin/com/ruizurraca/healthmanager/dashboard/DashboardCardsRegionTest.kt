@@ -101,7 +101,7 @@ class DashboardCardsRegionTest {
         val sync = FakeSyncRepository()
         val zone = { ZoneId.of("UTC") }
         val observeToday = ObserveTodayUseCase(clock, zone)
-        val formatters = Formatters(localeProvider(region))
+        val formatters = Formatters(localeProvider(region), deviceZone = zone)
         val vm =
             DashboardCardsViewModel(
                 sources =

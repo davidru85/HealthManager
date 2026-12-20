@@ -48,7 +48,7 @@ class StepsCardMapper(
             (WEEK - 1 downTo 0).map { offset ->
                 val date = today.minusDays(offset.toLong())
                 StepsWeekDay(
-                    label = formatters.dayLabel(date),
+                    label = formatters.dates.dayLabel(date),
                     steps = byDate[date]?.let { formatters.formatSteps(it.total) },
                     isToday = date == today,
                     count = byDate[date]?.total,

@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.model.TypePhase
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -28,6 +29,7 @@ class HeartRateCardMapperTest {
 
                     override fun region(): String? = "US"
                 },
+                deviceZone = { ZoneId.of("UTC") },
             ),
         )
 

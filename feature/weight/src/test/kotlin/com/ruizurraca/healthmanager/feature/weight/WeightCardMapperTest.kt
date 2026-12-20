@@ -11,6 +11,7 @@ import com.ruizurraca.healthmanager.core.model.WeightEntry
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -28,7 +29,7 @@ class WeightCardMapperTest {
 
             override fun region(): String? = "US"
         }
-    private val formatters = Formatters(locale)
+    private val formatters = Formatters(locale, deviceZone = { ZoneId.of("UTC") })
 
     private fun mapper(
         override: UnitSystem? = null,
