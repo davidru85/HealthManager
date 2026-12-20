@@ -14,6 +14,10 @@ import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScree
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailViewModel
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListScreen
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListViewModel
+import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
+import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayViewModel
+import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
+import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListViewModel
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailViewModel
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepListScreen
@@ -36,8 +40,10 @@ fun NavGraphBuilder.metricRoutes(
     onOpenSession: (String) -> Unit,
     onOpenDay: (LocalDate) -> Unit,
     onOpenExercise: (String) -> Unit,
+    onOpenHeartRateDay: (LocalDate) -> Unit,
 ) {
     stepsRoutes(onBack, onOpenDay)
+    heartRateRoutes(onBack, onOpenHeartRateDay)
     sleepRoutes(onBack, onOpenSession)
     weightAndCaloriesRoutes(onBack)
     exerciseRoutes(onBack, onOpenExercise)
@@ -65,6 +71,32 @@ private fun NavGraphBuilder.stepsRoutes(
         val viewModel: StepsDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         StepsDetailScreen(state = state, onBack = onBack, onGrant = {})
+    }
+}
+
+private fun NavGraphBuilder.heartRateRoutes(
+    onBack: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
+) {
+    composable(Routes.HEART_RATE) {
+        val viewModel: HeartRateListViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        HeartRateListScreen(
+            state = state,
+            onBack = onBack,
+            onOpenDay = onOpenDay,
+            onRefresh = viewModel::refresh,
+            onGrant = {},
+        )
+    }
+    composable(
+        route = Routes.HEART_RATE_DAY,
+        arguments = listOf(navArgument("date") { type = NavType.StringType }),
+    ) {
+        val viewModel: HeartRateDayViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
+        HeartRateDayScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
     }
 }
 

@@ -44,6 +44,7 @@ fun HmApp(
                     onOpenWeight = { navController.navigate(Routes.WEIGHT) },
                     onOpenCalories = { navController.navigate(Routes.CALORIES) },
                     onOpenExercise = { navController.navigate(Routes.EXERCISE) },
+                    onOpenHeartRate = { navController.navigate(Routes.HEART_RATE) },
                 )
             }
             metricRoutes(
@@ -51,6 +52,7 @@ fun HmApp(
                 onOpenSession = { navController.navigate(Routes.sleepDetail(it)) },
                 onOpenDay = { navController.navigate(Routes.stepsDay(it)) },
                 onOpenExercise = { navController.navigate(Routes.exerciseDetail(it)) },
+                onOpenHeartRateDay = { navController.navigate(Routes.heartRateDay(it)) },
             )
             composable(Routes.SETTINGS) {
                 com.ruizurraca.healthmanager.settings.AppSettingsRoute(

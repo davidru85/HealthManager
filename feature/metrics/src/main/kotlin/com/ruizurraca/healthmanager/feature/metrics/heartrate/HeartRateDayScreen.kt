@@ -1,0 +1,106 @@
+package com.ruizurraca.healthmanager.feature.metrics.heartrate
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
+import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.designsystem.R as DsR
+
+/**
+ * `heartrate/{date}`: the day's hero and the shared range card for the whole local day. When the
+ * day has no points the card is not composed and one line says so, rather than an empty chart.
+ */
+@Composable
+fun HeartRateDayScreen(
+    state: MetricsUiState<HeartRateDayUi>,
+    onBack: () -> Unit,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    heartRate: HeartRateCardUi? = null,
+) {
+    MetricsScreen(
+        eyebrow = state.longDateOrEmpty(),
+        title = stringResource(R.string.heart_detail_title),
+        onBack = onBack,
+        modifier = modifier,
+        trailing = {
+            IconButton(onClick = onRefresh, modifier = Modifier.testTag("metrics.refresh")) {
+                Icon(painter = painterResource(DsR.drawable.ic_refresh), contentDescription = null)
+            }
+        },
+    ) {
+        when (state) {
+            MetricsUiState.Loading -> Unit
+            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.PermissionMissing -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Content -> {
+                val ui = state.value
+                item(key = "hr_hero") { HeartRateHero(ui) }
+                if (heartRate == null) {
+                    item(key = "hr_none") {
+                        Text(
+                            text = stringResource(R.string.hr_no_samples),
+                            style = HmType.body,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("heartrate.detail.no_samples"),
+                        )
+                    }
+                } else {
+                    item(key = "hr_card") {
+                        HeartRateCardBox(ui = heartRate, modifier = Modifier.testTag("heartrate.detail.chart"))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeartRateHero(ui: HeartRateDayUi) {
+    MetricsStaticCard(accent = AccentKey.HEART_RATE) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.heart_label),
+                style = HmType.cardLabel,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HmCardCaption(text = ui.longDate)
+            ui.average?.let {
+                Text(
+                    text = it,
+                    style = HmType.heroValue,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("heartrate.detail.avg"),
+                )
+            }
+            ui.range?.let {
+                Text(
+                    text = it,
+                    style = HmType.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("heartrate.detail.range"),
+                )
+            }
+        }
+    }
+}
+
+/** The eyebrow is the day's long date while the state has one; empty otherwise. */
+private fun MetricsUiState<HeartRateDayUi>.longDateOrEmpty(): String =
+    (this as? MetricsUiState.Content)?.value?.longDate.orEmpty()
