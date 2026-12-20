@@ -34,13 +34,18 @@ class SleepAssembler(
             nightSessions
                 .groupBy { it.originPackage }
                 .flatMap { (_, originSessions) -> mergeOrigin(originSessions.sortedBy { it.start }) }
+        // Days carry their own sessions: a merged night names the sessions it merged, and the list
+        // shows one card per recorded session (ADR-026) without re-querying the database.
+        val sessionDays = sessions.groupBy { it.wakeDate }
         return (nights.map { it.wakeDate to it } + naps.map { it.wakeDate to it })
             .groupBy({ pair -> pair.first }, { pair -> pair.second })
             .map { (date, items) ->
+                val onDate = sessionDays[date].orEmpty().sortedBy { it.start }
                 SleepDay(
                     date = date,
                     night = items.filterIsInstance<SleepNight>().maxByOrNull { it.end },
                     naps = items.filterIsInstance<SleepSession>().sortedBy { it.start },
+                    sessions = onDate,
                 )
             }.sortedBy { it.date }
     }

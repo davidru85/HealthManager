@@ -52,8 +52,14 @@ data class SleepNight(
     }
 }
 
+/**
+ * One wake date's sleep facts: the merged night (ADR-013) and every recorded session ending that date.
+ * The night feeds the chart, whose bars must never double a split night; [sessions] feeds the list,
+ * which shows one card per session (`[Q9]=B`, ADR-026).
+ */
 data class SleepDay(
     val date: LocalDate,
     val night: SleepNight?,
     val naps: List<SleepSession>,
+    val sessions: List<SleepSession> = naps,
 )
