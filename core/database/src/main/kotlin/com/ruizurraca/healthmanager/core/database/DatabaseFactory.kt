@@ -9,7 +9,7 @@ import kotlin.coroutines.CoroutineContext
 /**
  * Builds the database from an injected driver; the caller owns the driver choice (P9-06 swaps it).
  *
- * The migrations are named by the caller: production passes [Migrations.MIGRATION_1_2], a test passes only the
+ * The migrations are named by the caller: production passes both shipped migrations, a test passes only the
  * link it exercises, so a broken chain cannot hide behind a complete one.
  */
 fun buildHealthDatabase(

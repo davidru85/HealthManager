@@ -48,7 +48,7 @@ class StepsDayMapperTest {
 
     @Test
     fun `given a stored day when mapping then the total and the long date are formatted`() {
-        val state = mapper().map(detail(hours = listOf(HourlySteps(day, 9, 500))))
+        val state = mapper().map(detail(hours = listOf(hourOf(9, 500))))
 
         val content = (state as MetricsUiState.Content).value
         assertThat(content.total).isEqualTo("1,000")
@@ -71,29 +71,44 @@ class StepsDayMapperTest {
     }
 
     @Test
-    fun `given hours on an earlier day then the chart draws every hour up to 23`() {
-        val state = mapper().map(detail(hours = listOf(HourlySteps(day, 0, 10), HourlySteps(day, 23, 20))))
+    fun `given two buckets on an earlier day then the chart has one bar per bucket, not 24 slots`() {
+        // Positional (ADR-024 amended): the axis has one slot per real bucket, so a sparse day draws
+        // two bars and not a row of empty hours.
+        val state = mapper().map(detail(hours = listOf(hourOf(0, 10), hourOf(23, 20))))
 
         val chart = (state as MetricsUiState.Content).value.chart
         assertThat(chart).isNotNull()
-        assertThat(chart!!.bars.size).isEqualTo(24)
+        assertThat(chart!!.bars.size).isEqualTo(2)
+    }
+
+    @Test
+    fun `given the fall back day then both 02 00 buckets draw a bar and the second is labelled`() {
+        // Two real hours one hour apart, both reading 02:00 local. The old 24-slot axis collapsed them.
+        val first = hourOf(2, 10, instantMinute = 0)
+        val second = hourOf(2, 20, instantMinute = 60)
+        val state = mapper().map(detail(hours = listOf(first, second)))
+
+        val chart = (state as MetricsUiState.Content).value.chart!!
+        assertThat(chart.bars.size).isEqualTo(2)
+        assertThat(chart.bars.map { it?.value }).isEqualTo(listOf(10.0, 20.0))
+        assertThat(chart.peakHour).isEqualTo("02:00–03:00 (2nd)")
     }
 
     @Test
     fun `given today at 09 then the chart stops at hour 9`() {
         val state =
             mapper(today = day, hourOfNow = 9)
-                .map(detail(hours = listOf(HourlySteps(day, 0, 10), HourlySteps(day, 20, 500))))
+                .map(detail(hours = listOf(hourOf(0, 10), hourOf(20, 500))))
 
         val chart = (state as MetricsUiState.Content).value.chart!!
-        assertThat(chart.bars.size).isEqualTo(10)
-        // Hour 20 exists in the table but is in the future, so it is not drawn.
-        assertThat(chart.bars.drop(1).all { it == null }).isEqualTo(true)
+        // Only the 00:00 bucket is at or before the current hour; the 20:00 one is in the future.
+        assertThat(chart.bars.size).isEqualTo(1)
+        assertThat(chart.bars.single()?.value).isEqualTo(10.0)
     }
 
     @Test
     fun `given a peak hour then its range and value are formatted`() {
-        val state = mapper().map(detail(hours = listOf(HourlySteps(day, 13, 900), HourlySteps(day, 9, 100))))
+        val state = mapper().map(detail(hours = listOf(hourOf(13, 900), hourOf(9, 100))))
 
         val chart = (state as MetricsUiState.Content).value.chart!!
         assertThat(chart.peakHour).isEqualTo("13:00–14:00")
@@ -102,7 +117,7 @@ class StepsDayMapperTest {
 
     @Test
     fun `given the last hour of the day as the peak then the range ends at 24 00`() {
-        val state = mapper().map(detail(hours = listOf(HourlySteps(day, 23, 100))))
+        val state = mapper().map(detail(hours = listOf(hourOf(23, 100))))
 
         val chart = (state as MetricsUiState.Content).value.chart!!
         assertThat(chart.peakHour).isEqualTo("23:00–24:00")
@@ -111,7 +126,7 @@ class StepsDayMapperTest {
     @Test
     fun `given a cumulative sum above the total then the line uses the running sum scale`() {
         val state =
-            mapper().map(detail(total = 100, hours = listOf(HourlySteps(day, 0, 150))))
+            mapper().map(detail(total = 100, hours = listOf(hourOf(0, 150))))
 
         val chart = (state as MetricsUiState.Content).value.chart!!
         assertThat(chart.cumulativeMax).isEqualTo(150.0)
@@ -125,12 +140,25 @@ class StepsDayMapperTest {
         assertThat(content.chart).isNull()
     }
 
+    private fun hourOf(
+        hour: Int,
+        total: Long,
+        instantMinute: Int = 0,
+    ) = HourlySteps(
+        bucketStartEpochMs =
+            day.atTime(hour, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli() + instantMinute * 60_000L,
+        date = day,
+        hour = hour,
+        utcOffsetSeconds = 0,
+        total = total,
+    )
+
     @Test
     fun `given a real zero hour then a bar with value zero is drawn`() {
-        val state = mapper().map(detail(hours = listOf(HourlySteps(day, 5, 0))))
+        // Positional: the single real 05:00 bucket is bar 0, and a real zero is still a bar.
+        val state = mapper().map(detail(hours = listOf(hourOf(5, 0))))
 
         val chart = (state as MetricsUiState.Content).value.chart!!
-        assertThat(chart.bars[5]?.value).isEqualTo(0.0)
-        assertThat(chart.bars[4]).isNull()
+        assertThat(chart.bars.single()?.value).isEqualTo(0.0)
     }
 }

@@ -15,8 +15,22 @@ object StepsChartMath {
     /** The largest hour; ties go to the earliest hour. Null when no hour has data. */
     fun peak(hours: List<HourlySteps>): HourlySteps? =
         hours.minWithOrNull(
-            compareByDescending<HourlySteps> { it.total }.thenBy { it.hour },
+            // Ties go to the earliest instant, so a repeated local hour cannot flip between runs.
+            compareByDescending<HourlySteps> { it.total }.thenBy { it.bucketStartEpochMs },
         )
+
+    /**
+     * Running sum over the day's real buckets, in the order given. Positional on purpose: a DST day
+     * has 23 or 25 buckets and two of the 25 share a wall-clock hour, so an hour-indexed array would
+     * drop one of them.
+     */
+    fun cumulativeOf(buckets: List<HourlySteps>): List<Long> {
+        var running = 0L
+        return buckets.map { bucket ->
+            running += bucket.total
+            running
+        }
+    }
 
     /**
      * Running sum per hour index 0..23, carrying the previous total forward, up to [lastHour]

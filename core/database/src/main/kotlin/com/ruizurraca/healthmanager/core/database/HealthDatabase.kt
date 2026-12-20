@@ -57,7 +57,7 @@ import com.ruizurraca.healthmanager.core.database.entity.WeightRecordEntity
         HourlyStepsEntity::class,
         HourlyCaloriesEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @ColumnTypeConverters(Converters::class)

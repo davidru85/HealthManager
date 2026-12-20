@@ -77,8 +77,10 @@ class HourlyDayWriter(
                 // A bucket that came back without the metric is not a zero: it is skipped here and
                 // its hour keeps no row. A bucket that really reports 0 stores 0.
                 HourlyStepsEntity(
+                    bucketStartEpochMs = bucket.startEpochMs,
                     localDate = bucket.bucketStart.toLocalDate(),
                     hour = bucket.bucketStart.hour,
+                    utcOffsetSeconds = bucket.utcOffsetSeconds,
                     total = total.toLong(),
                     computedAtEpochMs = clock.millis(),
                 )
@@ -95,8 +97,10 @@ class HourlyDayWriter(
                 null
             } else {
                 HourlyCaloriesEntity(
+                    bucketStartEpochMs = bucket.startEpochMs,
                     localDate = bucket.bucketStart.toLocalDate(),
                     hour = bucket.bucketStart.hour,
+                    utcOffsetSeconds = bucket.utcOffsetSeconds,
                     totalKcal = total,
                     activeKcal = active,
                     computedAtEpochMs = clock.millis(),
