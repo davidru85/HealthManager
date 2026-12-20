@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.di
 
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import dagger.Module
@@ -23,4 +24,7 @@ object MetricsUseCasesModule {
         syncRepository: SyncRepository,
         repository: StepsRepository,
     ): ObserveStepsListUseCase = ObserveStepsListUseCase(observeToday, syncRepository, repository)
+
+    @Provides
+    fun observeStepsDay(repository: StepsRepository): ObserveStepsDayUseCase = ObserveStepsDayUseCase(repository)
 }

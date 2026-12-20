@@ -5,6 +5,7 @@ import com.ruizurraca.healthmanager.core.domain.metrics.ListWindows
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.model.DailySteps
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.HourlySteps
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.model.TypeSyncState
 import com.ruizurraca.healthmanager.core.testing.FakeClock
@@ -39,6 +40,11 @@ class ObserveStepsListUseCaseTest {
             requested = days
             return data.map { rows -> rows.filter { it.date in days }.sortedByDescending { it.date } }
         }
+
+        // The list never reads these two; the detail does.
+        override fun observeDay(date: LocalDate): Flow<DailySteps?> = MutableStateFlow(null)
+
+        override fun observeHourlyDay(date: LocalDate): Flow<List<HourlySteps>> = MutableStateFlow(emptyList())
     }
 
     private val steps = RecordingSteps()

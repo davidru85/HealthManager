@@ -11,4 +11,11 @@
     <string name="steps_unit">pasos</string>
     <string name="steps_list_count">Días con datos: %1$d</string>
     <string name="yesterday">Ayer</string>
+    <string name="steps_detail_title">Detalle de pasos</string>
+    <string name="steps_hourly_title">Distribución por hora (24 h)</string>
+    <string name="steps_legend_hourly">Pasos por hora</string>
+    <string name="steps_legend_cumulative">Acumulado</string>
+    <string name="steps_legend_total">Total (%1$s)</string>
+    <string name="steps_peak_hour">Hora pico</string>
+    <string name="steps_peak_value">Pico de pasos</string>
 </resources>

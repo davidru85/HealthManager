@@ -5,6 +5,7 @@ import com.ruizurraca.healthmanager.core.data.mapping.toDomain
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.model.DailySteps
+import com.ruizurraca.healthmanager.core.model.HourlySteps
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -22,6 +23,20 @@ class StepsRepositoryImpl
         override fun observeDaily(days: ClosedRange<LocalDate>): Flow<List<DailySteps>> =
             databaseAccess
                 .observe { it.stepsDao().observeDaily(days.start, days.endInclusive) }
+                .map { rows -> rows.map { it.toDomain() } }
+                .flowOn(default)
+                .distinctUntilChanged()
+
+        override fun observeDay(date: LocalDate): Flow<DailySteps?> =
+            databaseAccess
+                .observe { it.stepsDao().observeDay(date) }
+                .map { row -> row?.toDomain() }
+                .flowOn(default)
+                .distinctUntilChanged()
+
+        override fun observeHourlyDay(date: LocalDate): Flow<List<HourlySteps>> =
+            databaseAccess
+                .observe { it.hourlyDao().observeStepsOn(date) }
                 .map { rows -> rows.map { it.toDomain() } }
                 .flowOn(default)
                 .distinctUntilChanged()

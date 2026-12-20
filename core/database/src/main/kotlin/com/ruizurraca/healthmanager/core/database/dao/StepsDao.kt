@@ -18,6 +18,9 @@ interface StepsDao {
         to: LocalDate,
     ): Flow<List<DailyStepsEntity>>
 
+    @Query("SELECT * FROM daily_steps WHERE local_date = :date LIMIT 1")
+    fun observeDay(date: LocalDate): Flow<DailyStepsEntity?>
+
     @Query(
         "SELECT hc_id, last_modified_epoch_ms, local_date_start, local_date_end " +
             "FROM steps_record WHERE hc_id IN (:ids)",
