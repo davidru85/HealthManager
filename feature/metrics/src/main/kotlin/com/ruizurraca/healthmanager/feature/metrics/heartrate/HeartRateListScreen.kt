@@ -99,7 +99,7 @@ private fun HeartRateRowCard(
                         modifier = Modifier.testTag("heartrate.list.range"),
                     )
                 }
-                HmCardCaption(text = row.samples)
+                row.samples?.let { HmCardCaption(text = it) }
                 row.resting?.let {
                     Text(
                         text = stringResource(R.string.hr_resting, it),

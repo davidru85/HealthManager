@@ -2,15 +2,19 @@ package com.ruizurraca.healthmanager.core.data.sync.heartrate
 
 import androidx.room3.withWriteTransaction
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
+import com.ruizurraca.healthmanager.core.database.dao.HeartRateDao
+import com.ruizurraca.healthmanager.core.database.dao.RestingHeartRateDao
 import com.ruizurraca.healthmanager.core.database.entity.DirtyDayEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSampleEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSeriesEntity
+import com.ruizurraca.healthmanager.core.database.entity.RestingHeartRateEntity
 import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.database.model.RecordVersion
 import com.ruizurraca.healthmanager.core.domain.DomainConstants
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcHeartRateRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRestingHeartRateRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import java.time.Instant
 import java.time.LocalDate
@@ -55,32 +59,26 @@ class HeartRateApplier(
                 val dao = db.heartRateDao()
                 val dirty = linkedSetOf<LocalDate>()
 
-                // Deletions first: their old days must be recomputed, and the ids can be many.
+                // Deletions first: their old days must be recomputed, and the ids can be many. An id
+                // carries no class, so both tables are asked: a resting reading's day is as dirty as
+                // a series'.
+                val restingDao = db.restingHeartRateDao()
                 val deletedDays =
                     deletedIds.chunked(DomainConstants.IN_CLAUSE_CHUNK).flatMap { chunk ->
-                        chunk.flatMap { id -> dao.seriesDates(id) }
+                        chunk.flatMap { id -> dao.seriesDates(id) } + restingDao.dates(chunk)
                     }
-                deletedIds.chunked(DomainConstants.IN_CLAUSE_CHUNK).forEach { dao.deleteSeries(it) }
+                deletedIds.chunked(DomainConstants.IN_CLAUSE_CHUNK).forEach {
+                    dao.deleteSeries(it)
+                    restingDao.delete(it)
+                }
                 dirty += deletedDays
 
                 val incoming = records.filterIsInstance<HcHeartRateRecord>()
-                // One version query per chunk, not per series: a page is up to 1000 records.
-                val stored =
-                    incoming
-                        .map { it.id }
-                        .chunked(DomainConstants.IN_CLAUSE_CHUNK)
-                        .flatMap { dao.findSeriesVersions(it) }
-                        .associateBy { it.hcId }
+                val stored = storedVersions(incoming, dao)
                 val fresh = incoming.filterNot { record -> isStale(record, stored[record.id]) }
                 val skipped = incoming.size - fresh.size
-
                 // A replaced series may have occupied other days; those are dirty as well.
-                fresh.forEach { record ->
-                    stored[record.id]?.let { previous ->
-                        dirty += previous.localDateStart
-                        dirty += previous.localDateEnd
-                    }
-                }
+                dirty += storedDays(fresh, stored)
 
                 val cutoff = retentionCutoffEpochMs()
                 val rows = fresh.map { record -> record.toSeries(deviceZone) }
@@ -108,6 +106,8 @@ class HeartRateApplier(
                 fresh.forEach { dao.deleteSamples(it.id) }
                 dao.upsertSamples(samples)
 
+                dirty += applyResting(records, db.restingHeartRateDao(), deviceZone)
+
                 dirty += rows.flatMap { listOf(it.localDateStart, it.localDateEnd) }
                 dirty += samples.map { it.localDate }
                 db.dirtyDayDao().enqueue(dirty.map { DirtyDayEntity(HealthDataType.HEART_RATE, it, nowEpochMs()) })
@@ -120,6 +120,59 @@ class HeartRateApplier(
                 )
             }
         }
+
+    /** One version query per chunk, not per series: a page is up to 1000 records. */
+    private suspend fun storedVersions(
+        incoming: List<HcHeartRateRecord>,
+        dao: HeartRateDao,
+    ): Map<String, RecordVersion> =
+        incoming
+            .map { it.id }
+            .chunked(DomainConstants.IN_CLAUSE_CHUNK)
+            .flatMap { dao.findSeriesVersions(it) }
+            .associateBy { it.hcId }
+
+    private fun storedDays(
+        fresh: List<HcHeartRateRecord>,
+        stored: Map<String, RecordVersion>,
+    ): Set<LocalDate> =
+        fresh.flatMapTo(linkedSetOf()) { record ->
+            stored[record.id]?.let { listOf(it.localDateStart, it.localDateEnd) } ?: emptyList()
+        }
+
+    /**
+     * Stores the page's resting readings and answers the days they touch.
+     *
+     * One row per reading, keyed by its own id: there is no block to replace, and a reading older than
+     * the stored one is a late page like a series, so it is skipped rather than merged.
+     */
+    private suspend fun applyResting(
+        records: List<HcRecord>,
+        dao: RestingHeartRateDao,
+        deviceZone: ZoneId,
+    ): Set<LocalDate> {
+        val rows =
+            records.filterIsInstance<HcRestingHeartRateRecord>().map { record ->
+                RestingHeartRateEntity(
+                    hcId = record.id,
+                    timeEpochMs = record.time.toEpochMilli(),
+                    zoneOffsetSeconds = record.offsetSeconds,
+                    bpm = record.bpm,
+                    originPackage = record.originPackage,
+                    lastModifiedEpochMs = record.lastModified.toEpochMilli(),
+                    localDate = localDateOf(record.time, record.offsetSeconds, deviceZone),
+                )
+            }
+        if (rows.isEmpty()) return emptySet()
+        val stored = dao.versions(rows.map { it.hcId }).associateBy { it.hcId }
+        val fresh =
+            rows.filter { row ->
+                stored[row.hcId]?.let { row.lastModifiedEpochMs >= it.lastModifiedEpochMs }
+                    ?: true
+            }
+        dao.upsert(fresh)
+        return fresh.map { it.localDate }.toSet()
+    }
 
     /** An incoming series older than the stored one is a late page, not a correction. */
     private fun isStale(

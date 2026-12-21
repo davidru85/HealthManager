@@ -7,7 +7,6 @@ import com.ruizurraca.healthmanager.core.database.entity.DailyHeartRateEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSampleEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSeriesEntity
-import com.ruizurraca.healthmanager.core.database.entity.RestingHeartRateEntity
 import com.ruizurraca.healthmanager.core.database.model.RecordDates
 import com.ruizurraca.healthmanager.core.database.model.RecordVersion
 import kotlinx.coroutines.flow.Flow

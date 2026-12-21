@@ -40,6 +40,7 @@ class HistoricalBucketSummaryTest {
     private fun resolver(db: HealthDatabase) =
         HeartRateDayResolver(
             heartRateDao = db.heartRateDao(),
+            restingHeartRateDao = db.restingHeartRateDao(),
             sourcePriorityDao = db.sourcePriorityDao(),
             transactionRunner = RoomTransactionRunner(db),
             clock = clock,

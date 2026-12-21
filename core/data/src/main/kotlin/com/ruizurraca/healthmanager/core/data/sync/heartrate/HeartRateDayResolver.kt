@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.data.sync.heartrate
 
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.dao.HeartRateDao
+import com.ruizurraca.healthmanager.core.database.dao.RestingHeartRateDao
 import com.ruizurraca.healthmanager.core.database.dao.SourcePriorityDao
 import com.ruizurraca.healthmanager.core.database.entity.DailyHeartRateEntity
 import com.ruizurraca.healthmanager.core.domain.HeartRateMinuteDeduplicator
@@ -18,6 +19,7 @@ import java.time.LocalDate
  */
 class HeartRateDayResolver(
     private val heartRateDao: HeartRateDao,
+    private val restingHeartRateDao: RestingHeartRateDao,
     private val sourcePriorityDao: SourcePriorityDao,
     private val transactionRunner: TransactionRunner,
     private val clock: Clock,
@@ -102,6 +104,21 @@ class HeartRateDayResolver(
         }
     }
 
+    /**
+     * The day's resting value: the mean of every resting reading stored for it, half-up (ADR-027).
+     *
+     * The mean, not the latest reading, is the rule the owner chose: a single reading moves by several
+     * beats with posture and caffeine, while a day of readings answers for the day. Same integer
+     * arithmetic as [HeartRateSummary] so two half-up values can never disagree.
+     */
+    private suspend fun restingMean(day: LocalDate): Int? {
+        val bpms = restingHeartRateDao.bpmsOn(day)
+        if (bpms.isEmpty()) return null
+        val sum = bpms.sumOf { it.toLong() }
+        val n = bpms.size.toLong()
+        return (((2 * sum + n) / (2 * n)).toInt()).takeIf { it > 0 }
+    }
+
     private suspend fun writeSummaries(
         days: Set<LocalDate>,
         samples: List<Pair<LocalDate, Int>>,
@@ -114,14 +131,19 @@ class HeartRateDayResolver(
             days.mapNotNull { day ->
                 val detail = HeartRateSummary.of(byDay[day].orEmpty())
                 // Detail wins when it exists; buckets are the only source once retention ran.
-                (detail ?: bucketSummary(day, ranks))?.let {
+                val summary = detail ?: bucketSummary(day, ranks)
+                val resting = restingMean(day)
+                // A day is content when it has samples or a resting reading; neither is not zero.
+                if (summary == null && resting == null) {
+                    null
+                } else {
                     DailyHeartRateEntity(
                         localDate = day,
-                        minBpm = it.minBpm,
-                        avgBpm = it.avgBpm,
-                        maxBpm = it.maxBpm,
-                        restingBpm = null,
-                        samplesCount = it.samplesCount,
+                        minBpm = summary?.minBpm,
+                        avgBpm = summary?.avgBpm,
+                        maxBpm = summary?.maxBpm,
+                        restingBpm = resting,
+                        samplesCount = summary?.samplesCount ?: 0,
                         computedAtEpochMs = clock.millis(),
                     )
                 }

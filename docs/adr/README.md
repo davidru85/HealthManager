@@ -30,6 +30,7 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 | [024](024-hourly-aggregates.md) | Hourly aggregates are stored in Room | Accepted 2026-12-20 — P11-01 |
 | [025](025-list-and-detail-screens.md) | Lists and detail screens live in `:feature:metrics` | Accepted 2026-12-20 — P11-01 |
 | [026](026-sleep-list-recorded-sessions.md) | The sleep list presents recorded sessions | Accepted 2026-12-20 — P11-01 |
+| [027](027-resting-heart-rate-rule.md) | The day's resting heart rate is the mean of its readings | Accepted 2026-12-21 — P5-14 |
 
 ADR-001..ADR-020 were reviewed decision by decision against `docs/HealthManager_definition.md` (P0-01, 2026-12-14); each Decision section matches its row in the definition's Decisions table. ADR-021 (non-functional requirements) is added by P0-04 and ADR-022 (charts) by P8-02.
 

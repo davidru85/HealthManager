@@ -35,6 +35,7 @@ class HeartRateDayResolverTest {
     private fun resolver(db: HealthDatabase) =
         HeartRateDayResolver(
             db.heartRateDao(),
+            db.restingHeartRateDao(),
             db.sourcePriorityDao(),
             RoomTransactionRunner(db),
             Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC),
