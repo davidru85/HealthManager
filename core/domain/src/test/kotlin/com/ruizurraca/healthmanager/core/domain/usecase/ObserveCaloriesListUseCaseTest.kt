@@ -26,8 +26,15 @@ class ObserveCaloriesListUseCaseTest {
         hour: Int,
         total: Double? = 100.0,
     ) = HourlyCalories(
+        bucketStartEpochMs =
+            java.time.LocalDate
+                .parse(date)
+                .atTime(hour, 0)
+                .toInstant(java.time.ZoneOffset.UTC)
+                .toEpochMilli(),
         date = java.time.LocalDate.parse(date),
         hour = hour,
+        utcOffsetSeconds = 0,
         totalKcal = total,
         activeKcal = null,
     )

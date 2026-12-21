@@ -39,6 +39,11 @@ data class HcDailyAggregate(
  * re-slices across a local midnight.
  */
 data class HcDurationAggregate(
+    /** The bucket's real start instant: its identity. Two buckets on a DST fall-back day differ here. */
+    val startEpochMs: Long,
+    /** The offset Health Connect reported for this bucket; presentation derives local time from it. */
+    val utcOffsetSeconds: Int,
+    /** The bucket's start at its own offset. Derived, never the key. */
     val bucketStart: LocalDateTime,
     val values: Map<HcMetric, Double>,
 )

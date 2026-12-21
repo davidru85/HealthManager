@@ -15,7 +15,9 @@ fun DailyStepsEntity.toDomain(): DailySteps =
 
 fun HourlyStepsEntity.toDomain(): HourlySteps =
     HourlySteps(
+        bucketStartEpochMs = bucketStartEpochMs,
         date = localDate,
         hour = hour,
+        utcOffsetSeconds = utcOffsetSeconds,
         total = total,
     )

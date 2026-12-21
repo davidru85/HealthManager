@@ -33,8 +33,10 @@ class CaloriesRepositoryImpl
                 .map { rows ->
                     rows.map { row ->
                         HourlyCalories(
+                            bucketStartEpochMs = row.bucketStartEpochMs,
                             date = row.localDate,
                             hour = row.hour,
+                            utcOffsetSeconds = row.utcOffsetSeconds,
                             totalKcal = row.totalKcal,
                             activeKcal = row.activeKcal,
                         )

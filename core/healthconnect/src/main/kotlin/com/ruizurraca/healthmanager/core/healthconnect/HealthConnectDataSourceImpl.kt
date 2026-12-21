@@ -178,8 +178,17 @@ class HealthConnectDataSourceImpl(
                 val values = bucket.result.toValues(metrics)
                 // The bucket's own offset, never the device zone: a record from another zone must
                 // land on the clock hour the user saw it at, and a DST day must keep both buckets.
-                val start = bucket.startTime.atOffset(bucket.zoneOffset).toLocalDateTime()
-                if (values.isEmpty()) null else HcDurationAggregate(start, values)
+                // The instant is the identity: on a fall-back day two buckets share the local hour.
+                if (values.isEmpty()) {
+                    null
+                } else {
+                    HcDurationAggregate(
+                        startEpochMs = bucket.startTime.toEpochMilli(),
+                        utcOffsetSeconds = bucket.zoneOffset.totalSeconds,
+                        bucketStart = bucket.startTime.atOffset(bucket.zoneOffset).toLocalDateTime(),
+                        values = values,
+                    )
+                }
             }
         }
 

@@ -52,6 +52,12 @@ class StepsDayMapper(
         return MetricsUiState.Content(content)
     }
 
+    /**
+     * The chart is **positional over the day's real buckets**, never one slot per wall-clock hour:
+     * a DST day has 23 or 25 buckets, and two of the 25 share local hour 2. The bucket's own local
+     * label is what the axis prints, and a repeated hour is disambiguated, so no bar is lost and
+     * none is doubled.
+     */
     private fun chartOf(
         date: LocalDate,
         hours: List<HourlySteps>,
@@ -59,30 +65,38 @@ class StepsDayMapper(
     ): StepsDayChart? {
         if (hours.isEmpty()) return null
         val lastHour = StepsChartMath.lastHourFor(date, today, hourOfNow)
-        val byHour = hours.filter { it.hour <= lastHour }.associateBy { it.hour }
-        val bars =
-            (0..lastHour).map { hour ->
-                byHour[hour]?.let { BarValue(it.total.toDouble()) }
-            }
-        val cumulative = StepsChartMath.cumulative(hours, lastHour)
+        // Ordered by instant; the last-hour cutoff still applies to the local hour it reads.
+        val visible = hours.filter { it.hour <= lastHour }.sortedBy { it.bucketStartEpochMs }
+        val bars = visible.map { BarValue(it.total.toDouble()) }
+        val cumulative = StepsChartMath.cumulativeOf(visible)
         val cumulativeScale = StepsChartMath.cumulativeScaleMax(dayTotal, cumulative)
-        val barsMax = hours.filter { it.hour <= lastHour }.maxOfOrNull { it.total }?.toDouble() ?: 0.0
+        val barsMax = visible.maxOfOrNull { it.total }?.toDouble() ?: 0.0
         val totalLabel = formatters.formatSteps(dayTotal)
-        val peak = StepsChartMath.peak(hours)
+        val peak = StepsChartMath.peak(visible)
         return StepsDayChart(
             bars = bars,
             cumulative =
                 cumulative.mapIndexed { index, value ->
                     LinePoint(
-                        x = if (lastHour == 0) 0f else index.toFloat() / lastHour.toFloat(),
+                        x = if (bars.size <= 1) 0f else index.toFloat() / (bars.size - 1).toFloat(),
                         y = if (cumulativeScale == 0L) 0.0 else value.toDouble() / cumulativeScale.toDouble(),
                     )
                 },
             barsMax = barsMax,
             cumulativeMax = cumulativeScale.toDouble(),
             totalLabel = totalLabel,
-            peakHour = peak?.let { formatters.dates.hourRange(it.hour, it.hour + 1) },
+            peakHour = peak?.let { label(it, visible) },
             peakValue = peak?.let { formatters.formatSteps(it.total) },
         )
+    }
+
+    /** The bucket's own hour, and a marker when the same local hour appears twice in the day. */
+    private fun label(
+        bucket: HourlySteps,
+        visible: List<HourlySteps>,
+    ): String {
+        val repeats = visible.count { it.date == bucket.date && it.hour == bucket.hour }
+        val range = formatters.dates.hourRange(bucket.hour, bucket.hour + 1)
+        return if (repeats > 1) "$range (2nd)" else range
     }
 }

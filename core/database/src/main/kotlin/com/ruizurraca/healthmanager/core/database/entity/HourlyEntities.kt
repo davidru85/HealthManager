@@ -6,22 +6,26 @@ import androidx.room3.Index
 import java.time.LocalDate
 
 /**
- * One local clock hour of steps (ADR-024).
+ * One steps bucket (ADR-024, amended 2026-12-20 by P11-08).
  *
- * Keyed by (`local_date`, `hour`) because a hour is the unit the day detail draws and the backfill
- * recomputes: re-running a day replaces its hours instead of appending them.
+ * The key is the bucket's **real start instant**, not the wall-clock hour: on a DST fall-back day two
+ * buckets share local hour 2, and on a westbound trip two local hours repeat. Keyed by hour they would
+ * collide and one value would be silently lost, so `bucket_start_epoch_ms` is the identity and the
+ * local date, hour and offset are derived at write time for presentation.
  *
- * A hour with no Health Connect bucket has **no row**; a hour whose aggregate is really zero has `total = 0`.
- * The two must not collapse, or the chart would claim the user walked nothing when nothing was recorded.
+ * A bucket with no Health Connect data has **no row**; a bucket whose aggregate is really zero has
+ * `total = 0`. The two must not collapse, or the chart would claim the user walked nothing.
  */
 @Entity(
     tableName = "hourly_steps",
-    primaryKeys = ["local_date", "hour"],
+    primaryKeys = ["bucket_start_epoch_ms"],
     indices = [Index("local_date")],
 )
 data class HourlyStepsEntity(
+    @ColumnInfo(name = "bucket_start_epoch_ms") val bucketStartEpochMs: Long,
     @ColumnInfo(name = "local_date") val localDate: LocalDate,
     @ColumnInfo(name = "hour") val hour: Int,
+    @ColumnInfo(name = "utc_offset_seconds") val utcOffsetSeconds: Int,
     @ColumnInfo(name = "total") val total: Long,
     @ColumnInfo(name = "computed_at_epoch_ms") val computedAtEpochMs: Long,
 )
@@ -35,12 +39,14 @@ data class HourlyStepsEntity(
  */
 @Entity(
     tableName = "hourly_calories",
-    primaryKeys = ["local_date", "hour"],
+    primaryKeys = ["bucket_start_epoch_ms"],
     indices = [Index("local_date")],
 )
 data class HourlyCaloriesEntity(
+    @ColumnInfo(name = "bucket_start_epoch_ms") val bucketStartEpochMs: Long,
     @ColumnInfo(name = "local_date") val localDate: LocalDate,
     @ColumnInfo(name = "hour") val hour: Int,
+    @ColumnInfo(name = "utc_offset_seconds") val utcOffsetSeconds: Int,
     @ColumnInfo(name = "total_kcal") val totalKcal: Double?,
     @ColumnInfo(name = "active_kcal") val activeKcal: Double?,
     @ColumnInfo(name = "computed_at_epoch_ms") val computedAtEpochMs: Long,

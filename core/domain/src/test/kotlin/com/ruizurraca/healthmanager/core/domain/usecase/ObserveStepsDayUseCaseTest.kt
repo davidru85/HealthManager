@@ -46,7 +46,7 @@ class ObserveStepsDayUseCaseTest {
         runTest {
             val row = DailySteps(day, total = 4321, computedAt = TestDates.NOW)
             repository.daily.value = row
-            repository.hours.value = listOf(HourlySteps(day, 9, 1200), HourlySteps(day, 10, 800))
+            repository.hours.value = listOf(stepsAt(9, 1200), stepsAt(10, 800))
 
             useCase(day).test {
                 val detail = awaitItem()
@@ -86,7 +86,7 @@ class ObserveStepsDayUseCaseTest {
         runTest {
             useCase(day).test {
                 awaitItem()
-                repository.hours.value = listOf(HourlySteps(day, 12, 500))
+                repository.hours.value = listOf(stepsAt(12, 500))
 
                 assertThat(awaitItem().hours.single().hour).isEqualTo(12)
                 cancelAndIgnoreRemainingEvents()
@@ -106,4 +106,15 @@ class ObserveStepsDayUseCaseTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    private fun stepsAt(
+        hour: Int,
+        total: Long,
+    ) = HourlySteps(
+        bucketStartEpochMs = day.atTime(hour, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(),
+        date = day,
+        hour = hour,
+        utcOffsetSeconds = 0,
+        total = total,
+    )
 }

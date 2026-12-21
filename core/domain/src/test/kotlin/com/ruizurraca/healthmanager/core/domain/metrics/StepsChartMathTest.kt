@@ -18,7 +18,13 @@ class StepsChartMathTest {
         hour: Int,
         total: Long,
         date: LocalDate = day,
-    ) = HourlySteps(date, hour, total)
+    ) = HourlySteps(
+        bucketStartEpochMs = date.atTime(hour, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(),
+        date = date,
+        hour = hour,
+        utcOffsetSeconds = 0,
+        total = total,
+    )
 
     @Test
     fun `given hours 3 9 and 13 when peaking then 13 is chosen`() {
@@ -92,5 +98,29 @@ class StepsChartMathTest {
         val cumulative = StepsChartMath.cumulative(listOf(hour(20, 500)), lastHour = 9)
 
         assertThat(cumulative.last()).isEqualTo(0L)
+    }
+
+    @Test
+    fun `given two buckets with the same local hour when cumulating then both are counted`() {
+        // The DST fall-back day: two real hours both read 02:00, and the positional sum keeps both.
+        val first = hour(2, 10)
+        val second = first.copy(bucketStartEpochMs = first.bucketStartEpochMs + 3_600_000L, total = 20)
+
+        val cumulative = StepsChartMath.cumulativeOf(listOf(first, second))
+
+        assertThat(cumulative).isEqualTo(listOf(10L, 30L))
+    }
+
+    @Test
+    fun `given no bucket when cumulating then the line is empty`() {
+        assertThat(StepsChartMath.cumulativeOf(emptyList())).isEqualTo(emptyList())
+    }
+
+    @Test
+    fun `given two equal totals when peaking then the earliest instant wins`() {
+        val early = hour(2, 50)
+        val late = early.copy(bucketStartEpochMs = early.bucketStartEpochMs + 3_600_000L)
+
+        assertThat(StepsChartMath.peak(listOf(late, early))).isEqualTo(early)
     }
 }

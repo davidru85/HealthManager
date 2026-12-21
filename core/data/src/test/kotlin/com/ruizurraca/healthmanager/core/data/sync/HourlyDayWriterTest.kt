@@ -35,6 +35,46 @@ class HourlyDayWriterTest {
     private val next = day.plusDays(1)
     private val clock = Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC)
 
+    /** A stored row: the key is the bucket's instant, the date and hour are derived from it. */
+    private fun stepsRow(
+        date: LocalDate,
+        hour: Int,
+        total: Long,
+    ) = HourlyStepsEntity(
+        bucketStartEpochMs = date.atTime(hour, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+        localDate = date,
+        hour = hour,
+        utcOffsetSeconds = 0,
+        total = total,
+        computedAtEpochMs = 0,
+    )
+
+    private fun caloriesRow(
+        date: LocalDate,
+        hour: Int,
+        totalKcal: Double,
+        activeKcal: Double,
+    ) = HourlyCaloriesEntity(
+        bucketStartEpochMs = date.atTime(hour, 0).toInstant(ZoneOffset.UTC).toEpochMilli(),
+        localDate = date,
+        hour = hour,
+        utcOffsetSeconds = 0,
+        totalKcal = totalKcal,
+        activeKcal = activeKcal,
+        computedAtEpochMs = 0,
+    )
+
+    /** A UTC bucket: the instant is the local time at UTC, which is what the key stores. */
+    private fun bucket(
+        start: LocalDateTime,
+        values: Map<HcMetric, Double>,
+    ) = HcDurationAggregate(
+        startEpochMs = start.toInstant(ZoneOffset.UTC).toEpochMilli(),
+        utcOffsetSeconds = 0,
+        bucketStart = start,
+        values = values,
+    )
+
     private class Source(
         var buckets: Map<LocalDate, List<HcDurationAggregate>> = emptyMap(),
         var daily: Map<LocalDate, Double> = emptyMap(),
@@ -87,7 +127,7 @@ class HourlyDayWriterTest {
         date: LocalDate,
         hour: Int,
         total: Double,
-    ) = HcDurationAggregate(date.atTime(hour, 0), mapOf(HcMetric.STEPS_COUNT to total))
+    ) = bucket(date.atTime(hour, 0), mapOf(HcMetric.STEPS_COUNT to total))
 
     private fun writer(
         source: Source,
@@ -212,7 +252,7 @@ class HourlyDayWriterTest {
                         mapOf(
                             day to
                                 listOf(
-                                    HcDurationAggregate(day.atTime(9, 0), mapOf(HcMetric.ENERGY_TOTAL_KCAL to 3.0)),
+                                    bucket(day.atTime(9, 0), mapOf(HcMetric.ENERGY_TOTAL_KCAL to 3.0)),
                                 ),
                         ),
                 )
@@ -233,7 +273,7 @@ class HourlyDayWriterTest {
                         mapOf(
                             day to
                                 listOf(
-                                    HcDurationAggregate(
+                                    bucket(
                                         day.atTime(9, 0),
                                         mapOf(HcMetric.ENERGY_ACTIVE_KCAL to 120.0),
                                     ),
@@ -266,7 +306,7 @@ class HourlyDayWriterTest {
                         mapOf(
                             day to
                                 listOf(
-                                    HcDurationAggregate(
+                                    bucket(
                                         day.atTime(9, 0),
                                         mapOf(
                                             HcMetric.ENERGY_TOTAL_KCAL to 300.0,
@@ -295,7 +335,7 @@ class HourlyDayWriterTest {
     fun `given hourly rows already stored when the aggregate fails then nothing changes`() =
         runTest {
             val database = db()
-            val stored = HourlyStepsEntity(day, 9, 42, 0)
+            val stored = stepsRow(day, 9, 42)
             database.hourlyDao().upsertSteps(listOf(stored))
             val source = Source().failing()
 
@@ -325,8 +365,8 @@ class HourlyDayWriterTest {
     fun `given a stale hour when a day loses all its buckets then every row of the day is gone`() =
         runTest {
             val database = db()
-            database.hourlyDao().upsertSteps(listOf(HourlyStepsEntity(day, 9, 5, 0)))
-            database.hourlyDao().upsertCalories(listOf(HourlyCaloriesEntity(day, 9, 5.0, 1.0, 0)))
+            database.hourlyDao().upsertSteps(listOf(stepsRow(day, 9, 5)))
+            database.hourlyDao().upsertCalories(listOf(caloriesRow(day, 9, 5.0, 1.0)))
             val source = Source(buckets = emptyMap())
 
             writer(source, database).drainSteps(listOf(day))
@@ -374,7 +414,7 @@ class HourlyDayWriterTest {
                         mapOf(
                             day to
                                 listOf(
-                                    HcDurationAggregate(
+                                    bucket(
                                         day.atTime(9, 0),
                                         mapOf(HcMetric.ENERGY_TOTAL_KCAL to 300.0),
                                     ),

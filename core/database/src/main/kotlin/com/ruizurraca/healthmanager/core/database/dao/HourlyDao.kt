@@ -11,27 +11,29 @@ import java.time.LocalDate
 /**
  * The hourly tables (ADR-024). Reads are always date-ranged: no screen lists more than a year of hours.
  *
- * Upserts are keyed by (`local_date`, `hour`), so a recomputed day replaces its hours rather than
- * duplicating them; deletes are scoped to whole dates, which is the unit a dirty day or a wipe works in.
+ * Upserts are keyed by the bucket's start instant (ADR-024 amended), so a recomputed day replaces its
+ * buckets rather than duplicating them, and a DST day keeps both of its 02:00 buckets. Reads are ordered
+ * by that instant, never by the wall-clock hour, because ordering by hour is ambiguous twice a year.
+ * Deletes stay scoped to whole dates, which is the unit a dirty day or a wipe works in.
  */
 @Dao
 interface HourlyDao {
-    @Query("SELECT * FROM hourly_steps WHERE local_date BETWEEN :from AND :to ORDER BY local_date, hour")
+    @Query("SELECT * FROM hourly_steps WHERE local_date BETWEEN :from AND :to ORDER BY bucket_start_epoch_ms")
     fun observeSteps(
         from: LocalDate,
         to: LocalDate,
     ): Flow<List<HourlyStepsEntity>>
 
-    @Query("SELECT * FROM hourly_calories WHERE local_date BETWEEN :from AND :to ORDER BY local_date, hour")
+    @Query("SELECT * FROM hourly_calories WHERE local_date BETWEEN :from AND :to ORDER BY bucket_start_epoch_ms")
     fun observeCalories(
         from: LocalDate,
         to: LocalDate,
     ): Flow<List<HourlyCaloriesEntity>>
 
-    @Query("SELECT * FROM hourly_steps WHERE local_date = :date ORDER BY hour")
+    @Query("SELECT * FROM hourly_steps WHERE local_date = :date ORDER BY bucket_start_epoch_ms")
     fun observeStepsOn(date: LocalDate): Flow<List<HourlyStepsEntity>>
 
-    @Query("SELECT * FROM hourly_calories WHERE local_date = :date ORDER BY hour")
+    @Query("SELECT * FROM hourly_calories WHERE local_date = :date ORDER BY bucket_start_epoch_ms")
     fun observeCaloriesOn(date: LocalDate): Flow<List<HourlyCaloriesEntity>>
 
     @Upsert

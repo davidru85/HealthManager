@@ -49,6 +49,62 @@ object Migrations {
             }
         }
 
+    /**
+     * Version 2 → 3: a bucket is keyed by its real start instant (P11-08, ADR-024 amended).
+     *
+     * SQLite cannot change a primary key in place, so each table is rebuilt. Old rows knew only the
+     * local hour and no offset, so they are carried over with `utc_offset_seconds = 0` and the stored
+     * local date as the instant: non-destructive, but not faithful. The next sync of a day rewrites
+     * them with their true instant; until then a DST day may be shifted. That limit is documented in
+     * the ADR, not hidden.
+     */
+    val MIGRATION_2_3: Migration =
+        object : Migration(2, 3) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.statement(
+                    "CREATE TABLE `hourly_steps_new` (" +
+                        "`bucket_start_epoch_ms` INTEGER NOT NULL, " +
+                        "`local_date` TEXT NOT NULL, `hour` INTEGER NOT NULL, " +
+                        "`utc_offset_seconds` INTEGER NOT NULL, `total` INTEGER NOT NULL, " +
+                        "`computed_at_epoch_ms` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`bucket_start_epoch_ms`))",
+                )
+                connection.statement(
+                    "INSERT INTO `hourly_steps_new` " +
+                        "SELECT (CAST(SUBSTR(`local_date`, 1, 4) AS INTEGER) * 10000000000) + " +
+                        "(CAST(SUBSTR(`local_date`, 6, 2) AS INTEGER) * 100000000) + " +
+                        "(CAST(SUBSTR(`local_date`, 9, 2) AS INTEGER) * 1000000) + (`hour` * 100000), " +
+                        "`local_date`, `hour`, 0, `total`, `computed_at_epoch_ms` FROM `hourly_steps`",
+                )
+                connection.statement("DROP TABLE `hourly_steps`")
+                connection.statement("ALTER TABLE `hourly_steps_new` RENAME TO `hourly_steps`")
+                connection.statement(
+                    "CREATE INDEX IF NOT EXISTS `index_hourly_steps_local_date` ON `hourly_steps` (`local_date`)",
+                )
+                connection.statement(
+                    "CREATE TABLE `hourly_calories_new` (" +
+                        "`bucket_start_epoch_ms` INTEGER NOT NULL, " +
+                        "`local_date` TEXT NOT NULL, `hour` INTEGER NOT NULL, " +
+                        "`utc_offset_seconds` INTEGER NOT NULL, `total_kcal` REAL, " +
+                        "`active_kcal` REAL, `computed_at_epoch_ms` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`bucket_start_epoch_ms`))",
+                )
+                connection.statement(
+                    "INSERT INTO `hourly_calories_new` " +
+                        "SELECT (CAST(SUBSTR(`local_date`, 1, 4) AS INTEGER) * 10000000000) + " +
+                        "(CAST(SUBSTR(`local_date`, 6, 2) AS INTEGER) * 100000000) + " +
+                        "(CAST(SUBSTR(`local_date`, 9, 2) AS INTEGER) * 1000000) + (`hour` * 100000), " +
+                        "`local_date`, `hour`, 0, `total_kcal`, `active_kcal`, `computed_at_epoch_ms` " +
+                        "FROM `hourly_calories`",
+                )
+                connection.statement("DROP TABLE `hourly_calories`")
+                connection.statement("ALTER TABLE `hourly_calories_new` RENAME TO `hourly_calories`")
+                connection.statement(
+                    "CREATE INDEX IF NOT EXISTS `index_hourly_calories_local_date` ON `hourly_calories` (`local_date`)",
+                )
+            }
+        }
+
     private fun SQLiteConnection.statement(sql: String) {
         prepare(sql).use(SQLiteStatement::step)
     }

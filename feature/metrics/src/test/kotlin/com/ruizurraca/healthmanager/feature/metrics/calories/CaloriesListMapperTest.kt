@@ -43,7 +43,14 @@ class CaloriesListMapperTest {
         total: Double? = 100.0,
         active: Double? = null,
         date: LocalDate = LocalDate.of(2026, 12, 15),
-    ) = HourlyCalories(date, h, total, active)
+    ) = HourlyCalories(
+        bucketStartEpochMs = date.atTime(h, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(),
+        date = date,
+        hour = h,
+        utcOffsetSeconds = 0,
+        totalKcal = total,
+        activeKcal = active,
+    )
 
     @Test
     fun `given only active for an hour when mapping then main is dash and secondary is the active figure`() {

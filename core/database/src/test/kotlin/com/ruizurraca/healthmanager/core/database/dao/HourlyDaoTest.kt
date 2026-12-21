@@ -44,7 +44,14 @@ class HourlyDaoTest {
         hour: Int,
         total: Long,
         date: LocalDate = day,
-    ) = HourlyStepsEntity(localDate = date, hour = hour, total = total, computedAtEpochMs = 1)
+    ) = HourlyStepsEntity(
+        bucketStartEpochMs = date.atTime(hour, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(),
+        localDate = date,
+        hour = hour,
+        utcOffsetSeconds = 0,
+        total = total,
+        computedAtEpochMs = 1,
+    )
 
     @Test
     fun `given rows on two hours when observing the day then they come back in hour order`() =
@@ -82,8 +89,11 @@ class HourlyDaoTest {
             dao.upsertCalories(
                 listOf(
                     HourlyCaloriesEntity(
+                        bucketStartEpochMs =
+                            day.atTime(13, 0).toInstant(java.time.ZoneOffset.UTC).toEpochMilli(),
                         localDate = day,
                         hour = 13,
+                        utcOffsetSeconds = 0,
                         totalKcal = null,
                         activeKcal = 45.0,
                         computedAtEpochMs = 1,

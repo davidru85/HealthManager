@@ -36,7 +36,15 @@ object DatabaseModule {
         @ApplicationContext context: Context,
         driver: SQLiteDriver,
         @IoDispatcher io: CoroutineDispatcher,
-    ): HealthDatabase = buildHealthDatabase(context, DATABASE_NAME, driver, io, Migrations.MIGRATION_1_2)
+    ): HealthDatabase =
+        buildHealthDatabase(
+            context,
+            DATABASE_NAME,
+            driver,
+            io,
+            Migrations.MIGRATION_1_2,
+            Migrations.MIGRATION_2_3,
+        )
 
     @Provides
     fun stepsDao(database: HealthDatabase): StepsDao = database.stepsDao()
