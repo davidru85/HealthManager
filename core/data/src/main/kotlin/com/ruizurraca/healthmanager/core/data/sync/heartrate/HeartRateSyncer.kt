@@ -136,6 +136,12 @@ class HeartRateSyncer(
         // import instead of pretending to be up to date.
         val stored = store.get(type)?.changesToken ?: return restartImport()
         val classes = classesToRead()
+        // A token issued with resting heart rate may throw once that grant is revoked.
+        val covered = store.get(type)?.tokenRecordClasses.orEmpty()
+        val resting = HcRecordClass.RESTING_HEART_RATE
+        if (resting.name in covered && resting !in classes) {
+            throw TokenExpiredException("$type record classes changed")
+        }
         var current = stored
         var more = true
         val counts = Counts()
