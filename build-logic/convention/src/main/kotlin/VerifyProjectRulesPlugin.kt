@@ -33,9 +33,10 @@ class VerifyProjectRulesPlugin : Plugin<Project> {
             dependencyViolations.set("")
             sourceFiles.from(sources)
             sourceRoot.set(layout.projectDirectory.asFile.absolutePath)
-            migrationsEnabled.set(
-                providers.gradleProperty("hm.migrations").map { it.toBoolean() }.orElse(false),
-            )
+            // Always on (P10-07): a parity check that needs a flag is a check nobody runs. The
+            // property stays accepted so an old invocation does not fail, but it can no longer
+            // turn the gate off.
+            migrationsEnabled.set(true)
             releaseEnabled.set(
                 providers.gradleProperty("hm.release").map { it.toBoolean() }.orElse(false),
             )
@@ -116,7 +117,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
     @get:Input
     abstract val sourceRoot: Property<String>
 
-    /** `-Phm.migrations=true` turns on the schema/migration parity check (P10-03). */
+    /** The schema/migration parity check (P10-03, P10-07). Always true; kept as a task input. */
     @get:Input
     abstract val migrationsEnabled: Property<Boolean>
 
