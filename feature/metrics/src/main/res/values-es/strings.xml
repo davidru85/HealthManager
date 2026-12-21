@@ -8,7 +8,6 @@
     <string name="metrics_eyebrow">Telemetría y métricas</string>
     <string name="steps_label">Pasos</string>
     <string name="today">Hoy</string>
-    <string name="steps_unit">pasos</string>
     <string name="steps_list_count">Días con datos: %1$d</string>
     <string name="yesterday">Ayer</string>
     <string name="steps_detail_title">Detalle de pasos</string>

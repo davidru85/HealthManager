@@ -110,7 +110,7 @@ private fun SummaryCard(content: StepsDayContent) {
                         .clearAndSetSemantics { contentDescription = content.total.orEmpty() },
             )
             Text(
-                text = stringResource(R.string.steps_unit),
+                text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
                 style = HmType.unit,
                 color = hmAccent(AccentKey.STEPS),
                 modifier = Modifier.padding(top = HmSpacing.CARD_PADDING.dp),
