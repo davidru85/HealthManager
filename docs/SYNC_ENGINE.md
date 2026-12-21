@@ -179,7 +179,8 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   on the last page of a block.
 - **Zone.** A record without an offset is dated in the device zone, read dynamically, never in UTC.
 - **Token on resume.** A resumed import reuses the stored token; requesting a new one would drop the
-  changes made between the two requests.
+  changes made between the two requests. Every type stores it before its first block, so an interrupted
+  import resumes from the changes that page set would have replayed, not from a later request.
 - **Failure isolation.** One type failing does not stop the rest; the report lists the failed types.
 - **Expired token (P5-04).** Every type recovers: fresh token first, bounded re-read as upserts only,
   then one final page that reconciles the window and stores the token. One recovery test per type

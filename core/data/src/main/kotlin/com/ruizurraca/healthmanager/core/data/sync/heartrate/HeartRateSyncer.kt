@@ -89,8 +89,11 @@ class HeartRateSyncer(
         val classes = classesToRead()
         // On a resume the stored token already covers the imported blocks; a new one would silently
         // drop every change made between the two requests.
-        val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, classes)
+        val storedToken = store.get(type)?.changesToken
+        val token = storedToken ?: dataSource.changesToken(type, classes)
         val now = clock.instant()
+        // Stored before the first block: a resumed import must replay changes from this token.
+        if (storedToken == null) store.saveToken(type, token, now, classes)
         val range = effectiveWindow(historyRange(), historyGranted())
         val windowEnd = now
         val windowStart = windowEnd.minus(range)
