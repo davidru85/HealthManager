@@ -87,7 +87,9 @@ class SleepSyncer(
         val stored = store.get(type)
         val resumedStart = stored?.importWindowStartEpochMs?.let { Instant.ofEpochMilli(it) } ?: windowStart
         val resumedEnd = stored?.importWindowEndEpochMs?.let { Instant.ofEpochMilli(it) } ?: windowEnd
-        val resumedTotal = stored?.importTotalBlocks ?: total
+        // A reopened import has no window yet, so a stored total would not match the new one.
+        val resumedTotal =
+            stored?.importTotalBlocks?.takeIf { stored.importWindowStartEpochMs != null } ?: total
         val completed = stored?.importCompletedBlocks ?: 0
 
         val counts = Counts()

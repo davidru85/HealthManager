@@ -161,7 +161,9 @@ class StepsSyncer
                 stored?.importWindowStartEpochMs?.let { java.time.Instant.ofEpochMilli(it) } ?: windowStart
             val resumedEnd =
                 stored?.importWindowEndEpochMs?.let { java.time.Instant.ofEpochMilli(it) } ?: windowEnd
-            val resumedTotal = stored?.importTotalBlocks ?: total
+            // A reopened import has no window yet, so a stored total would not match the new one.
+            val resumedTotal =
+                stored?.importTotalBlocks?.takeIf { stored.importWindowStartEpochMs != null } ?: total
             val completed = stored?.importCompletedBlocks ?: 0
 
             // Persisting the window happens with the first block's page; the cursor carries the
