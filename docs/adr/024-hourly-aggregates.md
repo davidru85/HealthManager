@@ -85,7 +85,10 @@ them into the daily total is correct.
 
 - `Migration1To2Test` upgrades a seeded version-1 database and asserts both tables, their keys and indices.
 - `Migration2To3Test` upgrades a seeded version-2 database, asserts every row survives with `utc_offset_seconds`
-  = 0, and proves two buckets sharing hour 2 are both storable under the new key.
+  = 0, and proves two buckets sharing hour 2 are both storable under the new key. It also seeds rows on
+  the 21st at 10h and the 22nd at 00h, the pair the first version of the migration collapsed into one
+  integer (`day * 1_000_000 + hour * 100_000`), and asserts both survive: the migration now derives the
+  instant with `strftime` instead of packing date and hour by hand.
 - `HourlyDayWriterTest` asserts one aggregate call per group, bucket-to-hour mapping, deletion of stale
   hours and a real zero preserved.
 - `verifyProjectRules -Phm.migrations=true` proves `1.json` and `2.json` are consecutive and that the

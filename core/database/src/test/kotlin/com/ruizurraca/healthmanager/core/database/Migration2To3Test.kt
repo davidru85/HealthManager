@@ -61,6 +61,45 @@ class Migration2To3Test : MigrationTestBase() {
         }
 
     @Test
+    fun `given version two rows on adjacent days when migrating then no bucket key collides`() =
+        runTest {
+            // The old key was day * 1_000_000 + hour * 100_000, so 21st 10h and 22nd 00h were the same
+            // integer and the upgrade died on the primary key. Two days is the whole fixture needed.
+            helper.createDatabase(version = 2).apply {
+                insert(
+                    "INSERT INTO hourly_steps (local_date, hour, total, computed_at_epoch_ms) VALUES (?, ?, ?, ?)",
+                    "2026-12-21",
+                    10L,
+                    1L,
+                    7L,
+                )
+                insert(
+                    "INSERT INTO hourly_steps (local_date, hour, total, computed_at_epoch_ms) VALUES (?, ?, ?, ?)",
+                    "2026-12-22",
+                    0L,
+                    2L,
+                    7L,
+                )
+                close()
+            }
+
+            val migrated =
+                helper.runMigrationsAndValidate(
+                    version = 3,
+                    migrations = listOf(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3),
+                )
+
+            migrated
+                .prepare("SELECT COUNT(*), COUNT(DISTINCT bucket_start_epoch_ms) FROM hourly_steps")
+                .use { statement ->
+                    assertTrue(statement.step(), "hourly_steps is unreadable after the migration")
+                    assertEquals(2L, statement.getLong(0), "a row was lost by the migration")
+                    assertEquals(2L, statement.getLong(1), "two rows share one bucket key")
+                }
+            migrated.close()
+        }
+
+    @Test
     fun `given version three then two buckets sharing a local hour are both storable`() =
         runTest {
             // The whole point of the change: the key no longer collapses a repeated wall-clock hour.
