@@ -116,7 +116,7 @@ Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferr
 | Background read unavailable | Degraded mode (ADR-007) |
 | Type permission revoked | Skip type, `PermissionMissing`, keep cache |
 | Backgrounded read without permission (`SecurityException`) | Treat as interruption; maps to `PermissionMissing`. Verified V-04a on the AVD: the emulator grants background reads implicitly, so the exception itself was not observed; the type is the documented SDK contract |
-| Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the exact quota class remains unobserved; mapping is by type only, never by class-name matching |
+| Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. The library surfaces the platform `ERROR_RATE_LIMIT_EXCEEDED` as an `IllegalStateException` wrapping the `HealthConnectException`, so the mapper reads that cause's `errorCode`; any other `IllegalStateException` is still `Unexpected`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the code path has not been observed on a device; class names are still never matched |
 | `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |
 | Token expired | Resync |
 | Room error (`SQLiteFullException`...) | Abort, report in UI |
