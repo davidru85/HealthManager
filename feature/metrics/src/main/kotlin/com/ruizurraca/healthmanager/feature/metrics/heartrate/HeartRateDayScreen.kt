@@ -11,8 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
@@ -104,3 +106,25 @@ private fun HeartRateHero(ui: HeartRateDayUi) {
 /** The eyebrow is the day's long date while the state has one; empty otherwise. */
 private fun MetricsUiState<HeartRateDayUi>.longDateOrEmpty(): String =
     (this as? MetricsUiState.Content)?.value?.longDate.orEmpty()
+
+@Preview(name = "Heart-rate day empty, light", showBackground = true)
+@Composable
+private fun HeartRateDayEmptyLightPreview() =
+    HmTheme(darkTheme = false) {
+        HeartRateDayScreen(
+            state = MetricsUiState.NoData,
+            onBack = {},
+            onRefresh = {},
+        )
+    }
+
+@Preview(name = "Heart-rate day empty, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun HeartRateDayEmptyDarkPreview() =
+    HmTheme(darkTheme = true) {
+        HeartRateDayScreen(
+            state = MetricsUiState.NoData,
+            onBack = {},
+            onRefresh = {},
+        )
+    }

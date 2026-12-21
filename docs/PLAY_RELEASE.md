@@ -25,6 +25,11 @@ Distribution plan (ADR-001): portfolio plus contacts via Play testing tracks; pr
 Observed in `app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml`
 on 2026-12-19.
 
+The `READ_RESTING_HEART_RATE` row used to say the value is added to the heart-rate card. It is not:
+`HeartRateDayResolver` writes `restingBpm = null` and nothing stores a resting reading (BACKLOG P5-14), so the
+declaration would have described a capability the build does not have. The row now says so, and the owner has to
+settle P5-14 — implement it, or drop the permission — before submitting (FIX-009).
+
 | Permission | Capability | Purpose (≤500 chars, measured) |
 | --- | --- | --- |
 | `READ_STEPS` | steps | daily step total on the Dashboard; on-device only (110) |
@@ -32,7 +37,7 @@ on 2026-12-19.
 | `READ_SLEEP` | sleep | last night's sleep and stages; on-device only (101) |
 | `READ_WEIGHT` | weight | latest weight and trend; on-device only (108) |
 | `READ_HEART_RATE` | heart rate | today's average, min and max; on-device only (112) |
-| `READ_RESTING_HEART_RATE` | resting HR (optional) | adds it to the heart-rate card; declining keeps the rest (127) |
+| `READ_RESTING_HEART_RATE` | resting HR (optional) | not displayed yet (BACKLOG P5-14): resolve or remove the permission before submitting |
 | `READ_TOTAL_CALORIES_BURNED` | total calories | today's energy total and local aggregates (104) |
 | `READ_ACTIVE_CALORIES_BURNED` | active calories (optional) | secondary line beside the total (124) |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | background reads (optional) | periodic local refresh (140) |
