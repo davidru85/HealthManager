@@ -10,12 +10,12 @@ import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractP
 import com.ruizurraca.healthmanager.feature.calories.CaloriesCard
 import com.ruizurraca.healthmanager.feature.dashboard.BannerAction
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
+import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
 import com.ruizurraca.healthmanager.feature.exercise.ExerciseCard
 import com.ruizurraca.healthmanager.feature.heartrate.HeartRateCard
 import com.ruizurraca.healthmanager.feature.sleep.SleepCard
 import com.ruizurraca.healthmanager.feature.steps.StepsCard
 import com.ruizurraca.healthmanager.feature.weight.WeightCard
-import com.ruizurraca.healthmanager.permission.PermissionViewModel
 
 /**
  * The stateful dashboard. `:app` owns the composition because no feature may know another: the

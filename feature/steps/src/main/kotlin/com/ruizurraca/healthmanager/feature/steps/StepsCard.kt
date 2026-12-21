@@ -93,7 +93,7 @@ private fun ContentBody(content: StepsContent) {
         modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = shown },
     )
     Text(
-        text = stringResource(R.string.steps_unit),
+        text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
         style = HmType.unit,
         color = hmAccent(AccentKey.STEPS),
     )

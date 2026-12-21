@@ -110,6 +110,9 @@ class HourlyBackfill(
             stop(error)
         } catch (error: android.os.RemoteException) {
             stop(error)
+        } catch (error: IllegalStateException) {
+            // The platform reports its rate limit this way.
+            stop(error)
         }
 
     private fun today(): LocalDate = clock.instant().atZone(deviceZone).toLocalDate()

@@ -100,8 +100,13 @@ class CaloriesSyncer(
     private suspend fun initialImport(): Counts {
         val classes = classesToRead()
         // On a resume the stored token already covers the imported blocks; a new one would silently
-        // drop every change made between the two requests.
-        val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, classes)
+        // drop every change made between the two requests. A token only delivers the classes it was
+        // issued for, though: if they differ, request a new one and start over, so the blocks already
+        // imported are read again with the new class.
+        val previous = store.get(type)
+        val reusable = previous?.takeIf { it.tokenRecordClasses == signature(classes) }?.changesToken
+        if (reusable == null && previous?.changesToken != null) store.resetImport(type)
+        val token = reusable ?: dataSource.changesToken(type, classes)
         val now = clock.instant()
         val range = effectiveWindow(historyRange(), historyGranted())
         val windowEnd = now
@@ -111,7 +116,9 @@ class CaloriesSyncer(
         val stored = store.get(type)
         val resumedStart = stored?.importWindowStartEpochMs?.let { Instant.ofEpochMilli(it) } ?: windowStart
         val resumedEnd = stored?.importWindowEndEpochMs?.let { Instant.ofEpochMilli(it) } ?: windowEnd
-        val resumedTotal = stored?.importTotalBlocks ?: total
+        // A reopened import has no window yet, so a stored total would not match the new one.
+        val resumedTotal =
+            stored?.importTotalBlocks?.takeIf { stored.importWindowStartEpochMs != null } ?: total
         val completed = stored?.importCompletedBlocks ?: 0
 
         val counts = Counts()

@@ -61,3 +61,14 @@ fun HmCardHeader(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Card header", showBackground = true)
+@Composable
+private fun HmCardHeaderPreview() {
+    HmTheme {
+        androidx.compose.foundation.layout.Column {
+            HmCardHeader(label = "Steps", accent = hmAccent(AccentKey.STEPS), onOpenTag = "preview.open")
+            HmCardCaption(text = "Updated 5 minutes ago")
+        }
+    }
+}

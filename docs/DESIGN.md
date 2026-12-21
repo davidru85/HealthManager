@@ -313,6 +313,8 @@ Element by element, state by state and formula by formula, the contract is `docs
 | `steps_label` | Steps | Pasos |
 | `steps_caption` | Steps today | Pasos hoy |
 | `steps_unit` | steps | pasos |
+
+`steps_unit` is owned by `:core:designsystem` (one declaration, read by `:feature:steps` and `:feature:metrics`); every other string lives in the module whose screen shows it.
 | `heart_label` | Heart rate | Frecuencia cardíaca |
 | `heart_caption` | Average today | Promedio hoy |
 | `sleep_label` | Sleep | Sueño |

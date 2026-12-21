@@ -85,3 +85,18 @@ internal fun HealthDataType.labelRes(): Int =
         HealthDataType.CALORIES -> R.string.settings_type_calories
         HealthDataType.EXERCISE -> R.string.settings_type_exercise
     }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Sync row", showBackground = true)
+@Composable
+private fun SyncRowPreview() {
+    com.ruizurraca.healthmanager.core.designsystem.HmTheme {
+        SyncRow(
+            SyncRowUiState(
+                type = HealthDataType.STEPS,
+                phase = com.ruizurraca.healthmanager.core.model.TypePhase.NEVER_SYNCED,
+                detail = SyncRowDetail.NeverSynced,
+                isRunning = false,
+            ),
+        )
+    }
+}

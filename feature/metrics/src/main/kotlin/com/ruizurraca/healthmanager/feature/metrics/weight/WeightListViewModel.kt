@@ -8,15 +8,14 @@ import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
-import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** The weight list state; the unit system is resolved from settings, the rows and stats follow it. */
@@ -57,7 +56,7 @@ class WeightListViewModel
             )
 
         fun refresh() {
-            viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
+            requestManualSync(requestSync)
         }
 
         private companion object {

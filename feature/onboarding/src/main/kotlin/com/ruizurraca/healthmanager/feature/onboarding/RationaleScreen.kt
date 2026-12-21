@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.feature.onboarding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -37,6 +38,7 @@ fun RationaleScreen(
             // With a large font scale or a small screen the action buttons fell off the bottom.
             modifier =
                 Modifier
+                    .safeDrawingPadding()
                     .verticalScroll(rememberScrollState())
                     .padding(HmSpacing.SCREEN_MARGIN.dp),
         ) {

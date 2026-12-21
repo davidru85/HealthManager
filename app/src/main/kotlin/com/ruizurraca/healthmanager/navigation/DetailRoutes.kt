@@ -1,13 +1,17 @@
 package com.ruizurraca.healthmanager.navigation
 
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
+import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListViewModel
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScreen
@@ -63,7 +67,7 @@ private fun NavGraphBuilder.stepsRoutes(
             state = state,
             onBack = onBack,
             onRefresh = viewModel::refresh,
-            onGrant = {},
+            onGrant = rememberGrantRequest(),
             onOpenDay = onOpenDay,
         )
     }
@@ -73,7 +77,7 @@ private fun NavGraphBuilder.stepsRoutes(
     ) {
         val viewModel: StepsDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        StepsDetailScreen(state = state, onBack = onBack, onGrant = {})
+        StepsDetailScreen(state = state, onBack = onBack, onGrant = rememberGrantRequest())
     }
 }
 
@@ -89,7 +93,7 @@ private fun NavGraphBuilder.heartRateRoutes(
             onBack = onBack,
             onOpenDay = onOpenDay,
             onRefresh = viewModel::refresh,
-            onGrant = {},
+            onGrant = rememberGrantRequest(),
         )
     }
     composable(
@@ -115,7 +119,7 @@ private fun NavGraphBuilder.sleepRoutes(
             onBack = onBack,
             onOpenSession = onOpenSession,
             onRefresh = viewModel::refresh,
-            onGrant = {},
+            onGrant = rememberGrantRequest(),
         )
     }
     composable(
@@ -141,7 +145,7 @@ private fun NavGraphBuilder.weightAndCaloriesRoutes(
             onBack = onBack,
             onOpenEntry = onOpenWeightEntry,
             onRefresh = viewModel::refresh,
-            onGrant = {},
+            onGrant = rememberGrantRequest(),
         )
     }
     composable(
@@ -155,7 +159,12 @@ private fun NavGraphBuilder.weightAndCaloriesRoutes(
     composable(Routes.CALORIES) {
         val viewModel: CaloriesListViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        CaloriesListScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, onGrant = {})
+        CaloriesListScreen(
+            state = state,
+            onBack = onBack,
+            onRefresh = viewModel::refresh,
+            onGrant = rememberGrantRequest(),
+        )
     }
 }
 
@@ -171,7 +180,7 @@ private fun NavGraphBuilder.exerciseRoutes(
             onBack = onBack,
             onOpenSession = onOpenExercise,
             onRefresh = viewModel::refresh,
-            onGrant = {},
+            onGrant = rememberGrantRequest(),
         )
     }
     composable(
@@ -183,4 +192,16 @@ private fun NavGraphBuilder.exerciseRoutes(
         val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
         ExerciseDetailScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
     }
+}
+
+/**
+ * The system permission dialog for a list screen's "grant access" button. The launcher has to be
+ * registered while the route composes, exactly as the dashboard route does it.
+ */
+@Composable
+private fun rememberGrantRequest(): () -> Unit {
+    val permissions: PermissionViewModel = hiltViewModel()
+    val contractProvider = remember { HealthPermissionContractProvider() }
+    val launcher = rememberLauncherForActivityResult(contractProvider.contract()) { permissions.onResult() }
+    return { launcher.launch(permissions.allPermissions()) }
 }

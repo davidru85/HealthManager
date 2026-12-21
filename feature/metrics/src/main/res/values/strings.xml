@@ -8,7 +8,6 @@
     <string name="metrics_eyebrow">Telemetry and metrics</string>
     <string name="steps_label">Steps</string>
     <string name="today">Today</string>
-    <string name="steps_unit">steps</string>
     <string name="steps_list_count">Days with data: %1$d</string>
     <string name="yesterday">Yesterday</string>
     <string name="steps_detail_title">Steps details</string>
