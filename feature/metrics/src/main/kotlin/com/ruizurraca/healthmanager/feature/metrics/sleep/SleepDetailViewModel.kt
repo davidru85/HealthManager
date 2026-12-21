@@ -6,10 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
-import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardMapper
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -64,7 +63,7 @@ class SleepDetailViewModel
                 )
 
         fun refresh() {
-            viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
+            requestManualSync(requestSync)
         }
 
         private companion object {
