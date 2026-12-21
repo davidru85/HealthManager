@@ -230,10 +230,11 @@ list below has failed the task, whatever the quality of its code.
 5. **Open the PR only after local CI/CD is green.** One PR per sub-phase, with a body that names each commit
    and its task, what was verified, and anything deliberately not done. Never one PR per commit of a
    sub-phase, and never two sub-phases in one PR.
-6. **Monitor the PR, and keep monitoring it until it merges.** Watch it until every check is green on its
-   **own head SHA** — a green run on an older SHA is not a green PR; `tools/pr-gate.py` enforces exactly
+6. **Monitor every open PR, and keep monitoring it until it merges.** Watch it until every check is green on
+   its **own head SHA** — a green run on an older SHA is not a green PR; `tools/pr-gate.py` enforces exactly
    that — and then keep a watcher on the PR state, because the merge is what ends the monitoring, not the
-   last green check.
+   last green check. The monitoring covers **every open PR at once**, never a single chosen one, and a PR
+   that has merged or closed leaves the set and is never watched again.
 7. **A red check on GitHub is the agent's to fix.** Diagnose it, push the fix, and monitor again. Never merge
    past a red check and never wait for the reviewer to report it.
 8. **The PR is reviewed manually on GitHub by a human reviewer.** The agent never approves a PR, never merges
@@ -278,14 +279,21 @@ hides the real cause.
 | Open, CI green on the head SHA | Run `pr-gate.py`, report the **SHA** that green belongs to, and **keep monitoring** the PR state until the merge |
 | Open, CI red | Read the log, separate defect from infrastructure, fix and push, monitor again |
 | Open, changes requested | Fix on the same branch and verify again |
-| **`MERGED`** | Steps 10-11, **without being asked** |
-| Closed without merging | The only case where you ask: whether the work should be resumed |
+| **`MERGED`** | Steps 10-11, **without being asked**; the PR leaves the watched set |
+| Closed without merging | The only case where you ask: whether the work should be resumed; it leaves the watched set |
 
-**Monitoring never stops before the merge.** A green CI is not a reason to stop watching: between the green
-run and the owner's merge the agent keeps a watcher on the PR state (`gh pr view <n> --json state,mergedAt`,
-polled on a timer or through a background job), so the merge wakes it instead of being discovered a turn
-later. Reporting a PR as "waiting for approval" while it is already merged is the failure this rule prevents,
-and so is leaving a PR unwatched and asking the owner whether to continue.
+**Monitoring covers every open PR, from open to merge.** A green CI is not a reason to stop watching: between
+the green run and the owner's merge the agent keeps a watcher on the PR state (`gh pr view <n> --json
+state,mergedAt`, polled on a timer or through a background job, over the list from `gh pr list --state open`),
+so a merge wakes it instead of being discovered a turn later. The rule has two halves and both are binding:
+
+- **Always monitor open PRs.** Every PR the agent opened is watched until it merges; a turn never ends with
+  an open PR nobody is watching, and the agent never asks the owner whether to continue.
+- **Stop monitoring a PR once it is merged or closed.** A `MERGED` or `CLOSED` PR leaves the watched set the
+  moment it is seen: its watcher stops, steps 10-11 run, and it is never polled again. Watching a PR that
+  already merged is noise, not diligence.
+
+Reporting a PR as "waiting for approval" while it is already merged is the failure this rule prevents.
 
 **Merge detection is self-driven** (step 10). An agent that reports "PR waiting for approval" and is then
 told by the owner that it already merged has **failed** the protocol. It has happened in this repository and
