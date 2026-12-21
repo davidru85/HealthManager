@@ -16,10 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.feature.metrics.R
@@ -169,3 +171,29 @@ private fun SleepRowCard(
         }
     }
 }
+
+@Preview(name = "Sleep list empty, light", showBackground = true)
+@Composable
+private fun SleepListEmptyLightPreview() =
+    HmTheme(darkTheme = false) {
+        SleepListScreen(
+            state = MetricsUiState.NoData,
+            onBack = {},
+            onOpenSession = {},
+            onRefresh = {},
+            onGrant = {},
+        )
+    }
+
+@Preview(name = "Sleep list empty, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Composable
+private fun SleepListEmptyDarkPreview() =
+    HmTheme(darkTheme = true) {
+        SleepListScreen(
+            state = MetricsUiState.NoData,
+            onBack = {},
+            onOpenSession = {},
+            onRefresh = {},
+            onGrant = {},
+        )
+    }
