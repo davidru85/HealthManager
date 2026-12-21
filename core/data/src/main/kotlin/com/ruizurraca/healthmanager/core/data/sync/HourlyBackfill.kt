@@ -108,6 +108,8 @@ class HourlyBackfill(
             stop(error)
         } catch (error: SecurityException) {
             stop(error)
+        } catch (error: android.os.RemoteException) {
+            stop(error)
         }
 
     private fun today(): LocalDate = clock.instant().atZone(deviceZone).toLocalDate()
