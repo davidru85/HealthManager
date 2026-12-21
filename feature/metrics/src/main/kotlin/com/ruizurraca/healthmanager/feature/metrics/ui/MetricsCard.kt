@@ -83,3 +83,13 @@ private fun MetricsCardPreview() {
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Static card", showBackground = true)
+@Composable
+private fun MetricsStaticCardPreview() {
+    HmTheme {
+        MetricsStaticCard(accent = AccentKey.WEIGHT) {
+            androidx.compose.material3.Text("72.4 kg", style = HmType.cardValue)
+        }
+    }
+}
