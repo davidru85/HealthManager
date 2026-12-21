@@ -205,7 +205,8 @@ class HeartRateSyncer(
         val queued = store.pendingDirtyDays(type)
         val days = dirty + queued
         if (days.isEmpty()) return 0
-        resolveDays(days)
+        // The resolver loads every sample of the days it is given, so it is given a month at a time.
+        days.sorted().chunked(RESOLVE_DAYS_PER_PASS).forEach { resolveDays(it.toSet()) }
         store.clearDirtyDays(type, days.sorted())
         return days.size
     }
@@ -228,6 +229,8 @@ class HeartRateSyncer(
     }
 
     companion object {
+        private const val RESOLVE_DAYS_PER_PASS = 30
+
         const val PERMISSION_READ_HEART_RATE: String = "android.permission.health.READ_HEART_RATE"
         const val PERMISSION_READ_RESTING: String = "android.permission.health.READ_RESTING_HEART_RATE"
 
