@@ -62,7 +62,7 @@ ViewModel's path and no second WorkManager job exists.
 3. Upsert everything; delete local records in the exact epoch window whose ids did not appear for that same SDK record class. Never delete newer same-day or other-class records.
 4. Mark every day in the window dirty; recompute.
 
-Prevention: hourly background sync; local reminder after 25 days without sync.
+Prevention: hourly background sync; local reminder after 25 days without sync. Because the reminder needs `POST_NOTIFICATIONS` (ADR-007), onboarding asks for that grant when the user finishes without background access; the answer never blocks the flow.
 
 Source-priority changes run under the coordinator lock and recompute the last 30 days (ADR-011). Older retained-bucket days follow P6-06's deterministic per-bucket origin selection without claiming restoration of deleted detail.
 
