@@ -103,7 +103,7 @@ class ImportResumeAndMissingTokenTest {
         importTotalBlocks = 3,
         importCompletedBlocks = 1,
         permissionMissing = false,
-        tokenRecordClasses = token?.let { "WEIGHT" },
+        tokenRecordClasses = token?.let { if (type == HealthDataType.CALORIES) "CALORIES_TOTAL" else "WEIGHT" },
         lastError = null,
         consecutiveFailures = 0,
     )
