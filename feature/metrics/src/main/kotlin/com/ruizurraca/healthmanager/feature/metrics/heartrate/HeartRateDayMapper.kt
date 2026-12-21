@@ -4,16 +4,21 @@ import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.HeartRateDay
 
-/** The day detail's hero: the date, the average and the min–max caption. */
+/** The day detail's hero: the date, the average, the min–max caption and the resting value. */
 data class HeartRateDayUi(
     val longDate: String,
     val average: String?,
     val range: String?,
+    /** The day's mean resting value (ADR-027); null when the day has no resting readings. */
+    val resting: String?,
+    /** Null on a resting-only day: zero samples is the absence of a count, not a count of zero. */
+    val samples: String?,
 )
 
 /**
- * The day's pure mapping. The average and the range are the stored summary; the chart comes from
- * P11-15's `HeartRateCardBox` unchanged, so there is never a second heart-rate chart.
+ * The day's pure mapping. The average, the range, the resting value and the count are the stored
+ * summary; the chart comes from P11-15's `HeartRateCardBox` unchanged, so there is never a second
+ * heart-rate chart.
  */
 class HeartRateDayMapper(
     private val formatters: Formatters,
@@ -31,6 +36,9 @@ class HeartRateDayMapper(
                         labels.range(formatters.formatBpm(min), formatters.formatBpm(max))
                     }
                 },
+            resting = summary?.restingBpm?.let { "${formatters.formatBpm(it)} ${labels.unit()}" },
+            samples =
+                summary?.samplesCount?.takeIf { it > 0 }?.let { labels.samples(formatters.formatBpm(it)) },
         )
     }
 }

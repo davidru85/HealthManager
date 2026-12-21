@@ -54,19 +54,22 @@ fun HeartRateDayScreen(
             is MetricsUiState.Content -> {
                 val ui = state.value
                 item(key = "hr_hero") { HeartRateHero(ui) }
-                if (heartRate == null) {
-                    item(key = "hr_none") {
-                        Text(
-                            text = stringResource(R.string.hr_no_samples),
-                            style = HmType.body,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag("heartrate.detail.no_samples"),
-                        )
-                    }
-                } else {
-                    item(key = "hr_card") {
-                        HeartRateCardBox(ui = heartRate, modifier = Modifier.testTag("heartrate.detail.chart"))
-                    }
+                when {
+                    heartRate != null ->
+                        item(key = "hr_card") {
+                            HeartRateCardBox(ui = heartRate, modifier = Modifier.testTag("heartrate.detail.chart"))
+                        }
+                    // A resting-only day has content but no series to chart: the hero already carries the
+                    // value, so the line that denies the day would be wrong here.
+                    ui.resting == null ->
+                        item(key = "hr_none") {
+                            Text(
+                                text = stringResource(R.string.hr_no_samples),
+                                style = HmType.body,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("heartrate.detail.no_samples"),
+                            )
+                        }
                 }
             }
         }
@@ -99,6 +102,15 @@ private fun HeartRateHero(ui: HeartRateDayUi) {
                     modifier = Modifier.testTag("heartrate.detail.range"),
                 )
             }
+            ui.samples?.let { HmCardCaption(text = it, modifier = Modifier.testTag("heartrate.detail.samples")) }
+            ui.resting?.let {
+                Text(
+                    text = stringResource(R.string.hr_resting, it),
+                    style = HmType.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("heartrate.detail.resting"),
+                )
+            }
         }
     }
 }
@@ -113,6 +125,26 @@ private fun HeartRateDayEmptyLightPreview() =
     HmTheme(darkTheme = false) {
         HeartRateDayScreen(
             state = MetricsUiState.NoData,
+            onBack = {},
+            onRefresh = {},
+        )
+    }
+
+@Preview(name = "Heart-rate day resting only, light", showBackground = true)
+@Composable
+private fun HeartRateDayRestingOnlyLightPreview() =
+    HmTheme(darkTheme = false) {
+        HeartRateDayScreen(
+            state =
+                MetricsUiState.Content(
+                    HeartRateDayUi(
+                        longDate = "Tuesday, 15 December",
+                        average = null,
+                        range = null,
+                        resting = "58 bpm",
+                        samples = null,
+                    ),
+                ),
             onBack = {},
             onRefresh = {},
         )

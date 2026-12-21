@@ -52,12 +52,16 @@ slightly instead of being ignored.
 - A day whose readings are all deleted loses its resting value; if it has no samples either, its row goes.
 - The mean can land on a value between two readings, which a user cannot have measured. It is a summary,
   like the daily average, and is presented as one ("Resting 58").
-- The card, the heart-rate list and the detail read `restingBpm` through the existing mappers; no layout
-  changed, only the value they receive.
+- The card, the heart-rate list and the heart-rate day detail read `restingBpm` through the existing
+  mappers. The detail gained one line and a resting-only branch: without them it opened from a resting-only
+  list card and said "No readings this day" over a day whose resting value the list had just shown.
 
 ## Verification
 
 - `HeartRateRestingMeanTest`: three readings of 52, 58 and 63 answer **58** (latest would be 63, lowest and
   first 52); 60 and 61 answer 61 (half-up); a day with samples and resting carries both; deleting the only
   reading removes the row.
-- Mutation: replacing the mean with the latest reading fails the test (`expected:<58> but was:<63>`).
+- `HeartRateDayMapperTest`: a resting-only day maps to the resting value with no average, range or count.
+- `HeartRateDayScreenTest`: that day draws the resting line and neither the chart nor the "no readings" line.
+- Mutation: replacing the mean with the latest reading fails the test (`expected:<58> but was:<63>`), and
+  dropping the resting value from the detail mapper fails it with `expected:<"58 bpm"> but was:<null>`.

@@ -68,10 +68,36 @@ class HeartRateDayMapperTest {
     }
 
     @Test
+    fun `given a resting-only day then the hero carries the resting value and no average`() {
+        // P5-14 writes a row for a day that has resting readings and no samples; the detail must show
+        // that value instead of pretending the day is empty.
+        val ui =
+            mapper.map(
+                day(
+                    HeartRateDaily(
+                        date,
+                        null,
+                        null,
+                        null,
+                        restingBpm = 58,
+                        samplesCount = 0,
+                        computedAt = TestDates.NOW,
+                    ),
+                ),
+            )
+
+        assertThat(ui.resting).isEqualTo("58 bpm")
+        assertThat(ui.average).isNull()
+        assertThat(ui.range).isNull()
+        assertThat(ui.samples).isNull()
+    }
+
+    @Test
     fun `given a day without a summary then the hero has no figures`() {
         val ui = mapper.map(day(null))
 
         assertThat(ui.average).isNull()
         assertThat(ui.range).isNull()
+        assertThat(ui.resting).isNull()
     }
 }
