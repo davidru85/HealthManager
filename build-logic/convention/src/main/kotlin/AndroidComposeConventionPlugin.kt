@@ -26,7 +26,6 @@ class AndroidComposeConventionPlugin : Plugin<Project> {
             add("implementation", libs.lib("androidx-compose-material3"))
             add("implementation", libs.lib("androidx-lifecycle-runtime-compose"))
             add("debugImplementation", libs.lib("androidx-compose-ui-tooling"))
-            add("implementation", libs.lib("androidx-compose-ui-test-manifest"))
             add("testImplementation", libs.lib("androidx-compose-ui-test-junit4"))
         }
     }

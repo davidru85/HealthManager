@@ -163,8 +163,10 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
 - **Backfill.** After the migration, one one-shot pass fills the window each screen reads (calories 30 days,
   the other hourly-backed types 365), in chunks of at most 30 days, newest first. The cursor is persisted only
   after a chunk's transaction returns, so a kill resumes without a gap or a duplicate; quota and transient
-  failures leave the cursor; a wipe clears the cursor and the flag. It runs inside `SyncCoordinator`'s exclusive
-  lock, after the engine run, and never blocks the first frame.
+  failures leave the cursor — an `IOException`, a `SecurityException` and a binder `RemoteException` alike, all
+  three resumable and none of them failing a run whose engine already succeeded; a wipe clears the cursor and
+  the flag. It runs inside `SyncCoordinator`'s exclusive lock, after the engine run, and never blocks the first
+  frame.
 - **Deletion.** A dirty day's hours are deleted with the day; `deleteLocalData(type)` and the full wipe delete
   the type's hours too. A per-type delete of steps or calories also clears that type's backfill cursor and the
   shared done flag: the pass is one-shot, so without the reset a later grant would never refill the hours.
