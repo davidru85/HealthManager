@@ -5,20 +5,21 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.model.HeartRateDaily
 import java.time.LocalDate
 
-/** One list card: the day, its average, its range, its sample count and the resting line if any. */
+/** One list card: the day, its average, its range, its sample count and its resting line, if any. */
 data class HeartRateListRow(
     val date: LocalDate,
     val dayLabel: String,
     val average: String?,
     val range: String?,
-    val samples: String,
-    /** Null while P5-14 has not supplied a resting value; the line is then not composed. */
+    /** Null on a day that exists only as resting readings (ADR-027): zero is not a count of anything. */
+    val samples: String?,
+    /** The day's mean resting value when it has readings; the line is not composed otherwise. */
     val resting: String?,
 )
 
 /**
  * The list's pure mapping. The values are the stored daily summary, never a computation here; the
- * resting line appears only when the model has one, so the day P5-14 lands it needs no layout change.
+ * resting line appears only when the model has one, and the count only when there are samples.
  */
 class HeartRateListMapper(
     private val formatters: Formatters,
@@ -35,7 +36,7 @@ class HeartRateListMapper(
                     day.minBpm?.let { min ->
                         day.maxBpm?.let { max -> labels.range(formatters.formatBpm(min), formatters.formatBpm(max)) }
                     },
-                samples = labels.samples(formatters.formatBpm(day.samplesCount)),
+                samples = day.samplesCount.takeIf { it > 0 }?.let { labels.samples(formatters.formatBpm(it)) },
                 resting = day.restingBpm?.let { "${formatters.formatBpm(it)} ${labels.unit()}" },
             )
         }

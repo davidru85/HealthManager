@@ -33,6 +33,7 @@ class HeartRateDayResolverTest {
     private fun resolver(db: HealthDatabase) =
         HeartRateDayResolver(
             heartRateDao = db.heartRateDao(),
+            restingHeartRateDao = db.restingHeartRateDao(),
             sourcePriorityDao = db.sourcePriorityDao(),
             transactionRunner =
                 com.ruizurraca.healthmanager.core.database

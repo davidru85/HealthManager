@@ -72,6 +72,27 @@ class HeartRateListMapperTest {
     }
 
     @Test
+    fun `given a day with resting readings and no samples then the count line is not composed`() {
+        // P5-14 writes a row for a resting-only day: no samples, so null min/avg/max and count 0.
+        // "0 readings" is not a fact about the day; it is the absence of the series that carries one.
+        val restingOnly =
+            HeartRateDaily(
+                date = LocalDate.of(2026, 12, 15),
+                minBpm = null,
+                avgBpm = null,
+                maxBpm = null,
+                restingBpm = 58,
+                samplesCount = 0,
+                computedAt = TestDates.NOW,
+            )
+        val row = mapper.rows(listOf(restingOnly)).single()
+
+        assertThat(row.samples).isNull()
+        assertThat(row.resting).isEqualTo("58 bpm")
+        assertThat(row.average).isNull()
+    }
+
+    @Test
     fun `given a resting value when mapping then the line appears without another change`() {
         val row = mapper.rows(listOf(day(LocalDate.of(2026, 12, 15), resting = 58))).single()
 

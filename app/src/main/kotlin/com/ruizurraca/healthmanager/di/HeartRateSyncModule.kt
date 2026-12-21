@@ -35,6 +35,7 @@ object HeartRateSyncModule {
     ): HeartRateDayResolver =
         HeartRateDayResolver(
             heartRateDao = database.heartRateDao(),
+            restingHeartRateDao = database.restingHeartRateDao(),
             sourcePriorityDao = database.sourcePriorityDao(),
             transactionRunner = transactionRunner,
             clock = clock,

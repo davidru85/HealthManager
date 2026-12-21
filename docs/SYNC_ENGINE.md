@@ -76,7 +76,7 @@ Source-priority changes run under the coordinator lock and recompute the last 30
 | --- | --- |
 | Steps | `aggregateGroupByPeriod`, `COUNT_TOTAL`, `LocalDateTime` range, `Period.ofDays(1)` |
 | Calories | Same with `ENERGY_TOTAL` (+ `ACTIVE_CALORIES_TOTAL`) in one request |
-| Heart rate | Local summary (min/avg/max/count) from preferred source's samples; older days select the highest-priority origin present per 5-minute bucket, then aggregate selected buckets. No cross-origin sum |
+| Heart rate | Local summary (min/avg/max/count) from preferred source's samples; older days select the highest-priority origin present per 5-minute bucket, then aggregate selected buckets. No cross-origin sum. Resting readings are stored one row per reading and the day's value is their mean, half-up (ADR-027), so a resting-only day still has a row |
 | Sleep | Local from sessions + stages, assigned to wake-up day; cross-check `SLEEP_DURATION_TOTAL` |
 | Exercise | List of the day's sessions (deduped) |
 | Weight | Day's latest value from preferred source |
