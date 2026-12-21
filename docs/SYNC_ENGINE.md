@@ -62,7 +62,7 @@ ViewModel's path and no second WorkManager job exists.
 3. Upsert everything; delete local records in the exact epoch window whose ids did not appear for that same SDK record class. Never delete newer same-day or other-class records.
 4. Mark every day in the window dirty; recompute.
 
-Prevention: hourly background sync; local reminder after 25 days without sync.
+Prevention: hourly background sync; local reminder after 25 days without sync. Because the reminder needs `POST_NOTIFICATIONS` (ADR-007), onboarding asks for that grant when the user finishes without background access; the answer never blocks the flow.
 
 Source-priority changes run under the coordinator lock and recompute the last 30 days (ADR-011). Older retained-bucket days follow P6-06's deterministic per-bucket origin selection without claiming restoration of deleted detail.
 
@@ -116,7 +116,7 @@ Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferr
 | Background read unavailable | Degraded mode (ADR-007) |
 | Type permission revoked | Skip type, `PermissionMissing`, keep cache |
 | Backgrounded read without permission (`SecurityException`) | Treat as interruption; maps to `PermissionMissing`. Verified V-04a on the AVD: the emulator grants background reads implicitly, so the exception itself was not observed; the type is the documented SDK contract |
-| Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the exact quota class remains unobserved; mapping is by type only, never by class-name matching |
+| Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. The library surfaces the platform `ERROR_RATE_LIMIT_EXCEEDED` as an `IllegalStateException` wrapping the `HealthConnectException`, so the mapper reads that cause's `errorCode`; any other `IllegalStateException` is still `Unexpected`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the code path has not been observed on a device; class names are still never matched |
 | `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |
 | Token expired | Resync |
 | Room error (`SQLiteFullException`...) | Abort, report in UI |

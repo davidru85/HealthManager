@@ -1,6 +1,8 @@
 package com.ruizurraca.healthmanager.navigation
 
+import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +53,13 @@ fun OnboardingRoute(
             // fresh snapshot after this, so the screen reflects what is really held, not a guess.
             viewModel.on(OnboardingEvent.PermissionsReturned(granted))
         }
+    // ADR-007: without background reads the app relies on a reminder, which needs this grant. The
+    // answer does not change the flow, so both outcomes finish onboarding.
+    val notificationLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            viewModel.on(OnboardingEvent.Complete)
+            onFinished()
+        }
     val step by viewModel.step.collectAsStateWithLifecycle()
     val availability by viewModel.availability.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
@@ -73,6 +82,9 @@ fun OnboardingRoute(
                 viewModel = viewModel,
                 launcher = launcher,
                 onFinished = onFinished,
+                requestNotificationsAndFinish = {
+                    notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                },
             ),
         privacyLink = privacyLink,
     )
@@ -135,17 +147,13 @@ private fun OnboardingStepContent(
                 // Skipping is a decision, not a no-op: it completes the flow with no background read.
                 onSkipBackground = {
                     actions.viewModel.on(OnboardingEvent.BackgroundDecided(BackgroundDecision.SKIPPED))
-                    actions.viewModel.on(OnboardingEvent.Complete)
-                    actions.onFinished()
+                    actions.requestNotificationsAndFinish()
                 },
                 onAllowHistory = {
                     actions.viewModel.on(OnboardingEvent.PermissionRequestStarted)
                     actions.launcher.launch(actions.viewModel.historyPermissions())
                 },
-                onFinish = {
-                    actions.viewModel.on(OnboardingEvent.Complete)
-                    actions.onFinished()
-                },
+                onFinish = { actions.finish(state.permissionState?.backgroundGranted == true) },
                 onBack = { actions.viewModel.goTo(OnboardingStep.PERMISSIONS) },
             )
     }
@@ -208,4 +216,15 @@ private class OnboardingActions(
     val viewModel: OnboardingViewModel,
     val launcher: androidx.activity.result.ActivityResultLauncher<Set<String>>,
     val onFinished: () -> Unit,
-)
+    val requestNotificationsAndFinish: () -> Unit,
+) {
+    /** Without background reads the reminder needs its own grant before the flow ends. */
+    fun finish(backgroundGranted: Boolean) {
+        if (backgroundGranted) {
+            viewModel.on(OnboardingEvent.Complete)
+            onFinished()
+        } else {
+            requestNotificationsAndFinish()
+        }
+    }
+}
