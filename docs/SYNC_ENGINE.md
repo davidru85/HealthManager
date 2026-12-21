@@ -31,7 +31,7 @@ Health Connect is unavailable the whole run reports `skippedUnavailable` and tou
 
 1. Permission missing → mark `PermissionMissing`, next type.
 2. Request changes token **first**; store in `sync_state`.
-3. Window: 30 days without history permission, else configured range (default 1 year). Persist fixed start/end bounds in the token transaction.
+3. Window: 30 days without history permission, else configured range (default 1 year). Persist fixed start/end bounds in the token transaction. Every later run compares the stored bounds with the window its grants and settings give today, and re-opens the import when it has grown (history granted, longer range): the token is kept and the cards stay in their importing phase with the cached content.
 4. 7-day blocks, **newest first**, paged; oldest block clipped to the persisted start.
 5. Each page = one transaction (upsert + dirty days). Cursor/counters commit only after the block's successful recompute.
 6. Interrupted → resume from last completed block (idempotent).
@@ -166,7 +166,8 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   failures leave the cursor; a wipe clears the cursor and the flag. It runs inside `SyncCoordinator`'s exclusive
   lock, after the engine run, and never blocks the first frame.
 - **Deletion.** A dirty day's hours are deleted with the day; `deleteLocalData(type)` and the full wipe delete
-  the type's hours too.
+  the type's hours too. A per-type delete of steps or calories also clears that type's backfill cursor and the
+  shared done flag: the pass is one-shot, so without the reset a later grant would never refill the hours.
 - **DST.** A 23- or 25-hour day may not have 24 buckets. V-13 records what the device returns; if two buckets
   land on the same (`local_date`, `hour`), the implementation stops and asks rather than summing or overwriting.
 - **Boundary.** V-14 verifies the SDK's bucket boundaries against the artifact before P11-05 writes a line of
@@ -178,7 +179,8 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   on the last page of a block.
 - **Zone.** A record without an offset is dated in the device zone, read dynamically, never in UTC.
 - **Token on resume.** A resumed import reuses the stored token; requesting a new one would drop the
-  changes made between the two requests.
+  changes made between the two requests. Every type stores it before its first block, so an interrupted
+  import resumes from the changes that page set would have replayed, not from a later request.
 - **Failure isolation.** One type failing does not stop the rest; the report lists the failed types.
 - **Expired token (P5-04).** Every type recovers: fresh token first, bounded re-read as upserts only,
   then one final page that reconciles the window and stores the token. One recovery test per type

@@ -49,6 +49,7 @@ class WeightSyncer(
             onFailure = { failure -> store.markFailure(type, failure) },
             onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
         ) {
+            store.reopenImportIfWindowWidened(type, effectiveWindow(historyRange(), historyGranted()))
             val stored = store.get(type)
             val counts =
                 if (stored?.initialSyncCompletedAtEpochMs == null) {
