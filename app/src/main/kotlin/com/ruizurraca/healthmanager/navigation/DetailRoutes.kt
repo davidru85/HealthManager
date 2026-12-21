@@ -11,6 +11,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
+import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListViewModel
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScreen
@@ -33,7 +34,6 @@ import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailViewModel
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListViewModel
-import com.ruizurraca.healthmanager.permission.PermissionViewModel
 import java.time.LocalDate
 
 /**
