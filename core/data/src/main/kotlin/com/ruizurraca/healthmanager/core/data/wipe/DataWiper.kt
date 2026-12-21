@@ -81,11 +81,13 @@ class DataWiper
                             HealthDataType.STEPS -> {
                                 db.typeWipeDao().clearStepsRecords()
                                 db.typeWipeDao().clearDailySteps()
+                                db.typeWipeDao().clearHourlySteps()
                             }
 
                             HealthDataType.CALORIES -> {
                                 db.typeWipeDao().clearCaloriesRecords()
                                 db.typeWipeDao().clearDailyCalories()
+                                db.typeWipeDao().clearHourlyCalories()
                             }
 
                             HealthDataType.EXERCISE -> db.typeWipeDao().clearExercise()
@@ -101,6 +103,11 @@ class DataWiper
                         db.dirtyDayDao().clear(type)
                         db.syncStateDao().delete(type)
                     }
+                }
+                // The backfill is one-shot: without this a later grant never refills the hourly rows.
+                if (type == HealthDataType.STEPS || type == HealthDataType.CALORIES) {
+                    settings.setHourlyBackfillCursor(type, null)
+                    settings.setHourlyBackfillDone(false)
                 }
             }
         }

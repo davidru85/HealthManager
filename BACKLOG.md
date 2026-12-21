@@ -386,6 +386,18 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ---
 
+## Analysis fixes (2026-12-21)
+
+Fixes from the repository analysis run `20261221T100335Z` (`project_analysis/`, not tracked). One PR per group:
+1 data integrity, 2 permissions and errors, 3 build and release, 4 previews and docs. The five REC items of the
+analysis are not approved and are not part of this list.
+
+- [x] **FIX-001** [CRITICAL] A per-type delete leaves `hourly_steps` / `hourly_calories` and the one-shot backfill flag behind, so deleted health data stays visible. **Done when:** deleting STEPS or CALORIES empties that type's hourly table, leaves the other type alone, and clears the backfill cursor and done flag (`DataWiperHourlyTest`). **State:** closed 2026-12-21: `TypeWipeDao` gained `clearHourlySteps`/`clearHourlyCalories`, called in the same transaction, and the backfill cursor and flag are reset after it.
+- [ ] **FIX-002** [HIGH] The heart-rate initial import stores the changes token only after the last block, so an interrupted import that resumes from a new token loses every change made in between. **Done when:** the token is stored before the first block and a resumed import reports no second token request
+- [ ] **FIX-003** [HIGH] A later history grant never imports older data, because only the initial import and the expiry resync read the readable window. **Done when:** a completed import whose stored window is narrower than the current one reopens once, keeps its token, and no import reopens without a wider window (`ReopenImportTest`).
+
+---
+
 ## Cross-cutting risks to track
 
 | Risk | Mitigation item |

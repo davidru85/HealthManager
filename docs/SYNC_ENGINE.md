@@ -166,7 +166,8 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   failures leave the cursor; a wipe clears the cursor and the flag. It runs inside `SyncCoordinator`'s exclusive
   lock, after the engine run, and never blocks the first frame.
 - **Deletion.** A dirty day's hours are deleted with the day; `deleteLocalData(type)` and the full wipe delete
-  the type's hours too.
+  the type's hours too. A per-type delete of steps or calories also clears that type's backfill cursor and the
+  shared done flag: the pass is one-shot, so without the reset a later grant would never refill the hours.
 - **DST.** A 23- or 25-hour day may not have 24 buckets. V-13 records what the device returns; if two buckets
   land on the same (`local_date`, `hour`), the implementation stops and asks rather than summing or overwriting.
 - **Boundary.** V-14 verifies the SDK's bucket boundaries against the artifact before P11-05 writes a line of
