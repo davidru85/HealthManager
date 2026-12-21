@@ -57,6 +57,10 @@ object Migrations {
      * local date as the instant: non-destructive, but not faithful. The next sync of a day rewrites
      * them with their true instant; until then a DST day may be shifted. That limit is documented in
      * the ADR, not hidden.
+     *
+     * The instant is `strftime` of the stored date and hour, not a hand-rolled `day * k + hour * j`
+     * packing: that packing used `hour * 100_000` under `day * 1_000_000`, so 21st 10h and 22nd 00h
+     * were the same integer and the upgrade aborted on the new primary key.
      */
     val MIGRATION_2_3: Migration =
         object : Migration(2, 3) {
@@ -71,9 +75,8 @@ object Migrations {
                 )
                 connection.statement(
                     "INSERT INTO `hourly_steps_new` " +
-                        "SELECT (CAST(SUBSTR(`local_date`, 1, 4) AS INTEGER) * 10000000000) + " +
-                        "(CAST(SUBSTR(`local_date`, 6, 2) AS INTEGER) * 100000000) + " +
-                        "(CAST(SUBSTR(`local_date`, 9, 2) AS INTEGER) * 1000000) + (`hour` * 100000), " +
+                        "SELECT CAST(strftime('%s', `local_date` || ' ' || " +
+                        "printf('%02d:00:00', `hour`)) AS INTEGER) * 1000, " +
                         "`local_date`, `hour`, 0, `total`, `computed_at_epoch_ms` FROM `hourly_steps`",
                 )
                 connection.statement("DROP TABLE `hourly_steps`")
@@ -91,9 +94,8 @@ object Migrations {
                 )
                 connection.statement(
                     "INSERT INTO `hourly_calories_new` " +
-                        "SELECT (CAST(SUBSTR(`local_date`, 1, 4) AS INTEGER) * 10000000000) + " +
-                        "(CAST(SUBSTR(`local_date`, 6, 2) AS INTEGER) * 100000000) + " +
-                        "(CAST(SUBSTR(`local_date`, 9, 2) AS INTEGER) * 1000000) + (`hour` * 100000), " +
+                        "SELECT CAST(strftime('%s', `local_date` || ' ' || " +
+                        "printf('%02d:00:00', `hour`)) AS INTEGER) * 1000, " +
                         "`local_date`, `hour`, 0, `total_kcal`, `active_kcal`, `computed_at_epoch_ms` " +
                         "FROM `hourly_calories`",
                 )
