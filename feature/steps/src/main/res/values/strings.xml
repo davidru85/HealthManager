@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="steps_caption">Steps</string>
-    <string name="steps_unit">steps</string>
     <string name="steps_no_data">No step data yet</string>
     <string name="steps_loading">Loading steps…</string>
     <string name="steps_permission_missing">HealthManager cannot read steps.</string>

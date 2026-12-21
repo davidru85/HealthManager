@@ -111,6 +111,8 @@ class SyncCoordinator(
             // Joiners must be cancelled, not left suspended forever. A worker stopped by WorkManager
             // would otherwise leak every coroutine that joined it.
             claim.cancel(cancellation)
+            // Nobody else will close a run whose owner went away.
+            (_status.value as? SyncStatus.Running)?.let { publish(SyncStatus.Idle(it.lastSuccessAt)) }
             throw cancellation
         } catch (error: SyncRunFailure) {
             claim.completeExceptionally(error)

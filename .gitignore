@@ -64,3 +64,5 @@ secrets.properties
 mockups/
 # Robolectric and work-manager scratch directories
 .robolectric/
+# Local analysis output: never commit
+/project_analysis/

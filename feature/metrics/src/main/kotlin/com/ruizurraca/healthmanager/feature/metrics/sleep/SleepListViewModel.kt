@@ -6,13 +6,12 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.SyncStatus
-import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -45,7 +44,7 @@ class SleepListViewModel
                 )
 
         fun refresh() {
-            viewModelScope.launch { requestSync(SyncTrigger.MANUAL) }
+            requestManualSync(requestSync)
         }
 
         private companion object {

@@ -124,7 +124,7 @@ fun StepsListScreen(
 private fun StepsHeaderCard(content: StepsListContent) {
     MetricsCard(accent = AccentKey.STEPS, onClick = null) {
         Text(
-            text = stringResource(R.string.steps_unit),
+            text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
             style = HmType.cardLabel,
             color = hmAccent(AccentKey.STEPS),
         )

@@ -4,8 +4,10 @@ import androidx.room3.withWriteTransaction
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity
+import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncFailure
+import java.time.Duration
 import java.time.Instant
 
 /**
@@ -84,6 +86,32 @@ class SyncStateStore(
             importCompletedBlocks = completed,
             importTotalBlocks = total,
         )
+    }
+
+    /**
+     * Re-opens a completed import when the readable window has grown (history permission granted, or a
+     * longer range chosen). The changes token is kept, and `completed = 0` keeps the card in the
+     * importing phase with its cached content instead of a loading state.
+     */
+    suspend fun reopenImportIfWindowWidened(
+        type: HealthDataType,
+        window: Duration,
+    ) {
+        val state = get(type)
+        val start = state?.importWindowStartEpochMs
+        val end = state?.importWindowEndEpochMs
+        val covered = if (start != null && end != null) end - start else null
+        if (state?.initialSyncCompletedAtEpochMs == null || covered == null || covered >= window.toMillis()) return
+        mutate(type) {
+            it.copy(
+                initialSyncCompletedAtEpochMs = null,
+                importCursorEpochMs = null,
+                importWindowStartEpochMs = null,
+                importWindowEndEpochMs = null,
+                importTotalBlocks = ImportPlanner.totalBlocks(window),
+                importCompletedBlocks = 0,
+            )
+        }
     }
 
     /**

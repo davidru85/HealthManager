@@ -68,3 +68,18 @@ internal fun WeekChart(days: List<StepsWeekDay>) {
 
 /** Gap between bars as a fraction of the chart width; 0.06 reads as separated without wasting space. */
 private const val BAR_GAP_RATIO = 0.06f
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Week chart", showBackground = true)
+@Composable
+private fun WeekChartPreview() {
+    com.ruizurraca.healthmanager.core.designsystem.HmTheme {
+        WeekChart(
+            days =
+                listOf(
+                    StepsWeekDay(label = "M", steps = "4,000", isToday = false, count = 4_000),
+                    StepsWeekDay(label = "T", steps = null, isToday = false),
+                    StepsWeekDay(label = "W", steps = "9,500", isToday = true, count = 9_500),
+                ),
+        )
+    }
+}

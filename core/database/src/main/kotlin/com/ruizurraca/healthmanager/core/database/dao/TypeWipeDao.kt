@@ -22,6 +22,12 @@ interface TypeWipeDao {
     @Query("DELETE FROM daily_calories")
     suspend fun clearDailyCalories()
 
+    @Query("DELETE FROM hourly_steps")
+    suspend fun clearHourlySteps()
+
+    @Query("DELETE FROM hourly_calories")
+    suspend fun clearHourlyCalories()
+
     @Query("DELETE FROM exercise_session")
     suspend fun clearExercise()
 

@@ -88,7 +88,11 @@ interface HeartRateDao {
     )
     suspend fun findDates(ids: List<String>): List<RecordDates>
 
-    @Query("SELECT DISTINCT local_date FROM heart_rate_sample ORDER BY local_date")
+    // Condensed days have buckets and no samples; a priority change has to reach them too.
+    @Query(
+        "SELECT DISTINCT local_date FROM heart_rate_sample " +
+            "UNION SELECT DISTINCT local_date FROM heart_rate_bucket ORDER BY local_date",
+    )
     suspend fun distinctDates(): List<LocalDate>
 
     @Query("SELECT COUNT(*) FROM heart_rate_sample")

@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.permission
+package com.ruizurraca.healthmanager.feature.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

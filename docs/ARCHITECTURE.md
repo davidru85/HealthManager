@@ -10,7 +10,7 @@ Runtime data flow: Health Connect → SyncEngine → Room → Flow → ViewModel
 
 | Module | Type | Contents | Depends on |
 | --- | --- | --- | --- |
-| `:app` | Android app | Hilt `Application`, `MainActivity`, `NavHost`, WorkManager config, manifest (permissions, rationale activity) | All |
+| `:app` | Android app | Hilt `Application`, `MainActivity`, `NavHost`, WorkManager config, manifest (permissions, rationale activity); composes the routes and fills the dashboard slots | All |
 | `:build-logic` | Included build | Convention plugins: android-library, compose, hilt, jvm-library, room, testing | none |
 | `:core:model` | Kotlin JVM | Domain models (`DailySteps`, `DailyCalories`, `ExerciseSession`, `SleepSession`, `WeightEntry`, `HeartRateDaily`), enums (`HealthDataType`, `ExerciseType`, `SleepStageType`, `UnitSystem`, `SyncTrigger`, `TypePhase`), sync types (`SyncStatus`, `SyncFailure`, `TypeSyncState`, `SyncReport`) | none |
 | `:core:domain` | Kotlin JVM | Repository interfaces, use cases, rules (day assignment, freshness), `DomainConstants` | `:core:model` |
@@ -19,7 +19,7 @@ Runtime data flow: Health Connect → SyncEngine → Room → Flow → ViewModel
 | `:core:data` | Android lib | Repositories, `SyncEngine`, per-type syncers, `SyncCoordinator`, workers, settings, legacy cleanup | `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | Android lib | Material 3 theme, components and layout primitives; no domain/model dependency; no charts dependency until P8-02 decides | none |
 | `:core:testing` | Kotlin JVM | Fakes, `MainDispatcherRule`, `FakeClock`, `TestDates`, builders | `:core:domain` |
-| `:feature:onboarding`, `:feature:dashboard`, `:feature:settings`, `:feature:metrics` | Android libs | Screens + ViewModels. `:feature:dashboard` is the layout with slots; `:feature:metrics` is post-MVP detail | `:core:model`, `:core:domain`, `:core:designsystem` |
+| `:feature:onboarding`, `:feature:dashboard`, `:feature:settings`, `:feature:metrics` | Android libs | Screens + ViewModels. `:feature:dashboard` is the layout with slots and owns `PermissionViewModel` (the grant request every screen shares); `:feature:metrics` is post-MVP detail | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libs | One per data type (ADR-020): the type's dashboard card (composable + ViewModel) | `:core:model`, `:core:domain`, `:core:designsystem` |
 
 ## Rules

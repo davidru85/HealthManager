@@ -60,6 +60,7 @@ class HeartRateSyncer(
             onFailure = { failure -> store.markFailure(type, failure) },
             onPermissionMissing = { missing -> store.markPermissionMissing(type, missing) },
         ) {
+            store.reopenImportIfWindowWidened(type, effectiveWindow(historyRange(), historyGranted()))
             val stored = store.get(type)
             val counts =
                 if (stored?.initialSyncCompletedAtEpochMs == null) {
@@ -89,8 +90,11 @@ class HeartRateSyncer(
         val classes = classesToRead()
         // On a resume the stored token already covers the imported blocks; a new one would silently
         // drop every change made between the two requests.
-        val token = store.get(type)?.changesToken ?: dataSource.changesToken(type, classes)
+        val storedToken = store.get(type)?.changesToken
+        val token = storedToken ?: dataSource.changesToken(type, classes)
         val now = clock.instant()
+        // Stored before the first block: a resumed import must replay changes from this token.
+        if (storedToken == null) store.saveToken(type, token, now, classes)
         val range = effectiveWindow(historyRange(), historyGranted())
         val windowEnd = now
         val windowStart = windowEnd.minus(range)
@@ -99,7 +103,9 @@ class HeartRateSyncer(
         val stored = store.get(type)
         val resumedStart = stored?.importWindowStartEpochMs?.let(Instant::ofEpochMilli) ?: windowStart
         val resumedEnd = stored?.importWindowEndEpochMs?.let(Instant::ofEpochMilli) ?: windowEnd
-        val resumedTotal = stored?.importTotalBlocks ?: total
+        // A reopened import has no window yet, so a stored total would not match the new one.
+        val resumedTotal =
+            stored?.importTotalBlocks?.takeIf { stored.importWindowStartEpochMs != null } ?: total
         val completed = stored?.importCompletedBlocks ?: 0
 
         val counts = Counts()
@@ -130,6 +136,12 @@ class HeartRateSyncer(
         // import instead of pretending to be up to date.
         val stored = store.get(type)?.changesToken ?: return restartImport()
         val classes = classesToRead()
+        // A token issued with resting heart rate may throw once that grant is revoked.
+        val covered = store.get(type)?.tokenRecordClasses.orEmpty()
+        val resting = HcRecordClass.RESTING_HEART_RATE
+        if (resting.name in covered && resting !in classes) {
+            throw TokenExpiredException("$type record classes changed")
+        }
         var current = stored
         var more = true
         val counts = Counts()
@@ -193,7 +205,8 @@ class HeartRateSyncer(
         val queued = store.pendingDirtyDays(type)
         val days = dirty + queued
         if (days.isEmpty()) return 0
-        resolveDays(days)
+        // The resolver loads every sample of the days it is given, so it is given a month at a time.
+        days.sorted().chunked(RESOLVE_DAYS_PER_PASS).forEach { resolveDays(it.toSet()) }
         store.clearDirtyDays(type, days.sorted())
         return days.size
     }
@@ -216,6 +229,8 @@ class HeartRateSyncer(
     }
 
     companion object {
+        private const val RESOLVE_DAYS_PER_PASS = 30
+
         const val PERMISSION_READ_HEART_RATE: String = "android.permission.health.READ_HEART_RATE"
         const val PERMISSION_READ_RESTING: String = "android.permission.health.READ_RESTING_HEART_RATE"
 

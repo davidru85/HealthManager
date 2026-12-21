@@ -26,7 +26,7 @@ EXPECTED = {
   'android.permission.health.READ_HEART_RATE' =>
     'Reads heart-rate samples to show today\'s average, minimum and maximum. Processed and stored on this device only.',
   'android.permission.health.READ_RESTING_HEART_RATE' =>
-    'Optional. Reads resting heart rate to add it to the heart-rate card. Declining it keeps every other heart-rate feature working.',
+    'Optional. Reads resting heart rate. The value is not displayed yet (BACKLOG P5-14); resolve that or drop the permission before submitting.',
   'android.permission.health.READ_TOTAL_CALORIES_BURNED' =>
     'Reads total calories burned to show today\'s energy total on the Dashboard and in local daily aggregates.',
   'android.permission.health.READ_ACTIVE_CALORIES_BURNED' =>

@@ -31,7 +31,7 @@ Health Connect is unavailable the whole run reports `skippedUnavailable` and tou
 
 1. Permission missing → mark `PermissionMissing`, next type.
 2. Request changes token **first**; store in `sync_state`.
-3. Window: 30 days without history permission, else configured range (default 1 year). Persist fixed start/end bounds in the token transaction.
+3. Window: 30 days without history permission, else configured range (default 1 year). Persist fixed start/end bounds in the token transaction. Every later run compares the stored bounds with the window its grants and settings give today, and re-opens the import when it has grown (history granted, longer range): the token is kept and the cards stay in their importing phase with the cached content. A re-opened import has no bounds until its first block commits, so a stored block total is only reused when its window is stored too; otherwise it is recomputed. Without that, a window that widens and then narrows again combined the new bounds with the old total and `ImportPlanner` rejected every run.
 4. 7-day blocks, **newest first**, paged; oldest block clipped to the persisted start.
 5. Each page = one transaction (upsert + dirty days). Cursor/counters commit only after the block's successful recompute.
 6. Interrupted → resume from last completed block (idempotent).
@@ -40,6 +40,8 @@ Health Connect is unavailable the whole run reports `skippedUnavailable` and tou
 ## 2. Incremental
 
 Loop `changes(token)`; if `tokenExpired` → resync. Per page, in one transaction: apply upserts (mark old + new day dirty), apply deletions (read dates before deleting), enqueue dirty days, save the next token. After the last page: `aggregator.drain(type)` then `markSuccess`. If aggregation fails the days stay in `dirty_day`.
+
+A token only delivers the record classes it was issued for. Calories reissues it whenever the granted class set changes; heart rate reissues it when `RESTING_HEART_RATE` was covered and the grant is gone. A resumed initial import reuses the stored token only when its class signature still matches, and otherwise requests a new one and re-reads the blocks.
 
 ## 3. Backfilled data
 
@@ -52,8 +54,10 @@ through the same `HourlyDayWriter` a dirty day uses, so the result is identical 
 The cursor for each type is stored only after its chunk's transaction returned and the `done` flag
 only after the oldest chunk of both types completed; a quota, transient or permission failure leaves
 both untouched and the next sync resumes without a gap or a duplicate. A failure is logged as a
-class-only line and never marks a type failed: the backfill is not a sync. Nothing runs on a
-ViewModel's path and no second WorkManager job exists.
+class-only line and never marks a type failed: the backfill is not a sync. A quota is one of those
+failures: the platform reports it as an `IllegalStateException`, which is caught alongside the
+transient and permission errors. Nothing runs on a ViewModel's path and no second WorkManager job
+exists.
 
 ## 4. Expired token
 
@@ -62,7 +66,7 @@ ViewModel's path and no second WorkManager job exists.
 3. Upsert everything; delete local records in the exact epoch window whose ids did not appear for that same SDK record class. Never delete newer same-day or other-class records.
 4. Mark every day in the window dirty; recompute.
 
-Prevention: hourly background sync; local reminder after 25 days without sync.
+Prevention: hourly background sync; local reminder after 25 days without sync. Because the reminder needs `POST_NOTIFICATIONS` (ADR-007), onboarding asks for that grant when the user finishes without background access; the answer never blocks the flow.
 
 Source-priority changes run under the coordinator lock and recompute the last 30 days (ADR-011). Older retained-bucket days follow P6-06's deterministic per-bucket origin selection without claiming restoration of deleted detail.
 
@@ -94,7 +98,7 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 2. Moved record → old and new day dirty.
 3. Children replaced as a block.
 4. `IN` chunked at 500.
-5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever.
+5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever. A source-priority change recomputes days that exist only as buckets: `HeartRateDao.distinctDates` unions `heart_rate_sample` with `heart_rate_bucket`, so a fully condensed day is not skipped. The day resolver loads every sample of the days it is given, so the syncer hands it at most 30 days per call.
 
 ## 7. Triggers
 
@@ -106,7 +110,9 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 | Permissions just granted | immediately |
 | Expiry reminder | no background permission and 25 days without sync |
 
-Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferred`).
+Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferred`). A run whose
+owning caller is cancelled cancels the joiners and publishes `Idle`, so the progress line and the
+Settings "Sync now" button do not stay disabled until the next trigger.
 
 ## 8. Error handling
 
@@ -116,7 +122,7 @@ Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferr
 | Background read unavailable | Degraded mode (ADR-007) |
 | Type permission revoked | Skip type, `PermissionMissing`, keep cache |
 | Backgrounded read without permission (`SecurityException`) | Treat as interruption; maps to `PermissionMissing`. Verified V-04a on the AVD: the emulator grants background reads implicitly, so the exception itself was not observed; the type is the documented SDK contract |
-| Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the exact quota class remains unobserved; mapping is by type only, never by class-name matching |
+| Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. The library surfaces the platform `ERROR_RATE_LIMIT_EXCEEDED` as an `IllegalStateException` wrapping the `HealthConnectException`, so the mapper reads that cause's `errorCode`; any other `IllegalStateException` is still `Unexpected`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the code path has not been observed on a device; class names are still never matched |
 | `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |
 | Token expired | Resync |
 | Room error (`SQLiteFullException`...) | Abort, report in UI |
@@ -163,10 +169,13 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
 - **Backfill.** After the migration, one one-shot pass fills the window each screen reads (calories 30 days,
   the other hourly-backed types 365), in chunks of at most 30 days, newest first. The cursor is persisted only
   after a chunk's transaction returns, so a kill resumes without a gap or a duplicate; quota and transient
-  failures leave the cursor; a wipe clears the cursor and the flag. It runs inside `SyncCoordinator`'s exclusive
-  lock, after the engine run, and never blocks the first frame.
+  failures leave the cursor — an `IOException`, a `SecurityException` and a binder `RemoteException` alike, all
+  three resumable and none of them failing a run whose engine already succeeded; a wipe clears the cursor and
+  the flag. It runs inside `SyncCoordinator`'s exclusive lock, after the engine run, and never blocks the first
+  frame.
 - **Deletion.** A dirty day's hours are deleted with the day; `deleteLocalData(type)` and the full wipe delete
-  the type's hours too.
+  the type's hours too. A per-type delete of steps or calories also clears that type's backfill cursor and the
+  shared done flag: the pass is one-shot, so without the reset a later grant would never refill the hours.
 - **DST.** A 23- or 25-hour day may not have 24 buckets. V-13 records what the device returns; if two buckets
   land on the same (`local_date`, `hour`), the implementation stops and asks rather than summing or overwriting.
 - **Boundary.** V-14 verifies the SDK's bucket boundaries against the artifact before P11-05 writes a line of
@@ -178,7 +187,8 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   on the last page of a block.
 - **Zone.** A record without an offset is dated in the device zone, read dynamically, never in UTC.
 - **Token on resume.** A resumed import reuses the stored token; requesting a new one would drop the
-  changes made between the two requests.
+  changes made between the two requests. Every type stores it before its first block, so an interrupted
+  import resumes from the changes that page set would have replayed, not from a later request.
 - **Failure isolation.** One type failing does not stop the rest; the report lists the failed types.
 - **Expired token (P5-04).** Every type recovers: fresh token first, bounded re-read as upserts only,
   then one final page that reconciles the window and stores the token. One recovery test per type
