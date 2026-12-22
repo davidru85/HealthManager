@@ -59,7 +59,10 @@ fun SleepDetailScreen(
         modifier = modifier,
         trailing = {
             IconButton(onClick = onRefresh, modifier = Modifier.testTag("metrics.refresh")) {
-                Icon(painter = painterResource(DsR.drawable.ic_refresh), contentDescription = null)
+                Icon(
+                    painter = painterResource(DsR.drawable.ic_refresh),
+                    contentDescription = stringResource(R.string.refresh),
+                )
             }
         },
     ) {

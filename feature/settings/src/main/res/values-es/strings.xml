@@ -32,6 +32,8 @@
     <string name="settings_units_metric">Métricas (kg)</string>
     <string name="settings_units_imperial">Imperiales (lb)</string>
     <string name="settings_source_priority">Prioridad de fuentes · %1$s</string>
+    <string name="settings_source_move_up">Subir %1$s; está en la posición %2$d de %3$d</string>
+    <string name="settings_source_move_down">Bajar %1$s; está en la posición %2$d de %3$d</string>
     <string name="settings_sources_none">Aún no hay fuentes para este tipo</string>
     <string name="settings_error_wipe">No se pudieron borrar los datos locales. Inténtalo de nuevo.</string>
     <string name="settings_wipe_section">Datos</string>
