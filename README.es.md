@@ -86,7 +86,7 @@ Toda la documentación está en inglés y vive en [`docs/`](docs/):
 
 ## Privacidad
 
-Acceso de solo lectura a Health Connect, sin permiso `INTERNET`, base de datos y ajustes excluidos de las copias de seguridad, y SQLCipher preparado para la entrega a contactos. Los valores de salud nunca se escriben en el log.
+Acceso de solo lectura a Health Connect, sin permiso `INTERNET`, base de datos y ajustes excluidos de las copias de seguridad, y la base de datos cifrada con SQLCipher bajo una clave custodiada por el Android Keystore (utilizable con el dispositivo bloqueado, para que la sincronización en segundo plano siga funcionando). Los valores de salud nunca se escriben en el log.
 
 ## Cómo contribuir
 
