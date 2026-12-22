@@ -19,60 +19,38 @@ unblocks**. Items are ordered by when they block the project: the first ones are
 
 | # | Item | Type | Blocks | Effort |
 | --- | --- | --- | --- | --- |
-| 1 | P9-06 — approve the SQLCipher library | Decision + device check | P9-06 → P10-03, P10-07, P10-05, phase-9 release criterion | ~1 h |
+| 1 | ~~P9-06 — approve the SQLCipher library~~ **done 2026-12-22** | Decision + device check | Delivered: P9-06, P10-03, P10-07 closed | — |
 | 2 | P12-06 — settle `ACCESS_NETWORK_STATE` | Decision | P12-06 → Data safety submission | 10 min |
 | 3 | P10-01 — approve the `:baselineprofile` module and signing | Decision + secrets | P10-01, P10-05 | 20 min |
 | 4 | P4-07, P7-07, P10-05, P10-02 — device runs | Device | Phase 4/7/10 closure | hours |
 | 5 | P10-08 — TalkBack accessibility pass | Device | P10-04, P10-08 | 1 h |
-| 6 | P4-08 — the four open device experiments | Device | V-01, V-03, V-04a, V-07 | 1–2 days (waiting) |
+| 6 | P4-08 — the three open device experiments | Device | V-01, V-03, V-04a | 1–2 days (waiting) |
 | 7 | P12 — Play Console submissions | External | Release | hours |
 | 8 | POT-004 — confirm the `versionCode` on your phone | Device check | Nothing (see note) | 2 min |
+| 9 | Publish the corrected privacy policy | External edit | P12-05, P12-06 | 5 min |
 
 ---
 
-## 1. P9-06 — Approve the database encryption library (SQLCipher)
+## 1. P9-06 — SQLCipher: approved and delivered (2026-12-22)
 
-**What this is.** The app stores your health data in a small database on the phone. Today that file is not
-encrypted: anyone with the phone's storage, or a copy of it, could read it. P9-06 turns on encryption using a
-library called **SQLCipher**, with a random key that Android's own secure hardware (the Keystore) holds. The
-key works without needing you to unlock the phone, and the app can rebuild the database from Health Connect if
-the key is ever lost.
+Kept for the record, because it was the largest blocker in this list and it is now closed.
 
-**Why you, and not the agent.** The project's rules (decision D-08) say that adding a new third-party
-dependency is your call, not the agent's. SQLCipher is a well-known library, but it is also the component that
-protects the data, so the choice is not one to make silently. It also needs a check on a real phone that the
-encrypted file no longer starts with the plain "SQLite" header.
+**You approved the library.** The artifact is `net.zetetic:sqlcipher-android` **4.22.0**, checked with
+`javap` against the real AAR (V-07): `net.zetetic.database.sqlcipher.driver.SQLCipherDriver` implements
+`androidx.sqlite.SQLiteDriver`, which is what Room 3 plugs into, and it takes the key as **raw bytes**.
 
-**What to do.**
+**It is running.** The database is encrypted with a random 32-byte key that the Android Keystore holds and
+that does not require the device to be unlocked. Two behaviours had to be measured rather than assumed, and
+they shaped the code: SQLCipher does not load its own native library (it needs an explicit
+`System.loadLibrary("sqlcipher")`), and Room opens the file on the **first query**, not when the builder runs.
 
-1. Read the proposal the agent will present: the exact database driver artifact (for example
-   `net.zetetic:sqlcipher-android` at a pinned version), the Room 3 `SQLiteDriver` class it provides, and the
-   key format (passphrase bytes versus raw key). It is one table, plus a note on why that version.
-2. Say **approved** or **use this instead**, in the pull request or in the session. If you want a different
-   library, name it; the agent will re-check it against Room 3 rather than assume.
-3. Then, on your phone (or an emulator you authorise), let the agent run the encryption check. The command is
-   below; it reads only the first 16 bytes of the app's own database file and **must not** show
-   `SQLite format 3`.
+**The evidence, on `Pixel_9_Pro` (Android 17 / API 37).** After one write, the first sixteen bytes of the
+database were `9483d18d…` — no `SQLite format 3` header. The test marker appeared in neither the database nor
+its `-wal`/`-shm` siblings, and a plaintext control with the same marker **did** contain it, so the encrypted
+check cannot pass by accident. A wrong key fails and leaves the file byte-identical. Eight instrumentation
+tests green.
 
-```bash
-# Your phone must be connected and authorised first.
-adb devices                       # shows the serial; use it as <serial> below
-# After the agent installs the encrypted debug build and does one write:
-adb -s <serial> exec-out run-as com.ruizurraca.healthmanager.debug \
-  cat databases/healthmanager_v2.db > /tmp/hm-encrypted-check.db
-xxd -l 16 /tmp/hm-encrypted-check.db
-rm /tmp/hm-encrypted-check.db     # delete the temporary copy afterwards
-```
-
-**What a good result looks like.** The bytes at the start are random-looking, with no `SQLite format 3` text.
-That single line is the evidence that the file is encrypted; the tests already prove the key handling, the
-recovery when the key is lost, and that no plaintext copy is written.
-
-**What it unblocks.** P9-06 itself, and through it **P10-03** and **P10-07** (the database schema can only be
-frozen at the version the encrypted build defines) and **P10-05** (the upgrade test over v1). It also closes the
-"SQLCipher enabled" line of the release checklist, which is a phase-9 exit criterion. In other words: **this is
-the single item that unblocks the most work.** Until it is answered, three backlog items and one release
-checklist line cannot close.
+**What it unblocked, now closed:** P9-06, P10-03, P10-07. **What is left for you here:** nothing on this item.
 
 ---
 
@@ -190,17 +168,16 @@ turns the observations into fixes.
 
 ---
 
-## 6. P4-08 — The four open device experiments
+## 6. P4-08 — The three open device experiments
 
-**What this is.** The verification log has four questions that only real Health Connect behaviour can answer.
-Two are closed already. These remain:
+**What this is.** The verification log has questions that only real Health Connect behaviour can answer. V-07
+closed on 2026-12-22 with the SQLCipher integration (item 1). These remain:
 
 | ID | The question | What you do |
 | --- | --- | --- |
 | V-01 | When Health Connect auto-deletes an old record, does the app see it as a deletion? | Set the shortest auto-delete period, wait for Health Connect's own schedule (up to a day), then re-run the changes query. |
 | V-03 | Is the 30-day readable window counted from when v1 first got permission, or from now? | Install the v1 app on the device with Health Connect permissions, then compare the earliest readable record with the 30- and 60-day reads. |
 | V-04a | What exception does a background read throw when the permission is denied? | Only a physical phone with the background permission explicitly denied can produce it; the emulator grants it implicitly. |
-| V-07 | Which SQLCipher artifact and key format work with Room 3? | This is the same evidence as item 1; answering D-08 closes it. |
 
 **Why you.** Each is a device observation with permission changes and, in V-01, a day of waiting.
 
@@ -297,3 +274,33 @@ the phone showed 1 or 2. Your decision replaced that rule with the deployment po
 | Release checklist and permission justifications | `docs/PLAY_RELEASE.md` |
 | Replacing the old app, step by step | `docs/REPLACING_V1.md` |
 | Status of every backlog item | `BACKLOG.md` |
+
+---
+
+## 9. Publish the corrected privacy policy (the app now encrypts the database)
+
+**What this is.** P9-06 shipped on 22 December: the app now encrypts its database with SQLCipher, using a
+random key that Android's Keystore holds. The published privacy policy still says the opposite — that the app
+"does not currently add its own encryption to this database". That sentence is now false, and it is the
+opposite of a problem: the page understates the protection instead of overstating it. It is still a mismatch
+between what the page says and what the build does, and a reviewer comparing the two would notice.
+
+**Why you, and not the agent.** The published page at
+<https://davidru85.github.io/privacy/healthmanager/> is yours; this repository only keeps a copy
+(`docs/PRIVACY_POLICY.md`) so a change is a reviewable diff. Publishing edits the site itself, which no tool
+here may do.
+
+**What to do.** Edit the "Storage and security" bullet on the published page so it matches the copy in
+`docs/PRIVACY_POLICY.md`, which now reads:
+
+> The app also encrypts that database with SQLCipher, using a random key that Android's Keystore holds; the
+> key does not require you to unlock your device, so background updates keep working.
+
+Bump the page's "Last updated" date. Nothing else on the page changes: the app still has no internet
+permission, no accounts, no analytics, and no data leaves the device.
+
+**What a good answer looks like.** `curl -L https://davidru85.github.io/privacy/healthmanager/` returns the
+page, its "Storage and security" bullet mentions SQLCipher, and "Last updated" is later than 17 December 2026.
+
+**What it unblocks.** P12-05 (Health apps declaration) and P12-06 (Data safety): both compare the questionnaire
+with this page, and a page that contradicts the build is exactly the kind of mismatch a review catches.

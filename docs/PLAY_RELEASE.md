@@ -98,14 +98,18 @@ behaviour. Flagged so the submission does not happen over an unmentioned permiss
   - **URL:** <https://davidru85.github.io/privacy/healthmanager/> (`PrivacyPolicyLinkImpl`, single source in `:app`).
   - **Contact published:** `david@ruizurraca.com`.
   - **Verified 2026-12-17:** anonymous `curl -L` returns **HTTP 200** and the page is titled
-    "HealthManager Privacy Policy"; the body names the contact above and states that the database is
-    **not** currently encrypted by the app, matching v1 behaviour.
+    "HealthManager Privacy Policy"; the body names the contact above and stated that the database was
+    **not** encrypted by the app, matching v1 behaviour at that date.
+  - **Stale claim found 2026-12-22, after P9-06 shipped the encryption.** The published page still says
+    the app adds no encryption, which is now false. `docs/PRIVACY_POLICY.md` carries the corrected
+    sentence; **the published page itself is the owner's to update** (see `docs/user_actions.md`), and
+    until it is, the policy understates the protection and no longer matches the build.
   - **Repository copy:** `docs/PRIVACY_POLICY.md`, mirrored from the published page rather than
     written separately, so a change is a reviewable diff.
   - **Release guard:** `verifyProjectRules -Phm.release=true` fails on a placeholder or non-HTTPS URL;
     proven by seeding a fake placeholder domain and reverting it.
 - [ ] Permissions rationale activity + Android 14+ `activity-alias` in manifest, showing the privacy policy.
-- [ ] SQLCipher enabled (phase 9 exit criterion) and DB excluded from backups.
+- [x] SQLCipher enabled (P9-06, 2026-12-22) and the database excluded from backups (P9-04).
 - [ ] Release signed with the old app's key. `versionCode` stays `1` / `versionName = 1.0.0` until this deployment (ADR-028): bump it in the same change that uploads, and make it strictly greater than the highest `versionCode` already on Play. Nothing was ever uploaded (D-02), so the first deployment's floor is `1`.
 - [ ] Upgrade-over-old-app test passed (`docs/REPLACING_V1.md`).
 

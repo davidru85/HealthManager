@@ -49,7 +49,7 @@ The app never writes to, changes or deletes data in Health Connect.
 
 ## 3. Storage and security
 
-- Data is stored in a database in the app's private storage on your device, protected by Android's app sandbox and your device's own security features. The app does not currently add its own encryption to this database.
+- Data is stored in a database in the app's private storage on your device, protected by Android's app sandbox and your device's own security features. The app also encrypts that database with SQLCipher, using a random key that Android's Keystore holds; the key does not require you to unlock your device, so background updates keep working.
 
 - The database and the app's settings are excluded from Android cloud backup and device-to-device transfer.
 
