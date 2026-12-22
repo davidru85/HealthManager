@@ -10,6 +10,7 @@ import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightDetailUseCase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** The weight entry detail; the unit system comes from settings, as the list does. */
+@HiltViewModel
 class WeightDetailViewModel
     @Inject
     constructor(

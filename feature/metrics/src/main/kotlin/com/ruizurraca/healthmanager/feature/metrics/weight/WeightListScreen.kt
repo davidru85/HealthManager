@@ -56,7 +56,17 @@ fun WeightListScreen(
         when (state) {
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
-            is MetricsUiState.PermissionMissing -> item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+            is MetricsUiState.PermissionMissing -> {
+                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                state.cached?.let { ui ->
+                    item(key = "chart") { WeightChartCard(ui) }
+                    item(key = "stats") { WeightStatsRow(ui) }
+                    items(ui.rows, key = { it.id }) { row ->
+                        WeightRowCard(row = row, onClick = { onOpenEntry(row.id) })
+                    }
+                }
+            }
+
             is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
                 val ui = state.value

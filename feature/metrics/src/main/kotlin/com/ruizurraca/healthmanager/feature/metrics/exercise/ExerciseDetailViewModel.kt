@@ -13,6 +13,7 @@ import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardMappe
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** The exercise detail state; the heart-rate card obeys P11-15's empty rule. */
+@HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExerciseDetailViewModel
     @Inject

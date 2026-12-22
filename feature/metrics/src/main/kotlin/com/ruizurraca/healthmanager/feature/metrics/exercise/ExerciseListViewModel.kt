@@ -11,6 +11,7 @@ import com.ruizurraca.healthmanager.core.model.ExerciseType
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -21,6 +22,7 @@ import javax.inject.Inject
  * The exercise list state. The label resolver is injected so the mapper's title rule compares
  * against the same text the row shows; the screen owns the resource strings.
  */
+@HiltViewModel
 class ExerciseListViewModel
     @Inject
     constructor(
