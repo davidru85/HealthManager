@@ -28,6 +28,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 | `README.md` / `README.es.md` | Repository entry point (English / Peninsular Spanish); keep both in sync |
 | `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
 | `docs/PLAY_RELEASE.md` | Play Console declarations and release checklist |
+| `docs/user_actions.md` | Everything the owner has to do: decisions, device runs, Play submissions |
 
 ## Language of interaction
 
