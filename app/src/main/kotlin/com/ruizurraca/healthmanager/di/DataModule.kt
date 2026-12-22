@@ -101,19 +101,6 @@ abstract class DataModule {
 
         @Provides
         @Singleton
-        fun sourcePriorityRecomputer(
-            coordinator: com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator,
-            databaseAccess: com.ruizurraca.healthmanager.core.database.access.DatabaseAccess,
-            weight: com.ruizurraca.healthmanager.core.data.sync.weight.WeightDuplicateResolver,
-            exercise: com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseDuplicateResolver,
-            sleep: com.ruizurraca.healthmanager.core.data.sync.sleep.SleepDuplicateResolver,
-            heartRate: com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver,
-        ): com.ruizurraca.healthmanager.core.data.repository.SourcePriorityRecomputer =
-            com.ruizurraca.healthmanager.core.data.repository
-                .SourcePriorityRecomputer(coordinator, databaseAccess, weight, exercise, sleep, heartRate)
-
-        @Provides
-        @Singleton
         fun typeSyncStates(
             databaseAccess: com.ruizurraca.healthmanager.core.database.access.DatabaseAccess,
         ): com.ruizurraca.healthmanager.core.data.repository.TypeSyncStateReader =
