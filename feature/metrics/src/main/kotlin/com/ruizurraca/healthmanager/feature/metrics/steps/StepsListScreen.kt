@@ -70,7 +70,10 @@ fun StepsListScreen(
                 onClick = onRefresh,
                 modifier = Modifier.testTag("steps.list.refresh"),
             ) {
-                Icon(painter = painterResource(DsR.drawable.ic_refresh), contentDescription = null)
+                Icon(
+                    painter = painterResource(DsR.drawable.ic_refresh),
+                    contentDescription = stringResource(R.string.refresh),
+                )
             }
         },
         progress = progress,

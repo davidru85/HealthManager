@@ -180,7 +180,10 @@ private fun MetricsScreenPreview(dark: Boolean) {
             onBack = {},
             trailing = {
                 IconButton(onClick = {}, modifier = Modifier.testTag("metrics.refresh")) {
-                    Icon(painter = painterResource(DsR.drawable.ic_refresh), contentDescription = null)
+                    Icon(
+                        painter = painterResource(DsR.drawable.ic_refresh),
+                        contentDescription = stringResource(R.string.refresh),
+                    )
                 }
             },
             progress = true,
