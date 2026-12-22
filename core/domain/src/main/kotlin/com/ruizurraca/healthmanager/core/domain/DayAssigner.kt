@@ -10,6 +10,9 @@ import java.time.ZoneOffset
 class DayAssigner(
     private val deviceZone: () -> ZoneId,
 ) {
+    /** The zone in use right now, read on every call so a change is honoured. */
+    fun currentZone(): ZoneId = deviceZone()
+
     /**
      * Local date of [instant] using [offsetSeconds] when known, else the current device zone. The
      * provider is read on every call so a zone change is honoured.
