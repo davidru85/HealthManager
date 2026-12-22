@@ -19,11 +19,24 @@ class HeartRateDayScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun ui() =
+    private fun ui(
+        resting: String? = null,
+        samples: String? = "42 readings",
+    ) = HeartRateDayUi(
+        longDate = "Tuesday, 15 December",
+        average = "72 bpm",
+        range = "60–110 bpm",
+        resting = resting,
+        samples = samples,
+    )
+
+    private fun restingOnly() =
         HeartRateDayUi(
             longDate = "Tuesday, 15 December",
-            average = "72 bpm",
-            range = "60–110 bpm",
+            average = null,
+            range = null,
+            resting = "58 bpm",
+            samples = null,
         )
 
     private fun card() =
@@ -72,6 +85,28 @@ class HeartRateDayScreenTest {
 
         composeRule.onNodeWithTag("heartrate.detail.chart").assertDoesNotExist()
         composeRule.onNodeWithTag("heartrate.detail.no_samples").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a resting-only day then the resting value is shown and no chart is drawn`() {
+        // The list opens this screen for a day P5-14 created out of resting readings alone. Saying
+        // "no readings this day" there would contradict the resting line the list just showed.
+        composeRule.setContent {
+            HmTheme {
+                HeartRateDayScreen(
+                    state = MetricsUiState.Content(restingOnly()),
+                    onBack = {},
+                    onRefresh = {},
+                    heartRate = null,
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("heartrate.detail.resting").assertIsDisplayed()
+        composeRule.onNodeWithText("Resting 58 bpm").assertIsDisplayed()
+        composeRule.onNodeWithTag("heartrate.detail.no_samples").assertDoesNotExist()
+        composeRule.onNodeWithTag("heartrate.detail.avg").assertDoesNotExist()
+        composeRule.onNodeWithTag("heartrate.detail.samples").assertDoesNotExist()
     }
 
     @Test
