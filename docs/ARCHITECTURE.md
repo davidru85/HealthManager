@@ -105,11 +105,20 @@ All `@Module` classes live in `:app`, package `com.ruizurraca.healthmanager.di`.
 
 Primary key is the Health Connect id (`hc_id`). Daily totals are precomputed. See the definition, section "Room data model", for the table list; conventions are in `AGENTS.md`.
 
-**Schema version 2** (P11-04) appends the two hourly tables of ADR-024. `1.json` is the shipped baseline and is
-never edited; `Migrations.MIGRATION_1_2` creates exactly what the entities declare and `Migration1To2Test` proves
-it against the exported `2.json`, including that a seeded daily row survives. `ALL_MIGRATIONS` is the one list
-`buildHealthDatabase` applies, and `verifyProjectRules -Phm.migrations=true` fails when a committed schema has
-no `Migration(n, n+1)` or no `Migration<n>To<n+1>Test`.
+**Schema version 3** is current and **frozen** (P10-07, after P9-06 shipped SQLCipher): `1.json`, `2.json` and
+`3.json` are committed and are never edited. `1.json` is the shipped baseline (P3-04); version 2 (P11-04)
+appends the two hourly tables of ADR-024; version 3 (ADR-024, V-13) replaces the hourly primary key with
+`bucket_start_epoch_ms` so a 25-hour day keeps all its buckets. From version 2 on, every entity change bumps the
+version by exactly one and lands with its `Migration(n, n+1)`, its exported `<n+1>.json` and its
+`Migration<n>To<n+1>Test`, which seeds representative rows, runs only that migration and asserts the rows and the
+new schema survived (`Migration1To2Test`, `Migration2To3Test`). `MIGRATIONS` in `DatabaseModule` is the one list
+`buildHealthDatabase` applies, and `DestructiveFallbackTest` fails if any production file mentions
+`fallbackToDestructiveMigration`.
+
+The migration gate runs on **every** build, with no flag (P10-07): `verifyProjectRules` sets
+`migrationsEnabled = true` unconditionally, so `./gradlew check` and CI fail when the committed schemas are not
+exactly `1..n` with no gap, when the highest schema differs from `HealthDatabase.version`, or when a version
+above 1 has no `Migration(from, to)` or no `Migration<from>To<to>Test`.
 
 ## Lists and detail screens (phase 11)
 
