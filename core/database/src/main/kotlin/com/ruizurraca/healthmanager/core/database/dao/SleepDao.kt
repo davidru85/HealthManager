@@ -65,6 +65,10 @@ interface SleepDao {
         winner: String,
     )
 
+    /** The winner one session points at, or null when it is not a duplicate. */
+    @Query("SELECT duplicate_of FROM sleep_session WHERE hc_id = :id")
+    suspend fun duplicateOf(id: String): String?
+
     @Query("SELECT hc_id FROM sleep_session WHERE wake_date IN (:dates) AND duplicate_of IS NULL")
     suspend fun idsOnDates(dates: List<LocalDate>): List<String>
 
