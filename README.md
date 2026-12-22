@@ -84,7 +84,7 @@ CI runs the same work as independent jobs — `rules`, `format`, `detekt`, `lint
 
 ## Privacy
 
-Read-only access to Health Connect, no `INTERNET` permission, database and settings excluded from backups, SQLCipher prepared for the contacts release. Health values are never logged.
+Read-only access to Health Connect, no `INTERNET` permission, database and settings excluded from backups, and the database encrypted with SQLCipher under a key held by the Android Keystore (usable while the device is locked, so background sync keeps working). Health values are never logged.
 
 ## Contributing
 
