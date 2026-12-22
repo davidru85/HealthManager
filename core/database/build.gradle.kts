@@ -14,6 +14,10 @@ android {
 dependencies {
     implementation(project(":core:model"))
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.sqlcipher.android)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.androidx.room3.testing)
