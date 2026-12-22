@@ -72,6 +72,42 @@ Consequences for later items: the AVD can seed and remove Health Connect data, s
 
 **Note for later protocol runs:** the Toolbox read screen shows aggregates only; deleting goes through Health Connect → Data and access → Steps → the bin icon. The `SAVE` button does not close the form even when the insert succeeded — verify by syncing, not by the screen.
 
+## P10 accessibility — automated half (P10-04), manual half open (P10-08)
+
+- **Date:** 2026-12-22. **Status:** automated half **Closed**; the TalkBack pass is **Open** and is P10-08.
+- **Where:** Robolectric JVM suite. No device, no TalkBack, no screen reader involved in any result below.
+- **What was asserted:** every clickable node exposes a non-empty accessible name (text or content
+  description), and the essential nodes stay displayed at `fontScale` 1.3 and 2.0.
+
+| Area | States covered | Result |
+| --- | --- | --- |
+| Onboarding | rationale, availability while checking, and all three `HealthAvailability` values | no unlabelled clickable |
+| Dashboard | initial (`Not synced yet`) and refreshing | no unlabelled clickable; the value survives 2.0 |
+| Settings | normal, sync running, and each of `SYNC_FAILED`/`WIPE_FAILED`/`UNLINK_FAILED`; wipe dialog, unlink dialog, revocation question, privacy row | no unlabelled clickable; the list survives 2.0 |
+| Metric lists | the six lists in their `PermissionMissing` state, which is where a control appears | no unlabelled clickable; title and refresh survive 2.0 |
+| Source priority | first and last row, up and down | each control names the source, the direction and the resulting position; the first row's up is disabled |
+| Control | a deliberately unlabelled `IconButton` | the detector **reports** it, so the assertions above are not vacuous |
+
+**Two defects this suite found, both fixed in the same change:**
+
+1. **All ten metric refresh buttons had `contentDescription = null`.** TalkBack announced an unnamed control,
+   so refreshing any list was unusable without sight. They now share a `Refresh`/`Actualizar` string.
+2. **The source-priority arrows announced only the glyph.** A screen reader read "black up-pointing
+   triangle" with no source, direction or result. They now announce `Move <source> up; it is at position N
+   of M`.
+
+**A tool that does not work here, recorded so nobody trusts it:** `enableAccessibilityChecks()` from
+`ui-test-junit4-accessibility` 1.13.1 resolves and compiles, but is a **no-op under Robolectric** — it hooks
+`ActivityScenario`/Espresso. Proven by feeding the validator a deliberately unlabelled button: the control
+passed. A green run over a known violation is worse than no run.
+
+**What this cannot see, and therefore still blocks P10-04/P10-08:** glyph truncation at large scale, reading
+order, live-region announcements, swipe reachability, contrast of the rendered pixels, and 48 dp targets
+measured on a real density. Those need an authorized device with TalkBack enabled, and no result above is
+offered as evidence for them.
+
+---
+
 ## How to record a result
 
 1. Describe the experiment (device, Android build, Health Connect version, steps).
