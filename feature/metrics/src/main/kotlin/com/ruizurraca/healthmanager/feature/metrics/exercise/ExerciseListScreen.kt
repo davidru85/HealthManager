@@ -55,7 +55,15 @@ fun ExerciseListScreen(
         when (state) {
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
-            is MetricsUiState.PermissionMissing -> item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+            is MetricsUiState.PermissionMissing -> {
+                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                state.cached?.let { rows ->
+                    items(rows, key = { it.id }) { row ->
+                        ExerciseRowCard(row = row, onClick = { onOpenSession(row.id) })
+                    }
+                }
+            }
+
             is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
                 items(state.value, key = { it.id }) { row ->

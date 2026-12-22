@@ -48,7 +48,13 @@ fun CaloriesListScreen(
         when (state) {
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
-            is MetricsUiState.PermissionMissing -> item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+            is MetricsUiState.PermissionMissing -> {
+                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                state.cached?.let { rows ->
+                    items(rows, key = { it.key }) { row -> CaloriesHourCard(row) }
+                }
+            }
+
             is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
                 items(state.value, key = { it.key }) { row -> CaloriesHourCard(row) }

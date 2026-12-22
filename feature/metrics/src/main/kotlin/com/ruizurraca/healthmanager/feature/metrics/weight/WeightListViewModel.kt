@@ -11,6 +11,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** The weight list state; the unit system is resolved from settings, the rows and stats follow it. */
+@HiltViewModel
 class WeightListViewModel
     @Inject
     constructor(

@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -48,7 +49,11 @@ fun HmApp(
                 )
             }
             metricRoutes(
-                onBack = { navController.popBackStack() },
+                onBack = {
+                    if (navController.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) {
+                        navController.popBackStack()
+                    }
+                },
                 onOpenSession = { navController.navigate(Routes.sleepDetail(it)) },
                 onOpenDay = { navController.navigate(Routes.stepsDay(it)) },
                 onOpenExercise = { navController.navigate(Routes.exerciseDetail(it)) },

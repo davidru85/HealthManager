@@ -63,7 +63,18 @@ fun SleepListScreen(
         when (state) {
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
-            is MetricsUiState.PermissionMissing -> item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+            is MetricsUiState.PermissionMissing -> {
+                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                state.cached?.let { ui ->
+                    ui.chart?.let { chart ->
+                        item(key = "chart") { SleepChartCard(chart) }
+                    }
+                    items(ui.rows, key = { it.sessionId }) { row ->
+                        SleepRowCard(row = row, onClick = { onOpenSession(row.sessionId) })
+                    }
+                }
+            }
+
             is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
                 val ui = state.value

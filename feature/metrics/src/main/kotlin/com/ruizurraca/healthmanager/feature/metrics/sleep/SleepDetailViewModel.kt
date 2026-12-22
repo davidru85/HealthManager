@@ -10,6 +10,7 @@ import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardMappe
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,7 @@ import javax.inject.Inject
  * The night detail state. A detail is opened for one id, so the flow is bound at construction; an id
  * that no longer resolves emits null, not an error.
  */
+@HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
 class SleepDetailViewModel
     @Inject

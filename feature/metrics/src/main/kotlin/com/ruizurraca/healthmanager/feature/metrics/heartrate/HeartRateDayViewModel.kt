@@ -10,6 +10,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUse
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,7 @@ import java.time.format.DateTimeParseException
 import javax.inject.Inject
 
 /** The day detail state; the chart is P11-15's card and is absent when the day has no points. */
+@HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
 class HeartRateDayViewModel
     @Inject

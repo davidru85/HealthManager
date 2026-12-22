@@ -10,6 +10,7 @@ import com.ruizurraca.healthmanager.core.model.HourlyCalories
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /** The calories list state: no chart, no click, and an hour without either figure never appears. */
+@HiltViewModel
 class CaloriesListViewModel
     @Inject
     constructor(
