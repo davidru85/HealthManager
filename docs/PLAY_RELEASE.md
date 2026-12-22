@@ -106,7 +106,7 @@ behaviour. Flagged so the submission does not happen over an unmentioned permiss
     proven by seeding a fake placeholder domain and reverting it.
 - [ ] Permissions rationale activity + Android 14+ `activity-alias` in manifest, showing the privacy policy.
 - [ ] SQLCipher enabled (phase 9 exit criterion) and DB excluded from backups.
-- [ ] Release signed with the old app's key. Nothing was ever uploaded to Play (D-02), so v2 starts at `versionCode = 1` / `versionName = 1.0.0`; every later upload must be strictly greater than the highest uploaded one.
+- [ ] Release signed with the old app's key. `versionCode` stays `1` / `versionName = 1.0.0` until this deployment (ADR-028): bump it in the same change that uploads, and make it strictly greater than the highest `versionCode` already on Play. Nothing was ever uploaded (D-02), so the first deployment's floor is `1`.
 - [ ] Upgrade-over-old-app test passed (`docs/REPLACING_V1.md`).
 
 ## Before any LLM feature ships (post-MVP)

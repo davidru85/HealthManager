@@ -293,6 +293,12 @@ so a merge wakes it instead of being discovered a turn later. The rule has two h
   moment it is seen: its watcher stops, steps 10-11 run, and it is never polled again. Watching a PR that
   already merged is noise, not diligence.
 
+**Polling cadence follows the clock.** Inside the owner's working day (**09:00-17:00 Europe/Madrid**) a
+watcher polls every **30 s** while its CI run is still in flight and every **120 s** once the PR is green and
+only the merge is outstanding. Outside those hours it polls on a **longer interval** (ten minutes is the
+default) and it does not poll at all once the turn ends: the merge is detected at the start of the next turn
+by the `gh pr list`/`gh pr view` checkpoint, not by holding a turn open overnight. The cadence never changes
+**what** is watched — every open PR, until it merges — only how often it is asked.
 Reporting a PR as "waiting for approval" while it is already merged is the failure this rule prevents.
 
 **Merge detection is self-driven** (step 10). An agent that reports "PR waiting for approval" and is then
