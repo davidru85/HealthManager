@@ -32,9 +32,10 @@ Decided 2026-12-13 by delegation (D-03). This table is the immutable input for `
 | detekt | 1.23.8 | `repo1.maven.org/.../detekt-gradle-plugin/maven-metadata.xml` | D-05 |
 | Spotless | 8.12.0 | `repo1.maven.org/.../spotless-plugin-gradle/maven-metadata.xml` | D-05 |
 | ktlint (engine used by Spotless) | 1.7.1 | `repo1.maven.org/.../ktlint/ktlint-cli/maven-metadata.xml` | Formatting rules |
+| SQLCipher for Android | 4.22.0 | `repo1.maven.org/.../sqlcipher-android/maven-metadata.xml`; `javap` on the cached AAR | ADR-010/D-08, approved in P9-06 (V-07): `net.zetetic.database.sqlcipher.driver.SQLCipherDriver` implements `androidx.sqlite.SQLiteDriver` for Room 3 |
 | Kover | 0.9.9 | `plugins.gradle.org/.../kover.gradle.plugin/maven-metadata.xml` | Coverage gates |
 
-Deliberately absent until their own task decides: charts library (P8-02, ADR-022), SQLCipher (P9-06, D-08). Baseline Profile, Macrobenchmark and UiAutomator are in the catalog for P10 only.
+Deliberately absent until their own task decides: charts library (P8-02, ADR-022). SQLCipher was approved in P9-06 (V-07, ADR-010/D-08). Baseline Profile, Macrobenchmark and UiAutomator are in the catalog for P10 only.
 
 Notes:
 
