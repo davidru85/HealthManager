@@ -244,6 +244,7 @@ Numbers use the device locale's grouping (`8,432` / `8.432`).
 | Loading (until Room's first emission only) | whole screen | Skeleton cards (static placeholder shapes), **no spinner**. Lasts milliseconds |
 | Content | cards | As 5.2 |
 | No data for a type | card | Value `--`, caption `No records` |
+| No records today, but the period has data | card | Value `--`, caption `No records today` (`steps_no_data_today` / `Sin registros hoy`). The hero never shows the empty-state sentence over a chart that has bars |
 | Zero (real) | card | Value `0`, normal caption |
 | Importing (first run) | hero + affected cards | Card shows data already imported plus a line `Importing week 2 of 5` and a determinate linear progress bar in the accent colour |
 | Syncing | top area | Refresh icon rotates; freshness line reads `Updating…` and keeps the previous age after it. Content untouched |

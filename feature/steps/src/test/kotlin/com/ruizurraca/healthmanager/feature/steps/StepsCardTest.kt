@@ -130,4 +130,12 @@ class StepsCardTest {
 
         composeRule.onNodeWithTag("steps.week_chart").assertDoesNotExist()
     }
+
+    @Test
+    fun `given a week with data but nothing today then the hero is not the empty sentence`() {
+        render(StepsCardUiState.Content(StepsContent(value = null, week = week)))
+
+        composeRule.onNodeWithText("No records today").assertIsDisplayed()
+        composeRule.onNodeWithText("No step data yet").assertDoesNotExist()
+    }
 }
