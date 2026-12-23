@@ -36,9 +36,10 @@ interface CaloriesDao {
     @Query("DELETE FROM daily_calories WHERE local_date IN (:dates)")
     suspend fun deleteDaily(dates: List<LocalDate>)
 
+    /** Contained in the window, not merely overlapping it: see `StepsDao.idsInWindow` (QA-017). */
     @Query(
         "SELECT hc_id FROM calories_record " +
-            "WHERE start_epoch_ms < :windowEndEpochMs AND end_epoch_ms > :windowStartEpochMs",
+            "WHERE start_epoch_ms >= :windowStartEpochMs AND end_epoch_ms <= :windowEndEpochMs",
     )
     suspend fun idsInWindow(
         windowStartEpochMs: Long,

@@ -39,9 +39,15 @@ interface StepsDao {
     @Query("DELETE FROM daily_steps WHERE local_date IN (:dates)")
     suspend fun deleteDaily(dates: List<LocalDate>)
 
+    /**
+     * Ids a resync may treat as orphans: those **contained** in the window, whose start and end the
+     * re-read both covered. Overlap is not enough. A record that began before `windowStart` was
+     * never re-read — the platform is only specified to return records inside the range, not
+     * intervals that start outside it — so deleting it would erase history on every resync (QA-017).
+     */
     @Query(
         "SELECT hc_id FROM steps_record " +
-            "WHERE start_epoch_ms < :windowEndEpochMs AND end_epoch_ms > :windowStartEpochMs",
+            "WHERE start_epoch_ms >= :windowStartEpochMs AND end_epoch_ms <= :windowEndEpochMs",
     )
     suspend fun idsInWindow(
         windowStartEpochMs: Long,

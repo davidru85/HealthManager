@@ -38,10 +38,10 @@ interface HeartRateDao {
     @Query("DELETE FROM heart_rate_series WHERE hc_id IN (:ids)")
     suspend fun deleteSeries(ids: List<String>)
 
-    /** Series ids whose span overlaps the resync window, for orphan reconciliation. */
+    /** Series ids contained in the resync window, for orphan reconciliation (QA-017). */
     @Query(
         "SELECT hc_id FROM heart_rate_series " +
-            "WHERE start_epoch_ms < :windowEndEpochMs AND end_epoch_ms > :windowStartEpochMs",
+            "WHERE start_epoch_ms >= :windowStartEpochMs AND end_epoch_ms <= :windowEndEpochMs",
     )
     suspend fun seriesIdsInWindow(
         windowStartEpochMs: Long,

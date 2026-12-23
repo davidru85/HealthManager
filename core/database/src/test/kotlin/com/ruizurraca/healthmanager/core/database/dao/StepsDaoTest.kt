@@ -117,20 +117,26 @@ class StepsDaoTest : TestDb() {
         }
 
     @Test
-    fun `given a window when listing ids then overlapping records starting before it are included`() =
+    fun `given a window when listing ids then only records contained in it are candidates`() =
         runTest {
             val db = openDatabase()
             db.stepsDao().upsertRecords(
                 listOf(
-                    record("overlap", 1, start = 500, end = 1_500),
+                    // Starts before the window: the re-read never covered its first half.
+                    record("starts-before", 1, start = 500, end = 1_500),
                     record("inside", 1, start = 1_200, end = 1_800),
+                    // Ends after the window: the re-read never covered its second half.
+                    record("ends-after", 1, start = 1_500, end = 2_500),
                     record("before", 1, start = 100, end = 900),
+                    record("after", 1, start = 2_100, end = 2_500),
                 ),
             )
 
             val ids = db.stepsDao().idsInWindow(windowStartEpochMs = 1_000, windowEndEpochMs = 2_000)
 
-            assertEquals(setOf("overlap", "inside"), ids.toSet())
+            // Overlap is not enough (QA-017): only a record both ends of which the window covers can
+            // be judged absent from the re-read.
+            assertEquals(setOf("inside"), ids.toSet())
             db.close()
         }
 
