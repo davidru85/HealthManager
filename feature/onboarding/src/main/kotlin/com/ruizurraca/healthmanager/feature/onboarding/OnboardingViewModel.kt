@@ -45,6 +45,12 @@ class OnboardingViewModel
         private var initialized = false
 
         /**
+         * Set by the first [complete]. The Finish button stays enabled until navigation happens, so a
+         * second press is a real possibility and used to record the completion twice.
+         */
+        private var completionRequested = false
+
+        /**
          * Decides where to start, once. Idempotent on purpose: a recomposition must not jump the user
          * forward or backward mid-flow.
          */
@@ -175,6 +181,8 @@ class OnboardingViewModel
             )
 
         private fun complete() {
+            if (completionRequested) return
+            completionRequested = true
             viewModelScope.launch {
                 // Background read is optional: refusing it changes the schedule, not the user's progress,
                 // so it never blocks completion.
