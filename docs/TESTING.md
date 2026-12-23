@@ -53,13 +53,19 @@ Baseline Profile + Macrobenchmark on Pixel 9 Pro release build: first frame with
 The 14 engine scenarios are an inventory, not stubs. A scenario is added as a test only by the item
 that implements the behaviour it proves:
 
-| Scenario | Owner |
-| --- | --- |
-| 1 first sync, 2 backfill, 3 deletion, 4 moved record, 6 permission revoked, 7 interruption, 8 idempotency, 9 stale version, 10 time zone | P5-03 |
-| 5 expired token (both tests) | P5-04 |
-| 11 sleep crossing midnight, 14 split night and nap | P5-08 |
-| 12 concurrency | P6-01 |
-| 13 cross-source duplicate | P5-10 |
+| Scenario | Owner | Where it lives (verified 2026-12-23) |
+| --- | --- | --- |
+| 1 first sync, 2 backfill, 3 deletion, 4 moved record, 6 permission revoked, 7 interruption, 8 idempotency, 9 stale version, 10 time zone | P5-03 | `:core:database` `StepsChangeApplierTest` (applier, upsert, idempotency, moved day, deletion, midnight span, rollback) and `:core:data` `StepsSyncerTest`, `StepsDayWriterTest`, `ReadAllTest`, `ImportResumeAndMissingTokenTest`, per-type `*PageMappingTest` |
+| 5 expired token (both tests) | P5-04 | `TokenExpiredAllTypesTest`, `TokenExpiredSyncerRecoveryTest`, `SyncGuardTest` |
+| 11 sleep crossing midnight, 14 split night and nap | P5-08 | `:core:domain` `SleepAssemblerTest` (wake date, 40-minute merge, the exact two-hour boundary, nap apart from the night) |
+| 12 concurrency | P6-01 | `SyncEngineTest` (`given two concurrent triggers then the runs do not interleave`), `GuardedRunTest`, `SyncCoordinatorTest` |
+| 13 cross-source duplicate | P5-10 | `SleepDuplicateResolverTest`, `WeightDuplicateResolverTest`, `ExerciseDuplicateResolverTest`, `HeartRateRecomputeWindowTest`, `CondensedDayPriorityRecomputeTest`, `SourcePriorityStoreTest` |
+
+**On the file names this document used to name.** Five planned names were never written: the three
+scenario files for 5, 12 and 13, plus SleepCrossCheckLogger and LocalRecompute. The behaviour in every one
+of them is implemented and tested under the names in the right-hand column above; only the planned
+filenames were wrong, which is why the column exists now. The scenarios are an inventory of behaviour, not
+of filenames, and every test named in the table is checked against the tree on each build.
 
 `EngineTestRig` (in `:core:data` tests) provides the real Room, the neutral data-source fake, the
 gate, the counters and the snapshot helper; it contains no scenario assertion. A scenario test must
