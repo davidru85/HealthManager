@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -105,5 +106,19 @@ class AppViewModelTest {
             val vm = AppViewModel(failing)
             val value = vm.start.first { it != null }
             eq(com.ruizurraca.healthmanager.core.domain.navigation.StartDestination.ONBOARDING, value)
+        }
+
+    @Test fun `start destination does not change while the view model lives`() =
+        runTest(dispatcher) {
+            val settings = FakeSettings(false)
+            val vm = AppViewModel(settings)
+            val first = vm.start.first { it != null }
+            settings.state.value = settings.state.value.copy(onboardingCompleted = true)
+            testScheduler.advanceTimeBy(6_000)
+            // A second subscriber after the timeout, which is what coming back to the app is.
+            backgroundScope.launch { vm.start.collect {} }
+            testScheduler.runCurrent()
+
+            eq(first, vm.start.value)
         }
 }

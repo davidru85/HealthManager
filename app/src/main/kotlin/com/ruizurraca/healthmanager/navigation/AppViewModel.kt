@@ -35,5 +35,5 @@ class AppViewModel
                 // onboarding opens the dashboard even with zero grants, so retained data stays
                 // reachable after an unlink.
                 emit(StartDestinationPolicy.resolve(completed))
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            }.stateIn(viewModelScope, SharingStarted.Lazily, null)
     }
