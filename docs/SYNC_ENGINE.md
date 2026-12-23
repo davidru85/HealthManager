@@ -104,11 +104,15 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 
 | Trigger | Condition |
 | --- | --- |
-| Foreground (`ON_START`) | > 5 min since last success, or the stored type states disagree with the grants |
+| Foreground (`ON_START`) | onboarding completed, and either > 5 min since last success or the stored type states disagree with the grants |
 | Pull to refresh / button | always |
 | Periodic (unique, KEEP, 1 h default) | background permission + feature + battery not low |
 | Permissions just granted | `onboardingCompleted` flips to true, or a foreground entry finds a granted type cached as `PermissionMissing` (or never read), or a type cached as readable is no longer granted |
 | Expiry reminder | no background permission and 25 days without sync |
+
+No trigger reads Health Connect while onboarding is incomplete: the guard is in
+`ForegroundSyncRegistration`, and `BackgroundSyncController` already gated on the same flag. After a
+wipe, nothing is imported until the user finishes onboarding again.
 
 `PERMISSIONS_GRANTED` is **not throttled**, exactly like `MANUAL`: a grant or revocation that the
 stored state does not show yet must reach the screen without waiting for the five-minute window.

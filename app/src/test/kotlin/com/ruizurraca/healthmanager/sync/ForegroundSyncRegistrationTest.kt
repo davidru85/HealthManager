@@ -126,6 +126,29 @@ class ForegroundSyncRegistrationTest {
         }
 
     @Test
+    fun `given onboarding not completed then a foreground entry reads nothing`() =
+        runTest {
+            val triggers = mutableListOf<SyncTrigger>()
+            val coordinator =
+                SyncCoordinator(
+                    runner = { trigger, _ ->
+                        triggers += trigger
+                        report()
+                    },
+                    clock = Clock.fixed(now, ZoneOffset.UTC),
+                    throttleWindow = Duration.ofMinutes(5),
+                    lastRunAtEpochMs = { null },
+                )
+            registration(TestScope(StandardTestDispatcher(testScheduler)), coordinator, onboarded = false)
+                .register()
+
+            startProcess()
+            advanceUntilIdle()
+
+            assertEquals(emptyList(), triggers)
+        }
+
+    @Test
     fun `given a granted type cached as permission missing then the foreground run is not throttled`() =
         runTest {
             val triggers = recordTriggers()

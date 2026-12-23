@@ -44,7 +44,10 @@ class ForegroundSyncRegistration
                                 // A permission changed while the app was backgrounded is otherwise only
                                 // noticed at the next onboarding visit or unlink.
                                 healthAccess.refreshPermissionState()
-                                observer.onForeground(foregroundTrigger())
+                                // Nothing is read before onboarding completes, nor after a wipe.
+                                if (settings.settings.first().onboardingCompleted) {
+                                    observer.onForeground(foregroundTrigger())
+                                }
                             }
                         }
                     }
