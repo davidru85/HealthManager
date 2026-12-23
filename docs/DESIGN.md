@@ -188,7 +188,7 @@ Onboarding (first run / permissions missing) ──► Dashboard ──► Setti
 ```
 
 - Start destination: **Dashboard** when onboarding is completed (`AppSettings.onboardingCompleted`) **and** at least one type is permitted; otherwise **Onboarding**. The rule is the pure function `StartDestinationPolicy.resolve` in `:core:domain` (P7-00b).
-- Dashboard top bar actions, right to left: **Refresh** (round button, as in the reference), **Settings** (gear). Back from Settings returns to Dashboard.
+- Dashboard top bar actions: **Settings** then **Refresh**, as text buttons under the title, wrapped by a `FlowRow` so the second falls to a second line when the labels no longer fit. Back from Settings returns to Dashboard. They are not beside the title: sharing that row left the title the leftover width and at 200 % font scale it broke inside a word ("Healt / h / Mana / ger", QA-015).
 - No bottom navigation in the MVP.
 
 ## 5. Dashboard
@@ -197,8 +197,9 @@ Onboarding (first run / permissions missing) ──► Dashboard ──► Setti
 
 ```
 ┌──────────────────────────────────────┐
-│ TODAY · MON 15 DEC          ⚙   ⟳    │  eyebrow + top-bar actions
-│ Health Manager                       │  title (serif)
+│ TODAY · MON 15 DEC                   │  eyebrow
+│ Health Manager                       │  title (serif), full width
+│ [Settings] [Refresh]                 │  top-bar actions, FlowRow under the title
 │ Updated 3 h ago                      │  freshness line (+ sync indicator)
 │ [banner: stale / error / degraded]   │  only when needed
 │ ┌──────────────────────────────────┐ │
