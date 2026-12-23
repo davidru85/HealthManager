@@ -69,7 +69,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 - Preferences DataStore (`androidx.datastore:datastore-preferences`) for settings, behind `SettingsRepository` (D-06).
 - Quality: detekt + Spotless with ktlint, lint warnings as errors, Kover. CI on GitHub Actions.
 - Tests: JUnit 4 + `kotlin.test` + AssertK + Turbine + Robolectric + `kotlinx-coroutines-test`; `connect-testing` for Health Connect fakes; `room-testing`, `work-testing`, Compose UI Test. JUnit 5 is not used (Robolectric and the AndroidX test tools require JUnit 4) (D-04).
-- **`gradle/libs.versions.toml` is the source of truth for every version.** Read it before assuming a version; versions quoted in prose may be stale. The Gradle version is dictated by the AGP in use: do not upgrade one without checking the other.
+- **`gradle/libs.versions.toml` is the source of truth for every version.** Read it before assuming a version; versions quoted in prose may be stale. `verifyProjectRules` compares `docs/VERSIONS.md` and the Gradle wrapper against it on every build, so the approved table cannot drift from what the build resolves without failing `./gradlew check`. The Gradle version is dictated by the AGP in use: do not upgrade one without checking the other.
 - JDK: the build runs on **JDK 21** (daemon JVM pinned in `gradle/gradle-daemon-jvm.properties`, `toolchainVersion=21`). Do not export another `JAVA_HOME` by hand; if a daemon misbehaves, run `./gradlew --stop` first. Gradle 8.x does not run on Java 25; the build uses Gradle 9.6.1.
 
 ## Module layout and dependency rules
