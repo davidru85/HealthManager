@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.feature.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -152,39 +153,45 @@ private fun DashboardTopBar(
     onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = HmSpacing.SCREEN_MARGIN.dp, vertical = HmSpacing.GRID.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.dashboard_eyebrow),
-                style = HmType.eyebrow,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(R.string.dashboard_title),
-                style = HmType.title,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        Text(
+            text = stringResource(R.string.dashboard_eyebrow),
+            style = HmType.eyebrow,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // The title owns the row. Sharing it with the two actions left it the leftover width, and at
+        // 200 % font scale that broke it inside a word: "Healt / h / Mana / ger".
+        Text(
+            text = stringResource(R.string.dashboard_title),
+            style = HmType.title,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth().testTag("dashboard.title").semantics { heading() },
+        )
         // Text buttons, not icon buttons: the label inside a 40 dp box clipped to "Setti/ngs" and
-        // "Refre/sh" on device, and in Spanish it was worse.
-        androidx.compose.material3.TextButton(
-            onClick = onOpenSettings,
-            modifier = Modifier.testTag("dashboard.settings_button"),
+        // "Refre/sh" on device, and in Spanish it was worse. A `FlowRow` keeps them whole and lets
+        // the second fall under the first when two labels no longer fit side by side.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.GRID.dp),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
         ) {
-            Text(stringResource(R.string.dashboard_settings))
-        }
-        androidx.compose.material3.TextButton(
-            onClick = onRefresh,
-            modifier = Modifier.testTag("dashboard.refresh_button"),
-        ) {
-            Text(stringResource(R.string.dashboard_refresh))
+            androidx.compose.material3.TextButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.testTag("dashboard.settings_button"),
+            ) {
+                Text(stringResource(R.string.dashboard_settings))
+            }
+            androidx.compose.material3.TextButton(
+                onClick = onRefresh,
+                modifier = Modifier.testTag("dashboard.refresh_button"),
+            ) {
+                Text(stringResource(R.string.dashboard_refresh))
+            }
         }
     }
 }
@@ -284,6 +291,26 @@ private fun DashboardScreenDarkPreview() {
             onBannerAction = {},
             hero = { Text("hero") },
             cards = listOf({ Text("a") }),
+        )
+    }
+}
+
+/**
+ * The header at the largest font scale the design must survive. It is the visual counterpart of
+ * `DashboardScreenTest`'s bounds assertion: the title keeps the full width and the actions wrap
+ * under it instead of squeezing it.
+ */
+@Preview(name = "Dashboard header, font scale 200 %", showBackground = true, fontScale = 2f)
+@Composable
+private fun DashboardScreenFontScalePreview() {
+    HmTheme(darkTheme = false) {
+        DashboardScreen(
+            state = DashboardUiState(),
+            onRefresh = {},
+            onOpenSettings = {},
+            onBannerAction = {},
+            hero = { Text("hero") },
+            cards = listOf({ Text("a") }, { Text("b") }),
         )
     }
 }

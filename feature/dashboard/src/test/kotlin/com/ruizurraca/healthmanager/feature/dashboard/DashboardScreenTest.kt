@@ -2,10 +2,16 @@ package com.ruizurraca.healthmanager.feature.dashboard
 
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.domain.Freshness
 import org.junit.Rule
@@ -196,5 +202,46 @@ class DashboardScreenTest {
         // Inside a 40 dp IconButton the text truncated to "Setti/ngs"; a TextButton shows it whole.
         composeRule.onNodeWithTag("dashboard.settings_button").assertIsDisplayed()
         composeRule.onNodeWithTag("dashboard.refresh_button").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given font scale two then the title has the full width and the buttons sit below it`() {
+        composeRule.setContent {
+            HmTheme {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides
+                        androidx.compose.ui.unit
+                            .Density(density = 1f, fontScale = 2f),
+                ) {
+                    DashboardScreen(
+                        state = DashboardUiState.initial,
+                        onRefresh = {},
+                        onOpenSettings = {},
+                        onBannerAction = {},
+                        hero = {},
+                        cards = emptyList(),
+                    )
+                }
+            }
+        }
+
+        val root = composeRule.onRoot().getUnclippedBoundsInRoot()
+        val title = composeRule.onNodeWithTag("dashboard.title").getUnclippedBoundsInRoot()
+        val settings = composeRule.onNodeWithTag("dashboard.settings_button").getUnclippedBoundsInRoot()
+        val refresh = composeRule.onNodeWithTag("dashboard.refresh_button").getUnclippedBoundsInRoot()
+
+        // A title sharing the row with two buttons got the leftover width and broke inside a word
+        // ("Healt/h/Mana/ger"). Full width minus the screen margin is what no longer forces that.
+        assertEquals(
+            (root.width - (2 * HmSpacing.SCREEN_MARGIN).dp).value,
+            title.width.value,
+            absoluteTolerance = 0.5f,
+            message = "the title must own the row, not the leftover width",
+        )
+        // Side by side was the cause: both actions now start under the title.
+        assertTrue(
+            settings.top >= title.bottom && refresh.top >= title.bottom,
+            "the actions belong below the title, got title.bottom=${title.bottom} settings.top=${settings.top}",
+        )
     }
 }
