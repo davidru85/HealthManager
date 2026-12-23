@@ -32,6 +32,12 @@ class VerifyProjectRulesPlugin : Plugin<Project> {
             description = "Enforces the module dependency allow-list, import rules and forbidden code patterns."
             dependencyViolations.set("")
             sourceFiles.from(sources)
+            specDocuments.from(
+                files(
+                    file("BACKLOG.md"),
+                    fileTree("docs/tasks") { include("P*.md") },
+                ),
+            )
             sourceRoot.set(layout.projectDirectory.asFile.absolutePath)
             // Always on (P10-07): a parity check that needs a flag is a check nobody runs. The
             // property stays accepted so an old invocation does not fail, but it can no longer
@@ -98,6 +104,40 @@ private val ALLOWED_PROJECT_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     ":feature:exercise" to setOf(":core:model", ":core:domain", ":core:designsystem"),
 )
 
+/**
+ * Every backlog item has exactly one `## <id>` section in `docs/tasks/P*.md` (SC-40's coverage rule).
+ *
+ * This is the "specification lint" from `docs/tasks/README.md` §11, moved from a run-by-hand Ruby
+ * snippet into the `rules` job: seven items had drifted without a section before anyone noticed,
+ * because the check lived in a document rather than in CI.
+ */
+private fun checkSpecCoverage(root: java.io.File): List<String> {
+    val backlog = java.io.File(root, "BACKLOG.md")
+    if (!backlog.exists()) return emptyList()
+    val itemPattern = Regex("""^- \[[ x~!]] \*\*((?:P\d+|X)-[0-9A-Za-z]+)\*\*""")
+    val items =
+        backlog
+            .readLines()
+            .mapNotNull { itemPattern.find(it)?.groupValues?.get(1) }
+            .distinct()
+            .filter { it.startsWith("P") }
+    val heading = Regex("""^## ((?:P\d+)-[0-9A-Za-z]+)\b""")
+    val specs =
+        (java.io.File(root, "docs/tasks").listFiles() ?: emptyArray())
+            .filter { it.name.startsWith("P") && it.name.endsWith(".md") }
+            .flatMap { file -> file.readLines().mapNotNull { heading.find(it)?.groupValues?.get(1) } }
+    val missing = items.filterNot { it in specs }
+    val unknown = specs.filterNot { it in items }
+    return buildList {
+        if (missing.isNotEmpty()) {
+            add("docs/tasks: no section for ${missing.joinToString(", ")} (every P item needs one '## <id>' heading)")
+        }
+        if (unknown.isNotEmpty()) {
+            add("docs/tasks: section ${unknown.joinToString(", ")} has no matching BACKLOG item")
+        }
+    }
+}
+
 private fun isAllowed(allow: Map<String, Set<String>>, from: String, to: String, isTest: Boolean): Boolean {
     if (to == ":core:testing") return isTest
     if (from == ":core:data" && isTest && to == ":core:healthconnect") return true
@@ -117,6 +157,14 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
     @get:Input
     abstract val sourceRoot: Property<String>
 
+    /**
+     * `BACKLOG.md` and every `docs/tasks/P*.md`. The spec-coverage check reads them, so they are task
+     * inputs: a new backlog item without its spec section must fail the same build it is committed in.
+     */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val specDocuments: ConfigurableFileCollection
+
     /** The schema/migration parity check (P10-03, P10-07). Always true; kept as a task input. */
     @get:Input
     abstract val migrationsEnabled: Property<Boolean>
@@ -129,6 +177,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
     fun verify() {
         val failures = mutableListOf<String>()
         failures += dependencyViolations.get().lines().filter { it.isNotBlank() }
+        failures += checkSpecCoverage(java.io.File(sourceRoot.get()))
         if (migrationsEnabled.getOrElse(false)) failures += checkMigrations(java.io.File(sourceRoot.get()))
         if (releaseEnabled.getOrElse(false)) failures += checkPrivacyIsFinal(java.io.File(sourceRoot.get()))
 

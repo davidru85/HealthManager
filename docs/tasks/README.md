@@ -352,7 +352,13 @@ A task is ready only when all of these are true. If one is false, STOP and repor
 
 ## 11. Specification lint (documentation changes)
 
-After editing task specifications, run the repository's documentation checks. Until a Gradle skeleton exists, use the following checks from the repository root; none requires Gradle or a device:
+After editing task specifications, run the repository's documentation checks. **The first one no longer
+needs running by hand**: `verifyProjectRules` enforces it, so `./gradlew check` and the `rules` job fail when a
+backlog item has no `## <id>` section or a section has no backlog item. It lived here as a snippet for
+months and seven items drifted without a section before anyone noticed — a check in a document is a check
+nobody runs.
+
+The Ruby snippet below is kept because it prints the coverage count, which the Gradle check does not:
 
 ```bash
 # Every backlog item has one task heading (post-MVP planning rows are handled by X.md).
