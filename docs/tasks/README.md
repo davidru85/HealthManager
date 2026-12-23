@@ -358,6 +358,11 @@ backlog item has no `## <id>` section or a section has no backlog item. It lived
 months and seven items drifted without a section before anyone noticed — a check in a document is a check
 nobody runs.
 
+**All four checks live in `verifyProjectRules` now**, not in this section: backlog/spec coverage, specification
+placeholders, the `example.invalid` guard-fixture rule, and internal Markdown links. Each was exercised by
+seeding a violation (an unresolved reference, a deleted section, a placeholder, a `<contact email>` line, a
+broken link) and confirming the build fails naming the file and line.
+
 The Ruby snippet below is kept because it prints the coverage count, which the Gradle check does not:
 
 ```bash

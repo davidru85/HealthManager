@@ -225,6 +225,71 @@ private fun checkVersionTable(root: java.io.File): List<String> {
     }
 }
 
+/**
+ * The rest of the specification lint from `docs/tasks/README.md` §11, which lived only in that document.
+ *
+ * Three checks, each of which passes today; the point is that they keep passing. They are cheap and they
+ * catch the failure mode this repository keeps having: a document describing something the tree does not
+ * contain.
+ */
+private fun checkDocumentation(root: java.io.File): List<String> {
+    val failures = mutableListOf<String>()
+
+    // 1. A placeholder that must never reach a release-bound document.
+    val placeholder = Regex("""/Users/|<contact email|TODO\("P|val [A-Za-z]+ = \.\.\. """.trim())
+    // Scoped exactly as the README's Ruby was: the item files and the ADRs, never `README.md`, which
+    // documents the pattern and would always match itself.
+    val executableSpecs =
+        (
+            java.io.File(root, "docs/tasks").listFiles()?.filter {
+                it.isFile && it.extension == "md" &&
+                    (it.name.startsWith("P") || it.name == "X.md")
+            }.orEmpty() +
+                java.io.File(root, "docs/adr").walkTopDown().filter { it.isFile && it.extension == "md" }.toList()
+        )
+    executableSpecs.forEach { file ->
+        file.readLines().forEachIndexed { index, line ->
+            if (placeholder.containsMatchIn(line)) {
+                failures +=
+                    "${file.relativeTo(root).invariantSeparatorsPath}:${index + 1}: " +
+                    "specification placeholder in an executable document"
+            }
+        }
+    }
+
+    // 2. `example.invalid` may appear only as a described release-guard fixture ("must fail when").
+    executableSpecs.forEach { file ->
+        file.readLines().forEachIndexed { index, line ->
+            if (line.contains("example.invalid") && !line.contains("must fail when")) {
+                failures +=
+                    "${file.relativeTo(root).invariantSeparatorsPath}:${index + 1}: " +
+                    "example.invalid must be described as a guard fixture ('must fail when')"
+            }
+        }
+    }
+
+    // 3. Every internal Markdown link target exists.
+    val link = Regex("""\]\(([^)#]+)(?:#[^)]+)?\)""")
+    val markdown =
+        listOf(java.io.File(root, "AGENTS.md"), java.io.File(root, "BACKLOG.md")) +
+            (java.io.File(root, "docs").walkTopDown().filter { it.isFile && it.extension == "md" }.toList())
+    markdown.filter { it.isFile }.forEach { file ->
+        file.readLines().forEachIndexed { index, line ->
+            link.findAll(line).forEach { match ->
+                val target = match.groupValues[1]
+                if (target.startsWith("http") || target.startsWith("mailto:")) return@forEach
+                val resolved = java.io.File(file.parentFile, target).normalize()
+                if (!resolved.exists()) {
+                    failures +=
+                        "${file.relativeTo(root).invariantSeparatorsPath}:${index + 1}: " +
+                        "broken internal link '$target'"
+                }
+            }
+        }
+    }
+    return failures
+}
+
 private fun isAllowed(allow: Map<String, Set<String>>, from: String, to: String, isTest: Boolean): Boolean {
     if (to == ":core:testing") return isTest
     if (from == ":core:data" && isTest && to == ":core:healthconnect") return true
@@ -266,6 +331,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
         failures += dependencyViolations.get().lines().filter { it.isNotBlank() }
         failures += checkSpecCoverage(java.io.File(sourceRoot.get()))
         failures += checkVersionTable(java.io.File(sourceRoot.get()))
+        failures += checkDocumentation(java.io.File(sourceRoot.get()))
         if (migrationsEnabled.getOrElse(false)) failures += checkMigrations(java.io.File(sourceRoot.get()))
         if (releaseEnabled.getOrElse(false)) failures += checkPrivacyIsFinal(java.io.File(sourceRoot.get()))
 
