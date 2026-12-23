@@ -49,6 +49,9 @@ them into the daily total is correct.
 2. A dirty day recomputes its daily row **and** its hours in the same flow: one aggregate call per contiguous
    group of at most 31 days, then one write transaction that deletes the group's hours and inserts the new
    ones. A hour with no bucket loses its row; a real zero is stored as `0`.
+   The range never passes **now** in the device zone: Health Connect derives basal energy for hours that have
+   not happened yet, and a day whose group starts after now asks for nothing instead of failing the
+   "empty hourly range" check.
 3. A one-shot backfill after the migration fills the window each screen reads (calories 30 days, the rest of
    the covered types 365), in chunks of at most 30 days, newest first, resumable, honouring the existing
    quota and retry handling.

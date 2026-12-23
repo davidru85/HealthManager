@@ -33,7 +33,7 @@ import java.time.ZoneOffset
 class HourlyDayWriterTest {
     private val day = LocalDate.of(2026, 12, 14)
     private val next = day.plusDays(1)
-    private val clock = Clock.fixed(Instant.parse("2026-12-15T00:00:00Z"), ZoneOffset.UTC)
+    private val clock = Clock.fixed(Instant.parse("2026-12-20T00:00:00Z"), ZoneOffset.UTC)
 
     /** A stored row: the key is the bucket's instant, the date and hour are derived from it. */
     private fun stepsRow(
@@ -441,6 +441,19 @@ class HourlyDayWriterTest {
                     .first()
                     .map { it.totalKcal },
             ).isEqualTo(listOf(300.0))
+            database.close()
+        }
+
+    @Test
+    fun `given today is dirty when draining then the range ends now and not at midnight`() =
+        runTest {
+            val database = db()
+            val source = Source()
+            val now = Clock.fixed(Instant.parse("2026-12-14T14:36:00Z"), ZoneOffset.UTC)
+
+            HourlyDayWriter(source, runner, database, now).drainSteps(listOf(day))
+
+            assertThat(source.hourlyCalls.single()).isEqualTo(day.atStartOfDay() to day.atTime(14, 36))
             database.close()
         }
 }
