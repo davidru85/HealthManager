@@ -56,8 +56,10 @@ only after the oldest chunk of both types completed; a quota, transient or permi
 both untouched and the next sync resumes without a gap or a duplicate. A failure is logged as a
 class-only line and never marks a type failed: the backfill is not a sync. A quota is one of those
 failures: the platform reports it as an `IllegalStateException`, which is caught alongside the
-transient and permission errors. Nothing runs on a ViewModel's path and no second WorkManager job
-exists.
+transient and permission errors. A Room failure (`SQLiteException`, a full or unwritable database) is
+caught too: it used to escape `runIfNeeded()` and fail the whole run the backfill rides on, costing
+that run's synced types for something the next sync would have retried (QA-022). Nothing runs on a
+ViewModel's path and no second WorkManager job exists.
 
 ## 4. Expired token
 
