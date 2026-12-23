@@ -302,4 +302,18 @@ class HealthAccessRepositoryImplTest {
 
             assertEquals(emptySet(), settings.settings.first().pendingRevocationPrompts)
         }
+
+    @Test
+    fun `given an in-app unlink when the next launch sees no grants then nothing is asked`() =
+        runTest {
+            dataSource.granted = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
+            repository.refreshPermissionState()
+            repository.revokeAllPermissions()
+            // The platform still reports the grant until the process dies.
+            repository.refreshPermissionState()
+            dataSource.granted = emptySet()
+            HealthAccessRepositoryImpl(dataSource, settings).refreshPermissionState()
+
+            assertEquals(emptySet(), settings.settings.first().pendingRevocationPrompts)
+        }
 }

@@ -134,6 +134,7 @@ Settings "Sync now" button do not stay disabled until the next trigger.
 | HC unavailable | `Unavailable`, cache only, onboarding notice |
 | Background read unavailable | Degraded mode (ADR-007) |
 | Type permission revoked | Skip type, `PermissionMissing`, keep cache |
+| In-app unlink | The platform keeps reporting the grants until the process dies, so `HealthAccessRepositoryImpl` reports no grants for the rest of the process and clears `lastGrantedTypes`: no retention question is raised, and the cached cards read `PermissionMissing` (P9) |
 | Backgrounded read without permission (`SecurityException`) | Treat as interruption; maps to `PermissionMissing`. Verified V-04a on the AVD: the emulator grants background reads implicitly, so the exception itself was not observed; the type is the documented SDK contract |
 | Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. The library surfaces the platform `ERROR_RATE_LIMIT_EXCEEDED` as an `IllegalStateException` wrapping the `HealthConnectException`, so the mapper reads that cause's `errorCode`; any other `IllegalStateException` is still `Unexpected`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the code path has not been observed on a device; class names are still never matched |
 | `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |

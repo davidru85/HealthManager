@@ -27,6 +27,9 @@ class HealthAccessRepositoryImpl
     ) : HealthAccessRepository {
         private val snapshot = MutableStateFlow<PermissionState?>(null)
 
+        /** The platform keeps reporting revoked grants until the process dies. */
+        private var unlinked = false
+
         /**
          * Types that lost a **required** permission, kept in the repository that survives a restart.
          * A lost optional permission never reaches here: `READ_ACTIVE_CALORIES_BURNED` and
@@ -59,7 +62,7 @@ class HealthAccessRepositoryImpl
 
         override suspend fun refreshPermissionState() {
             val previous = snapshot.value
-            val granted = dataSource.grantedPermissions()
+            val granted = if (unlinked) emptySet() else dataSource.grantedPermissions()
             val state =
                 PermissionState(
                     grantedTypes =
@@ -86,11 +89,16 @@ class HealthAccessRepositoryImpl
             snapshot.value = state
         }
 
-        override fun permissionsToRequest(request: HealthPermissionRequest): Set<String> =
-            HealthPermissions.forRequest(request)
+        override fun permissionsToRequest(request: HealthPermissionRequest): Set<String> {
+            unlinked = false
+            return HealthPermissions.forRequest(request)
+        }
 
         override suspend fun revokeAllPermissions() {
             dataSource.revokeAllPermissions()
+            unlinked = true
+            // The in-app dialog already answered the retention question, also for the next launch.
+            settings.setLastGrantedTypes(emptySet())
             snapshot.value = null
             revokedTypes.value = emptySet()
         }
