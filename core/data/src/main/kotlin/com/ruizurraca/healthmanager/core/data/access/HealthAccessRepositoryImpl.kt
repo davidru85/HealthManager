@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.data.access
 
 import com.ruizurraca.healthmanager.core.data.mapping.toDomain
 import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
+import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
 import com.ruizurraca.healthmanager.core.model.HealthAvailability
@@ -62,6 +63,17 @@ class HealthAccessRepositoryImpl
 
         override suspend fun refreshPermissionState() {
             val previous = snapshot.value
+            // An unavailable provider answers `getGrantedPermissions` with nothing, which is not a
+            // revocation: treating it as one offered to delete every type's data during an outage.
+            // The cached snapshot stands until the service can be asked.
+            val available = dataSource.availability() == HcAvailability.AVAILABLE
+            if (!available) {
+                if (snapshot.value == null) {
+                    // A first launch with no provider has nothing cached and nothing granted.
+                    snapshot.value = EMPTY_STATE
+                }
+                return
+            }
             val granted = if (unlinked) emptySet() else dataSource.grantedPermissions()
             val state =
                 PermissionState(

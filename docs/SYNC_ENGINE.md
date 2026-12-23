@@ -131,7 +131,8 @@ Settings "Sync now" button do not stay disabled until the next trigger.
 
 | Situation | Response |
 | --- | --- |
-| HC unavailable | `Unavailable`, cache only, onboarding notice |
+| HC unavailable | `Unavailable`, cache only, onboarding notice. **Permissions are not re-read**: a provider that is unavailable answers `getGrantedPermissions` with nothing, and reading that as six revocations offered to delete every type's data during an outage and left the cards looking unreadable. The cached snapshot stands until the service answers, and the real revocation is noticed on the first refresh after it returns (QA-021) |
+| HC unavailable at first launch | The snapshot becomes the empty state: nothing is cached and nothing was ever granted |
 | Background read unavailable | Degraded mode (ADR-007) |
 | Type permission revoked | Skip type, `PermissionMissing`, keep cache |
 | In-app unlink | The platform keeps reporting the grants until the process dies, so `HealthAccessRepositoryImpl` reports no grants for the rest of the process and clears `lastGrantedTypes`: no retention question is raised, and the cached cards read `PermissionMissing` (P9) |
@@ -140,6 +141,7 @@ Settings "Sync now" button do not stay disabled until the next trigger.
 | `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |
 | Token expired | Resync |
 | Room error (`SQLiteFullException`...) | Abort, report in UI |
+| Any failure outside a syncer (`SQLiteException` from `dirty_day` or the permission probe, an `IllegalArgumentException` from pagination, a failing throttle read) | Classified by the coordinator exactly like a syncer's: `sync` raises only `SyncRunFailure` and the status becomes `Failed`, never a raw exception with the status left `Running`. `SQLiteException` maps to `Unexpected("SQLiteException")`; `SQLiteFullException` keeps mapping to `StorageError` (QA-016) |
 
 ## 9. Cross-source deduplication
 

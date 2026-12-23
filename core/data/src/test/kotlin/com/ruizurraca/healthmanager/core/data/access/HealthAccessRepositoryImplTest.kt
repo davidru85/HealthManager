@@ -304,6 +304,48 @@ class HealthAccessRepositoryImplTest {
         }
 
     @Test
+    fun `given Health Connect unavailable when refreshing then no type looks revoked`() =
+        runTest {
+            // The provider was granted everything, then the service went away (an update, a disabled
+            // provider). `grantedPermissions()` answers with an empty set in that state, so the
+            // refresh used to read six revocations out of an outage.
+            val steps = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
+            val weight = setOf(HealthPermissions.required(HealthDataType.WEIGHT).single())
+            dataSource.granted = steps + weight
+            repository.refreshPermissionState()
+
+            dataSource.availability = HcAvailability.UNAVAILABLE
+            dataSource.granted = emptySet()
+            repository.refreshPermissionState()
+
+            assertEquals(emptySet(), settings.settings.first().pendingRevocationPrompts)
+            assertEquals(emptySet(), repository.revokedTypes.value)
+            // The cached grants stay: the outage says nothing about what the user still allows.
+            assertTrue(HealthDataType.STEPS in repository.permissionState().grantedTypes)
+        }
+
+    @Test
+    fun `given Health Connect available again after an outage then the real revocation is still seen`() =
+        runTest {
+            val steps = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
+            dataSource.granted = steps
+            repository.refreshPermissionState()
+
+            dataSource.availability = HcAvailability.UNAVAILABLE
+            dataSource.granted = emptySet()
+            repository.refreshPermissionState()
+
+            // The outage held the cached grant; once the service answers, the revocation is real.
+            dataSource.availability = HcAvailability.AVAILABLE
+            repository.refreshPermissionState()
+
+            assertEquals(
+                setOf(HealthDataType.STEPS),
+                settings.settings.first().pendingRevocationPrompts,
+            )
+        }
+
+    @Test
     fun `given an in-app unlink when the next launch sees no grants then nothing is asked`() =
         runTest {
             dataSource.granted = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
