@@ -79,6 +79,8 @@ class HealthAccessRepositoryImpl
             // answered afterwards. `addPendingRevocationPrompt` is idempotent, so repeated refreshes
             // do not duplicate the question.
             newlyRevoked.forEach { settings.addPendingRevocationPrompt(it) }
+            // A type that is granted again has no retention question left to answer.
+            state.grantedTypes.forEach { settings.clearPendingRevocationPrompt(it) }
             revokedTypes.value = revokedTypes.value + newlyRevoked
             settings.setLastGrantedTypes(state.grantedTypes)
             snapshot.value = state
