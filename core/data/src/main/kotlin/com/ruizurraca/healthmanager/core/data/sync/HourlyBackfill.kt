@@ -113,6 +113,10 @@ class HourlyBackfill(
         } catch (error: IllegalStateException) {
             // The platform reports its rate limit this way.
             stop(error)
+        } catch (error: android.database.sqlite.SQLiteException) {
+            // Room, not the platform: a full or unwritable database. It threw out of `runIfNeeded`
+            // and the runner that calls it after every `syncAll` lost the whole run (QA-022).
+            stop(error)
         }
 
     private fun today(): LocalDate = clock.instant().atZone(deviceZone).toLocalDate()

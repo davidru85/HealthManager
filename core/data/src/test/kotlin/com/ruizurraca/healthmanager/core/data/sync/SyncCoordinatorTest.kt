@@ -372,4 +372,62 @@ class SyncCoordinatorTest {
 
             assertThat(triggers).isEqualTo(listOf(SyncTrigger.PERMISSIONS_GRANTED))
         }
+
+    // QA-016: a failure raised outside a syncer's own guard — the engine's permission probe, a DAO
+    // read of `dirty_day`, the coordinator's own `lastRunAtEpochMs` — reached `execute` with no
+    // `catch` of its own. `SQLiteException` is not an `IllegalStateException`, so `runOrPublish`
+    // let it through raw: the status stayed `Running` and the card claimed a sync was in flight.
+    private fun coordinatorWith(
+        runner: SyncRunner,
+        lastRun: suspend () -> Long? = { null },
+    ) = SyncCoordinator(runner, FakeClock(start), Duration.ofMinutes(5), lastRunAtEpochMs = lastRun)
+
+    @Test
+    fun `given a DAO failure outside the syncers then the run is classified and the status is Failed`() =
+        runTest {
+            val coordinator = coordinatorWith({ _, _ -> throw android.database.sqlite.SQLiteException("disk I/O") })
+
+            val thrown = runCatching { coordinator.sync(SyncTrigger.MANUAL) }.exceptionOrNull()
+
+            // Raw before the fix: an SQLiteException escaped `sync` and the status stayed Running.
+            assertThat(thrown is SyncRunFailure).isEqualTo(true)
+            val status = coordinator.status.value as com.ruizurraca.healthmanager.core.model.SyncStatus.Failed
+            assertThat(status.reason)
+                .isEqualTo(
+                    com.ruizurraca.healthmanager.core.model.SyncFailure
+                        .Unexpected("SQLiteException"),
+                )
+        }
+
+    @Test
+    fun `given an IllegalArgumentException outside the syncers then it is classified too`() =
+        runTest {
+            val coordinator = coordinatorWith({ _, _ -> throw IllegalArgumentException("bad chunk") })
+
+            val thrown = runCatching { coordinator.sync(SyncTrigger.MANUAL) }.exceptionOrNull()
+
+            assertThat(thrown is SyncRunFailure).isEqualTo(true)
+            val status = coordinator.status.value as com.ruizurraca.healthmanager.core.model.SyncStatus.Failed
+            assertThat(status.reason)
+                .isEqualTo(
+                    com.ruizurraca.healthmanager.core.model.SyncFailure
+                        .Unexpected("IllegalArgumentException"),
+                )
+        }
+
+    @Test
+    fun `given the throttle lookup fails then the run is classified instead of escaping`() =
+        runTest {
+            // `lastRunAtEpochMs` reads Room; a dead database is not a classified failure.
+            val coordinator =
+                coordinatorWith({ _, _ -> SyncReport(SyncTrigger.MANUAL, start, start, emptyMap()) }) {
+                    throw android.database.sqlite.SQLiteException("unable to open database file")
+                }
+
+            val thrown = runCatching { coordinator.sync(SyncTrigger.MANUAL) }.exceptionOrNull()
+
+            assertThat(thrown is SyncRunFailure).isEqualTo(true)
+            assertThat(coordinator.status.value is com.ruizurraca.healthmanager.core.model.SyncStatus.Failed)
+                .isEqualTo(true)
+        }
 }

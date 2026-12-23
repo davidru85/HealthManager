@@ -133,7 +133,10 @@ class SyncCoordinator(
         trigger: SyncTrigger,
         onStatus: (SyncStatus) -> Unit,
     ): SyncReport {
-        val lastRun = lastRunAtEpochMs()?.let(Instant::ofEpochMilli)
+        // The whole body runs under `classifying`: a failure here need not come from a syncer.
+        // The throttle reads Room, and between the syncers the engine reads permissions; an
+        // `SQLiteException` from either escaped `sync` raw and left the status `Running` forever.
+        val lastRun = classifying(onStatus) { lastRunAtEpochMs() }?.let(Instant::ofEpochMilli)
         val now = clock.instant()
         val userDriven = trigger == SyncTrigger.MANUAL || trigger == SyncTrigger.PERMISSIONS_GRANTED
         if (!userDriven && !throttle.allows(lastRun, now)) {
@@ -143,14 +146,14 @@ class SyncCoordinator(
         }
 
         onStatus(SyncStatus.Running(lastSuccessAt = lastRun, pending = emptySet()))
-        val report = runOrPublish(lastRun, trigger, onStatus)
+        val report = classifying(onStatus) { runOrPublish(lastRun, trigger, onStatus) }
         // A type that failed inside the report is still a failed run for the user: the engine returns
         // one result per type instead of throwing, so the status has to read the report.
         val failed =
             report.results.values
                 .filterIsInstance<TypeSyncResult.Failed>()
                 .firstOrNull()
-        val latest = lastRunAtEpochMs()?.let(Instant::ofEpochMilli)
+        val latest = classifying(onStatus) { lastRunAtEpochMs() }?.let(Instant::ofEpochMilli)
         onStatus(
             if (failed != null) SyncStatus.Failed(latest, failed.failure) else SyncStatus.Idle(latest),
         )
@@ -178,23 +181,64 @@ class SyncCoordinator(
             throw failure
         } catch (failure: java.io.IOException) {
             // Nothing in production throws SyncRunFailure from the runner, so classify here.
-            throw publish(lastRun, failure)
+            throw publish(lastRun, failure, onStatus)
         } catch (failure: SecurityException) {
-            throw publish(lastRun, failure)
+            throw publish(lastRun, failure, onStatus)
         } catch (failure: android.os.RemoteException) {
             // Health Connect's binder can fail without a sync type seeing it; it is transient.
-            throw publish(lastRun, failure)
+            throw publish(lastRun, failure, onStatus)
         } catch (failure: IllegalStateException) {
-            throw publish(lastRun, failure)
+            throw publish(lastRun, failure, onStatus)
+        } catch (failure: android.database.sqlite.SQLiteException) {
+            // A DAO read outside any syncer: `dirty_day`, `sync_state`, the permission probe. The
+            // definition lists a Room error as a reported failure, not a crash.
+            throw publish(lastRun, failure, onStatus)
+        } catch (failure: IllegalArgumentException) {
+            // Bad arguments from Room or pagination are a defect worth reporting, not a crash that
+            // kills the process behind a `launch`.
+            throw publish(lastRun, failure, onStatus)
+        }
+
+    /**
+     * Runs [block] and turns anything it throws outside the syncers into the same `SyncRunFailure`
+     * the syncers raise, so `sync` has exactly one failure type to handle and the status can never
+     * be left `Running`. Cancellation and an already-classified failure pass through untouched.
+     *
+     * [sink] is the run's own publisher, not the constructor default: publishing through the latter
+     * updated a callback nobody observes while `status` stayed `Running` for the whole session.
+     */
+    private suspend fun <T> classifying(
+        sink: (SyncStatus) -> Unit,
+        block: suspend () -> T,
+    ): T =
+        try {
+            block()
+        } catch (cancellation: kotlinx.coroutines.CancellationException) {
+            throw cancellation
+        } catch (failure: SyncRunFailure) {
+            throw failure
+        } catch (failure: SecurityException) {
+            throw publish(null, failure, sink)
+        } catch (failure: IllegalStateException) {
+            throw publish(null, failure, sink)
+        } catch (failure: android.database.sqlite.SQLiteException) {
+            throw publish(null, failure, sink)
+        } catch (failure: IllegalArgumentException) {
+            throw publish(null, failure, sink)
+        } catch (failure: java.io.IOException) {
+            throw publish(null, failure, sink)
+        } catch (failure: android.os.RemoteException) {
+            throw publish(null, failure, sink)
         }
 
     /** Publishes the classified failure and returns the exception the caller should see. */
     private fun publish(
         lastRun: Instant?,
         error: Throwable,
+        sink: (SyncStatus) -> Unit,
     ): SyncRunFailure {
         val failure = classify(error)
-        onStatus(SyncStatus.Failed(lastRun, failure))
+        sink(SyncStatus.Failed(lastRun, failure))
         return SyncRunFailure(failure, error)
     }
 
