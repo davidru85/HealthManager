@@ -351,4 +351,25 @@ class SyncCoordinatorTest {
 
             assertThat(seen.last()).isEqualTo("Failed")
         }
+
+    @Test
+    fun `given a recent success when permissions were just granted then the run is not throttled`() =
+        runTest {
+            val triggers = mutableListOf<SyncTrigger>()
+            val at = java.time.Instant.parse("2026-12-16T12:00:00Z")
+            val coordinator =
+                SyncCoordinator(
+                    runner = { trigger, _ ->
+                        triggers += trigger
+                        SyncReport(trigger, at, at, emptyMap())
+                    },
+                    clock = java.time.Clock.fixed(at, java.time.ZoneOffset.UTC),
+                    throttleWindow = java.time.Duration.ofMinutes(5),
+                    lastRunAtEpochMs = { at.toEpochMilli() },
+                )
+
+            coordinator.sync(SyncTrigger.PERMISSIONS_GRANTED)
+
+            assertThat(triggers).isEqualTo(listOf(SyncTrigger.PERMISSIONS_GRANTED))
+        }
 }

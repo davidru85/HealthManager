@@ -135,7 +135,8 @@ class SyncCoordinator(
     ): SyncReport {
         val lastRun = lastRunAtEpochMs()?.let(Instant::ofEpochMilli)
         val now = clock.instant()
-        if (trigger != SyncTrigger.MANUAL && !throttle.allows(lastRun, now)) {
+        val userDriven = trigger == SyncTrigger.MANUAL || trigger == SyncTrigger.PERMISSIONS_GRANTED
+        if (!userDriven && !throttle.allows(lastRun, now)) {
             onStatus(SyncStatus.Idle(lastRun))
             // Throttled: no type ran, and an empty result map is the honest report of that.
             return SyncReport(trigger, now, now, emptyMap())
