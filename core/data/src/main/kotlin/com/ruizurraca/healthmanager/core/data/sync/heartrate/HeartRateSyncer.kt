@@ -77,6 +77,8 @@ class HeartRateSyncer(
             counts.toResult()
         }
 
+    private fun signature(classes: Set<HcRecordClass>): String = classes.map { it.name }.sorted().joinToString(",")
+
     /** Heart rate is required; resting is optional and its grant decides whether it is asked for. */
     internal suspend fun classesToRead(): Set<HcRecordClass> {
         val granted = grantedPermissions()
@@ -90,7 +92,10 @@ class HeartRateSyncer(
         val classes = classesToRead()
         // On a resume the stored token already covers the imported blocks; a new one would silently
         // drop every change made between the two requests.
-        val storedToken = store.get(type)?.changesToken
+        // A token only delivers the classes it was issued for: if they differ, start over.
+        val previous = store.get(type)
+        val storedToken = previous?.takeIf { it.tokenRecordClasses == signature(classes) }?.changesToken
+        if (storedToken == null && previous?.changesToken != null) store.resetImport(type)
         val token = storedToken ?: dataSource.changesToken(type, classes)
         val now = clock.instant()
         // Stored before the first block: a resumed import must replay changes from this token.
@@ -132,13 +137,15 @@ class HeartRateSyncer(
     }
 
     private suspend fun incremental(): Counts {
-        // A completed type with no token read nothing forever and reported success; restart the
-        // import instead of pretending to be up to date.
-        val stored = store.get(type)?.changesToken ?: return restartImport()
         val classes = classesToRead()
-        // A token issued with resting heart rate may throw once that grant is revoked.
         val covered = store.get(type)?.tokenRecordClasses.orEmpty()
         val resting = HcRecordClass.RESTING_HEART_RATE
+        // A new grant: the whole window has to be read again, with a token that covers it.
+        val newlyGranted = resting.name !in covered && resting in classes
+        // A completed type with no token read nothing forever and reported success; restart the
+        // import instead of pretending to be up to date.
+        val stored = store.get(type)?.changesToken?.takeUnless { newlyGranted } ?: return restartImport()
+        // A token issued with resting heart rate may throw once that grant is revoked.
         if (resting.name in covered && resting !in classes) {
             throw TokenExpiredException("$type record classes changed")
         }
