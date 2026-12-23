@@ -9,7 +9,7 @@ import com.ruizurraca.healthmanager.core.model.SyncTrigger
 class ForegroundSyncObserver(
     private val coordinator: SyncCoordinator,
 ) {
-    suspend fun onForeground() {
-        coordinator.sync(SyncTrigger.FOREGROUND)
+    suspend fun onForeground(trigger: SyncTrigger = SyncTrigger.FOREGROUND) {
+        coordinator.sync(trigger)
     }
 }

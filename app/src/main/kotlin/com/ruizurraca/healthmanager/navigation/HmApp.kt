@@ -14,6 +14,15 @@ import com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink
 import com.ruizurraca.healthmanager.core.domain.navigation.StartDestination
 import com.ruizurraca.healthmanager.core.domain.navigation.StartDestinationPolicy
 
+/**
+ * One navigation for every screen the dashboard or a list opens. `launchSingleTop` is what makes a
+ * double tap open the screen once: without it, a second tap in the same frame pushed the same route
+ * again and Back had to be pressed twice.
+ */
+internal fun NavHostController.openSingleTop(route: String) {
+    navigate(route) { launchSingleTop = true }
+}
+
 @Composable
 fun HmApp(
     navController: NavHostController = rememberNavController(),
@@ -39,13 +48,13 @@ fun HmApp(
             }
             composable(Routes.DASHBOARD) {
                 com.ruizurraca.healthmanager.dashboard.AppDashboardRoute(
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onOpenSteps = { navController.navigate(Routes.STEPS) },
-                    onOpenSleep = { navController.navigate(Routes.SLEEP) },
-                    onOpenWeight = { navController.navigate(Routes.WEIGHT) },
-                    onOpenCalories = { navController.navigate(Routes.CALORIES) },
-                    onOpenExercise = { navController.navigate(Routes.EXERCISE) },
-                    onOpenHeartRate = { navController.navigate(Routes.HEART_RATE) },
+                    onOpenSettings = { navController.openSingleTop(Routes.SETTINGS) },
+                    onOpenSteps = { navController.openSingleTop(Routes.STEPS) },
+                    onOpenSleep = { navController.openSingleTop(Routes.SLEEP) },
+                    onOpenWeight = { navController.openSingleTop(Routes.WEIGHT) },
+                    onOpenCalories = { navController.openSingleTop(Routes.CALORIES) },
+                    onOpenExercise = { navController.openSingleTop(Routes.EXERCISE) },
+                    onOpenHeartRate = { navController.openSingleTop(Routes.HEART_RATE) },
                 )
             }
             metricRoutes(
@@ -54,11 +63,11 @@ fun HmApp(
                         navController.popBackStack()
                     }
                 },
-                onOpenSession = { navController.navigate(Routes.sleepDetail(it)) },
-                onOpenDay = { navController.navigate(Routes.stepsDay(it)) },
-                onOpenExercise = { navController.navigate(Routes.exerciseDetail(it)) },
-                onOpenHeartRateDay = { navController.navigate(Routes.heartRateDay(it)) },
-                onOpenWeightEntry = { navController.navigate(Routes.weightDetail(it)) },
+                onOpenSession = { navController.openSingleTop(Routes.sleepDetail(it)) },
+                onOpenDay = { navController.openSingleTop(Routes.stepsDay(it)) },
+                onOpenExercise = { navController.openSingleTop(Routes.exerciseDetail(it)) },
+                onOpenHeartRateDay = { navController.openSingleTop(Routes.heartRateDay(it)) },
+                onOpenWeightEntry = { navController.openSingleTop(Routes.weightDetail(it)) },
             )
             composable(Routes.SETTINGS) {
                 com.ruizurraca.healthmanager.settings.AppSettingsRoute(

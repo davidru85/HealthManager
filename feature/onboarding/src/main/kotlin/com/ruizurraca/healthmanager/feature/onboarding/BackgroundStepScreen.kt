@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -123,7 +124,10 @@ private fun BackgroundCard(
             ) {
                 Text(stringResource(R.string.onboarding_background_allow))
             }
-            TextButton(onClick = onSkip, modifier = Modifier.padding(top = HmSpacing.GRID.dp)) {
+            TextButton(
+                onClick = onSkip,
+                modifier = Modifier.padding(top = HmSpacing.GRID.dp).testTag("background.not_now_button"),
+            ) {
                 Text(stringResource(R.string.onboarding_background_not_now))
             }
         }

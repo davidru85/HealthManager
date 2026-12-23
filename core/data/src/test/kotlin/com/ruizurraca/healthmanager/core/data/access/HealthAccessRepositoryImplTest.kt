@@ -288,4 +288,32 @@ class HealthAccessRepositoryImplTest {
 
             assertEquals(null, emitted)
         }
+
+    @Test
+    fun `given a pending revocation prompt when the type is granted again then the prompt is cleared`() =
+        runTest {
+            val steps = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
+            dataSource.granted = steps
+            repository.refreshPermissionState()
+            dataSource.granted = emptySet()
+            repository.refreshPermissionState()
+            dataSource.granted = steps
+            repository.refreshPermissionState()
+
+            assertEquals(emptySet(), settings.settings.first().pendingRevocationPrompts)
+        }
+
+    @Test
+    fun `given an in-app unlink when the next launch sees no grants then nothing is asked`() =
+        runTest {
+            dataSource.granted = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
+            repository.refreshPermissionState()
+            repository.revokeAllPermissions()
+            // The platform still reports the grant until the process dies.
+            repository.refreshPermissionState()
+            dataSource.granted = emptySet()
+            HealthAccessRepositoryImpl(dataSource, settings).refreshPermissionState()
+
+            assertEquals(emptySet(), settings.settings.first().pendingRevocationPrompts)
+        }
 }

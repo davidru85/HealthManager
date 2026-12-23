@@ -23,5 +23,6 @@ fun buildHealthDatabase(
         .databaseBuilder<HealthDatabase>(context, name)
         .setDriver(driver)
         .setQueryCoroutineContext(queryContext)
+        .setSingleConnectionPool()
         .apply { migrations.forEach { addMigrations(it) } }
         .build()

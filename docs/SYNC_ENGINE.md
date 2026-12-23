@@ -104,11 +104,24 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 
 | Trigger | Condition |
 | --- | --- |
-| Foreground (`ON_START`) | > 5 min since last success |
+| Foreground (`ON_START`) | onboarding completed, and either > 5 min since last success or the stored type states disagree with the grants |
 | Pull to refresh / button | always |
 | Periodic (unique, KEEP, 1 h default) | background permission + feature + battery not low |
-| Permissions just granted | immediately |
+| Permissions just granted | `onboardingCompleted` flips to true, or a foreground entry finds a granted type cached as `PermissionMissing` (or never read), or a type cached as readable is no longer granted |
 | Expiry reminder | no background permission and 25 days without sync |
+
+No trigger reads Health Connect while onboarding is incomplete: the guard is in
+`ForegroundSyncRegistration`, and `BackgroundSyncController` already gated on the same flag. After a
+wipe, nothing is imported until the user finishes onboarding again.
+
+`PERMISSIONS_GRANTED` is **not throttled**, exactly like `MANUAL`: a grant or revocation that the
+stored state does not show yet must reach the screen without waiting for the five-minute window.
+The permission dialogs only pause the activity, so no `onStart` follows a grant, and the flag
+transition above is the only event that sees it.
+
+P7-04 named `:app/navigation/OnboardingExternalActions.kt` as the owner of the first-sync request;
+that file does not exist. `ForegroundSyncRegistration` owns the trigger, which is also what keeps it
+out of a ViewModel whose scope dies with the onboarding navigation.
 
 Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferred`). A run whose
 owning caller is cancelled cancels the joiners and publishes `Idle`, so the progress line and the
@@ -121,6 +134,7 @@ Settings "Sync now" button do not stay disabled until the next trigger.
 | HC unavailable | `Unavailable`, cache only, onboarding notice |
 | Background read unavailable | Degraded mode (ADR-007) |
 | Type permission revoked | Skip type, `PermissionMissing`, keep cache |
+| In-app unlink | The platform keeps reporting the grants until the process dies, so `HealthAccessRepositoryImpl` reports no grants for the rest of the process and clears `lastGrantedTypes`: no retention question is raised, and the cached cards read `PermissionMissing` (P9) |
 | Backgrounded read without permission (`SecurityException`) | Treat as interruption; maps to `PermissionMissing`. Verified V-04a on the AVD: the emulator grants background reads implicitly, so the exception itself was not observed; the type is the documented SDK contract |
 | Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. The library surfaces the platform `ERROR_RATE_LIMIT_EXCEEDED` as an `IllegalStateException` wrapping the `HealthConnectException`, so the mapper reads that cause's `errorCode`; any other `IllegalStateException` is still `Unexpected`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the code path has not been observed on a device; class names are still never matched |
 | `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |

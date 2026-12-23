@@ -2,6 +2,7 @@
 <resources>
     <string name="steps_caption">Pasos</string>
     <string name="steps_no_data">Aún no hay datos de pasos</string>
+    <string name="steps_no_data_today">Sin registros hoy</string>
     <string name="steps_loading">Cargando pasos…</string>
     <string name="steps_permission_missing">HealthManager no puede leer los pasos.</string>
     <string name="steps_grant">Permitir acceso</string>

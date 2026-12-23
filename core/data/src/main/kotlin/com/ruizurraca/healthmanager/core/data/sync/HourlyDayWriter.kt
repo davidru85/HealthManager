@@ -12,6 +12,8 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 /**
  * Recomputes the hourly tables for dirty days (ADR-024): one `aggregateGroupByDuration` call per
@@ -27,6 +29,7 @@ class HourlyDayWriter(
     private val transactionRunner: TransactionRunner,
     private val database: HealthDatabase,
     private val clock: Clock,
+    private val zone: () -> ZoneId = { clock.zone },
 ) : HourlyWriter {
     override suspend fun drainSteps(pending: List<LocalDate>) {
         drain(HealthDataType.STEPS, pending, setOf(HcRecordClass.STEPS))
@@ -44,14 +47,17 @@ class HourlyDayWriter(
         pending: List<LocalDate>,
         recordClasses: Set<HcRecordClass>,
     ) {
+        val now = LocalDateTime.ofInstant(clock.instant(), zone())
         groupContiguousDays(pending, DailyAggregator.MAX_RANGE_DAYS).forEach { group ->
+            val start = group.start.atStartOfDay()
+            // Never past now: the platform derives basal energy for hours that have not happened.
+            val endExclusive = minOf(group.endInclusive.plusDays(1).atStartOfDay(), now)
             val buckets =
-                dataSource.aggregateHourly(
-                    type = type,
-                    start = group.start.atStartOfDay(),
-                    endExclusive = group.endInclusive.plusDays(1).atStartOfDay(),
-                    recordClasses = recordClasses,
-                )
+                if (start < endExclusive) {
+                    dataSource.aggregateHourly(type, start, endExclusive, recordClasses)
+                } else {
+                    emptyList()
+                }
             val dates = daysOf(group)
             transactionRunner.run {
                 when (type) {

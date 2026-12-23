@@ -77,7 +77,7 @@ class CaloriesListMapperTest {
     fun `given the 23 row then the caption ends at 24_00`() {
         val row = mapper.rows(listOf(hour(23))).single()
 
-        assertThat(row.caption).isEqualTo("2026-12-15 23:00\u201324:00")
+        assertThat(row.caption).isEqualTo("15/12/2026 23:00\u201324:00")
     }
 
     @Test

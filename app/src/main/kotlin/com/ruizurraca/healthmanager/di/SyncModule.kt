@@ -64,12 +64,14 @@ object SyncModule {
         transactionRunner: TransactionRunner,
         database: HealthDatabase,
         clock: java.time.Clock,
+        deviceZone: @kotlin.jvm.JvmSuppressWildcards () -> java.time.ZoneId,
     ): HourlyDayWriter =
         HourlyDayWriter(
             dataSource = dataSource,
             transactionRunner = transactionRunner,
             database = database,
             clock = clock,
+            zone = deviceZone,
         )
 
     @Provides

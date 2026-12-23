@@ -85,13 +85,18 @@ private fun ContentBody(content: StepsContent) {
     )
     // "0 steps" and "no data" must never look the same: one is a value, the other a sentence, and
     // both come from resources so the copy is translated.
-    val shown = content.value ?: stringResource(R.string.steps_no_data)
+    // A week with data but nothing today is not "no data": the hero says only what today lacks.
+    val noToday = stringResource(R.string.steps_no_data_today)
+    val spoken = content.value ?: noToday
     Text(
-        text = shown,
+        text = content.value ?: "--",
         style = HmType.heroValue,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = shown },
+        modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = spoken },
     )
+    if (content.value == null) {
+        Text(text = noToday, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
     Text(
         text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
         style = HmType.unit,

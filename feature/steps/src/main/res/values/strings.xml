@@ -2,6 +2,7 @@
 <resources>
     <string name="steps_caption">Steps</string>
     <string name="steps_no_data">No step data yet</string>
+    <string name="steps_no_data_today">No records today</string>
     <string name="steps_loading">Loading steps…</string>
     <string name="steps_permission_missing">HealthManager cannot read steps.</string>
     <string name="steps_grant">Allow access</string>
