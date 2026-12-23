@@ -72,6 +72,34 @@ Consequences for later items: the AVD can seed and remove Health Connect data, s
 
 **Note for later protocol runs:** the Toolbox read screen shows aggregates only; deleting goes through Health Connect → Data and access → Steps → the bin icon. The `SAVE` button does not close the form even when the insert succeeded — verify by syncing, not by the screen.
 
+## P11 data safety (P12-06)
+
+- **Date:** 2026-12-22. **Status:** drafts complete and verified locally; **console submission is the
+  owner's**, so P12-06 stays `[~]` until the console's own status and date are recorded here.
+- **Where:** merged release manifest, live public policy, release runtime classpath, in-app wipe code.
+  No device and no Play Console access were involved; nothing below claims otherwise.
+
+| Question | Answer | Instrument |
+| --- | --- | --- |
+| Does the app collect or share required user data types? | **No** | Play defines collection as transmission off the device; `INTERNET` absent from the merged release manifest (`grep -c` → `0`), no network client in `app`, `core`, `feature` (0 hits) |
+| Are collected data encrypted in transit? | Not asked after a `No` | — |
+| Deletion request mechanism? | Not asked after a `No`; in-app wipe exists anyway | `DataWiper`: `clearAllTables()`, settings reset, three WorkManager families cancelled |
+| Any third-party SDK that collects? | **None** | `releaseRuntimeClasspath`: AndroidX, Hilt, Kotlin stdlib and the SQLCipher driver only. No Firebase, Crashlytics, analytics, ads or `play-services-*` |
+| `ACCESS_NETWORK_STATE` | Declared in the policy, not in the form | The permission comes from `androidx.work:work-runtime:2.12.0`; Play's FAQ says a permission without collection is not declared |
+| Policy URL reachable | **HTTP 200**, anonymous `curl -L` | See the command block in `docs/PLAY_RELEASE.md` |
+
+**Policy and form now agree after a real mismatch.** The published page said the app adds no encryption
+(it does, since P9-06) and was silent on `ACCESS_NETWORK_STATE`. Both were corrected on the live page on
+2026-12-22, and `docs/PRIVACY_POLICY.md` was re-verified line by line against the live HTML: the only
+differences are the repository preamble and markdown link syntax. The evidence commands and their expected
+outputs are in `docs/PLAY_RELEASE.md`.
+
+**What is still unobservable from here.** The console question set itself. The table is written against
+the documented set (`answer/10787469`, read 2026-12-22); if a question appears that is not in it, the draft
+is incomplete and must be extended before submitting, not answered by analogy.
+
+---
+
 ## P10 accessibility — automated half (P10-04), manual half open (P10-08)
 
 - **Date:** 2026-12-22. **Status:** automated half **Closed**; the TalkBack pass is **Open** and is P10-08.

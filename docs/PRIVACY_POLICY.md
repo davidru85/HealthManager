@@ -12,11 +12,11 @@ Settings open that exact value.
 
 # HealthManager Privacy Policy
 
-Last updated: 17 December 2026
+Last updated: 22 December 2026
 
 HealthManager is an Android app developed by David Ruiz ("we", "us"). It shows you a summary of the health and fitness data you keep in Android's Health Connect. This policy explains what the app reads, how it uses and stores that data, and the choices you have.
 
-In short: HealthManager only reads from Health Connect, keeps what it reads on your device, and does not send it to us or to anyone else. The app has no internet permission, no accounts, no advertising and no analytics.
+In short: HealthManager only reads from Health Connect, keeps what it reads on your device, and does not send it to us or to anyone else. The app has no internet permission, no accounts, no advertising and no analytics. It asks Android for one network-related permission, which only reports whether a connection exists (see section 3).
 
 ## 1. Data the app reads
 
@@ -54,6 +54,7 @@ The app never writes to, changes or deletes data in Health Connect.
 - The database and the app's settings are excluded from Android cloud backup and device-to-device transfer.
 
 - Health values are not written to application logs.
+- The app has no internet permission and makes no network requests. It does declare one network-related permission, `ACCESS_NETWORK_STATE`, which the app inherits from the WorkManager library it uses to schedule background updates; that permission only reports whether a connection exists, and no data is sent or received.
 
 No storage method is completely secure. Keep your device updated and protected with a screen lock.
 

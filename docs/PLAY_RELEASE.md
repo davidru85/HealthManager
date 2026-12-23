@@ -63,55 +63,96 @@ WorkManager dependency rather than from this app's manifest.
 asks about network permissions; answering "no network permission" without the qualifier would be
 inaccurate. Flagged for the owner's review, not decided here.
 
-- [ ] Data safety answers submitted (P12-02). **Draft:** health records are read and stored on the
-  device; no developer or third-party transmission; no `INTERNET` permission. Under that architecture
-  the proposed answer to "does your app collect or share required user data types?" is **No** — which
-  is a compliance interpretation for the owner to confirm, not one this document decides.
+- [ ] Data safety answers submitted (P12-06). **Drafted against the current console question set;
+  submission is yours.** The full table is in "Data safety: question, answer, evidence" below.
+
+  **The collection answer is `No`, and Play's own guidance settles why.** The definition (Play Console
+  Help, *Provide information for Google Play's Data safety section*, "Data collection") is: *"'Collect'
+  means transmitting data from your app off a user's device"*, and the "Not in scope" list adds that
+  *"user data accessed by your app that is only processed locally on the user's device and not sent off
+  device does not need to be disclosed"*. Health records never leave the device, so there is nothing to
+  declare. The same page answers the `ACCESS_NETWORK_STATE` doubt directly: *"You do not need to declare
+  collection or sharing unless data is actually collected and/or shared"* (FAQ, "Do I need to declare
+  data if my app includes a permission but does not actually collect or share the data?"). The
+  permission is declared in the policy anyway, because a reviewer comparing the two would notice a
+  permission the policy never mentioned; declaring it in the form would be the inaccurate direction.
 - [x] Justification text for each sensitive permission, including total/active calories, `READ_HEALTH_DATA_IN_BACKGROUND` and `READ_HEALTH_DATA_IN_HISTORY`.
   Written and measured in the ten-row table above (101–140 chars each, limit 500). No longer pending.
 
-### Discrepancy to resolve before submitting: the policy and `ACCESS_NETWORK_STATE`
+### Data safety: question, answer, evidence
 
-The published page says *"The app has no internet permission"*. That is **true** — `INTERNET` is absent
-from the merged manifest. It is also **incomplete**: the merged manifest declares
-`ACCESS_NETWORK_STATE`, inherited from `androidx.work:work-runtime`.
+Answer table for the console form as documented in *Provide information for Google Play's Data safety
+section* (`support.google.com/googleplay/android-developer/answer/10787469`, read 2026-12-22). The console
+is the authority for the question set; if a question appears that is not listed here, stop and report it
+rather than extrapolating. Every answer below is a fact about this build, verified by the command named.
 
-| Document | Says |
+| # | Section | Question | Answer | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | Data collection and security | Does your app collect or share any of the required user data types? | **No** | Play defines "collect" as transmitting data off the device; nothing does. `grep -c INTERNET` on the merged release manifest returns `0`; no `HttpURLConnection`, OkHttp, Retrofit, `java.net.URL`, `Socket` or `WebView` in `app`, `core` or `feature` (0 hits) |
+| 2 | Data collection and security | Is all user data collected by your app encrypted in transit? | **Not applicable** — the console only asks this after a `Yes` to #1 | Same evidence as #1; there is no transport to encrypt |
+| 3 | Data collection and security | Do you provide a way for users to request that their data is deleted? | **Not applicable** — asked only after a `Yes` to #1. If the console still shows the badge prompt, it can be claimed on the strength of in-app deletion | Settings → *Delete all local data* runs `DataWiper`: `clearAllTables()` under the coordinator's lock, settings reset to defaults, and the three WorkManager families cancelled (P9-03). It deliberately does **not** delete the database file or rotate its key, so access survives a wipe; that is storage, not data. Revoking a permission offers keep-or-delete; uninstalling removes everything |
+| 4 | Data types | Select every type collected or shared | **None** | Follows from #1 |
+| 5 | Data usage and handling | Per-type purpose, ephemeral processing, required-vs-optional | **None to answer** | Follows from #4 |
+| 6 | Store listing preview | Review what users will see | **"No data collected or shared"** | Expected text for a `No`; if the preview shows anything else, the answers above were mis-set |
+| 7 | Security practices | Independent security review (MASA) | **No** | No review has been commissioned; this optional badge is paid and out of scope for v1 |
+| 8 | Security practices | Committed to the Play Families policy | **No** | The app is not directed at children under 16; the policy says so in section 9 |
+
+**What the form must not say.** The app is not "no data collected" because it is empty: it reads six
+health types and keeps them in an encrypted local database. It answers `No` on collection because
+collection means transmission, and the Data safety section describes transmission, not local storage.
+The distinction is on the same help page ("Not in scope for data collection → On-device
+access/processing"), and the privacy policy carries it in prose so the store listing and the policy do not
+contradict each other. Note what the wipe does and does not do: it empties every table and resets settings,
+but keeps the database file and its key, because "delete my data" is not "lose access to Health Connect".
+
+**The `ACCESS_NETWORK_STATE` question, closed.** The permission arrives from
+`androidx.work:work-runtime:2.12.0`, not from this app's manifest, and it only reports whether a
+connection exists. The owner chose to **describe it in the policy** rather than strip it (option B in
+`docs/user_actions.md`), because removing it needs device verification of WorkManager's constraint
+behaviour and buys nothing: Play's own FAQ says a permission without collection is not declared in the
+form. The published policy now names it, so the policy and the form tell the same story from different
+sides — the policy lists the permission, the form lists no collected data.
+
+| Document | Says about the network permission |
 | --- | --- |
-| `docs/PRIVACY_POLICY.md` (mirror of the live page) | "no internet permission" — accurate, silent on `ACCESS_NETWORK_STATE` |
-| this file | names `ACCESS_NETWORK_STATE` explicitly |
+| Published policy, "In short" | "It asks Android for one network-related permission, which only reports whether a connection exists (see section 3)" |
+| Published policy, section 3 | Names `ACCESS_NETWORK_STATE`, states it comes from WorkManager, states no data is sent or received |
+| `docs/PRIVACY_POLICY.md` | Identical to the published page (verified line by line against the live HTML) |
+| This form | No collected data type; the permission is not a collection question |
 
-The app makes no network request; `ACCESS_NETWORK_STATE` is a read-only connectivity query. But Play's
-Data safety questionnaire asks about network permissions, and a reviewer comparing the form to the
-policy would find a permission the policy does not mention. Two honest options, both the owner's:
+**Verified 2026-12-22 against the live page:**
 
-1. **Add one sentence to the published policy** naming `ACCESS_NETWORK_STATE` as a WorkManager
-   connectivity check with no data transmitted, then update the mirror.
-2. **Remove the permission** with a `tools:node="remove"` manifest merge rule, if WorkManager works
-   without it — needs device verification first, because WorkManager uses it for constraints.
+```text
+$ curl -sL -o /tmp/p.html -w '%{http_code}\n' https://davidru85.github.io/privacy/healthmanager/
+200
+$ grep -c 'encrypts that database with SQLCipher'    /tmp/p.html   → 1
+$ grep -c 'ACCESS_NETWORK_STATE'                     /tmp/p.html   → 1
+$ grep -c 'does not currently add its own encryption' /tmp/p.html  → 0
+$ grep -c 'no internet permission'                   /tmp/p.html   → 2   (In short + section 3)
+$ grep -c 'noindex, nofollow'                        /tmp/p.html   → 1
+$ grep -c 'style.css\|script.js'                     /tmp/p.html   → 0
+$ grep -o 'Last updated: [^<]*'                      /tmp/p.html   → Last updated: 22 December 2026
+```
 
-Not decided here: option 1 touches a published legal document and option 2 changes a dependency's
-behaviour. Flagged so the submission does not happen over an unmentioned permission.
+**No third-party SDK that could collect anything.** The release runtime classpath contains only AndroidX
+(`activity`, `compose`, `core`, `datastore`, `hilt`, `lifecycle`, `navigation`, `room3`, `work`),
+`com.google.dagger:hilt-android`, `org.jetbrains.kotlin:kotlin-stdlib` and the SQLCipher driver. No
+Firebase, no Crashlytics, no analytics, no ads, no `play-services-*`. That matters because Play's
+definition of collection covers data transmitted by *libraries and SDKs* as well as your own code.
 
-- [ ] Data safety form completed (no data leaves the device in v1).
-- [x] Privacy policy published at a public URL and reachable from the app; explains retention and deletion behaviour after permission revocation (ADR-015).
-  - **URL:** <https://davidru85.github.io/privacy/healthmanager/> (`PrivacyPolicyLinkImpl`, single source in `:app`).
-  - **Contact published:** `david@ruizurraca.com`.
-  - **Verified 2026-12-17:** anonymous `curl -L` returns **HTTP 200** and the page is titled
-    "HealthManager Privacy Policy"; the body names the contact above and stated that the database was
-    **not** encrypted by the app, matching v1 behaviour at that date.
-  - **Stale claim found 2026-12-22, after P9-06 shipped the encryption.** The published page still says
-    the app adds no encryption, which is now false. `docs/PRIVACY_POLICY.md` carries the corrected
-    sentence; **the published page itself is the owner's to update** (see `docs/user_actions.md`), and
-    until it is, the policy understates the protection and no longer matches the build.
-  - **Repository copy:** `docs/PRIVACY_POLICY.md`, mirrored from the published page rather than
-    written separately, so a change is a reviewable diff.
-  - **Release guard:** `verifyProjectRules -Phm.release=true` fails on a placeholder or non-HTTPS URL;
-    proven by seeding a fake placeholder domain and reverting it.
-- [ ] Permissions rationale activity + Android 14+ `activity-alias` in manifest, showing the privacy policy.
-- [x] SQLCipher enabled (P9-06, 2026-12-22) and the database excluded from backups (P9-04).
-- [ ] Release signed with the old app's key. `versionCode` stays `1` / `versionName = 1.0.0` until this deployment (ADR-028): bump it in the same change that uploads, and make it strictly greater than the highest `versionCode` already on Play. Nothing was ever uploaded (D-02), so the first deployment's floor is `1`.
-- [ ] Upgrade-over-old-app test passed (`docs/REPLACING_V1.md`).
+**Release inputs the form depends on, all confirmed:**
+
+| Input | Value | Check |
+| --- | --- | --- |
+| Policy URL | `https://davidru85.github.io/privacy/healthmanager/` | `PrivacyPolicyLinkImpl`, single source in `:app`; `PrivacyPolicyLinkTest` green |
+| Public reachability | HTTP 200, anonymous `curl -L`, 2026-12-22 | The command block above |
+| Contact in policy | `david@ruizurraca.com` | Section 11 of the live page |
+| Health permissions | 10, matching the table above | `ruby tools/check-health-permissions.rb` → `health permissions: 10; table differences: none` |
+| `INTERNET` | absent | `grep -c` → `0` on the merged release manifest |
+
+**Still the owner's, and nothing here substitutes for it:** open Play Console → App content → Data
+safety, answer per the table, read the store-listing preview, submit. Then record the console's own status
+text and submission date in this section; an empty console status means the item is `[~]`, never `[x]`.
 
 ## Before any LLM feature ships (post-MVP)
 

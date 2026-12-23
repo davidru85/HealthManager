@@ -20,14 +20,15 @@ unblocks**. Items are ordered by when they block the project: the first ones are
 | # | Item | Type | Blocks | Effort |
 | --- | --- | --- | --- | --- |
 | 1 | ~~P9-06 — approve the SQLCipher library~~ **done 2026-12-22** | Decision + device check | Delivered: P9-06, P10-03, P10-07 closed | — |
-| 2 | P12-06 — settle `ACCESS_NETWORK_STATE` | Decision | P12-06 → Data safety submission | 10 min |
+| 2 | ~~P12-06 — settle `ACCESS_NETWORK_STATE`~~ **decided 2026-12-22: option B** | Decision | Now: submit the form (row 10) | — |
 | 3 | P10-01 — approve the `:baselineprofile` module and signing | Decision + secrets | P10-01, P10-05 | 20 min |
 | 4 | P4-07, P7-07, P10-05, P10-02 — device runs | Device | Phase 4/7/10 closure | hours |
 | 5 | P10-08 — TalkBack accessibility pass | Device | P10-04, P10-08 | 1 h |
 | 6 | P4-08 — the three open device experiments | Device | V-01, V-03, V-04a | 1–2 days (waiting) |
 | 7 | P12 — Play Console submissions | External | Release | hours |
 | 8 | POT-004 — confirm the `versionCode` on your phone | Device check | Nothing (see note) | 2 min |
-| 9 | Publish the corrected privacy policy | External edit | P12-05, P12-06 | 5 min |
+| 9 | ~~Publish the corrected privacy policy~~ **done 2026-12-22, verified live** | External edit | Unblocks P12-05, P12-06 | — |
+| 10 | P12-06 — submit the Data safety form | Play Console | P12-05, P12-03, P12-04 | 15 min |
 
 ---
 
@@ -54,32 +55,30 @@ tests green.
 
 ---
 
-## 2. P12-06 — Decide what to do about `ACCESS_NETWORK_STATE`
+## 2. P12-06 — `ACCESS_NETWORK_STATE`: decided (option B), and the form to submit
 
-**What this is.** The published privacy policy says the app has no internet permission, which is true: the app
-never sends your health data anywhere and cannot open a network connection. But one of the Android libraries
-the app uses (WorkManager, which runs the background sync) asks the system for a permission called
-`ACCESS_NETWORK_STATE`. That permission does **not** let the app talk to the internet; it only lets a library
-ask "is there a network right now?". Still, Google Play asks about network permissions in its Data safety
-questionnaire, and a reviewer comparing the form with the policy would find a permission the policy never
-mentions.
+**Status: closed 2026-12-22. You chose option B, the policy was published, and it is verified live.**
 
-**Why you.** The two fixes are both legitimate and both have consequences you should weigh; neither is a
-technical call.
+The long version, for the record: the app has no `INTERNET` permission and cannot open a connection, but
+WorkManager (which runs the background sync) declares `ACCESS_NETWORK_STATE`, a read-only "is there a
+network right now?" query. Play's Data safety questionnaire asks about network permissions, so a policy
+silent about it would leave a reviewer with a permission they cannot account for.
 
-**The two options.**
+| Option | Outcome |
+| --- | --- |
+| A — strip it with `tools:node="remove"` | Rejected: needs device verification of WorkManager's constraint behaviour and buys nothing |
+| **B — describe it in the policy** | **Chosen.** The published page now names the permission in section 3 and in "In short", states it comes from WorkManager, and states no data is sent or received |
 
-| Option | What it means | Cost |
-| --- | --- | --- |
-| **A. Remove it** | Add a rule to the app's manifest that strips `ACCESS_NETWORK_STATE` when the app is built, then prove on a phone that background sync still runs. | The app then declares no network permission at all, which is the cleanest answer for a health app. The risk is that WorkManager's constraint checks behave differently on some Android versions, so it must be verified on a real device before shipping. |
-| **B. Describe it** | Leave the permission and add one sentence to the published privacy policy: the app declares a network-state permission (used by the background-sync library) but has no internet permission and transmits nothing. | No build change and no risk to sync. The cost is that the policy and the Data safety form both say the app asks for a network permission, which is true but sounds worse than it is. |
+Two things this settled that were open before:
 
-**What to do.** Answer **A** or **B**. If **B**, the agent updates `docs/PRIVACY_POLICY.md`, you republish the
-page at <https://davidru85.github.io/privacy/healthmanager/>, and then the Data safety form is submitted. If
-**A**, the agent adds the manifest rule and gives you a short device checklist (install, wait for a background
-sync, confirm data is current); the policy then keeps its "no network permission" wording.
+1. **The policy is now accurate about encryption too.** It said the app adds none; it encrypts the database
+   with SQLCipher since P9-06. Both fixes went live on 22 December 2026 and were verified with `curl`.
+2. **Play's own guidance answers the form question.** "Collect" means *transmitting data off the device*,
+   and the FAQ states that a permission without actual collection is **not** declared. So the Data safety
+   answer is **No**, and the permission belongs in the policy rather than in the form. The citation and the
+   full reasoning are in `docs/PLAY_RELEASE.md`.
 
-**What it unblocks.** P12-06, then P12-05 (the Health apps declaration) and the rest of the Play release.
+**What you do now:** the submission moved to row 10 below, because the decision it depended on is resolved.
 
 ---
 
@@ -197,15 +196,17 @@ testers or changing a track's status. It prepares the text and the commands; you
 
 **What to do, in order.**
 
-1. **Fix item 2 first** (`ACCESS_NETWORK_STATE`), because the Data safety answers depend on it.
-2. **Health apps declaration (P12-05).** Paste the ten justifications from `docs/PLAY_RELEASE.md` into the
+*(Item 2, `ACCESS_NETWORK_STATE`, is already resolved: you chose option B, the policy is published and
+verified. Nothing blocks the sequence below any more.)*
+
+1. **Health apps declaration (P12-05).** Paste the ten justifications from `docs/PLAY_RELEASE.md` into the
    console, submit, and tell the agent the date and the status text it shows.
-3. **Data safety (P12-06).** Answer the questionnaire with the drafted answers; every answer must match the
+2. **Data safety (P12-06).** Answer the questionnaire with the drafted answers; every answer must match the
    published policy. Submit, and record the date and status.
-4. **Closed testing track (P12-03).** Create the track, upload the signed AAB, add your testers' email
+3. **Closed testing track (P12-03).** Create the track, upload the signed AAB, add your testers' email
    addresses, write the release notes, and submit for review. Your developer account predates November 2023,
    so the "12 testers for 14 days" rule does not apply.
-5. **Final checklist (P12-04).** With the build live on the track, walk the release checklist end to end and
+4. **Final checklist (P12-04).** With the build live on the track, walk the release checklist end to end and
    report anything that differs.
 
 **What a good result looks like.** The console shows each item as submitted or live, with a date. Google's
@@ -277,30 +278,41 @@ the phone showed 1 or 2. Your decision replaced that rule with the deployment po
 
 ---
 
-## 9. Publish the corrected privacy policy (the app now encrypts the database)
+## 10. P12-06 — Submit the Data safety form
 
-**What this is.** P9-06 shipped on 22 December: the app now encrypts its database with SQLCipher, using a
-random key that Android's Keystore holds. The published privacy policy still says the opposite — that the app
-"does not currently add its own encryption to this database". That sentence is now false, and it is the
-opposite of a problem: the page understates the protection instead of overstating it. It is still a mismatch
-between what the page says and what the build does, and a reviewer comparing the two would notice.
+**What this is.** Play Console → **App content** → **Data safety**. Eight visible questions, all answered
+from the build in `docs/PLAY_RELEASE.md` ("Data safety: question, answer, evidence"). The submission is the
+only thing left; the answers and their evidence are done.
 
-**Why you, and not the agent.** The published page at
-<https://davidru85.github.io/privacy/healthmanager/> is yours; this repository only keeps a copy
-(`docs/PRIVACY_POLICY.md`) so a change is a reviewable diff. Publishing edits the site itself, which no tool
-here may do.
+**Why you.** The agent may not sign into the Play account, upload, submit or change a track. It prepares the
+text; you press the buttons.
 
-**What to do.** Edit the "Storage and security" bullet on the published page so it matches the copy in
-`docs/PRIVACY_POLICY.md`, which now reads:
+**Answer by this table.**
 
-> The app also encrypts that database with SQLCipher, using a random key that Android's Keystore holds; the
-> key does not require you to unlock your device, so background updates keep working.
+| Section | Question | Answer |
+| --- | --- | --- |
+| Data collection and security | Does your app collect or share any of the required user data types? | **No** |
+| Data collection and security | Encrypted in transit? | Not asked after a `No` |
+| Data collection and security | Deletion request mechanism? | Not asked after a `No` (the app has an in-app wipe regardless) |
+| Data types | Which types are collected/shared? | **None** |
+| Data usage and handling | Per-type purposes | **Nothing to answer** |
+| Store listing preview | What users will see | **"No data collected or shared"** |
+| Security practices | Independent security review | **No** |
+| Security practices | Committed to the Families policy | **No** |
 
-Bump the page's "Last updated" date. Nothing else on the page changes: the app still has no internet
-permission, no accounts, no analytics, and no data leaves the device.
+**Why `No` is the accurate answer, not a convenient one.** Play defines "collect" as *transmitting data
+from your app off a user's device*, and its FAQ says a permission that does not collect anything is not
+declared. HealthManager reads six health types and keeps them in an encrypted database **on the device**;
+`INTERNET` is absent from the merged release manifest and there is no network client in the source. The
+policy lists `ACCESS_NETWORK_STATE` because it is declared, not because it collects anything.
 
-**What a good answer looks like.** `curl -L https://davidru85.github.io/privacy/healthmanager/` returns the
-page, its "Storage and security" bullet mentions SQLCipher, and "Last updated" is later than 17 December 2026.
+**Check before you submit.** The store-listing preview must read "No data collected or shared". If it shows
+anything else — encryption in transit, data types, deletion — a `Yes` slipped in somewhere; go back rather
+than submitting over it.
 
-**What it unblocks.** P12-05 (Health apps declaration) and P12-06 (Data safety): both compare the questionnaire
-with this page, and a page that contradicts the build is exactly the kind of mismatch a review catches.
+**Then record it.** Paste the console's status text and the submission date into `docs/PLAY_RELEASE.md`
+(the "Data safety: question, answer, evidence" section) or tell the agent, which does it. Until that
+sentence exists, P12-06 stays `[~]`: a green local check is not a submission.
+
+**What it unblocks.** P12-05 (Health apps declaration), then P12-03 (closed testing track) and P12-04
+(release checklist on the track).
