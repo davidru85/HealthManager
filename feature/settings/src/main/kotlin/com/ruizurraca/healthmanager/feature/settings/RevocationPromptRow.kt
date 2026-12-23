@@ -85,7 +85,7 @@ fun RevocationPromptRow(
 private fun typeNames(types: List<HealthDataType>): String {
     val labels = stringArrayResource(R.array.settings_type_names)
     val ordered = DATA_TYPE_ORDER.filter { it in types }
-    return ordered.joinToString(", ") { labels[it.ordinal] }
+    return ordered.joinToString(", ") { labels[DATA_TYPE_ORDER.indexOf(it)] }
 }
 
 @Preview(name = "Revocation prompt", showBackground = true)
