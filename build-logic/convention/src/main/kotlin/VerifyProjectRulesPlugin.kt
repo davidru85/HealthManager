@@ -39,6 +39,7 @@ class VerifyProjectRulesPlugin : Plugin<Project> {
                     file("gradle/libs.versions.toml"),
                     file("gradle/wrapper/gradle-wrapper.properties"),
                     fileTree("docs/tasks") { include("P*.md") },
+                    file("docs/TESTING.md"),
                 ),
             )
             sourceRoot.set(layout.projectDirectory.asFile.absolutePath)
@@ -290,6 +291,32 @@ private fun checkDocumentation(root: java.io.File): List<String> {
     return failures
 }
 
+/**
+ * Every `FooTest` named in `docs/TESTING.md`'s scenario table must exist as a test file.
+ *
+ * The table is the acceptance inventory for the engine, which the definition calls the critical piece.
+ * It used to name five files that were never written under those names, so a reader following it found
+ * nothing; a test that is renamed or deleted now fails the build instead of silently leaving a scenario
+ * unproven.
+ */
+private fun checkTestingDocNames(root: java.io.File): List<String> {
+    val doc = java.io.File(root, "docs/TESTING.md")
+    if (!doc.exists()) return emptyList()
+    val named = Regex("""`([A-Z][A-Za-z0-9_]*Test)`""").findAll(doc.readText()).map { it.groupValues[1] }.toSet()
+    if (named.isEmpty()) return emptyList()
+    val existing =
+        root.walkTopDown()
+            .filter { it.isFile && it.name.endsWith(".kt") && it.path.contains("/src/test/") }
+            .map { it.nameWithoutExtension }
+            .toSet()
+    val missing = named.filterNot { it in existing }.sorted()
+    return if (missing.isEmpty()) {
+        emptyList()
+    } else {
+        listOf("docs/TESTING.md names test files that do not exist: ${missing.joinToString(", ")}")
+    }
+}
+
 private fun isAllowed(allow: Map<String, Set<String>>, from: String, to: String, isTest: Boolean): Boolean {
     if (to == ":core:testing") return isTest
     if (from == ":core:data" && isTest && to == ":core:healthconnect") return true
@@ -330,6 +357,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
         val failures = mutableListOf<String>()
         failures += dependencyViolations.get().lines().filter { it.isNotBlank() }
         failures += checkSpecCoverage(java.io.File(sourceRoot.get()))
+        failures += checkTestingDocNames(java.io.File(sourceRoot.get()))
         failures += checkVersionTable(java.io.File(sourceRoot.get()))
         failures += checkDocumentation(java.io.File(sourceRoot.get()))
         if (migrationsEnabled.getOrElse(false)) failures += checkMigrations(java.io.File(sourceRoot.get()))
