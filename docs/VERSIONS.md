@@ -2,17 +2,22 @@
 
 Decided 2026-12-13 by delegation (D-03). This table is the immutable input for `gradle/libs.versions.toml`; every entry was checked against the official artifact metadata on the date below, not against prose.
 
+**Enforced, not trusted.** `verifyProjectRules` compares this table with `gradle/libs.versions.toml` and the
+Gradle wrapper on every build, so a version bumped in the catalog without this table (or the reverse) fails
+`./gradlew check` and the `rules` job. That check exists because the table had already drifted in six entries
+—Gradle, AGP, Kotlin, KSP, Hilt and `androidx.sqlite`— while it still called itself the immutable input.
+
 | Artifact | Version | Source checked | Constraint it satisfies |
 | --- | --- | --- | --- |
-| Gradle | 8.14.3 | `services.gradle.org/versions/all`; AGP 8.13.2 metadata says Gradle 8.13 is the minimum | Runs on JDK 21; stays on the 8.x line the repo documents |
-| AGP | 8.13.2 | `dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml`; AGP 8.13 release notes | >= 8.9.1 as the definition requires; supports `compileSdk 36` and Kotlin 2.3 |
-| Kotlin | 2.2.21 | `repo1.maven.org/.../kotlin-gradle-plugin/maven-metadata.xml` | Supported by AGP 8.13.2 and KSP 2.2.21-2.0.5 |
-| KSP | 2.2.21-2.0.5 | `repo1.maven.org/.../symbol-processing-gradle-plugin/maven-metadata.xml` | Matches Kotlin 2.2.21 |
+| Gradle | 9.6.1 | `gradle/wrapper/gradle-wrapper.properties`; `services.gradle.org/versions/all` | The version AGP 9.5.3 requires; runs on JDK 21 |
+| AGP | 9.5.3 | `dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml`; AGP 9 release notes | Built-in Kotlin, `compileSdk 37` (ADR-023), `targetSdk 36`, `minSdk 34` |
+| Kotlin | 2.3.21 | `repo1.maven.org/.../kotlin-gradle-plugin/maven-metadata.xml` | Supplied by AGP 9.5.3 built-in Kotlin; matched by KSP 2.3.15 |
+| KSP | 2.3.15 | `repo1.maven.org/.../symbol-processing-gradle-plugin/maven-metadata.xml` | Matches Kotlin 2.3.21 |
 | Compose BOM | 2026.12.00 | `dl.google.com/.../androidx/compose/compose-bom/maven-metadata.xml` | Material 3 1.5.0 and Compose UI from one BOM |
-| Hilt | 2.57.2 | `repo1.maven.org/.../hilt-android-gradle-plugin/2.57.2`; the plugin bytecode compares AGP against 8.4 | Newest Hilt whose Gradle plugin still accepts AGP 8.x (2.59+ requires AGP 9) |
+| Hilt | 2.61 | `repo1.maven.org/.../hilt-android-gradle-plugin/maven-metadata.xml` | First release whose plugin accepts AGP 9 |
 | AndroidX Hilt | 1.4.0 | `dl.google.com/.../androidx/hilt/hilt-work/maven-metadata.xml` | `hilt-work` and `hilt-navigation-compose` |
 | Room 3 | 3.0.3 | `dl.google.com/.../androidx/room3/room3-runtime/maven-metadata.xml` | `androidx.room3` 3.0.x as decided (ADR-004) |
-| androidx.sqlite | 2.7.1 | `dl.google.com/.../androidx/sqlite/sqlite-bundled/maven-metadata.xml` | `SQLiteDriver` implementations for Room 3: bundled in production, framework in JVM tests (P1-04) |
+| androidx.sqlite | 2.6.2 | `dl.google.com/.../androidx/sqlite/sqlite-framework/maven-metadata.xml` | `AndroidSQLiteDriver` for JVM tests and the pre-P9-06 path; production uses SQLCipher (P10-06 removed the unused `sqlite-bundled`) |
 | WorkManager | 2.12.0 | `dl.google.com/.../androidx/work/work-runtime-ktx/maven-metadata.xml` | `work-runtime-ktx` + `work-testing` |
 | DataStore | 1.3.0 | `dl.google.com/.../androidx/datastore/datastore-preferences/maven-metadata.xml` | D-06 |
 | Lifecycle | 2.11.1 | `dl.google.com/.../androidx/lifecycle/lifecycle-process/maven-metadata.xml` | `lifecycle-process`, runtime/viewmodel Compose artifacts |
@@ -41,4 +46,4 @@ Notes:
 
 - AGP 9.5.3 with **built-in Kotlin** (no `kotlin-android` plugin). `android.builtInKotlin` stays at its default `true`; with it set to `false`, KSP 2.3.15 and AGP 9 refuse to configure together. The Compose compiler plugin and KSP are applied from the convention plugins as usual.
 - `compileSdk` is **37** (ADR-023) while `targetSdk` stays 36 and `minSdk` 34. AndroidX releases published from 2026.07 declare `minCompileSdk = 37`, so the catalog can track current versions again.
-- `androidx.sqlite:sqlite-bundled` is the production driver; JVM tests use `androidx.sqlite:sqlite-framework` (`AndroidSQLiteDriver`) because the bundled driver needs a JNI library that does not exist on the test JVM. P1-04 proves the setup and records it in `docs/VERIFICATION_LOG.md` (V-05).
+- **`androidx.sqlite:sqlite-bundled` is gone** (P10-06): it was declared in three places and used by none, and removing it cut the debug APK from 49.00 MB to 44.90 MB. Production now opens the database through SQLCipher (P9-06), and JVM tests use `androidx.sqlite:sqlite-framework` (`AndroidSQLiteDriver`) because SQLCipher needs a native library that does not exist on the test JVM (V-05, V-07).

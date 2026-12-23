@@ -35,6 +35,9 @@ class VerifyProjectRulesPlugin : Plugin<Project> {
             specDocuments.from(
                 files(
                     file("BACKLOG.md"),
+                    file("docs/VERSIONS.md"),
+                    file("gradle/libs.versions.toml"),
+                    file("gradle/wrapper/gradle-wrapper.properties"),
                     fileTree("docs/tasks") { include("P*.md") },
                 ),
             )
@@ -138,6 +141,90 @@ private fun checkSpecCoverage(root: java.io.File): List<String> {
     }
 }
 
+/**
+ * `docs/VERSIONS.md` must agree with `gradle/libs.versions.toml` and the Gradle wrapper.
+ *
+ * The table is the approved, source-checked record and the catalog is what the build resolves; they drifted
+ * in six entries (Gradle, AGP, Kotlin, KSP, Hilt, androidx.sqlite) because nothing compared them. A version
+ * table nobody reads is prose, and prose is what a release checklist gets its numbers from.
+ */
+private fun checkVersionTable(root: java.io.File): List<String> {
+    val catalogFile = java.io.File(root, "gradle/libs.versions.toml")
+    val docFile = java.io.File(root, "docs/VERSIONS.md")
+    val wrapper = java.io.File(root, "gradle/wrapper/gradle-wrapper.properties")
+    if (!catalogFile.exists() || !docFile.exists()) return emptyList()
+
+    // `[versions]` is a flat table of quoted `key = "value"` lines; no TOML parser is needed for that,
+    // which keeps the build logic dependency-free.
+    val catalog = mutableMapOf<String, String>()
+    val keyLine = Regex("""^\s*([A-Za-z0-9\-]+)\s*=\s*"([^"]+)"\s*$""")
+    var inVersions = false
+    catalogFile.readLines().forEach { line ->
+        val trimmed = line.trim()
+        if (trimmed.startsWith("[")) {
+            inVersions = trimmed == "[versions]"
+            return@forEach
+        }
+        if (!inVersions) return@forEach
+        keyLine.find(line)?.let { catalog[it.groupValues[1]] = it.groupValues[2] }
+    }
+
+    val rows = mutableMapOf<String, String>()
+    val rowLine = Regex("""^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|""")
+    docFile.readLines().forEach { line ->
+        rowLine.find(line)?.let { rows.putIfAbsent(it.groupValues[1], it.groupValues[2].trim().trim('`')) }
+    }
+
+    val pairs =
+        mapOf(
+            "AGP" to "android-gradlePlugin",
+            "Kotlin" to "kotlin",
+            "KSP" to "ksp",
+            "Compose BOM" to "compose-bom",
+            "Hilt" to "hilt",
+            "AndroidX Hilt" to "androidx-hilt",
+            "Room 3" to "room3",
+            "androidx.sqlite" to "androidx-sqlite",
+            "WorkManager" to "work",
+            "DataStore" to "datastore",
+            "Lifecycle" to "lifecycle",
+            "Activity" to "activity",
+            "Navigation" to "navigation",
+            "core-ktx" to "core-ktx",
+            "Startup" to "startup",
+            "connect-client" to "health-connect-client",
+            "connect-testing" to "health-connect-testing",
+            "kotlinx-coroutines" to "coroutines",
+            "AssertK" to "assertk",
+            "Turbine" to "turbine",
+            "Robolectric" to "robolectric",
+            "detekt" to "detekt",
+            "Spotless" to "spotless",
+            "ktlint (engine used by Spotless)" to "ktlint",
+            "SQLCipher for Android" to "sqlcipher",
+            "Kover" to "kover",
+        )
+
+    return buildList {
+        if (wrapper.exists()) {
+            val version = Regex("""gradle-([0-9.]+)-bin\.zip""").find(wrapper.readText())?.groupValues?.get(1)
+            val documented = rows["Gradle"]
+            if (version != null && documented != version) {
+                add("docs/VERSIONS.md: Gradle says $documented, the wrapper runs $version")
+            }
+        }
+        pairs.forEach { (label, key) ->
+            val documented = rows[label]
+            val actual = catalog[key]
+            when {
+                documented == null -> add("docs/VERSIONS.md: no row for $label (catalog $key = $actual)")
+                actual == null -> add("docs/VERSIONS.md: catalog has no [versions] key '$key' for $label")
+                documented != actual -> add("docs/VERSIONS.md: $label says $documented, the catalog says $actual")
+            }
+        }
+    }
+}
+
 private fun isAllowed(allow: Map<String, Set<String>>, from: String, to: String, isTest: Boolean): Boolean {
     if (to == ":core:testing") return isTest
     if (from == ":core:data" && isTest && to == ":core:healthconnect") return true
@@ -178,6 +265,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
         val failures = mutableListOf<String>()
         failures += dependencyViolations.get().lines().filter { it.isNotBlank() }
         failures += checkSpecCoverage(java.io.File(sourceRoot.get()))
+        failures += checkVersionTable(java.io.File(sourceRoot.get()))
         if (migrationsEnabled.getOrElse(false)) failures += checkMigrations(java.io.File(sourceRoot.get()))
         if (releaseEnabled.getOrElse(false)) failures += checkPrivacyIsFinal(java.io.File(sourceRoot.get()))
 
