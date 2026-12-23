@@ -21,7 +21,10 @@ JOBS=(
   "test (core-android)|:core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest"
   "test (data)|:core:data:testDebugUnitTest"
   "test (features)|:feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest"
-  "test (app)|:app:testDebugUnitTest"
+  # The instrumentation sources never run here (no device), so they are compiled in this same job:
+  # a test that stops compiling would otherwise stay invisible until someone attaches a phone. It
+  # rides on an existing job because a new job name is not a required status check on main.
+  "test (app)|:app:testDebugUnitTest :core:database:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin"
   # Rerun the tests, not just the verify: koverVerify reads a per-module binary that survives
   # both `clean` and a test run whose inputs look unchanged, and then reports a percentage that
   # has nothing to do with the current tree (74.7 % for code that measures 92.3 %).
