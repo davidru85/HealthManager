@@ -28,7 +28,7 @@ unblocks**. Items are ordered by when they block the project: the first ones are
 | 7 | P12 — Play Console submissions | External | Release | hours |
 | 8 | POT-004 — confirm the `versionCode` on your phone | Device check | Nothing (see note) | 2 min |
 | 9 | ~~Publish the corrected privacy policy~~ **done 2026-12-22, verified live** | External edit | Unblocks P12-05, P12-06 | — |
-| 10 | P12-06 — submit the Data safety form | Play Console | P12-05, P12-03, P12-04 | 15 min |
+| 10 | ~~P12-06 — submit the Data safety form~~ **submitted 2026-12-23** | Play Console | Now: P12-05 (row 7) | — |
 
 ---
 
@@ -278,41 +278,21 @@ the phone showed 1 or 2. Your decision replaced that rule with the deployment po
 
 ---
 
-## 10. P12-06 — Submit the Data safety form
+## 10. P12-06 — Data safety form: submitted (2026-12-23)
 
-**What this is.** Play Console → **App content** → **Data safety**. Eight visible questions, all answered
-from the build in `docs/PLAY_RELEASE.md` ("Data safety: question, answer, evidence"). The submission is the
-only thing left; the answers and their evidence are done.
+**Status: submitted by you on 23 December 2026. Google review is pending; nothing is pending on your side.**
 
-**Why you.** The agent may not sign into the Play account, upload, submit or change a track. It prepares the
-text; you press the buttons.
+What was sent, for the record: **No** to "does your app collect or share any of the required user data
+types?", and therefore no data types, purposes or transit-encryption answers. That answer rests on Play's
+own definition — "Collect" means transmitting data off the device — and on this build: `INTERNET` absent
+from the merged release manifest, no network client anywhere in the source, and a release runtime classpath
+with no analytics, crash or ads SDK. The eight-row table and its evidence stay in
+`docs/PLAY_RELEASE.md` in case the review asks a follow-up.
 
-**Answer by this table.**
+**Two things still open from the same console area**, both yours and both small:
 
-| Section | Question | Answer |
-| --- | --- | --- |
-| Data collection and security | Does your app collect or share any of the required user data types? | **No** |
-| Data collection and security | Encrypted in transit? | Not asked after a `No` |
-| Data collection and security | Deletion request mechanism? | Not asked after a `No` (the app has an in-app wipe regardless) |
-| Data types | Which types are collected/shared? | **None** |
-| Data usage and handling | Per-type purposes | **Nothing to answer** |
-| Store listing preview | What users will see | **"No data collected or shared"** |
-| Security practices | Independent security review | **No** |
-| Security practices | Committed to the Families policy | **No** |
+1. **The Health apps declaration (P12-05)**, the other form. The owner reported the Data safety form; this
+   one has not been confirmed as submitted, so the backlog keeps it `[~]` instead of assuming.
+2. **The console's review status**, when Google reports it. Tell the agent and it records the date and the
+   status text verbatim; until then the record says "submitted", never "approved".
 
-**Why `No` is the accurate answer, not a convenient one.** Play defines "collect" as *transmitting data
-from your app off a user's device*, and its FAQ says a permission that does not collect anything is not
-declared. HealthManager reads six health types and keeps them in an encrypted database **on the device**;
-`INTERNET` is absent from the merged release manifest and there is no network client in the source. The
-policy lists `ACCESS_NETWORK_STATE` because it is declared, not because it collects anything.
-
-**Check before you submit.** The store-listing preview must read "No data collected or shared". If it shows
-anything else — encryption in transit, data types, deletion — a `Yes` slipped in somewhere; go back rather
-than submitting over it.
-
-**Then record it.** Paste the console's status text and the submission date into `docs/PLAY_RELEASE.md`
-(the "Data safety: question, answer, evidence" section) or tell the agent, which does it. Until that
-sentence exists, P12-06 stays `[~]`: a green local check is not a submission.
-
-**What it unblocks.** P12-05 (Health apps declaration), then P12-03 (closed testing track) and P12-04
-(release checklist on the track).

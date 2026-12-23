@@ -59,12 +59,14 @@ The spec expects `POST_NOTIFICATIONS` to be the only non-health entry. The merge
 `ACCESS_NETWORK_STATE` is a read-only connectivity query, not a socket, and it arrives from the
 WorkManager dependency rather than from this app's manifest.
 
-**This must be stated in the declaration rather than glossed over.** Play's Data safety questionnaire
-asks about network permissions; answering "no network permission" without the qualifier would be
-inaccurate. Flagged for the owner's review, not decided here.
+**Settled 2026-12-22 (option B).** The published policy states the permission rather than the app
+dropping it, and Play's own guidance settles what the form does with it: "Collect" means transmitting data
+off the device, and a permission that collects nothing is not declared. So the policy names
+`ACCESS_NETWORK_STATE` and the Data safety form answers `No` to collection; the two tell the same story
+from different sides.
 
-- [ ] Data safety answers submitted (P12-06). **Drafted against the current console question set;
-  submission is yours.** The full table is in "Data safety: question, answer, evidence" below.
+- [x] Data safety answers submitted (P12-06) **2026-12-23**, recorded by the owner as submitted; Google review pending. The answers and their evidence are in "Data safety: question, answer, evidence" below. The console's own status text has not been read back by the agent, so this records the submission, not an approval.
+  The full table is in "Data safety: question, answer, evidence" below.
 
   **The collection answer is `No`, and Play's own guidance settles why.** The definition (Play Console
   Help, *Provide information for Google Play's Data safety section*, "Data collection") is: *"'Collect'
