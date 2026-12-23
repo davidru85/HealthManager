@@ -38,7 +38,8 @@ class HeartRateCardMapper(
             yMin = (min - AXIS_PAD).toDouble().coerceAtLeast(0.0),
             yMax = (max + AXIS_PAD).toDouble(),
             startLabel = dates.time(range.start, null),
-            endLabel = dates.time(range.end, null),
+            // An exclusive end at midnight is the end of the day, not its start.
+            endLabel = dates.time(range.end, null).let { if (it == "00:00") "24:00" else it },
             chartPoints =
                 HeartRateChartMath.chartPoints(range.points).map { point ->
                     point?.let { LinePoint(fraction(it.time, range), it.bpm) }

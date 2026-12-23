@@ -77,6 +77,67 @@ class HeartRateCardMapperTest {
     }
 
     @Test
+    fun `given a range ending at the next local midnight then the end label is 24_00`() {
+        val dayStart =
+            java.time.LocalDate
+                .of(2026, 12, 15)
+                .atStartOfDay(zone)
+                .toInstant()
+        val dayEnd =
+            java.time.LocalDate
+                .of(2026, 12, 16)
+                .atStartOfDay(zone)
+                .toInstant()
+
+        val ui =
+            mapper.map(
+                HeartRateRange(
+                    start = dayStart,
+                    end = dayEnd,
+                    points = listOf(HeartRatePoint(dayStart.plusSeconds(3_600), 60.0)),
+                    minBpm = 50,
+                    avgBpm = 90,
+                    maxBpm = 140,
+                    fromBuckets = false,
+                ),
+            )
+
+        // An exclusive end at midnight is the end of the day, not its start.
+        assertThat(ui.endLabel).isEqualTo("24:00")
+    }
+
+    @Test
+    fun `given a range ending at 13_00 then the end label stays 13_00`() {
+        val from =
+            java.time.LocalDate
+                .of(2026, 12, 15)
+                .atTime(9, 0)
+                .atZone(zone)
+                .toInstant()
+        val to =
+            java.time.LocalDate
+                .of(2026, 12, 15)
+                .atTime(13, 0)
+                .atZone(zone)
+                .toInstant()
+
+        val ui =
+            mapper.map(
+                HeartRateRange(
+                    start = from,
+                    end = to,
+                    points = listOf(HeartRatePoint(from.plusSeconds(600), 60.0)),
+                    minBpm = 50,
+                    avgBpm = 90,
+                    maxBpm = 140,
+                    fromBuckets = false,
+                ),
+            )
+
+        assertThat(ui.endLabel).isEqualTo("13:00")
+    }
+
+    @Test
     fun `given a gap over ten minutes then the chart points carry a separator`() {
         val ui =
             mapper.map(
