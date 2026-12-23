@@ -95,7 +95,7 @@ fun OnboardingRoute(
  * navigation logic would be buried between intents.
  */
 @Composable
-private fun OnboardingStepContent(
+internal fun OnboardingStepContent(
     state: OnboardingStepState,
     actions: OnboardingActions,
     privacyLink: PrivacyPolicyLink,
@@ -120,7 +120,7 @@ private fun OnboardingStepContent(
                 state = state.permissions,
                 onRequest = {
                     actions.viewModel.on(OnboardingEvent.PermissionRequestStarted)
-                    actions.launcher.launch(actions.viewModel.permissionsToRequest())
+                    actions.launch(actions.viewModel.permissionsToRequest())
                 },
                 onContinue = { actions.viewModel.goTo(OnboardingStep.BACKGROUND) },
                 onOpenSettings = { openAppSettings(state.context) },
@@ -142,16 +142,15 @@ private fun OnboardingStepContent(
                     ),
                 onAllowBackground = {
                     actions.viewModel.on(OnboardingEvent.PermissionRequestStarted)
-                    actions.launcher.launch(actions.viewModel.backgroundPermissions())
+                    actions.launch(actions.viewModel.backgroundPermissions())
                 },
-                // Skipping is a decision, not a no-op: it completes the flow with no background read.
+                // Skipping is a decision, not the end of the flow: history is still on offer.
                 onSkipBackground = {
                     actions.viewModel.on(OnboardingEvent.BackgroundDecided(BackgroundDecision.SKIPPED))
-                    actions.requestNotificationsAndFinish()
                 },
                 onAllowHistory = {
                     actions.viewModel.on(OnboardingEvent.PermissionRequestStarted)
-                    actions.launcher.launch(actions.viewModel.historyPermissions())
+                    actions.launch(actions.viewModel.historyPermissions())
                 },
                 onFinish = { actions.finish(state.permissionState?.backgroundGranted == true) },
                 onBack = { actions.viewModel.goTo(OnboardingStep.PERMISSIONS) },
@@ -202,7 +201,7 @@ private fun openAppSettings(context: android.content.Context) {
 }
 
 /** Everything the step content reads. */
-private data class OnboardingStepState(
+internal data class OnboardingStepState(
     val step: OnboardingStep,
     val availability: AvailabilityUiState,
     val permissions: PermissionUiState,
@@ -212,12 +211,17 @@ private data class OnboardingStepState(
 )
 
 /** Everything the step content can do. */
-private class OnboardingActions(
+internal class OnboardingActions(
     val viewModel: OnboardingViewModel,
-    val launcher: androidx.activity.result.ActivityResultLauncher<Set<String>>,
+    val launcher: androidx.activity.result.ActivityResultLauncher<Set<String>>?,
     val onFinished: () -> Unit,
     val requestNotificationsAndFinish: () -> Unit,
 ) {
+    /** A test passes no launcher: the system dialog is the one thing a JVM cannot show. */
+    fun launch(permissions: Set<String>) {
+        launcher?.launch(permissions)
+    }
+
     /** Without background reads the reminder needs its own grant before the flow ends. */
     fun finish(backgroundGranted: Boolean) {
         if (backgroundGranted) {
