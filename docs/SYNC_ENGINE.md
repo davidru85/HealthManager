@@ -66,6 +66,7 @@ ViewModel's path and no second WorkManager job exists.
 1. New token first.
 2. Re-read from (`last_success_at` - 30 days) to now, capped by history permission; blocks, paged. Changed optional-permission signature requires full permitted-history reconciliation.
 3. Upsert everything; delete local records in the exact epoch window whose ids did not appear for that same SDK record class. Never delete newer same-day or other-class records.
+   "In the window" means **contained**, not overlapping: `idsInWindow` requires `start >= windowStart AND end <= windowEnd`. A night that began before the window was never covered by the re-read — `TimeRangeFilter.between` is specified for records inside the range, not for intervals that start outside it — so overlap would delete it on every resync (QA-017). Containment is safe under either reading of the provider: a record that sticks out of the window stays until a window covers it whole, which is one sync later, never a deletion.
 4. Mark every day in the window dirty; recompute.
 
 Prevention: hourly background sync; local reminder after 25 days without sync. Because the reminder needs `POST_NOTIFICATIONS` (ADR-007), onboarding asks for that grant when the user finishes without background access; the answer never blocks the flow.

@@ -68,12 +68,24 @@ class CaloriesDaoTest : TestDb() {
         }
 
     @Test
-    fun `given a window then overlapping records are listed`() =
+    fun `given a window then a record it fully covers is listed`() =
+        runTest {
+            val db = openDatabase()
+            // The row spans 100..200, so the window has to reach 200 to cover it (QA-017).
+            db.caloriesDao().upsertRecords(listOf(record("a")))
+
+            assertEquals(listOf("a"), db.caloriesDao().idsInWindow(50, 200))
+            db.close()
+        }
+
+    @Test
+    fun `given a window that only overlaps the record then it is not listed`() =
         runTest {
             val db = openDatabase()
             db.caloriesDao().upsertRecords(listOf(record("a")))
 
-            assertEquals(listOf("a"), db.caloriesDao().idsInWindow(50, 150))
+            // 100..200 sticks out past 150, so the re-read never saw its other half.
+            assertEquals(emptyList(), db.caloriesDao().idsInWindow(50, 150))
             db.close()
         }
 }

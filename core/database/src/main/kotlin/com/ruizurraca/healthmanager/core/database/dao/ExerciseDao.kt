@@ -44,9 +44,10 @@ interface ExerciseDao {
         winner: String,
     )
 
+    /** Contained in the window, not merely overlapping it: see `StepsDao.idsInWindow` (QA-017). */
     @Query(
         "SELECT hc_id FROM exercise_session " +
-            "WHERE start_epoch_ms < :windowEndEpochMs AND end_epoch_ms > :windowStartEpochMs",
+            "WHERE start_epoch_ms >= :windowStartEpochMs AND end_epoch_ms <= :windowEndEpochMs",
     )
     suspend fun idsInWindow(
         windowStartEpochMs: Long,
