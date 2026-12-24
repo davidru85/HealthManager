@@ -145,6 +145,7 @@ Settings "Sync now" button do not stay disabled until the next trigger.
 | Token expired | Resync |
 | Room error (`SQLiteFullException`...) | Abort, report in UI |
 | Any failure outside a syncer (`SQLiteException` from `dirty_day` or the permission probe, an `IllegalArgumentException` from pagination, a failing throttle read) | Classified by the coordinator exactly like a syncer's: `sync` raises only `SyncRunFailure` and the status becomes `Failed`, never a raw exception with the status left `Running`. `SQLiteException` maps to `Unexpected("SQLiteException")`; `SQLiteFullException` keeps mapping to `StorageError` (QA-016) |
+| A screen's action is cancelled (the user navigated away) | **Not** a failure. `runCatching` catches `CancellationException` too, so `onFailure { error.value = … }` reported an action that never happened and kept the coroutine running after cancellation. A screen-level `reportingFailuresAs(error) { … }` helper rethrows cancellation and reports only real failures; `ManualSync.kt` and `PermissionViewModel` already did this inline (QA-020) |
 
 ## 9. Cross-source deduplication
 

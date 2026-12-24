@@ -173,6 +173,26 @@ class SettingsViewModelTest {
             }
         }
 
+    // QA-020: `runCatching` catches `CancellationException` too, so a run cancelled inside
+    // `requestSync` reported `SYNC_FAILED` and swallowed the cancellation. The user is told a sync
+    // failed that had no chance to run, and the coroutine keeps going after being cancelled.
+    @Test
+    fun `given the run is cancelled then no error is shown`() =
+        runTest {
+            repository.failWith = kotlinx.coroutines.CancellationException("cancelled")
+            val viewModel = viewModel()
+
+            viewModel.state.test {
+                awaitItem()
+                viewModel.syncNow()
+                advanceUntilIdle()
+
+                // Cancellation is control flow, not a failure to report.
+                assertNull(viewModel.state.value.error)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
     @Test
     fun `given a failed run then rows stay and an error is shown`() =
         runTest {
