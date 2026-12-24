@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.navigation.StartDestination
 import com.ruizurraca.healthmanager.core.domain.navigation.StartDestinationPolicy
-import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted

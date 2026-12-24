@@ -5,7 +5,6 @@ import com.ruizurraca.healthmanager.core.database.entity.CaloriesRecordEntity
 import com.ruizurraca.healthmanager.core.database.model.CaloriesChangePage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcCaloriesRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
-import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import java.time.Instant

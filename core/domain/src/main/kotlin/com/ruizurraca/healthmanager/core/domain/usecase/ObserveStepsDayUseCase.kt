@@ -6,7 +6,6 @@ import com.ruizurraca.healthmanager.core.model.HourlySteps
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 /** The day's stored total and its hours; [day] is null when Health Connect returned nothing for it. */

@@ -11,7 +11,6 @@ import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcHeartRateRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcHeartRateSample
-import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow

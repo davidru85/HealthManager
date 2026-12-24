@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.core.domain
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class IntervalDeduplicatorTest {
     private val start = Instant.parse("2026-12-15T10:00:00Z")

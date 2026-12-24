@@ -2,7 +2,6 @@ package com.ruizurraca.healthmanager.core.data.sync.weight
 
 import com.ruizurraca.healthmanager.core.database.dao.SourcePriorityDao
 import com.ruizurraca.healthmanager.core.database.dao.WeightDao
-import com.ruizurraca.healthmanager.core.database.entity.WeightRecordEntity
 import com.ruizurraca.healthmanager.core.domain.SourcePriority
 import com.ruizurraca.healthmanager.core.domain.WeightDeduplicator
 import com.ruizurraca.healthmanager.core.domain.WeightPoint

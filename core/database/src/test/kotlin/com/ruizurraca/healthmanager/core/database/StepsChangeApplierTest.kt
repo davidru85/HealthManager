@@ -1,8 +1,6 @@
 package com.ruizurraca.healthmanager.core.database
 
 import androidx.sqlite.driver.AndroidSQLiteDriver
-import com.ruizurraca.healthmanager.core.database.dao.DirtyDayDao
-import com.ruizurraca.healthmanager.core.database.dao.StepsDao
 import com.ruizurraca.healthmanager.core.database.dao.SyncStateDao
 import com.ruizurraca.healthmanager.core.database.entity.StepsRecordEntity
 import com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity

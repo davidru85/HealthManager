@@ -4,7 +4,6 @@ import androidx.work.WorkManager
 import kotlinx.coroutines.suspendCancellableCoroutine
 import javax.inject.Inject
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /**
  * Cancels `HealthManagerPeriodicSync` then `HealthManagerImmediateSync`, **sequentially and awaited**.

@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.core.data.sync
 
 import androidx.room3.withWriteTransaction
-import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner

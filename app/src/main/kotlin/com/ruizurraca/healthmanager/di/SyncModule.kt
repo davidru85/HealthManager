@@ -17,7 +17,6 @@ import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

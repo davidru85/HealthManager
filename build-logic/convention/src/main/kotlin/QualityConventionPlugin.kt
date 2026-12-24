@@ -45,6 +45,10 @@ class QualityConventionPlugin : Plugin<Project> {
                     mapOf(
                         "ktlint_code_style" to "ktlint_official",
                         "max_line_length" to "120",
+                        // Unused imports are a lint finding nobody was checking: detekt's rule is off
+                        // and ktlint does not run it under the default `ktlint_official` style, so a
+                        // dead import passed every gate. This is the one rule that catches it.
+                        "ktlint_standard_no-unused-imports" to "enabled",
                     ),
                 )
             }

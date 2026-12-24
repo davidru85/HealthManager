@@ -6,8 +6,6 @@ import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepositor
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.DashboardState
 import com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveDashboardUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthAvailability
 import com.ruizurraca.healthmanager.core.model.HealthDataType

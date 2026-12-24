@@ -6,7 +6,6 @@ import com.ruizurraca.healthmanager.core.model.SleepSession
 import com.ruizurraca.healthmanager.core.model.SleepStageType
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalTime
 
 /**
  * Detects naps (09:00-20:00 start, under three hours) and merges same-origin night sessions whose

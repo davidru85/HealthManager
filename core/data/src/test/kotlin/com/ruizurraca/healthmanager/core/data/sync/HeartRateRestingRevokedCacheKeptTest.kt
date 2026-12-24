@@ -10,7 +10,6 @@ import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.database.entity.RestingHeartRateEntity
 import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
-import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow

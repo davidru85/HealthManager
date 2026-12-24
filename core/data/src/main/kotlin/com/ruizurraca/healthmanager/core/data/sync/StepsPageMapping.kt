@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.core.data.sync
 import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.database.entity.StepsRecordEntity
 import com.ruizurraca.healthmanager.core.database.model.StepsChangePage
-import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcStepsRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType

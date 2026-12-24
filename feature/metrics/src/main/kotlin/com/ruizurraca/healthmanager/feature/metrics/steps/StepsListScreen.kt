@@ -1,6 +1,5 @@
 package com.ruizurraca.healthmanager.feature.metrics.steps
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

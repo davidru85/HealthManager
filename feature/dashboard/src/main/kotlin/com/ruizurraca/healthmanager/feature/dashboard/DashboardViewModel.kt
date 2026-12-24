@@ -2,10 +2,8 @@ package com.ruizurraca.healthmanager.feature.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ruizurraca.healthmanager.core.domain.Freshness
 import com.ruizurraca.healthmanager.core.domain.FreshnessEvaluator
 import com.ruizurraca.healthmanager.core.domain.usecase.DashboardState
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveDashboardUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
 import com.ruizurraca.healthmanager.core.model.SyncFailure
@@ -21,7 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import java.time.Clock
-import java.time.Duration
 
 /**
  * The header's ViewModel. It never starts a sync from `init` (AGENTS.md): the process-level trigger

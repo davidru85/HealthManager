@@ -2,15 +2,9 @@ package com.ruizurraca.healthmanager.core.database
 
 import com.ruizurraca.healthmanager.core.database.key.DatabaseKeyLostException
 import com.ruizurraca.healthmanager.core.database.key.DatabaseKeyManager
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import java.io.File
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**

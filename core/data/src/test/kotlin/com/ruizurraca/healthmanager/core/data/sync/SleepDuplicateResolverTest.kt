@@ -5,7 +5,6 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.ruizurraca.healthmanager.core.data.sync.sleep.SleepDuplicateResolver
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.RoomTransactionRunner
-import com.ruizurraca.healthmanager.core.database.dao.SleepCandidate
 import com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity
 import com.ruizurraca.healthmanager.core.database.entity.SourcePriorityEntity
 import com.ruizurraca.healthmanager.core.model.HealthDataType

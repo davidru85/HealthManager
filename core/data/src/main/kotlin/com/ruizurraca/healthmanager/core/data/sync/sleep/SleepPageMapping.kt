@@ -6,7 +6,6 @@ import com.ruizurraca.healthmanager.core.database.entity.SleepStageEntity
 import com.ruizurraca.healthmanager.core.database.model.SleepChangePage
 import com.ruizurraca.healthmanager.core.domain.DayAssigner
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
-import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcSleepRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType

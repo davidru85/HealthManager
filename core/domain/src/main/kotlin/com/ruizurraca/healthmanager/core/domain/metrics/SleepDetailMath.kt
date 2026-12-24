@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.core.domain.metrics
 import com.ruizurraca.healthmanager.core.model.SleepDetail
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.core.model.SleepStageSegment
-import java.time.Duration
 
 /**
  * Both denominators of the night detail, kept apart on purpose: the bar divides by the sum of the

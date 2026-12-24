@@ -11,7 +11,6 @@ import com.ruizurraca.healthmanager.core.database.model.CursorUpdate
 import com.ruizurraca.healthmanager.core.database.model.RecordVersion
 import com.ruizurraca.healthmanager.core.database.model.WeightChangePage
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import java.time.Instant
 import java.time.LocalDate
 
 /**

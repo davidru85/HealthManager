@@ -2,12 +2,7 @@ package com.ruizurraca.healthmanager.core.data.sync
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import assertk.assertions.isTrue
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.ImportProgress
-import com.ruizurraca.healthmanager.core.model.SyncTrigger
-import com.ruizurraca.healthmanager.core.model.TypePhase
-import com.ruizurraca.healthmanager.core.model.TypeSyncState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest

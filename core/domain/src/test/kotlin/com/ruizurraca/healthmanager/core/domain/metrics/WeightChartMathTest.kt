@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.core.domain.metrics
 
 import com.ruizurraca.healthmanager.core.model.WeightEntry
-import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
