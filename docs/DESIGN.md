@@ -276,7 +276,7 @@ Order of cards is fixed: Steps (hero), Heart rate, Sleep, Weight, Calories, Exer
 
 | Card | Value | Unit | Caption | Secondary line (optional, caption style) |
 | --- | --- | --- | --- | --- |
-| Steps (hero) | today's total, e.g. `8,432` | `steps` | `Steps today` | 7-day bar chart drawn with Canvas, no chart dependency (charts decision: P8-02 records ADR-022 with this answer) |
+| Steps (hero) | today's total, e.g. `8,432` | `steps` | `Steps today` | 7-day bar chart drawn with Canvas, no chart dependency (ADR-029 point 4 supersedes ADR-022: every chart is `Canvas`) |
 | Heart rate | today's average | `bpm` | `Average today` | `48–131 bpm · Resting 58` (parts omitted when null) |
 | Sleep | last night's asleep time `7 h 12 min` | none | `Last night` | `Deep 1 h 20 · REM 1 h 40`, or `No stage data`; `+ 1 nap · 40 min` when naps exist |
 | Weight | latest weight `72.4` | `kg` (or `lb` per locale, ADR-016) | `Latest record` | trend line `▼ 0.3 kg vs previous` (arrow icon + text, never colour alone) |
@@ -551,7 +551,7 @@ Sections 3.7-3.9, 5.3, 6 and 9 are the target. This section recorded where `main
 | Grid was always two columns; section 9 asks for three from 600 dp and a 720 dp maximum from 840 dp | was `DashboardScreen.kt`; now `DashboardGridPolicy` (P13-03) |
 | Heart rate card was clickable without the arrow | was `HeartRateCard.kt`; now `HmCardHeader` draws it (P13-02) |
 | Steps hero used `OutlinedCard` with a 12 dp radius | was `StepsCard.kt`; now `HmCard` (P13-02) |
-| The weekly steps chart had no content description | was `StepsWeekChart.kt`; now `weekDescription` (P13-03) |
+| The weekly steps chart had no content description | was `StepsWeekChart.kt`; now `weekDescription` (P13-03), and the strip draws rounded tops with the other days at 30 % (P14-04) |
 
 ### 11.2 Work order
 
@@ -569,7 +569,7 @@ Delivered as seven commits on one branch (2026-12-24). Two rules learned while d
 
 ### 11.4 Out of scope
 
-Per-type icon badges on cards, the onboarding step indicator and a back button in Settings are not part of this pass, even where sections 3.5 and 6.1 describe them.
+Per-type icon badges on cards, the onboarding step indicator and a back button in Settings were out of scope for **phase 13** only. Phase 14 delivered the badges (P14-02, P14-04) and Settings' back button (P14-07); the onboarding step indicator is still not built, because P14 does not name it.
 
 ## 12. Charts
 

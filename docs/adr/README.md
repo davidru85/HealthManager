@@ -26,7 +26,7 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 | [020](020-module-per-data-section.md) | One feature module per data section | Accepted |
 | [021](021-non-functional-requirements.md) | Non-functional requirements | Accepted |
 | [023](023-compile-sdk-37.md) | compileSdk 37 | Accepted |
-| [022](022-charts-library.md) | Charts library: Vico 3.2.0 | Accepted |
+| [022](022-charts-library.md) | Charts library: Vico 3.2.0 | Superseded by ADR-029 (2026-12-24): the charts are `Canvas`, no dependency |
 | [024](024-hourly-aggregates.md) | Hourly aggregates are stored in Room | Accepted 2026-12-20 — P11-01 |
 | [025](025-list-and-detail-screens.md) | Lists and detail screens live in `:feature:metrics` | Accepted 2026-12-20 — P11-01 |
 | [026](026-sleep-list-recorded-sessions.md) | The sleep list presents recorded sessions | Accepted 2026-12-20 — P11-01 |

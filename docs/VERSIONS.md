@@ -40,7 +40,7 @@ Gradle wrapper on every build, so a version bumped in the catalog without this t
 | SQLCipher for Android | 4.22.0 | `repo1.maven.org/.../sqlcipher-android/maven-metadata.xml`; `javap` on the cached AAR | ADR-010/D-08, approved in P9-06 (V-07): `net.zetetic.database.sqlcipher.driver.SQLCipherDriver` implements `androidx.sqlite.SQLiteDriver` for Room 3 |
 | Kover | 0.9.9 | `plugins.gradle.org/.../kover.gradle.plugin/maven-metadata.xml` | Coverage gates |
 
-Deliberately absent until their own task decides: charts library (P8-02, ADR-022). SQLCipher was approved in P9-06 (V-07, ADR-010/D-08). Baseline Profile, Macrobenchmark and UiAutomator are in the catalog for P10 only.
+Deliberately absent: charts library (ADR-022 chose Vico, superseded by ADR-029: the charts are `Canvas`). SQLCipher was approved in P9-06 (V-07, ADR-010/D-08). Baseline Profile, Macrobenchmark and UiAutomator are in the catalog for P10 only.
 
 Notes:
 

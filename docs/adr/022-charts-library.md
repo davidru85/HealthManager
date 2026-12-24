@@ -1,6 +1,6 @@
 # ADR-022: charts library
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-029 (its chart-library decision only; the rest of this record stays as history)
 - **Date:** 2026-12-15
 - **Deciders:** project owner (P8-02)
 - **Context task:** P8-02
@@ -13,6 +13,10 @@ example Vico"), so the choice is a decision, not a given.
 
 Constraints that apply: minSdk 34, Compose Material 3, no bundled fonts, no network at runtime, and
 the project pins Kotlin **2.3.21** and its own Compose BOM in `gradle/libs.versions.toml`.
+
+> **Superseded on 2026-12-24 by ADR-029, point 4.** ADR-029 draws every chart of DESIGN §12 with
+> `Canvas` and adds no dependency, so the Vico decision below no longer governs. The context and the
+> comparison are kept because they are why "no chart dependency" was checked rather than assumed.
 
 ## Decision
 
