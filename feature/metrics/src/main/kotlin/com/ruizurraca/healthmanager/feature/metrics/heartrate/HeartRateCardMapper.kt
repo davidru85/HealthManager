@@ -16,6 +16,8 @@ data class HeartRateCardUi(
     val endLabel: String,
     /** Chart input already normalised: a null entry breaks the line. */
     val chartPoints: List<com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint?>,
+    /** The chart's three gridline labels: the padded floor, the rounded midpoint and the ceiling. */
+    val yLabels: List<String>,
     val description: String,
 )
 
@@ -44,6 +46,12 @@ class HeartRateCardMapper(
                 HeartRateChartMath.chartPoints(range.points).map { point ->
                     point?.let { LinePoint(fraction(it.time, range), it.bpm) }
                 },
+            yLabels =
+                listOf(
+                    (min - AXIS_PAD).coerceAtLeast(0).toString(),
+                    midpoint(min.coerceAtLeast(0), max).toString(),
+                    (max + AXIS_PAD).toString(),
+                ),
             description = "Min $min bpm, average ${range.avgBpm} bpm, max $max bpm",
         )
     }
@@ -65,7 +73,14 @@ class HeartRateCardMapper(
         ).coerceIn(0f, 1f)
     }
 
+    /** The padded floor and ceiling are already rounded, so the middle is their rounded mean. */
+    private fun midpoint(
+        min: Int,
+        max: Int,
+    ): Int = ((min - AXIS_PAD).coerceAtLeast(0) + max + AXIS_PAD) / HALF_DIVISOR
+
     private companion object {
         const val AXIS_PAD = 5
+        const val HALF_DIVISOR = 2
     }
 }

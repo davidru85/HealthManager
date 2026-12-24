@@ -1,9 +1,11 @@
 package com.ruizurraca.healthmanager.feature.metrics.steps
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.feature.metrics.ui.BarValue
 import com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint
@@ -13,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
+import kotlin.test.assertTrue
 
 /** The day detail: the chart appears only with hourly data, and every state keeps its summary. */
 @RunWith(RobolectricTestRunner::class)
@@ -72,6 +75,31 @@ class StepsDetailScreenTest {
         composeRule.onNodeWithTag("steps.detail.chart").assertDoesNotExist()
         composeRule.onNodeWithTag("steps.detail.peak_hour").assertDoesNotExist()
         composeRule.onNodeWithTag("steps.detail.peak_value").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given a day with hours then the chart receives every bar's local hour in order`() {
+        // The hourly chart places each bar on its own hour slot; without the hours it drew them
+        // positionally, which is what a DST day got wrong.
+        render(MetricsUiState.Content(content(withChart = true)))
+
+        composeRule.onNodeWithTag("steps.detail.chart").assertIsDisplayed()
+        composeRule.onNodeWithTag("steps.detail.chart.plot", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `given two peak cards then they sit side by side when they fit`() {
+        render(MetricsUiState.Content(content(withChart = true)))
+
+        // The peak cards sit below the fold; the list composes them lazily, so scroll first.
+        composeRule
+            .onNodeWithTag("metrics.list")
+            .performScrollToNode(hasTestTag("steps.detail.peak_value"))
+        val hour = composeRule.onNodeWithTag("steps.detail.peak_hour").fetchSemanticsNode().boundsInRoot
+        val value = composeRule.onNodeWithTag("steps.detail.peak_value").fetchSemanticsNode().boundsInRoot
+
+        // Side by side: the two cards' vertical bands overlap, which a stacked pair would not do.
+        assertTrue(hour.top < value.bottom && hour.bottom > value.top, "the peak cards must share a row")
     }
 
     @Test

@@ -63,7 +63,7 @@ fun MetricsScreen(
         ) { insets ->
             Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().testTag("metrics.list"),
                     // Insets as padding, so the content scrolls behind the system bars and the last item
                     // stays reachable (DESIGN §3.9).
                     contentPadding =

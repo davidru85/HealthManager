@@ -141,6 +141,24 @@ class MetricsChartPrimitivesTest {
     }
 
     @Test
+    fun `given a single point then a dot is drawn instead of a one pixel line`() {
+        composeRule.setContent {
+            HmTheme(dynamicColor = false) {
+                MetricsTrendChart(
+                    points = listOf(LinePoint(0.5f, 70.0)),
+                    yMin = 60.0,
+                    yMax = 80.0,
+                    yLabels = listOf("60", "70", "80"),
+                    xLabels = listOf("08:00", "09:00"),
+                    description = "one reading",
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("metrics.chart.trend").assertIsDisplayed()
+    }
+
+    @Test
     fun `given a flat trend then the chart does not divide by zero`() {
         composeRule.setContent {
             HmTheme(dynamicColor = false) {

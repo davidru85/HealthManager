@@ -139,9 +139,9 @@ class WeightDetailMapperTest {
                 UnitSystem.METRIC,
             )
 
-        // Axis is floor(75-1)=74 to ceil(80+1)=81; the middle entry at 79 is (79-74)/7 of the way up.
+        // The dashed line is drawn at this entry's own weight, not at the latest one (DESIGN §6.3).
         val chart = ui.chart!!
-        assertThat(chart.dashedFraction).isEqualTo(((79.0 - 74.0) / 7.0).toFloat())
+        assertThat(chart.dashedAt).isEqualTo(79.0)
     }
 
     @Test

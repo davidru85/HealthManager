@@ -45,6 +45,7 @@ class ExerciseDetailScreenTest {
             max = "140",
             yMin = 45.0,
             yMax = 145.0,
+            yLabels = listOf("45", "81", "126"),
             startLabel = "09:00",
             endLabel = "09:40",
             chartPoints = emptyList(),

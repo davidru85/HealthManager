@@ -16,8 +16,8 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsLineChart
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsTrendChart
 
 /**
  * The heart-rate card shared by the sleep and exercise details (P11-15). It is composed only when
@@ -35,21 +35,18 @@ fun HeartRateCardBox(
             style = HmType.cardLabel,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        MetricsLineChart(
-            // x is a fraction of the range, which is what the chart's canvas expects.
+        // DESIGN §6.3: the shared heart-rate card is a trend chart with three labelled gridlines, a
+        // 1.5 dp line, no dots and the gaps kept. The start and end times are the chart's own X labels.
+        MetricsTrendChart(
             points = ui.chartPoints,
             yMin = ui.yMin,
             yMax = ui.yMax,
+            yLabels = ui.yLabels,
+            xLabels = listOf(ui.startLabel, ui.endLabel),
             description = ui.description,
             accent = AccentKey.HEART_RATE,
+            modifier = Modifier.testTag("hr.chart"),
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(text = ui.startLabel, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(text = ui.endLabel, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
             horizontalArrangement = Arrangement.spacedBy(HmSpacing.screenMargin),
@@ -109,6 +106,7 @@ private fun HeartRateCardPreview(dark: Boolean) {
                             com.ruizurraca.healthmanager.feature.metrics.ui
                                 .LinePoint(x = 1f, y = 80.0),
                         ),
+                    yLabels = listOf("45", "81", "126"),
                     description = "Heart rate over the range",
                 ),
         )

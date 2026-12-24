@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.domain.usecase.ExerciseDetailPhase
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardBox
@@ -35,8 +36,8 @@ fun ExerciseDetailScreen(
     heartRate: HeartRateCardUi? = null,
 ) {
     MetricsScreen(
-        eyebrow = stringResource(R.string.exercise_detail_title),
-        title = stringResource(R.string.exercise_label),
+        eyebrow = eyebrowOf(state) ?: stringResource(R.string.exercise_detail_title),
+        title = stringResource(R.string.exercise_detail_title),
         onBack = onBack,
         modifier = modifier,
         refresh = onRefresh,
@@ -65,14 +66,22 @@ fun ExerciseDetailScreen(
     }
 }
 
+/** DESIGN §6.3: the eyebrow is the session's long date, absent until the session loads. */
+private fun eyebrowOf(state: MetricsUiState<ExerciseDetailUi?>): String? =
+    when (state) {
+        is MetricsUiState.Content -> state.value?.date
+        is MetricsUiState.PermissionMissing -> state.cached?.date
+        is MetricsUiState.Failed -> state.cached?.date
+        MetricsUiState.Loading -> null
+        MetricsUiState.NoData -> null
+    }
+
 @Composable
 private fun ExerciseDetailHeader(ui: ExerciseDetailUi) {
+    // DESIGN §6.3: an unboxed block, the type in cardValue and the time range below it.
     Column(modifier = Modifier.fillMaxWidth().testTag("exercise.detail.type")) {
-        ui.date?.let {
-            Text(text = it, style = HmType.cardLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         ui.type?.let {
-            Text(text = it, style = HmType.title, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = it, style = HmType.cardValue, color = MaterialTheme.colorScheme.onSurface)
         }
         ui.range?.let {
             Text(
@@ -88,6 +97,11 @@ private fun ExerciseDetailHeader(ui: ExerciseDetailUi) {
 @Composable
 private fun ExerciseSummaryCard(ui: ExerciseDetailUi) {
     MetricsStaticCard(accent = AccentKey.EXERCISE, modifier = Modifier.testTag("exercise.detail.summary")) {
+        Text(
+            text = stringResource(R.string.exercise_summary),
+            style = HmType.cardLabel,
+            color = hmAccent(AccentKey.EXERCISE),
+        )
         ui.rows.forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = HmSpacing.grid),
@@ -107,17 +121,12 @@ private fun ExerciseSummaryCard(ui: ExerciseDetailUi) {
 @Composable
 private fun ExerciseOrigin(origin: String) {
     MetricsStaticCard(accent = AccentKey.EXERCISE, modifier = Modifier.testTag("exercise.detail.origin")) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = stringResource(R.string.exercise_row_source),
-                style = HmType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(text = origin, style = HmType.body, color = MaterialTheme.colorScheme.onSurface)
-        }
+        Text(
+            text = stringResource(R.string.exercise_origin),
+            style = HmType.cardLabel,
+            color = hmAccent(AccentKey.EXERCISE),
+        )
+        Text(text = origin, style = HmType.body, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

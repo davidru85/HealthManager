@@ -11,12 +11,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
+import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /**
@@ -70,14 +71,13 @@ fun HeartRateDayScreen(
 
 @Composable
 private fun HeartRateHero(ui: HeartRateDayUi) {
-    MetricsStaticCard(accent = AccentKey.HEART_RATE) {
+    HmHeroCard(accent = AccentKey.HEART_RATE) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.heart_label),
                 style = HmType.cardLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = hmAccent(AccentKey.HEART_RATE),
             )
-            HmCardCaption(text = ui.longDate)
             ui.average?.let {
                 Text(
                     text = it,

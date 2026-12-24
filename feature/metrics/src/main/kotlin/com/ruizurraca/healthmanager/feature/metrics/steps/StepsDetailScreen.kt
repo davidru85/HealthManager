@@ -1,7 +1,7 @@
 package com.ruizurraca.healthmanager.feature.metrics.steps
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
@@ -40,8 +41,10 @@ fun StepsDetailScreen(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // P14-06: the eyebrow is the item's long date, and the eyebrow is all the header shows above the
+    // title. The loading and empty states have no date yet, so they keep the section eyebrow.
     MetricsScreen(
-        eyebrow = stringResource(R.string.metrics_eyebrow),
+        eyebrow = eyebrowOf(state) ?: stringResource(R.string.metrics_eyebrow),
         title = stringResource(R.string.steps_detail_title),
         onBack = onBack,
         modifier = modifier,
@@ -73,6 +76,16 @@ fun StepsDetailScreen(
     }
 }
 
+/** DESIGN §6.3: a detail's eyebrow is the item's long date, and it is absent until the item loads. */
+private fun eyebrowOf(state: MetricsUiState<StepsDayContent>): String? =
+    when (state) {
+        is MetricsUiState.Content -> state.value.longDate
+        is MetricsUiState.PermissionMissing -> state.cached?.longDate
+        is MetricsUiState.Failed -> state.cached?.longDate
+        MetricsUiState.Loading -> null
+        MetricsUiState.NoData -> null
+    }
+
 private fun androidx.compose.foundation.lazy.LazyListScope.stepsItems(content: StepsDayContent) {
     item(key = "summary") { SummaryCard(content) }
     content.chart?.let { chart ->
@@ -85,11 +98,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.stepsItems(content: S
 
 @Composable
 private fun SummaryCard(content: StepsDayContent) {
-    MetricsCard(accent = AccentKey.STEPS, onClick = null) {
+    // DESIGN §6.3: the hero of the steps day, with the accent label and the total.
+    HmHeroCard(accent = AccentKey.STEPS) {
         Text(
-            text = content.longDate,
+            text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
             style = HmType.cardLabel,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hmAccent(AccentKey.STEPS),
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -122,9 +136,9 @@ private fun hourlyAxisLabels(): List<String> = stringArrayResource(R.array.steps
 private fun ChartCard(chart: StepsDayChart) {
     MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.testTag("steps.detail.chart")) {
         Text(
-            text = stringResource(R.string.steps_hourly_title),
+            text = stringResource(R.string.steps_distribution),
             style = HmType.cardLabel,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hmAccent(AccentKey.STEPS),
         )
         MetricsHourlyChart(
             bars = chart.bars,
@@ -135,7 +149,13 @@ private fun ChartCard(chart: StepsDayChart) {
             cumulative = chart.cumulative.map { it.y },
             accent = AccentKey.STEPS,
             xLabels = hourlyAxisLabels(),
-            description = stringResource(R.string.steps_hourly_title),
+            modifier = Modifier.testTag("steps.detail.chart.plot"),
+            description =
+                if (chart.peakValue != null && chart.peakHour != null) {
+                    stringResource(R.string.steps_chart_description, chart.totalLabel, chart.peakValue, chart.peakHour)
+                } else {
+                    stringResource(R.string.steps_hourly_title)
+                },
         )
         // The legend names all three marks; `[Q13]=A` keeps the unit out of it and in the summary.
         Row(
@@ -171,8 +191,13 @@ private fun PeakCards(
     hour: String,
     value: String,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap)) {
-        MetricsCard(accent = AccentKey.STEPS, onClick = null) {
+    // DESIGN §6.3: two cards side by side, stacked when they no longer fit at 200 % font scale.
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+        verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+    ) {
+        MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.weight(1f, fill = false)) {
             Text(
                 text = stringResource(R.string.steps_peak_hour),
                 style = HmType.cardLabel,
@@ -185,7 +210,7 @@ private fun PeakCards(
                 modifier = Modifier.testTag("steps.detail.peak_hour"),
             )
         }
-        MetricsCard(accent = AccentKey.STEPS, onClick = null) {
+        MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.weight(1f, fill = false)) {
             Text(
                 text = stringResource(R.string.steps_peak_value),
                 style = HmType.cardLabel,

@@ -38,7 +38,6 @@
     <string name="exercise_row_duration">Duración</string>
     <string name="exercise_row_start">Inicio</string>
     <string name="exercise_row_end">Fin</string>
-    <string name="exercise_row_source">Origen</string>
     <string name="weight_label">Peso</string>
     <string name="weight_chart_title">Tendencia (último año)</string>
     <string name="weight_entry">Registro de peso</string>
@@ -71,4 +70,12 @@
     <string name="exercise_recorded">Actividad registrada</string>
     <string name="sleep_chart_description">Sueño, últimas 7 noches: %1$s</string>
     <string name="weight_chart_description">Peso del %1$s al %2$s, entre %3$s y %4$s</string>
+    <string name="sleep_detail_title">Fases del sueño</string>
+    <string name="sleep_proportion">Proporción de fases</string>
+    <string name="sleep_progression">Progresión nocturna</string>
+    <string name="sleep_breakdown">Desglose</string>
+    <string name="exercise_summary">Resumen</string>
+    <string name="exercise_origin">Origen</string>
+    <string name="steps_chart_description">Pasos por hora, total %1$s, pico %2$s a las %3$s</string>
+    <string name="steps_distribution">Distribución por hora</string>
 </resources>

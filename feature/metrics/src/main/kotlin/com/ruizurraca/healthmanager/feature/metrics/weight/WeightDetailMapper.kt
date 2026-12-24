@@ -30,7 +30,11 @@ data class WeightDetailChart(
     val points: List<com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint>,
     val yMin: Double,
     val yMax: Double,
-    val dashedFraction: Float,
+    /** The trend chart's three gridline labels and its two date labels (DESIGN §12). */
+    val yLabels: List<String>,
+    val xLabels: List<String>,
+    /** This entry's weight: the dashed line the design draws at the entry, not at the latest. */
+    val dashedAt: Double,
 )
 
 /**
@@ -49,7 +53,6 @@ class WeightDetailMapper(
     ): WeightDetailUi {
         val entry = detail.entry
         val axis = WeightChartMath.axis(detail.trend)
-        val span = if (axis != null) (axis.maxLabel - axis.minLabel).takeIf { it > 0.0 } ?: 1.0 else 1.0
         val chart =
             if (detail.trend.size < 2 || axis == null) {
                 null
@@ -64,7 +67,14 @@ class WeightDetailMapper(
                         },
                     yMin = axis.minLabel,
                     yMax = axis.maxLabel,
-                    dashedFraction = ((entry.kg - axis.minLabel) / span).toFloat().coerceIn(0f, 1f),
+                    yLabels =
+                        listOf(
+                            formatters.formatWeightValue(axis.minLabel, unitSystem),
+                            formatters.formatWeightValue(axis.midLabel, unitSystem),
+                            formatters.formatWeightValue(axis.maxLabel, unitSystem),
+                        ),
+                    xLabels = listOf(dates.shortDate(axis.xStart), dates.shortDate(axis.xEnd)),
+                    dashedAt = entry.kg,
                 )
             }
         val change = detail.change
