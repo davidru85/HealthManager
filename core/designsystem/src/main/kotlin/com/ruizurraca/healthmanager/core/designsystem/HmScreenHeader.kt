@@ -47,6 +47,8 @@ fun HmScreenHeader(
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    /** The title node's test tag: a screen that already tags its title keeps that name. */
+    titleTag: String = HEADER_TITLE_TAG,
 ) {
     androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxWidth()) {
         if (leading != null) {
@@ -92,7 +94,7 @@ fun HmScreenHeader(
                     .fillMaxWidth()
                     .padding(top = HmSpacing.halfStep)
                     .semantics { heading() }
-                    .testTag(HEADER_TITLE_TAG),
+                    .testTag(titleTag),
         )
     }
 }

@@ -1,9 +1,14 @@
 package com.ruizurraca.healthmanager.feature.dashboard
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,23 +27,28 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
+import com.ruizurraca.healthmanager.core.designsystem.HmEyebrow
+import com.ruizurraca.healthmanager.core.designsystem.HmRoundIconButton
+import com.ruizurraca.healthmanager.core.designsystem.HmScreenHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.domain.AgeBucket
 import com.ruizurraca.healthmanager.core.domain.Freshness
 import com.ruizurraca.healthmanager.core.domain.toAgeBucket
+import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * The dashboard frame: header, freshness line, banners, the hero slot and then the cards in a grid
@@ -77,6 +87,7 @@ fun DashboardScreen(
     }
     // The screen clears the system bars itself (DESIGN §3.9): the activity applies no padding, so a
     // background can draw behind them and the last card stays reachable.
+    val isRefreshing = state.isRefreshing
     EdgeToEdgeContent(modifier = modifier) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -91,7 +102,11 @@ fun DashboardScreen(
                     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                         val gutter = DashboardGridPolicy.contentPadding(maxWidth)
                         Column(modifier = Modifier.padding(horizontal = gutter)) {
-                            DashboardTopBar(onOpenSettings = onOpenSettings, onRefresh = onRefresh)
+                            DashboardTopBar(
+                                onOpenSettings = onOpenSettings,
+                                onRefresh = onRefresh,
+                                isRefreshing = isRefreshing,
+                            )
                             Text(
                                 text = freshnessText(state),
                                 style = HmType.caption,
@@ -157,10 +172,8 @@ private fun PullToRefresh(
                     Column(modifier = Modifier.testTag("dashboard.hero_slot")) { hero() }
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
+                    HmEyebrow(
                         text = stringResource(R.string.dashboard_cards),
-                        style = HmType.eyebrow,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.semantics { heading() },
                     )
                 }
@@ -181,48 +194,66 @@ private fun PullToRefresh(
 private fun DashboardTopBar(
     onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
+    isRefreshing: Boolean = false,
 ) {
-    Column(
+    HmScreenHeader(
+        eyebrow = stringResource(R.string.dashboard_eyebrow),
+        title = stringResource(R.string.dashboard_title),
+        modifier = Modifier.testTag("dashboard.header"),
+        // The title's own node keeps the tag the dashboard tests already read.
+        titleTag = "dashboard.title",
+        actions = {
+            HmRoundIconButton(
+                icon = painterResource(DsR.drawable.ic_settings),
+                contentDescription = stringResource(R.string.dashboard_settings),
+                onClick = onOpenSettings,
+                modifier = Modifier.testTag("dashboard.settings_button").padding(end = HmSpacing.grid),
+            )
+            RefreshButton(isRefreshing = isRefreshing, onRefresh = onRefresh)
+        },
+    )
+}
+
+/**
+ * The refresh action. It rotates while a sync runs unless the system "remove animations" setting is on,
+ * which is the one animation DESIGN §5.3 allows and §5.5 requires to respect the setting.
+ */
+@Composable
+private fun RefreshButton(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+) {
+    val animationScale =
+        android.provider.Settings.Global.getFloat(
+            androidx.compose.ui.platform.LocalContext.current.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            ANIMATIONS_ON,
+        )
+    val turning = isRefreshing && Motion.shouldRotate(animationScale)
+    val motion =
+        if (turning) {
+            rememberInfiniteTransition(label = "refresh").animateFloat(
+                initialValue = 0f,
+                targetValue = WHEEL_TURN,
+                animationSpec =
+                    infiniteRepeatable(
+                        animation = tween(durationMillis = Motion.TURN_DURATION_MS, easing = LinearEasing),
+                        repeatMode = RepeatMode.Restart,
+                    ),
+                label = "refresh-turn",
+            )
+        } else {
+            null
+        }
+    HmRoundIconButton(
+        icon = painterResource(DsR.drawable.ic_refresh),
+        contentDescription = stringResource(R.string.dashboard_refresh),
+        onClick = onRefresh,
         modifier =
             Modifier
-                .fillMaxWidth()
-                .padding(vertical = HmSpacing.grid),
-    ) {
-        Text(
-            text = stringResource(R.string.dashboard_eyebrow),
-            style = HmType.eyebrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        // The title owns the row. Sharing it with the two actions left it the leftover width, and at
-        // 200 % font scale that broke it inside a word: "Healt / h / Mana / ger".
-        Text(
-            text = stringResource(R.string.dashboard_title),
-            style = HmType.title,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.fillMaxWidth().testTag("dashboard.title").semantics { heading() },
-        )
-        // Text buttons, not icon buttons: the label inside a 40 dp box clipped to "Setti/ngs" and
-        // "Refre/sh" on device, and in Spanish it was worse. A `FlowRow` keeps them whole and lets
-        // the second fall under the first when two labels no longer fit side by side.
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.grid),
-        ) {
-            TextButton(
-                onClick = onOpenSettings,
-                modifier = Modifier.testTag("dashboard.settings_button"),
-            ) {
-                Text(stringResource(R.string.dashboard_settings))
-            }
-            TextButton(
-                onClick = onRefresh,
-                modifier = Modifier.testTag("dashboard.refresh_button"),
-            ) {
-                Text(stringResource(R.string.dashboard_refresh))
-            }
-        }
-    }
+                .testTag("dashboard.refresh_button")
+                .graphicsLayer { rotationZ = motion?.value ?: 0f },
+    )
 }
 
 /** A running sync says "updating" and keeps the previous age in parentheses when there is one. */
@@ -258,3 +289,18 @@ private fun ageTextFor(bucket: AgeBucket): String =
         is AgeBucket.Hours -> stringResource(R.string.updated_hours, bucket.n)
         is AgeBucket.Days -> stringResource(R.string.updated_days, bucket.n)
     }
+
+/**
+ * DESIGN §5.5: the one animation the design allows is the refresh icon turning, and it respects the
+ * system "remove animations" setting, which reports an animator duration scale of zero.
+ */
+internal object Motion {
+    const val TURN_DURATION_MS = 900
+    private const val ANIMATIONS_OFF = 0f
+
+    /** Pure, so the rule is asserted as a value instead of by watching a frame. */
+    fun shouldRotate(animationScale: Float): Boolean = animationScale != ANIMATIONS_OFF
+}
+
+private const val WHEEL_TURN = 360f
+private const val ANIMATIONS_ON = 1f

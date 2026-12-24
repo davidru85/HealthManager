@@ -4,10 +4,13 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -132,6 +135,38 @@ class DashboardScreenTest {
     }
 
     @Test
+    fun `given the header actions then they are forty eight dp round buttons with their descriptions`() {
+        render()
+
+        listOf("dashboard.settings_button", "dashboard.refresh_button").forEach { tag ->
+            val bounds = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+            assertTrue(
+                bounds.width >= 48.dp && bounds.height >= 48.dp,
+                "$tag must be a 48 dp target, was ${bounds.width} x ${bounds.height}",
+            )
+        }
+        // Icon-only buttons carry their description: the visible label is gone.
+        composeRule.onNodeWithContentDescription("Settings").assertExists()
+        composeRule.onNodeWithContentDescription("Refresh").assertExists()
+    }
+
+    @Test
+    fun `given a sync running then the refresh turns unless animations are off`() {
+        assertTrue(Motion.shouldRotate(animationScale = 1f))
+        assertTrue(Motion.shouldRotate(animationScale = 0.5f))
+        // The system "remove animations" setting reports zero: the icon must stand still.
+        assertEquals(false, Motion.shouldRotate(animationScale = 0f))
+    }
+
+    @Test
+    fun `given the header then it reads my health today over the title`() {
+        render()
+
+        composeRule.onNodeWithText("MY HEALTH TODAY").assertIsDisplayed()
+        composeRule.onNodeWithText("Health Manager").assertIsDisplayed()
+    }
+
+    @Test
     fun `given the refresh button then the callback fires once`() {
         val calls = AtomicInteger()
         render(onRefresh = { calls.incrementAndGet() })
@@ -236,10 +271,10 @@ class DashboardScreenTest {
             absoluteTolerance = 0.5f,
             message = "the title must own the row, not the leftover width",
         )
-        // Side by side was the cause: both actions now start under the title.
+        // Row one holds the actions; the title starts below it. The eyebrow shares that row.
         assertTrue(
-            settings.top >= title.bottom && refresh.top >= title.bottom,
-            "the actions belong below the title, got title.bottom=${title.bottom} settings.top=${settings.top}",
+            settings.bottom <= title.top && refresh.bottom <= title.top,
+            "the actions belong above the title, got title.top=${title.top} settings=${settings.bottom}",
         )
     }
 }

@@ -33,7 +33,12 @@ fun SleepCard(
     HmCard(accent = AccentKey.SLEEP, onClick = onOpen, modifier = modifier, tag = "sleep.card") {
         HmCardHeader(
             label = stringResource(R.string.sleep_caption),
-            accent = accent,
+            accent = AccentKey.SLEEP,
+            badge =
+                androidx.compose.ui.res.painterResource(
+                    com.ruizurraca.healthmanager.core.designsystem.R.drawable.ic_sleep,
+                ),
+            badgeTag = "sleep.badge",
             onOpenTag = if (onOpen != null) "sleep.open" else null,
         )
         when (state) {

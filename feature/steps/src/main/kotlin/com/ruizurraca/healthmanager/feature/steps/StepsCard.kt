@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmCard
+import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -39,9 +39,10 @@ fun StepsCard(
     modifier: Modifier = Modifier,
     onOpen: (() -> Unit)? = null,
 ) {
-    // The hero has no arrow: it opens the list but draws no affordance the design omits. It is still an
-    // `HmCard`, so its corners, border and ripple are the same as every other card's.
-    HmCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier, tag = "steps.card") {
+    // The hero has no arrow: it opens the list but draws no affordance the design omits. It keeps the
+    // wash of DESIGN §3.3 and the accent border through `HmHeroCard`, and the label is in the type's
+    // accent rather than the muted card tone.
+    HmHeroCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier, tag = "steps.card") {
         when (state) {
             StepsCardUiState.Loading -> LoadingBody()
             is StepsCardUiState.Content -> ContentBody(state.content)
@@ -65,7 +66,7 @@ private fun ContentBody(content: StepsContent) {
     Text(
         text = stringResource(R.string.steps_caption),
         style = HmType.cardLabel,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = hmAccent(AccentKey.STEPS),
     )
     // "0 steps" and "no data" must never look the same: one is a value, the other a sentence, and
     // both come from resources so the copy is translated.

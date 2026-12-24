@@ -10,7 +10,7 @@
     <string name="degraded_banner">Background sync is off, so data only updates when you open the app.</string>
     <string name="banner_action_retry">Retry</string>
     <string name="banner_action_turn_on_background">Turn on</string>
-    <string name="dashboard_eyebrow">Overview</string>
+    <string name="dashboard_eyebrow">My health today</string>
     <string name="dashboard_title">Health Manager</string>
     <string name="not_synced">Not synced yet</string>
     <string name="updating">Updating…</string>

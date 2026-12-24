@@ -34,7 +34,12 @@ fun ExerciseCard(
     HmCard(accent = AccentKey.EXERCISE, onClick = onOpen, modifier = modifier, tag = "exercise.card") {
         HmCardHeader(
             label = stringResource(R.string.exercise_caption),
-            accent = accent,
+            accent = AccentKey.EXERCISE,
+            badge =
+                androidx.compose.ui.res.painterResource(
+                    com.ruizurraca.healthmanager.core.designsystem.R.drawable.ic_exercise,
+                ),
+            badgeTag = "exercise.badge",
             onOpenTag = if (onOpen != null) "exercise.open" else null,
         )
         when (state) {

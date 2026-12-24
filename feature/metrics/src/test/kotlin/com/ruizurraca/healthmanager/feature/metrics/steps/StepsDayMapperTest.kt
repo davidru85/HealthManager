@@ -90,7 +90,7 @@ class StepsDayMapperTest {
 
         val chart = (state as MetricsUiState.Content).value.chart!!
         assertThat(chart.bars.size).isEqualTo(2)
-        assertThat(chart.bars.map { it?.value }).isEqualTo(listOf(10.0, 20.0))
+        assertThat(chart.bars.map { it.value }).isEqualTo(listOf(10.0, 20.0))
         assertThat(chart.peakHour).isEqualTo("02:00–03:00 (2nd)")
     }
 

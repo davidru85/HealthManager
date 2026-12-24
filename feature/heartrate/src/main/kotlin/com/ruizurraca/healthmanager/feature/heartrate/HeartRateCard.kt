@@ -36,7 +36,12 @@ fun HeartRateCard(
     HmCard(accent = AccentKey.HEART_RATE, onClick = onOpen, modifier = modifier, tag = "heartrate.card") {
         HmCardHeader(
             label = stringResource(R.string.heart_caption),
-            accent = accent,
+            accent = AccentKey.HEART_RATE,
+            badge =
+                androidx.compose.ui.res.painterResource(
+                    com.ruizurraca.healthmanager.core.designsystem.R.drawable.ic_heart,
+                ),
+            badgeTag = "heartrate.badge",
             onOpenTag = if (onOpen != null) "heartrate.open" else null,
         )
         when (state) {
