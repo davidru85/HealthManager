@@ -41,6 +41,18 @@ class DashboardGridPolicyTest {
     }
 
     @Test
+    fun `given a capped width then the header gutter matches the grid's`() {
+        // The header and the grid must land in one column: on a 960 dp window the title began at 16 dp
+        // and the first card at 120 dp, so the two read as misaligned columns.
+        assertEquals(16.dp, DashboardGridPolicy.contentPadding(411.dp))
+        assertEquals(16.dp, DashboardGridPolicy.contentPadding(839.dp))
+        // 840 dp is the breakpoint itself: the 720 dp cap leaves a 60 dp gutter on each side.
+        assertEquals(60.dp, DashboardGridPolicy.contentPadding(840.dp))
+        assertEquals(120.dp, DashboardGridPolicy.contentPadding(960.dp))
+        assertEquals(240.dp, DashboardGridPolicy.contentPadding(1200.dp))
+    }
+
+    @Test
     fun `given a width then the content cap only applies from 840 dp`() {
         assertEquals(null, DashboardGridPolicy.maxContentWidth(839.dp))
         assertEquals(720.dp, DashboardGridPolicy.maxContentWidth(840.dp))

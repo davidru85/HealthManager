@@ -157,3 +157,27 @@ Observed on `emulator-5554` (API 37, `Pixel_9_Pro`), debug APK, read-only analys
 
 Emulator stopped after the run. The manual matrix in P8-04 (cold start under 500 ms, revoke and observe,
 advance the clock) remains open: it needs an authorized device.
+
+## Material 3 pass, 2026-12-24
+
+Observed on `emulator-5554` (API 37, `Pixel_9_Pro`, 1280×2856 at 480 dpi; forced to 1920×1200 at 240 dpi
+for the tablet case), debug APK from `main` `642cc730` plus the header fix below. Light and dark were
+switched with `cmd uimode night no|yes`.
+
+| Observation | Cause | Status |
+| --- | --- | --- |
+| Lists and details draw their icons and text in white on the dark background; before the pass they drew black | no `Scaffold`; P13-04 added it | Verified |
+| Cards, the AI pill and the revocation prompt take the design's `surface`, not a purple tint | all roles assigned; P13-01 | Verified |
+| `primary` follows the wallpaper (lavender on this emulator) while the six type accents stay fixed | dynamic colour replaces only the seven roles §3.7 names; P13-01 | Verified |
+| Standalone rationale (Health Connect's `ACTION_SHOW_PERMISSIONS_RATIONALE`) clears the status bar with no activity-wide padding | `EdgeToEdgeContent`; P13-07 | Verified |
+| From 840 dp the grid is three columns inside a 720 dp centred cap, with the last card filling the row | `DashboardGridPolicy`; P13-03 | Verified |
+| At 960 dp the header, the freshness line and the banners sat at the window margin while the grid was centred 104 dp to their right | the header did not use the cap; the gutter is now `DashboardGridPolicy.contentPadding(width)` | Fixed here (P13-08, PR after #169) |
+| No `FATAL EXCEPTION` in the log after opening onboarding, settings, the dashboard, three lists and the rationale | — | Verified |
+
+Two things the pass could not prove on this emulator, and why: **pixel colours**, because a Robolectric
+capture comes back transparent and the emulator captures were reviewed by eye rather than compared, and
+**200 % font scale**, which the tests cover with `Density(fontScale = 2f)` but which no capture here
+exercised.
+
+Emulator stopped after the run (`o2ctl services stop emulator`, confirmed `offline` and no
+`qemu-system` process).

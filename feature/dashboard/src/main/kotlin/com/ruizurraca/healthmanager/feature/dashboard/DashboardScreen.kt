@@ -85,18 +85,23 @@ fun DashboardScreen(
         ) { padding ->
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                    DashboardTopBar(onOpenSettings = onOpenSettings, onRefresh = onRefresh)
-                    Text(
-                        text = freshnessText(state),
-                        style = HmType.caption,
-                        color = freshnessColor(state),
-                        modifier =
-                            Modifier
-                                .padding(horizontal = HmSpacing.screenMargin)
-                                .testTag("dashboard.freshness"),
-                    )
-                    state.banners.forEach { banner ->
-                        DashboardBannerRow(banner = banner, onAction = { banner.action?.let(onBannerAction) })
+                    // The header, the freshness line and the banners share the grid's column, cap
+                    // included: on a 960 dp window the grid is centred and a header left at the window
+                    // margin began 104 dp to its left, which reads as two misaligned columns.
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        val gutter = DashboardGridPolicy.contentPadding(maxWidth)
+                        Column(modifier = Modifier.padding(horizontal = gutter)) {
+                            DashboardTopBar(onOpenSettings = onOpenSettings, onRefresh = onRefresh)
+                            Text(
+                                text = freshnessText(state),
+                                style = HmType.caption,
+                                color = freshnessColor(state),
+                                modifier = Modifier.testTag("dashboard.freshness"),
+                            )
+                            state.banners.forEach { banner ->
+                                DashboardBannerRow(banner = banner, onAction = { banner.action?.let(onBannerAction) })
+                            }
+                        }
                     }
                     PullToRefresh(
                         isRefreshing = state.isRefreshing,
@@ -181,7 +186,7 @@ private fun DashboardTopBar(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = HmSpacing.screenMargin, vertical = HmSpacing.grid),
+                .padding(vertical = HmSpacing.grid),
     ) {
         Text(
             text = stringResource(R.string.dashboard_eyebrow),
