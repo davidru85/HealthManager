@@ -2,7 +2,6 @@ package com.ruizurraca.healthmanager.feature.metrics.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,6 +23,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
+import com.ruizurraca.healthmanager.core.designsystem.HmRoundIconButton
+import com.ruizurraca.healthmanager.core.designsystem.HmScreenHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -46,7 +46,7 @@ fun MetricsScreen(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
+    refresh: (() -> Unit)? = null,
     progress: Boolean = false,
     freshness: MetricsFreshness? = null,
     pill: (@Composable () -> Unit)? = null,
@@ -63,7 +63,7 @@ fun MetricsScreen(
         ) { insets ->
             Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().testTag("metrics.list"),
                     // Insets as padding, so the content scrolls behind the system bars and the last item
                     // stays reachable (DESIGN §3.9).
                     contentPadding =
@@ -79,7 +79,7 @@ fun MetricsScreen(
                     verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
                 ) {
                     item(key = "header") {
-                        Header(eyebrow = eyebrow, title = title, onBack = onBack, trailing = trailing)
+                        Header(eyebrow = eyebrow, title = title, onBack = onBack, refresh = refresh)
                     }
                     if (progress) {
                         item(key = "progress") {
@@ -113,41 +113,43 @@ fun MetricsScreen(
     }
 }
 
+/**
+ * DESIGN §6.3: the lists and details share one header: the round back button, the gold eyebrow, the
+ * serif title on its own row. A list adds the round refresh button; a detail shows one only if it
+ * already received a refresh callback.
+ */
 @Composable
 private fun Header(
     eyebrow: String,
     title: String,
     onBack: () -> Unit,
-    trailing: (@Composable () -> Unit)?,
+    refresh: (() -> Unit)?,
 ) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.testTag("metrics.back")) {
-                Icon(
-                    painter = painterResource(DsR.drawable.ic_back),
-                    contentDescription = stringResource(R.string.back),
-                    modifier = Modifier.size(HmShape.iconSize),
+    HmScreenHeader(
+        eyebrow = eyebrow,
+        title = title,
+        leading = {
+            HmRoundIconButton(
+                icon = painterResource(DsR.drawable.ic_back),
+                contentDescription = stringResource(R.string.back),
+                onClick = onBack,
+                modifier = Modifier.testTag("metrics.back"),
+            )
+        },
+        actions = {
+            if (refresh != null) {
+                HmRoundIconButton(
+                    icon = painterResource(DsR.drawable.ic_refresh),
+                    contentDescription = stringResource(R.string.refresh),
+                    onClick = refresh,
+                    modifier = Modifier.testTag("metrics.refresh"),
                 )
             }
-            trailing?.invoke()
-        }
-        Text(
-            text = eyebrow,
-            style = HmType.eyebrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = HmSpacing.grid).testTag("metrics.eyebrow"),
-        )
-        Text(
-            text = title,
-            style = HmType.title,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.testTag("metrics.title"),
-        )
-    }
+        },
+        titleTag = "metrics.title",
+        eyebrowTag = "metrics.eyebrow",
+        modifier = Modifier.testTag("metrics.header"),
+    )
 }
 
 @Composable
@@ -200,14 +202,7 @@ private fun MetricsScreenPreview(dark: Boolean) {
             eyebrow = "Telemetry and metrics",
             title = "Steps",
             onBack = {},
-            trailing = {
-                IconButton(onClick = {}, modifier = Modifier.testTag("metrics.refresh")) {
-                    Icon(
-                        painter = painterResource(DsR.drawable.ic_refresh),
-                        contentDescription = stringResource(R.string.refresh),
-                    )
-                }
-            },
+            refresh = {},
             progress = true,
             freshness = MetricsFreshness(text = "Updated 3 h ago", isStale = false),
             pill = { AiPill() },

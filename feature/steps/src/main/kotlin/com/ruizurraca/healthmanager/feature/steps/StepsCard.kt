@@ -17,7 +17,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmCard
+import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -39,9 +39,17 @@ fun StepsCard(
     modifier: Modifier = Modifier,
     onOpen: (() -> Unit)? = null,
 ) {
-    // The hero has no arrow: it opens the list but draws no affordance the design omits. It is still an
-    // `HmCard`, so its corners, border and ripple are the same as every other card's.
-    HmCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier, tag = "steps.card") {
+    // The hero has no arrow: it opens the list but draws no affordance the design omits. It keeps the
+    // wash of DESIGN §3.3 and the accent border through `HmHeroCard`, and the label is in the type's
+    // accent rather than the muted card tone.
+    HmHeroCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier, tag = "steps.card") {
+        // DESIGN §5.2 and the P14-04 card anatomy: the accent label precedes the state body in every
+        // state, so the empty hero still says which card it is.
+        Text(
+            text = stringResource(R.string.steps_caption),
+            style = HmType.cardLabel,
+            color = hmAccent(AccentKey.STEPS),
+        )
         when (state) {
             StepsCardUiState.Loading -> LoadingBody()
             is StepsCardUiState.Content -> ContentBody(state.content)
@@ -62,30 +70,31 @@ private fun LoadingBody() {
 
 @Composable
 private fun ContentBody(content: StepsContent) {
-    Text(
-        text = stringResource(R.string.steps_caption),
-        style = HmType.cardLabel,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     // "0 steps" and "no data" must never look the same: one is a value, the other a sentence, and
     // both come from resources so the copy is translated.
     // A week with data but nothing today is not "no data": the hero says only what today lacks.
     val noToday = stringResource(R.string.steps_no_data_today)
     val spoken = content.value ?: noToday
-    Text(
-        text = content.value ?: "--",
-        style = HmType.heroValue,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = spoken },
-    )
+    // DESIGN §5.2: the unit sits inline on the same baseline as the value, in the accent colour, and
+    // is written once (problem 2 of the reference). A `Row` aligned on the baseline is what keeps it
+    // there when the value grows at 200 % font scale.
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(
+            text = content.value ?: "--",
+            style = HmType.heroValue,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = spoken },
+        )
+        Text(
+            text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
+            style = HmType.unit,
+            color = hmAccent(AccentKey.STEPS),
+            modifier = Modifier.padding(start = HmSpacing.grid, bottom = HmSpacing.grid),
+        )
+    }
     if (content.value == null) {
         Text(text = noToday, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    Text(
-        text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
-        style = HmType.unit,
-        color = hmAccent(AccentKey.STEPS),
-    )
     WeekChart(days = content.week)
 }
 

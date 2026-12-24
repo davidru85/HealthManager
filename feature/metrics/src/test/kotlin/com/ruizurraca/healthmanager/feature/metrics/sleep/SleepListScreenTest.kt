@@ -1,5 +1,8 @@
 package com.ruizurraca.healthmanager.feature.metrics.sleep
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -24,9 +27,13 @@ class SleepListScreenTest {
     private fun content(
         chart: SleepListChart? =
             SleepListChart(
-                bars = listOf(SleepBar(java.time.LocalDate.of(2026, 12, 15), "Tue", "8.6h")),
-                average = "8.6h",
-                best = "9.2h",
+                bars =
+                    listOf(
+                        SleepBar(java.time.LocalDate.of(2026, 12, 14), "Mon", null, null),
+                        SleepBar(java.time.LocalDate.of(2026, 12, 15), "Tue", "8.6h", 516L),
+                    ),
+                average = "8 h 36 min",
+                best = "9 h 12 min",
             ),
         rows: List<SleepListRow> =
             listOf(
@@ -150,5 +157,24 @@ class SleepListScreenTest {
         }
 
         composeRule.onNodeWithTag("metrics.grant").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given the list then the disabled AI pill sits at the bottom end`() {
+        composeRule.setContent {
+            HmTheme {
+                SleepListScreen(
+                    state = MetricsUiState.Content(content()),
+                    onBack = {},
+                    onOpenSession = {},
+                    onRefresh = {},
+                    onGrant = {},
+                )
+            }
+        }
+
+        // DESIGN §6.3: every list carries the pill; details do not. It stays disabled (Q8=B).
+        composeRule.onNodeWithTag("metrics.ai_pill").assertExists()
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
     }
 }

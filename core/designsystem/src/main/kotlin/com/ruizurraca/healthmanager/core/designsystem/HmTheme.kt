@@ -149,15 +149,20 @@ object HmColorRoles {
 }
 
 /**
- * The colours Material has no role for: `warning` and the six type accents. They follow the
- * `darkTheme` passed to [HmTheme], not a second `isSystemInDarkTheme()`: that second read was why a
- * dark preview rendered light accents and several "dark" previews rendered light.
+ * The colours Material has no role for: `warning`, the six type accents and the four sleep-stage
+ * shades (DESIGN §3.3). They follow the `darkTheme` passed to [HmTheme], not a second
+ * `isSystemInDarkTheme()`: that second read was why a dark preview rendered light accents and several
+ * "dark" previews rendered light.
  */
 @Immutable
 data class HmExtendedColors(
     val warning: Color,
     val onWarning: Color,
+    val eyebrow: Color,
     val accents: Map<AccentKey, Color>,
+    val stages: HmStageColors,
+    /** Which palette this is: the icon badge's fill alpha differs between the two (DESIGN §3.3). */
+    val dark: Boolean,
 ) {
     fun accent(key: AccentKey): Color = accents.getValue(key)
 
@@ -166,14 +171,20 @@ data class HmExtendedColors(
             HmExtendedColors(
                 warning = HmDarkColors.warning,
                 onWarning = HmDarkColors.onWarning,
+                eyebrow = HmDarkColors.eyebrow,
                 accents = AccentKey.entries.associateWith(HmAccents::dark),
+                stages = HmStages.dark,
+                dark = true,
             )
 
         val light =
             HmExtendedColors(
                 warning = HmLightColors.warning,
                 onWarning = HmLightColors.onWarning,
+                eyebrow = HmLightColors.eyebrow,
                 accents = AccentKey.entries.associateWith(HmAccents::light),
+                stages = HmStages.light,
+                dark = false,
             )
     }
 }

@@ -46,6 +46,7 @@ class HeartRateDayScreenTest {
             max = "110",
             yMin = 55.0,
             yMax = 115.0,
+            yLabels = listOf("45", "81", "126"),
             startLabel = "00:00",
             endLabel = "23:59",
             chartPoints = emptyList(),

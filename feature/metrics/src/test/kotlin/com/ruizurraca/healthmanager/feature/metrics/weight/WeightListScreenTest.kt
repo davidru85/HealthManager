@@ -1,5 +1,8 @@
 package com.ruizurraca.healthmanager.feature.metrics.weight
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -7,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import org.junit.Rule
 import org.junit.Test
@@ -24,8 +28,9 @@ class WeightListScreenTest {
 
     private fun ui() =
         WeightListUi(
-            axis = WeightAxisUi("75.0", "73.0", "71.0", "15 Mar", "15 Dec"),
-            latestFraction = 0.5f,
+            axis = WeightAxisUi("75.0", "73.0", "71.0", "15 Mar", "15 Dec", 75.0, 73.0, 71.0),
+            points = listOf(LinePoint(0f, 75.0), LinePoint(1f, 73.0)),
+            dashedAt = 73.0,
             stats =
                 listOf(
                     WeightStat(R.string.weight_current, "75.0 kg"),
@@ -108,5 +113,24 @@ class WeightListScreenTest {
         }
 
         composeRule.onNodeWithTag("metrics.grant").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given the list then the disabled AI pill sits at the bottom end`() {
+        composeRule.setContent {
+            HmTheme {
+                WeightListScreen(
+                    state = MetricsUiState.Content(ui()),
+                    onBack = {},
+                    onOpenEntry = {},
+                    onRefresh = {},
+                    onGrant = {},
+                )
+            }
+        }
+
+        // DESIGN §6.3: every list carries the pill; details do not. It stays disabled (Q8=B).
+        composeRule.onNodeWithTag("metrics.ai_pill").assertExists()
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
     }
 }

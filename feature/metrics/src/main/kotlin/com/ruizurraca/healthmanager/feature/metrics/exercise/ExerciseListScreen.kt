@@ -1,32 +1,18 @@
 package com.ruizurraca.healthmanager.feature.metrics.exercise
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmShape
-import com.ruizurraca.healthmanager.core.designsystem.HmType
-import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsCard
+import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsFreshness
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
-import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /** `exercise`: one clickable card per deduplicated session, newest first (`[Q7]`). */
 @Composable
@@ -44,14 +30,8 @@ fun ExerciseListScreen(
         title = stringResource(R.string.exercise_label),
         onBack = onBack,
         modifier = modifier,
-        trailing = {
-            IconButton(onClick = onRefresh, modifier = Modifier.testTag("metrics.refresh")) {
-                Icon(
-                    painter = painterResource(DsR.drawable.ic_refresh),
-                    contentDescription = stringResource(R.string.refresh),
-                )
-            }
-        },
+        pill = { AiPill() },
+        refresh = onRefresh,
         freshness = freshness,
     ) {
         when (state) {
@@ -81,43 +61,17 @@ private fun ExerciseRowCard(
     row: ExerciseListRow,
     onClick: () -> Unit,
 ) {
-    MetricsCard(
+    // DESIGN §6.3: the row's label is "Recorded activity", the headline the type; the title becomes a
+    // caption and exists only when it adds something the type label does not say.
+    MetricsListRow(
         accent = AccentKey.EXERCISE,
+        label = stringResource(R.string.exercise_recorded),
+        headline = row.typeLabel,
+        captions = listOfNotNull(row.title, row.range),
         onClick = onClick,
-        modifier = Modifier.testTag("exercise.list.row.${row.id}"),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = row.typeLabel,
-                    style = HmType.cardLabel,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("exercise.list.value"),
-                )
-                // Line 3 exists only when the title adds something the type label does not say.
-                row.title?.let { title ->
-                    Text(
-                        text = title,
-                        style = HmType.cardValue,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.testTag("exercise.list.title"),
-                    )
-                }
-                Text(
-                    text = row.range,
-                    style = HmType.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("exercise.list.range"),
-                )
-            }
-            Icon(
-                painter = painterResource(DsR.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = hmAccent(AccentKey.EXERCISE),
-                modifier = Modifier.size(HmShape.iconSize),
-            )
-        }
-    }
+        tag = "exercise.list.row.${row.id}",
+        headlineTag = "exercise.list.value",
+    )
 }
 
 @androidx.compose.ui.tooling.preview.Preview(name = "Exercise list", showBackground = true)

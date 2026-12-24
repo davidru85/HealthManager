@@ -92,9 +92,18 @@ class WeightListMapperTest {
     }
 
     @Test
-    fun `given a latest value then its fraction is inside the padded axis`() {
+    fun `given a latest value then the dashed line sits at its kilograms`() {
         val ui = mapper.map(listOf(march, december), UnitSystem.METRIC)
 
-        assertThat(ui.latestFraction in 0f..1f).isEqualTo(true)
+        assertThat(ui.dashedAt).isEqualTo(75.0)
+        assertThat(ui.points.map { it.y }).isEqualTo(listOf(80.0, 75.0))
+    }
+
+    @Test
+    fun `given the entries then each point maps its instant across the window`() {
+        val ui = mapper.map(listOf(march, december), UnitSystem.METRIC)
+
+        // x is a fraction of the window: the first entry at 0, the last at 1.
+        assertThat(ui.points.map { it.x }).isEqualTo(listOf(0f, 1f))
     }
 }

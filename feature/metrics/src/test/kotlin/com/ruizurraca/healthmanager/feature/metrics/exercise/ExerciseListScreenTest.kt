@@ -1,5 +1,8 @@
 package com.ruizurraca.healthmanager.feature.metrics.exercise
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -115,5 +118,24 @@ class ExerciseListScreenTest {
         }
 
         composeRule.onNodeWithTag("metrics.grant").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given the list then the disabled AI pill sits at the bottom end`() {
+        composeRule.setContent {
+            HmTheme {
+                ExerciseListScreen(
+                    state = MetricsUiState.Content(rows()),
+                    onBack = {},
+                    onOpenSession = {},
+                    onRefresh = {},
+                    onGrant = {},
+                )
+            }
+        }
+
+        // DESIGN §6.3: every list carries the pill; details do not. It stays disabled (Q8=B).
+        composeRule.onNodeWithTag("metrics.ai_pill").assertExists()
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
     }
 }

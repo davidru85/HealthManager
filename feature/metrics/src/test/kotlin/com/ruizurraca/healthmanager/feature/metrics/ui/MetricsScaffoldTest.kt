@@ -1,11 +1,6 @@
 package com.ruizurraca.healthmanager.feature.metrics.ui
 
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -18,7 +13,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
-import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /** The frame every screen inherits: what it shows, in what order, and what it lets the user do. */
 @RunWith(RobolectricTestRunner::class)
@@ -39,16 +33,7 @@ class MetricsScaffoldTest {
                     eyebrow = "Telemetry and metrics",
                     title = "Steps",
                     onBack = onBack,
-                    trailing =
-                        if (!trailing) {
-                            null
-                        } else {
-                            {
-                                IconButton(onClick = {}, modifier = Modifier.testTag("metrics.refresh")) {
-                                    Icon(painterResource(DsR.drawable.ic_refresh), contentDescription = null)
-                                }
-                            }
-                        },
+                    refresh = if (trailing) ({}) else null,
                     progress = progress,
                     freshness = freshness,
                     pill =

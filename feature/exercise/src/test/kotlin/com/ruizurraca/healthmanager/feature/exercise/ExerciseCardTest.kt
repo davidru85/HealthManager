@@ -78,4 +78,12 @@ class ExerciseCardTest {
         composeRule.onNodeWithText("Access needed").assertIsDisplayed()
         composeRule.onNodeWithTag("exercise.value").assertIsDisplayed()
     }
+
+    @Test
+    fun `given a grid card then its type badge is drawn above the label`() {
+        composeRule.setContent { HmTheme { ExerciseCard(state = ExerciseCardUiState.NoData, onGrant = {}) } }
+
+        // DESIGN §5.2: the badge is the type's icon, decorative but present on every grid card.
+        composeRule.onNodeWithTag("exercise.badge", useUnmergedTree = true).assertIsDisplayed()
+    }
 }

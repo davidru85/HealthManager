@@ -34,7 +34,12 @@ fun CaloriesCard(
     HmCard(accent = AccentKey.CALORIES, onClick = onOpen, modifier = modifier, tag = "calories.card") {
         HmCardHeader(
             label = stringResource(R.string.calories_caption),
-            accent = accent,
+            accent = AccentKey.CALORIES,
+            badge =
+                androidx.compose.ui.res.painterResource(
+                    com.ruizurraca.healthmanager.core.designsystem.R.drawable.ic_flame,
+                ),
+            badgeTag = "calories.badge",
             onOpenTag = if (onOpen != null) "calories.open" else null,
         )
         when (state) {

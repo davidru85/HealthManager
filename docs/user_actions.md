@@ -300,10 +300,13 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
 
 ## 11. Phase 14 — warm visual language (added 2026-12-24)
 
-1. **Accept or reject ADR-029** (`docs/adr/029-warm-visual-language.md`). P14-01 does not start while it is
-   `Proposed`. Merging the pull request that adds it does not accept it; say so explicitly.
-2. **Device check (P14-08).** When the implementation is done, look at every screen on your phone in light
-   and dark. Note that the wallpaper colour drives buttons and progress bars (you chose to keep dynamic
-   colour).
+1. ~~**Accept or reject ADR-029** (`docs/adr/029-warm-visual-language.md`).~~ **Done 2026-12-24:** the owner
+   accepted ADR-029, and P14-01 marked it `Accepted` in the ADR, in `docs/adr/README.md`, in the decision log
+   of `docs/HealthManager_definition.md` and here.
+2. **Device check (P14-08).** The emulator pass is done and recorded in `docs/VERIFICATION_LOG.md`; what
+   remains is the same look on your phone. Check every screen in light and dark at font scale 100 % and
+   200 %, and say whether you accept the result. Note that the wallpaper colour drives buttons and
+   progress bars (you chose to keep dynamic colour), and that only steps had data on the emulator, so the
+   other five types' populated states are the first thing to look at.
 3. **Delete the reference exports** `mockups/Stitch01.txt` and `mockups/Stitch02.txt` when you like; no
    document depends on them.

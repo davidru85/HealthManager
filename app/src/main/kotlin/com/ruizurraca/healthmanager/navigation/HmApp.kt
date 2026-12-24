@@ -69,6 +69,8 @@ fun HmApp(
             composable(Routes.SETTINGS) {
                 com.ruizurraca.healthmanager.settings.AppSettingsRoute(
                     privacyLink = privacyLink,
+                    // DESIGN §6.2: the round back button returns to the dashboard.
+                    onBack = { navController.popBackStack() },
                     // A wipe returns to onboarding and clears the whole back stack: the deleted
                     // dashboard must not be reachable with Back.
                     onWiped = {

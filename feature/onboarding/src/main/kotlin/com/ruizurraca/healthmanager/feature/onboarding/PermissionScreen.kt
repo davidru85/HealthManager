@@ -24,7 +24,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
+import com.ruizurraca.healthmanager.core.designsystem.HmIconBadge
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -131,13 +133,22 @@ private fun PermissionActions(
     }
 }
 
-/** One type and whether it is granted; a granted type stays visible on purpose. */
+/**
+ * One type and whether it is granted; a granted type stays visible on purpose. DESIGN §6.1 (phase 14):
+ * the row leads with `HmIconBadge` in the type's own accent, so the six types are recognisable at a
+ * glance and the row matches the dashboard's cards.
+ */
 @Composable
 private fun PermissionRowItem(row: PermissionRow) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        HmIconBadge(
+            icon = painterResource(typeBadge(row.type)),
+            accent = typeAccent(row.type),
+            modifier = Modifier.padding(end = HmSpacing.cardGap),
+        )
         Text(
             text = stringResource(typeLabel(row.type)),
             style = HmType.body,
@@ -162,6 +173,28 @@ private fun PermissionRowItem(row: PermissionRow) {
         )
     }
 }
+
+/** The type's own icon, the same vectors the dashboard's cards draw (DESIGN §3.3). */
+private fun typeBadge(type: com.ruizurraca.healthmanager.core.model.HealthDataType): Int =
+    when (type) {
+        com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS -> DsR.drawable.ic_steps
+        com.ruizurraca.healthmanager.core.model.HealthDataType.CALORIES -> DsR.drawable.ic_flame
+        com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT -> DsR.drawable.ic_weight
+        com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE -> DsR.drawable.ic_exercise
+        com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP -> DsR.drawable.ic_sleep
+        com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE -> DsR.drawable.ic_heart
+    }
+
+/** The accent of a type: one exhaustive `when`, so a new type cannot reach a screen without one. */
+internal fun typeAccent(type: com.ruizurraca.healthmanager.core.model.HealthDataType): AccentKey =
+    when (type) {
+        com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS -> AccentKey.STEPS
+        com.ruizurraca.healthmanager.core.model.HealthDataType.CALORIES -> AccentKey.CALORIES
+        com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT -> AccentKey.WEIGHT
+        com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE -> AccentKey.EXERCISE
+        com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP -> AccentKey.SLEEP
+        com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE -> AccentKey.HEART_RATE
+    }
 
 /**
  * The row label for a type; a resource per type so the screen never shows a raw enum name. An

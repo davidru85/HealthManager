@@ -24,11 +24,15 @@ data class SleepListChart(
     val best: String?,
 )
 
-/** One bar: a wake date and its asleep time; [hours] is the one-decimal figure drawn above it. */
+/**
+ * One bar per wake date of the week (DESIGN §12): [hours] is the one-decimal figure drawn above it, and
+ * [asleepMinutes] is null on a date with no night, so the slot keeps its weekday and draws no bar.
+ */
 data class SleepBar(
     val date: LocalDate,
     val weekday: String,
-    val hours: String,
+    val hours: String?,
+    val asleepMinutes: Long?,
 )
 
 data class SleepListUi(
@@ -48,12 +52,10 @@ class SleepListMapper(
         val chart =
             content.takeIf { it.nights.isNotEmpty() }?.let { withNights ->
                 SleepListChart(
-                    bars =
-                        withNights.week.mapNotNull { date ->
-                            withNights.nights[date]?.let { asleep -> bar(date, asleep) }
-                        },
-                    average = withNights.average?.let { formatters.formatHourlyDuration(it) },
-                    best = withNights.best?.let { formatters.formatHourlyDuration(it) },
+                    bars = withNights.week.map { date -> bar(date, withNights.nights[date]) },
+                    // P14-05 formatting change 1: the statistics read `7 h 5 min`, not `7.1h`.
+                    average = withNights.average?.let { formatters.formatDuration(it) },
+                    best = withNights.best?.let { formatters.formatDuration(it) },
                 )
             }
         return SleepListUi(chart = chart, rows = content.entries.map { row(it) })
@@ -61,8 +63,14 @@ class SleepListMapper(
 
     private fun bar(
         date: LocalDate,
-        asleep: Duration,
-    ) = SleepBar(date = date, weekday = dates.dayLabel(date), hours = formatters.formatHourlyDuration(asleep))
+        asleep: Duration?,
+    ) = SleepBar(
+        date = date,
+        weekday = dates.dayLabel(date),
+        // P14-05 formatting change 2: the figure above a bar keeps the one-decimal hours.
+        hours = asleep?.let { formatters.formatHourlyDuration(it) },
+        asleepMinutes = asleep?.toMinutes(),
+    )
 
     private fun row(entry: SleepListEntry) =
         SleepListRow(

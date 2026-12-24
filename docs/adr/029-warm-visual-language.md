@@ -1,6 +1,6 @@
 # ADR-029: Warm visual language from the Stitch reference
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-12-24
 - **Date:** 2026-12-24
 - **Deciders:** project owner
 - **Context task:** P14-00

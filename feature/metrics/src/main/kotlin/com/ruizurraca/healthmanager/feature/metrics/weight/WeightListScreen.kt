@@ -1,35 +1,30 @@
 package com.ruizurraca.healthmanager.feature.metrics.weight
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmStat
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsCard
+import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
+import com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsTrendChart
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
-import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /** `weight`: the trend with its three Y labels, the four statistics and one row per entry. */
 @Composable
@@ -46,14 +41,8 @@ fun WeightListScreen(
         title = stringResource(R.string.weight_label),
         onBack = onBack,
         modifier = modifier,
-        trailing = {
-            IconButton(onClick = onRefresh, modifier = Modifier.testTag("metrics.refresh")) {
-                Icon(
-                    painter = painterResource(DsR.drawable.ic_refresh),
-                    contentDescription = stringResource(R.string.refresh),
-                )
-            }
-        },
+        pill = { AiPill() },
+        refresh = onRefresh,
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
@@ -62,7 +51,6 @@ fun WeightListScreen(
                 item(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { ui ->
                     item(key = "chart") { WeightChartCard(ui) }
-                    item(key = "stats") { WeightStatsRow(ui) }
                     items(ui.rows, key = { it.id }) { row ->
                         WeightRowCard(row = row, onClick = { onOpenEntry(row.id) })
                     }
@@ -73,7 +61,6 @@ fun WeightListScreen(
             is MetricsUiState.Content -> {
                 val ui = state.value
                 item(key = "chart") { WeightChartCard(ui) }
-                item(key = "stats") { WeightStatsRow(ui) }
                 items(ui.rows, key = { it.id }) { row ->
                     WeightRowCard(row = row, onClick = { onOpenEntry(row.id) })
                 }
@@ -88,44 +75,40 @@ private fun WeightChartCard(ui: WeightListUi) {
         Text(
             text = stringResource(R.string.weight_chart_title),
             style = HmType.cardLabel,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hmAccent(AccentKey.WEIGHT),
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
-            horizontalArrangement = Arrangement.SpaceBetween,
+        // DESIGN §12: three gridlines with min, mid and max, the line with its dots, the vertical fill
+        // and the dashed line at the latest entry. The axis labels are the same strings the design
+        // always printed; they are handed to the chart instead of being drawn by hand beside it.
+        MetricsTrendChart(
+            points = ui.points,
+            yMin = ui.axis.minKg,
+            yMax = ui.axis.maxKg,
+            yLabels = listOf(ui.axis.min, ui.axis.mid, ui.axis.max),
+            xLabels = listOf(ui.axis.xStart, ui.axis.xEnd),
+            description =
+                stringResource(
+                    R.string.weight_chart_description,
+                    ui.axis.xStart,
+                    ui.axis.xEnd,
+                    ui.axis.min,
+                    ui.axis.max,
+                ),
+            accent = AccentKey.WEIGHT,
+            modifier = Modifier.testTag("weight.list.chart.plot"),
+            fill = true,
+            dashedAt = ui.dashedAt,
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap).testTag("weight.list.stats"),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.sectionGap),
         ) {
-            Column {
-                Text(ui.axis.max, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(ui.axis.mid, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(ui.axis.min, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(ui.axis.xStart, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            Text(ui.axis.xEnd, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
-private fun WeightStatsRow(ui: WeightListUi) {
-    Row(
-        modifier = Modifier.fillMaxWidth().testTag("weight.list.stats"),
-        horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
-    ) {
-        ui.stats.forEach { stat ->
-            Column(modifier = Modifier.weight(1f).testTag("weight.list.stat.${stat.nameKey}")) {
-                Text(
-                    text = stringResource(stat.nameKey),
-                    style = HmType.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            ui.stats.forEach { stat ->
+                HmStat(
+                    label = stringResource(stat.nameKey),
+                    value = stat.value,
+                    modifier = Modifier.testTag("weight.list.stat.${stat.nameKey}"),
                 )
-                Text(text = stat.value, style = HmType.body, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -136,35 +119,21 @@ private fun WeightRowCard(
     row: WeightRow,
     onClick: () -> Unit,
 ) {
-    MetricsCard(
+    MetricsListRow(
         accent = AccentKey.WEIGHT,
+        label = stringResource(R.string.weight_entry),
+        headline = row.value,
+        captions = listOf(row.date),
         onClick = onClick,
-        modifier = Modifier.testTag("weight.list.row.${row.id}"),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.weight_entry),
-                    style = HmType.cardLabel,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = row.value,
-                    style = HmType.cardValue,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.testTag("weight.list.value"),
-                )
-                Text(text = row.date, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(
-                painter = painterResource(DsR.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = hmAccent(AccentKey.WEIGHT),
-                modifier = Modifier.size(HmShape.iconSize).testTag("weight.list.chevron"),
-            )
-        }
-    }
+        tag = "weight.list.row.${row.id}",
+        headlineTag = "weight.list.value",
+        chevronTag = "weight.list.chevron",
+    )
 }
+
+private val PREVIEW_AXIS = WeightAxisUi("80.0", "75.0", "70.0", "15 Mar", "15 Dec", 80.0, 75.0, 70.0)
+private val PREVIEW_POINTS = listOf(LinePoint(0f, 80.0), LinePoint(1f, 75.0))
+private const val PREVIEW_LATEST = 75.0
 
 @androidx.compose.ui.tooling.preview.Preview(name = "Weight list", showBackground = true)
 @Composable
@@ -174,8 +143,9 @@ private fun WeightListPreview() =
             state =
                 MetricsUiState.Content(
                     WeightListUi(
-                        axis = WeightAxisUi("80.0", "75.0", "70.0", "15 Mar", "15 Dec"),
-                        latestFraction = 0.5f,
+                        axis = PREVIEW_AXIS,
+                        points = PREVIEW_POINTS,
+                        dashedAt = PREVIEW_LATEST,
                         stats =
                             listOf(
                                 WeightStat(R.string.weight_current, "75.0 kg"),

@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,13 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmStageColors
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.feature.metrics.R
@@ -37,7 +38,6 @@ import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
-import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * `sleep/{sessionId}`: the proportion bar, the night progression and the breakdown. A night with no
@@ -52,18 +52,11 @@ fun SleepDetailScreen(
     heartRate: HeartRateCardUi? = null,
 ) {
     MetricsScreen(
-        eyebrow = stringResource(R.string.metrics_eyebrow),
-        title = stringResource(R.string.sleep_label),
+        eyebrow = eyebrowOf(state) ?: stringResource(R.string.metrics_eyebrow),
+        title = stringResource(R.string.sleep_detail_title),
         onBack = onBack,
         modifier = modifier,
-        trailing = {
-            IconButton(onClick = onRefresh, modifier = Modifier.testTag("metrics.refresh")) {
-                Icon(
-                    painter = painterResource(DsR.drawable.ic_refresh),
-                    contentDescription = stringResource(R.string.refresh),
-                )
-            }
-        },
+        refresh = onRefresh,
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
@@ -92,13 +85,23 @@ fun SleepDetailScreen(
     }
 }
 
+/** DESIGN §6.3: the eyebrow is the night's wake date, absent until the night loads. */
+private fun eyebrowOf(state: MetricsUiState<SleepDetailUi?>): String? =
+    when (state) {
+        is MetricsUiState.Content -> state.value?.wakeDate
+        is MetricsUiState.PermissionMissing -> state.cached?.wakeDate
+        is MetricsUiState.Failed -> state.cached?.wakeDate
+        MetricsUiState.Loading -> null
+        MetricsUiState.NoData -> null
+    }
+
 @Composable
 private fun SleepDetailHeader(detail: SleepDetailUi) {
-    MetricsStaticCard(accent = AccentKey.SLEEP) {
+    HmHeroCard(accent = AccentKey.SLEEP) {
         Text(
-            text = detail.wakeDate,
+            text = stringResource(R.string.sleep_label),
             style = HmType.cardLabel,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = hmAccent(AccentKey.SLEEP),
             modifier = Modifier.testTag("sleep.detail.chip"),
         )
         Text(text = detail.times, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -115,6 +118,11 @@ private fun SleepDetailHeader(detail: SleepDetailUi) {
 @Composable
 private fun SleepProportionCard(detail: SleepDetailUi) {
     MetricsStaticCard(accent = AccentKey.SLEEP, modifier = Modifier.testTag("sleep.detail.proportion")) {
+        Text(
+            text = stringResource(R.string.sleep_proportion),
+            style = HmType.cardLabel,
+            color = hmAccent(AccentKey.SLEEP),
+        )
         Row(modifier = Modifier.fillMaxWidth().height(BAR_HEIGHT.dp).clip(RoundedCornerShape(BAR_RADIUS.dp))) {
             detail.proportion.forEach { (group, fraction) ->
                 Box(
@@ -122,10 +130,16 @@ private fun SleepProportionCard(detail: SleepDetailUi) {
                         Modifier
                             .weight(fraction.coerceAtLeast(MIN_FRACTION))
                             .fillMaxWidth()
-                            .background(hmAccent(group.accent())),
+                            .background(stageColor(group, LocalHmExtendedColors.current.stages)),
                 )
             }
         }
+        Text(
+            text = stringResource(R.string.sleep_progression),
+            style = HmType.cardLabel,
+            color = hmAccent(AccentKey.SLEEP),
+            modifier = Modifier.padding(top = HmSpacing.cardGap),
+        )
         SleepProgression(detail)
     }
 }
@@ -138,7 +152,7 @@ private fun SleepProgression(detail: SleepDetailUi) {
         verticalArrangement = Arrangement.spacedBy(HmSpacing.grid),
     ) {
         detail.progression.forEach { row ->
-            val color = hmAccent(row.group.accent())
+            val color = stageColor(row.group, LocalHmExtendedColors.current.stages)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(row.group.label()),
@@ -168,6 +182,11 @@ private fun SleepProgression(detail: SleepDetailUi) {
 @Composable
 private fun SleepBreakdownCard(detail: SleepDetailUi) {
     MetricsStaticCard(accent = AccentKey.SLEEP) {
+        Text(
+            text = stringResource(R.string.sleep_breakdown),
+            style = HmType.cardLabel,
+            color = hmAccent(AccentKey.SLEEP),
+        )
         detail.breakdown.forEach { row ->
             Row(
                 modifier =
@@ -178,7 +197,12 @@ private fun SleepBreakdownCard(detail: SleepDetailUi) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
             ) {
-                Box(modifier = Modifier.size(SWATCH.dp).background(hmAccent(row.group.accent())))
+                Box(
+                    modifier =
+                        Modifier
+                            .size(SWATCH.dp)
+                            .background(stageColor(row.group, LocalHmExtendedColors.current.stages)),
+                )
                 Text(
                     text = stringResource(row.group.label()),
                     style = HmType.caption,
@@ -215,12 +239,20 @@ private fun SleepStageGroup.label(): Int =
         SleepStageGroup.DEEP -> R.string.sleep_group_deep
     }
 
-private fun SleepStageGroup.accent(): AccentKey =
-    when (this) {
-        SleepStageGroup.AWAKE -> AccentKey.WEIGHT
-        SleepStageGroup.REM -> AccentKey.CALORIES
-        SleepStageGroup.LIGHT -> AccentKey.SLEEP
-        SleepStageGroup.DEEP -> AccentKey.HEART_RATE
+/**
+ * DESIGN §3.3: the four stages are four shades of the sleep hue, never another type's accent. The
+ * mapping is exhaustive so a new group becomes a compile error, and it is pure so the colour is
+ * asserted as a value.
+ */
+internal fun stageColor(
+    group: SleepStageGroup,
+    stages: HmStageColors,
+): Color =
+    when (group) {
+        SleepStageGroup.AWAKE -> stages.awake
+        SleepStageGroup.REM -> stages.rem
+        SleepStageGroup.LIGHT -> stages.light
+        SleepStageGroup.DEEP -> stages.deep
     }
 
 private const val BAR_HEIGHT = 14

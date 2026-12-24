@@ -110,7 +110,7 @@ class HmThemeRolesTest {
                 RoundedCornerShape(8.dp),
                 RoundedCornerShape(12.dp),
                 RoundedCornerShape(16.dp),
-                RoundedCornerShape(28.dp),
+                RoundedCornerShape(24.dp),
             ),
             requireNotNull(shapes),
         )
@@ -150,6 +150,7 @@ class HmThemeRolesTest {
         assertEquals(HmDarkColors.warning, colors.warning)
         assertEquals(HmDarkColors.onWarning, colors.onWarning)
         assertEquals(HmAccents.dark(AccentKey.STEPS), colors.accent(AccentKey.STEPS))
+        assertEquals(HmStages.dark, colors.stages)
     }
 
     @Test
@@ -168,6 +169,8 @@ class HmThemeRolesTest {
         assertEquals(HmLightColors.onWarning, colors.onWarning)
         assertEquals(HmAccents.light(AccentKey.STEPS), colors.accent(AccentKey.STEPS))
         assertNotEquals(HmAccents.dark(AccentKey.STEPS), colors.accent(AccentKey.STEPS))
+        assertEquals(HmStages.light, colors.stages)
+        assertNotEquals(HmStages.dark, colors.stages)
     }
 
     @Test

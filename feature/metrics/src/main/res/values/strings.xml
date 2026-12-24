@@ -22,8 +22,6 @@
     <string name="sleep_session">Sleep session</string>
     <string name="sleep_nap">Nap</string>
     <string name="sleep_week_title">Last 7 nights</string>
-    <string name="sleep_average">Avg %1$s</string>
-    <string name="sleep_best">Best %1$s</string>
     <string name="sleep_group_awake">Awake</string>
     <string name="sleep_group_rem">REM</string>
     <string name="sleep_group_light">Light</string>
@@ -40,7 +38,6 @@
     <string name="exercise_row_duration">Duration</string>
     <string name="exercise_row_start">Start</string>
     <string name="exercise_row_end">End</string>
-    <string name="exercise_row_source">Source</string>
     <string name="weight_label">Weight</string>
     <string name="weight_chart_title">Trend (last year)</string>
     <string name="weight_entry">Weight entry</string>
@@ -61,4 +58,24 @@
     <string name="weight_row_source">Source</string>
     <string name="weight_value">Weight</string>
     <string name="weight_no_previous">No previous entry</string>
+    <string-array name="steps_axis_labels">
+        <item>0h</item>
+        <item>6h</item>
+        <item>12h</item>
+        <item>18h</item>
+        <item>24h</item>
+    </string-array>
+    <string name="sleep_average_label">Average</string>
+    <string name="sleep_best_label">Best</string>
+    <string name="exercise_recorded">Recorded activity</string>
+    <string name="sleep_chart_description">Sleep, last 7 nights: %1$s</string>
+    <string name="weight_chart_description">Weight from %1$s to %2$s, between %3$s and %4$s</string>
+    <string name="sleep_detail_title">Sleep stages</string>
+    <string name="sleep_proportion">Stage proportion</string>
+    <string name="sleep_progression">Night progression</string>
+    <string name="sleep_breakdown">Breakdown</string>
+    <string name="exercise_summary">Summary</string>
+    <string name="exercise_origin">Origin</string>
+    <string name="steps_chart_description">Steps by hour, total %1$s, peak %2$s at %3$s</string>
+    <string name="steps_distribution">Distribution by hour</string>
 </resources>

@@ -33,7 +33,12 @@ fun WeightCard(
     HmCard(accent = AccentKey.WEIGHT, onClick = onOpen, modifier = modifier, tag = "weight.card") {
         HmCardHeader(
             label = stringResource(R.string.weight_caption),
-            accent = accent,
+            accent = AccentKey.WEIGHT,
+            badge =
+                androidx.compose.ui.res.painterResource(
+                    com.ruizurraca.healthmanager.core.designsystem.R.drawable.ic_weight,
+                ),
+            badgeTag = "weight.badge",
             onOpenTag = if (onOpen != null) "weight.open" else null,
         )
         when (state) {

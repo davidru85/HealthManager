@@ -1,40 +1,27 @@
 package com.ruizurraca.healthmanager.feature.metrics.steps
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmShape
-import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
-import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsCard
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsSkeletonCard
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import java.time.LocalDate
-import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /** A fixed day for the previews: a preview that followed the clock would drift every capture. */
 private const val PREVIEW_YEAR = 2026
@@ -63,17 +50,7 @@ fun StepsListScreen(
         title = stringResource(R.string.steps_label),
         onBack = onBack,
         modifier = modifier,
-        trailing = {
-            androidx.compose.material3.IconButton(
-                onClick = onRefresh,
-                modifier = Modifier.testTag("steps.list.refresh"),
-            ) {
-                Icon(
-                    painter = painterResource(DsR.drawable.ic_refresh),
-                    contentDescription = stringResource(R.string.refresh),
-                )
-            }
-        },
+        refresh = onRefresh,
         progress = progress,
         freshness = freshness,
         pill = { AiPill() },
@@ -111,7 +88,7 @@ fun StepsListScreen(
             }
 
             is MetricsUiState.Content -> {
-                item(key = "header_card") { StepsHeaderCard(content = state.value) }
+                item(key = "count") { StepsCount(state.value) }
                 items(
                     state.value.rows,
                     key = { it.date.toString() },
@@ -121,21 +98,18 @@ fun StepsListScreen(
     }
 }
 
+/**
+ * DESIGN §6.3: `Days with data: N` is a caption **without a card**, directly under the header. A card
+ * would give it the same weight as the rows, which carry the days themselves.
+ */
 @Composable
-private fun StepsHeaderCard(content: StepsListContent) {
-    MetricsCard(accent = AccentKey.STEPS, onClick = null) {
-        Text(
-            text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
-            style = HmType.cardLabel,
-            color = hmAccent(AccentKey.STEPS),
-        )
-        Text(
-            text = stringResource(R.string.steps_list_count, content.rows.size),
-            style = HmType.caption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("steps.list.count"),
-        )
-    }
+private fun StepsCount(content: StepsListContent) {
+    Text(
+        text = stringResource(R.string.steps_list_count, content.rows.size),
+        style = HmType.caption,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("steps.list.count"),
+    )
 }
 
 @Composable
@@ -143,43 +117,17 @@ private fun StepsRow(
     row: StepsListRow,
     onClick: () -> Unit,
 ) {
-    MetricsCard(
+    MetricsListRow(
         accent = AccentKey.STEPS,
+        label = labelText(row.label),
+        // DESIGN §6.3: `8,432 steps` — the unit is part of the headline, written once.
+        headline = "${row.value} ${stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit)}",
+        captions = listOf(row.numericDate),
         onClick = onClick,
-        modifier = Modifier.testTag("steps.list.row.${row.date}"),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = labelText(row.label),
-                    style = HmType.cardLabel,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = row.numericDate,
-                    style = HmType.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                text = row.value,
-                style = HmType.cardValue,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.testTag("steps.list.value").clearAndSetSemantics { contentDescription = row.value },
-            )
-            Icon(
-                painter = painterResource(DsR.drawable.ic_chevron_right),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .padding(
-                            start = HmSpacing.grid,
-                        ).size(HmShape.iconSize)
-                        .testTag("steps.list.chevron"),
-            )
-        }
-    }
+        tag = "steps.list.row.${row.date}",
+        headlineTag = "steps.list.value",
+        chevronTag = "steps.list.chevron",
+    )
 }
 
 @Composable

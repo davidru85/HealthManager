@@ -13,13 +13,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
+import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsLineChart
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsTrendChart
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /**
@@ -58,12 +60,16 @@ fun WeightDetailScreen(
                                 style = HmType.cardLabel,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            MetricsLineChart(
+                            MetricsTrendChart(
                                 points = chart.points,
                                 yMin = chart.yMin,
                                 yMax = chart.yMax,
+                                yLabels = chart.yLabels,
+                                xLabels = chart.xLabels,
                                 description = stringResource(R.string.weight_chart_title),
                                 accent = AccentKey.WEIGHT,
+                                dashedAt = chart.dashedAt,
+                                showDots = true,
                             )
                         }
                     }
@@ -76,12 +82,12 @@ fun WeightDetailScreen(
 
 @Composable
 private fun WeightHero(ui: WeightDetailUi) {
-    MetricsStaticCard(accent = AccentKey.WEIGHT) {
+    HmHeroCard(accent = AccentKey.WEIGHT) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.weight_label),
                 style = HmType.cardLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = hmAccent(AccentKey.WEIGHT),
             )
             HmCardCaption(text = ui.date)
             Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {

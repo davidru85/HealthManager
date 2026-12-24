@@ -23,8 +23,9 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 
 /**
- * Frequency, history range and units. Each group is a set of radio rows: selecting one writes once,
- * and a group whose precondition is missing is disabled with the reason beside it.
+ * DESIGN §6.2 splits the choices by section: the frequency belongs to Sync, the history range and the
+ * units to Data. The three blocks are separate so the screen can place each in its own card, and
+ * [SettingsValuesSection] is the three of them together, which is what the tests and previews use.
  */
 @Composable
 fun SettingsValuesSection(
@@ -32,6 +33,19 @@ fun SettingsValuesSection(
     onFrequency: (FrequencyChoice) -> Unit,
     onHistory: (HistoryChoice) -> Unit,
     onUnits: (UnitSystem?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        SettingsFrequencyBlock(values = values, onFrequency = onFrequency)
+        SettingsHistoryBlock(values = values, onHistory = onHistory)
+        SettingsUnitsBlock(values = values, onUnits = onUnits)
+    }
+}
+
+@Composable
+fun SettingsFrequencyBlock(
+    values: SettingsValues,
+    onFrequency: (FrequencyChoice) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -52,7 +66,16 @@ fun SettingsValuesSection(
                 onSelect = { onFrequency(choice) },
             )
         }
+    }
+}
 
+@Composable
+fun SettingsHistoryBlock(
+    values: SettingsValues,
+    onHistory: (HistoryChoice) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Text(text = stringResource(R.string.settings_history), style = HmType.cardLabel)
         // The desired value stays visible even when history access caps it in practice.
         if (!values.historyChoicesEnabled) {
@@ -76,7 +99,16 @@ fun SettingsValuesSection(
             style = HmType.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
 
+@Composable
+fun SettingsUnitsBlock(
+    values: SettingsValues,
+    onUnits: (UnitSystem?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Text(text = stringResource(R.string.settings_units), style = HmType.cardLabel)
         UnitChoice.entries.forEach { choice ->
             ChoiceRow(

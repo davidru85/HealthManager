@@ -90,7 +90,7 @@ class StepsDayMapperTest {
 
         val chart = (state as MetricsUiState.Content).value.chart!!
         assertThat(chart.bars.size).isEqualTo(2)
-        assertThat(chart.bars.map { it?.value }).isEqualTo(listOf(10.0, 20.0))
+        assertThat(chart.bars.map { it.value }).isEqualTo(listOf(10.0, 20.0))
         assertThat(chart.peakHour).isEqualTo("02:00–03:00 (2nd)")
     }
 
@@ -103,7 +103,7 @@ class StepsDayMapperTest {
         val chart = (state as MetricsUiState.Content).value.chart!!
         // Only the 00:00 bucket is at or before the current hour; the 20:00 one is in the future.
         assertThat(chart.bars.size).isEqualTo(1)
-        assertThat(chart.bars.single()?.value).isEqualTo(10.0)
+        assertThat(chart.bars.single().value).isEqualTo(10.0)
     }
 
     @Test
@@ -159,6 +159,6 @@ class StepsDayMapperTest {
         val state = mapper().map(detail(hours = listOf(hourOf(5, 0))))
 
         val chart = (state as MetricsUiState.Content).value.chart!!
-        assertThat(chart.bars.single()?.value).isEqualTo(0.0)
+        assertThat(chart.bars.single().value).isEqualTo(0.0)
     }
 }

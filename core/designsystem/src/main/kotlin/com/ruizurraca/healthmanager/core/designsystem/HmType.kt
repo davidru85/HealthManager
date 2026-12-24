@@ -8,9 +8,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 
 /**
- * §3.4: system font families only, so there is no font licence to track. The serif is reserved for
- * the screen title; values use sans-serif bold because a system serif cannot guarantee a distinct
- * zero for tabular figures.
+ * §3.4: system font families only, so there is no font licence to track. The serif now carries the
+ * screen title **and the large figures** (ADR-029); `lnum, tnum` keeps them lining and tabular so a
+ * column of numbers aligns and the zero has the same width as every other digit. P14-08 verifies on a
+ * device that the serif zero cannot be read as the letter "o".
  *
  * Every size is `sp` and wraps: the design requires surviving 200 % font scale, which means no
  * single-line enforcement anywhere in the theme.
@@ -19,31 +20,51 @@ object HmType {
     val eyebrow =
         TextStyle(
             fontFamily = FontFamily.SansSerif,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.5.sp,
+            letterSpacing = 1.2.sp,
         )
 
     val title =
         TextStyle(
             fontFamily = FontFamily.Serif,
-            fontSize = 32.sp,
+            fontSize = 30.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Start,
         )
 
     val heroValue =
         TextStyle(
-            fontFamily = FontFamily.SansSerif,
-            fontSize = 56.sp,
+            fontFamily = FontFamily.Serif,
+            fontSize = 44.sp,
             fontWeight = FontWeight.Bold,
+            fontFeatureSettings = FIGURES,
         )
 
     val cardValue =
         TextStyle(
-            fontFamily = FontFamily.SansSerif,
-            fontSize = 32.sp,
+            fontFamily = FontFamily.Serif,
+            fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
+            fontFeatureSettings = FIGURES,
+        )
+
+    /** The headline of a list row: sans, bold, tabular. */
+    val listValue =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            fontFeatureSettings = TABULAR,
+        )
+
+    /** A statistic or a label/value row: sans, bold, tabular. */
+    val statValue =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            fontFeatureSettings = TABULAR,
         )
 
     val unit =
@@ -56,15 +77,23 @@ object HmType {
     val cardLabel =
         TextStyle(
             fontFamily = FontFamily.SansSerif,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.2.sp,
+            letterSpacing = 0.8.sp,
+        )
+
+    /** A list row's label, in the type accent, sentence case. */
+    val rowLabel =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
         )
 
     val caption =
         TextStyle(
             fontFamily = FontFamily.SansSerif,
-            fontSize = 14.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.Normal,
         )
 
@@ -138,4 +167,10 @@ object HmType {
             labelMedium = unit,
             labelSmall = cardLabel,
         )
+
+    /** Lining and tabular figures, for the serif values (ADR-029). */
+    private const val FIGURES = "lnum, tnum"
+
+    /** Tabular only: the sans already has lining figures. */
+    private const val TABULAR = "tnum"
 }

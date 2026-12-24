@@ -5,6 +5,8 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.metrics.WeightChartMath
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 import com.ruizurraca.healthmanager.core.model.WeightEntry
+import com.ruizurraca.healthmanager.feature.metrics.ui.ChartGeometry
+import com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint
 
 /** One statistics slot: a resource id and its already-formatted value. */
 data class WeightStat(
@@ -26,12 +28,18 @@ data class WeightAxisUi(
     val max: String,
     val xStart: String,
     val xEnd: String,
+    /** The same three stops as numbers, for the chart's scale: the labels are rounded for display. */
+    val minKg: Double,
+    val midKg: Double,
+    val maxKg: Double,
 )
 
 data class WeightListUi(
     val axis: WeightAxisUi,
-    /** The latest value's position on the Y axis: the dashed line the design asks for. */
-    val latestFraction: Float,
+    /** Every entry placed across the window: x a time fraction, y its kilograms (DESIGN §12). */
+    val points: List<LinePoint>,
+    /** The latest weight in kilograms: where the dashed "latest" line is drawn. */
+    val dashedAt: Double,
     val stats: List<WeightStat>,
     val rows: List<WeightRow>,
 )
@@ -53,7 +61,8 @@ class WeightListMapper(
         val latest = entries.maxBy { it.time }
         val values = entries.map { it.kg }
         val change = WeightChartMath.change(entries)
-        val span = (axis.maxLabel - axis.minLabel).takeIf { it > 0.0 } ?: 1.0
+        val first = entries.minOf { it.time }.toEpochMilli()
+        val last = entries.maxOf { it.time }.toEpochMilli()
         return WeightListUi(
             axis =
                 WeightAxisUi(
@@ -62,8 +71,18 @@ class WeightListMapper(
                     max = formatters.formatWeightValue(axis.maxLabel, unitSystem),
                     xStart = dates.shortDate(axis.xStart),
                     xEnd = dates.shortDate(axis.xEnd),
+                    minKg = axis.minLabel,
+                    midKg = axis.midLabel,
+                    maxKg = axis.maxLabel,
                 ),
-            latestFraction = ((latest.kg - axis.minLabel) / span).toFloat().coerceIn(0f, 1f),
+            points =
+                entries.sortedBy { it.time }.map { entry ->
+                    LinePoint(
+                        x = ChartGeometry.windowFraction(entry.time.toEpochMilli(), first, last),
+                        y = entry.kg,
+                    )
+                },
+            dashedAt = latest.kg,
             stats =
                 listOf(
                     WeightStat(stats.current(), formatters.formatWeight(latest.kg, unitSystem)),

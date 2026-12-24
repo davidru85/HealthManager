@@ -50,11 +50,12 @@ class DashboardPullToRefreshTest {
         render(onRefresh = { calls.incrementAndGet() })
 
         composeRule.onNodeWithTag("dashboard.pull_to_refresh").performTouchInput {
-            // From near the top, downward, with enough distance to pass the pull threshold.
-            down(center)
+            // A pull is a drag down from the top of the list. The header now holds the first row, so
+            // the refresh box starts lower than the screen and the gesture starts at its own top.
+            down(topCenter)
             moveBy(
                 androidx.compose.ui.geometry
-                    .Offset(0f, 600f),
+                    .Offset(0f, 300f),
                 200,
             )
             up()
@@ -69,21 +70,23 @@ class DashboardPullToRefreshTest {
         render(onRefresh = { calls.incrementAndGet() })
 
         composeRule.onNodeWithTag("dashboard.pull_to_refresh").performTouchInput {
-            // From near the top, downward, with enough distance to pass the pull threshold.
-            down(center)
+            // A pull is a drag down from the top of the list. The header now holds the first row, so
+            // the refresh box starts lower than the screen and the gesture starts at its own top.
+            down(topCenter)
             moveBy(
                 androidx.compose.ui.geometry
-                    .Offset(0f, 600f),
+                    .Offset(0f, 300f),
                 200,
             )
             up()
         }
         composeRule.onNodeWithTag("dashboard.pull_to_refresh").performTouchInput {
-            // From near the top, downward, with enough distance to pass the pull threshold.
-            down(center)
+            // A pull is a drag down from the top of the list. The header now holds the first row, so
+            // the refresh box starts lower than the screen and the gesture starts at its own top.
+            down(topCenter)
             moveBy(
                 androidx.compose.ui.geometry
-                    .Offset(0f, 600f),
+                    .Offset(0f, 300f),
                 200,
             )
             up()
