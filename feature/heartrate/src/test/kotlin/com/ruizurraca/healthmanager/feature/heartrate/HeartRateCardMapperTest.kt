@@ -136,7 +136,7 @@ class HeartRateCardMapperTest {
             )
 
         assertTrue(state is HeartRateCardUiState.PermissionMissing)
-        assertEquals("72", (state as HeartRateCardUiState.PermissionMissing).cached?.average)
+        assertEquals("72", state.cached?.average)
     }
 
     @Test

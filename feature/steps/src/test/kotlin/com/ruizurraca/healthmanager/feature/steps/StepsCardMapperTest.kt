@@ -52,7 +52,7 @@ class StepsCardMapperTest {
 
         assertTrue(state is StepsCardUiState.Content)
         // "0 steps" and "no data" must never look the same.
-        assertEquals("0", (state as StepsCardUiState.Content).content.value)
+        assertEquals("0", state.content.value)
     }
 
     @Test
@@ -161,7 +161,7 @@ class StepsCardMapperTest {
         val state = mapper.map(card(null, TypePhase.IMPORTING, ImportProgress(2, 5)))
 
         assertTrue(state is StepsCardUiState.Importing)
-        assertNull((state as StepsCardUiState.Importing).content)
+        assertNull(state.content)
     }
 
     @Test

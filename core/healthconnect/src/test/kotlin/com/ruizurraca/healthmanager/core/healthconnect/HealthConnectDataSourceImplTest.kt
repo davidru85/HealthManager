@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.core.healthconnect
 
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.records.metadata.Device
@@ -11,8 +10,6 @@ import androidx.health.connect.client.testing.populatedWithTestValues
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -23,7 +20,6 @@ import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -52,6 +48,7 @@ class HealthConnectDataSourceImplTest {
         fake: FakeHealthConnectClient,
         pageSize: Int = 1000,
         available: Boolean = true,
+        io: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.test.UnconfinedTestDispatcher(),
     ) = HealthConnectDataSourceImpl(
         provider =
             HealthConnectClientProvider(
@@ -60,7 +57,7 @@ class HealthConnectDataSourceImplTest {
                 },
                 clientFactory = { fake },
             ),
-        io = Dispatchers.Unconfined,
+        io = io,
         readPageSize = pageSize,
     )
 

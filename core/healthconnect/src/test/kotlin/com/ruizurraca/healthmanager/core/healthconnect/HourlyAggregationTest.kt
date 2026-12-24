@@ -17,7 +17,6 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcMetric
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.testing.HourlyAggregatingHealthConnectClient
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -105,7 +104,7 @@ class HourlyAggregationTest {
                     sdkStatus = { HealthConnectClient.SDK_AVAILABLE },
                     clientFactory = { client },
                 ),
-            io = Dispatchers.Unconfined,
+            io = kotlinx.coroutines.test.UnconfinedTestDispatcher(),
         )
 
     private fun expectedRequest(

@@ -9,7 +9,6 @@ import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import com.ruizurraca.healthmanager.core.model.TypeSyncResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
@@ -76,7 +75,7 @@ class SyncCoordinatorTest {
             val seen = mutableListOf<String>()
             val coordinator = coordinator(engine, FakeClock(start))
 
-            coordinator.sync(SyncTrigger.MANUAL, onStatus = { seen += it::class.simpleName ?: "" })
+            coordinator.sync(SyncTrigger.MANUAL, onStatus = { seen += it::class.simpleName.orEmpty() })
 
             assertThat(engine.runs).isEqualTo(1)
             assertThat(seen.first()).isEqualTo("Running")
@@ -146,15 +145,10 @@ class SyncCoordinatorTest {
             val gate = CompletableDeferred<Unit>()
             val failure = java.io.IOException("boom")
             val throwing =
-                object : SyncRunner {
-                    override suspend fun run(
-                        trigger: SyncTrigger,
-                        status: (Set<HealthDataType>) -> Unit,
-                    ): SyncReport {
-                        started.complete(Unit)
-                        gate.await()
-                        throw failure
-                    }
+                SyncRunner { _, _ ->
+                    started.complete(Unit)
+                    gate.await()
+                    throw failure
                 }
             val coordinator =
                 SyncCoordinator(
@@ -183,23 +177,19 @@ class SyncCoordinatorTest {
     fun `given a report with a Failed type then the final status is Failed`() =
         runTest {
             val reporting =
-                object : SyncRunner {
-                    override suspend fun run(
-                        trigger: SyncTrigger,
-                        status: (Set<HealthDataType>) -> Unit,
-                    ): SyncReport =
-                        SyncReport(
-                            SyncTrigger.MANUAL,
-                            Instant.EPOCH,
-                            Instant.EPOCH,
-                            mapOf(
-                                HealthDataType.STEPS to TypeSyncResult.Synced(1, 0, 1),
-                                HealthDataType.CALORIES to
-                                    TypeSyncResult.Failed(
-                                        com.ruizurraca.healthmanager.core.model.SyncFailure.Transient,
-                                    ),
-                            ),
-                        )
+                SyncRunner { _, _ ->
+                    SyncReport(
+                        SyncTrigger.MANUAL,
+                        Instant.EPOCH,
+                        Instant.EPOCH,
+                        mapOf(
+                            HealthDataType.STEPS to TypeSyncResult.Synced(1, 0, 1),
+                            HealthDataType.CALORIES to
+                                TypeSyncResult.Failed(
+                                    com.ruizurraca.healthmanager.core.model.SyncFailure.Transient,
+                                ),
+                        ),
+                    )
                 }
             val statuses = mutableListOf<com.ruizurraca.healthmanager.core.model.SyncStatus>()
             val coordinator =
@@ -243,15 +233,10 @@ class SyncCoordinatorTest {
             val started = CompletableDeferred<Unit>()
             val gate = CompletableDeferred<Unit>()
             val broken =
-                object : SyncRunner {
-                    override suspend fun run(
-                        trigger: SyncTrigger,
-                        status: (Set<HealthDataType>) -> Unit,
-                    ): SyncReport {
-                        started.complete(Unit)
-                        gate.await()
-                        error("not a classified failure")
-                    }
+                SyncRunner { _, _ ->
+                    started.complete(Unit)
+                    gate.await()
+                    error("not a classified failure")
                 }
             val coordinator =
                 SyncCoordinator(broken, FakeClock(start), Duration.ofMinutes(5), lastRunAtEpochMs = { null })
@@ -274,16 +259,11 @@ class SyncCoordinatorTest {
             val order = mutableListOf<String>()
             val gate = CompletableDeferred<Unit>()
             val engine =
-                object : SyncRunner {
-                    override suspend fun run(
-                        trigger: SyncTrigger,
-                        status: (Set<HealthDataType>) -> Unit,
-                    ): SyncReport {
-                        order += "sync-start"
-                        gate.await()
-                        order += "sync-end"
-                        return SyncReport(SyncTrigger.MANUAL, Instant.EPOCH, Instant.EPOCH, emptyMap())
-                    }
+                SyncRunner { _, _ ->
+                    order += "sync-start"
+                    gate.await()
+                    order += "sync-end"
+                    SyncReport(SyncTrigger.MANUAL, Instant.EPOCH, Instant.EPOCH, emptyMap())
                 }
             val coordinator =
                 SyncCoordinator(engine, FakeClock(start), Duration.ofMinutes(5), lastRunAtEpochMs = { null })
@@ -308,11 +288,8 @@ class SyncCoordinatorTest {
     fun `given a classified failure then the status is published as Failed`() =
         runTest {
             val throwing =
-                object : SyncRunner {
-                    override suspend fun run(
-                        trigger: SyncTrigger,
-                        status: (Set<HealthDataType>) -> Unit,
-                    ): SyncReport = throw SyncRunFailure(com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
+                SyncRunner { _, _ ->
+                    throw SyncRunFailure(com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
                 }
             val statuses = mutableListOf<com.ruizurraca.healthmanager.core.model.SyncStatus>()
             val coordinator =
@@ -335,11 +312,8 @@ class SyncCoordinatorTest {
     fun `given a failing run then the status is Failed and the error propagates`() =
         runTest {
             val engine =
-                object : SyncRunner {
-                    override suspend fun run(
-                        trigger: SyncTrigger,
-                        status: (Set<HealthDataType>) -> Unit,
-                    ): SyncReport = throw SyncRunFailure(com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
+                SyncRunner { _, _ ->
+                    throw SyncRunFailure(com.ruizurraca.healthmanager.core.model.SyncFailure.Transient)
                 }
             val seen = mutableListOf<String>()
             val coordinator =

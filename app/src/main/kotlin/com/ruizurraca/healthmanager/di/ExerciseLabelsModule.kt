@@ -22,18 +22,17 @@ object ExerciseLabelsModule {
     fun exerciseTypeLabels(
         @ApplicationContext context: Context,
     ): ExerciseTypeLabels =
-        object : ExerciseTypeLabels {
-            override fun label(type: ExerciseType): String =
-                context.getString(
-                    when (type) {
-                        ExerciseType.RUNNING -> ExerciseR.string.exercise_type_running
-                        ExerciseType.WALKING -> ExerciseR.string.exercise_type_walking
-                        ExerciseType.BIKING -> ExerciseR.string.exercise_type_biking
-                        ExerciseType.STRENGTH_TRAINING -> ExerciseR.string.exercise_type_strength
-                        ExerciseType.SWIMMING -> ExerciseR.string.exercise_type_swimming
-                        ExerciseType.YOGA -> ExerciseR.string.exercise_type_yoga
-                        ExerciseType.OTHER, ExerciseType.UNKNOWN -> ExerciseR.string.exercise_type_other
-                    },
-                )
+        ExerciseTypeLabels { type ->
+            context.getString(
+                when (type) {
+                    ExerciseType.RUNNING -> ExerciseR.string.exercise_type_running
+                    ExerciseType.WALKING -> ExerciseR.string.exercise_type_walking
+                    ExerciseType.BIKING -> ExerciseR.string.exercise_type_biking
+                    ExerciseType.STRENGTH_TRAINING -> ExerciseR.string.exercise_type_strength
+                    ExerciseType.SWIMMING -> ExerciseR.string.exercise_type_swimming
+                    ExerciseType.YOGA -> ExerciseR.string.exercise_type_yoga
+                    ExerciseType.OTHER, ExerciseType.UNKNOWN -> ExerciseR.string.exercise_type_other
+                },
+            )
         }
 }

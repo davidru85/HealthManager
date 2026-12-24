@@ -6,7 +6,7 @@ import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.access.DatabaseOpener
 import com.ruizurraca.healthmanager.core.database.access.LazyDatabaseAccess
 import com.ruizurraca.healthmanager.core.database.entity.DailyCaloriesEntity
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -31,7 +31,7 @@ class CaloriesRepositoryImplTest {
             val db = database()
             db.caloriesDao().upsertDaily(listOf(DailyCaloriesEntity(day, null, 480.0, 1)))
 
-            CaloriesRepositoryImpl(LazyDatabaseAccess(DatabaseOpener { db }), Dispatchers.Unconfined)
+            CaloriesRepositoryImpl(LazyDatabaseAccess(DatabaseOpener { db }), StandardTestDispatcher(testScheduler))
                 .observeDaily(day..day)
                 .test {
                     val row = awaitItem().single()
@@ -47,7 +47,7 @@ class CaloriesRepositoryImplTest {
         runTest {
             val db = database()
 
-            CaloriesRepositoryImpl(LazyDatabaseAccess(DatabaseOpener { db }), Dispatchers.Unconfined)
+            CaloriesRepositoryImpl(LazyDatabaseAccess(DatabaseOpener { db }), StandardTestDispatcher(testScheduler))
                 .observeDaily(day..day)
                 .test {
                     assertEquals(emptyList(), awaitItem())
