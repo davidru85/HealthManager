@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateCardUseC
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepCardUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsCardUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightCardUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.PeriodicTicksUseCase
 import com.ruizurraca.healthmanager.dashboard.DashboardCardSources
 import dagger.Module
 import dagger.Provides
@@ -36,6 +37,17 @@ object DashboardModule {
             sleep = sleep,
             exercise = exercise,
         )
+
+    /**
+     * The one-minute tick the header's age line listens to. It is a singleton so two recompositions
+     * do not start two timers, and the dashboard is its only consumer.
+     */
+    @Provides
+    fun periodicTicks(): PeriodicTicksUseCase = PeriodicTicksUseCase()
+
+    @Provides
+    @javax.inject.Singleton
+    fun dashboardTicks(ticks: PeriodicTicksUseCase): kotlinx.coroutines.flow.Flow<Unit> = ticks()
 
     @Provides
     fun dashboardUpstream(

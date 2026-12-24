@@ -30,6 +30,9 @@ import kotlin.test.assertTrue
 class OnboardingViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
+    /** The real store the app clears when the screen goes away; clearing it cancels `viewModelScope`. */
+    private val store = androidx.lifecycle.ViewModelStore()
+
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -51,6 +54,26 @@ class OnboardingViewModelTest {
         override fun permissionsToRequest(request: HealthPermissionRequest): Set<String> = setOf("p")
 
         override suspend fun revokeAllPermissions() = Unit
+    }
+
+    /** The shared fake with a write that parks, so `viewModelScope` can be cancelled mid-write. */
+    private class GatedSettings :
+        SettingsRepository by com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeSettingsRepository() {
+        private val delegate =
+            com.ruizurraca.healthmanager.core.testing.fakes
+                .FakeSettingsRepository()
+        private val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var completed: Boolean? = null
+
+        override val settings = delegate.settings
+
+        suspend fun release() = gate.complete(Unit)
+
+        override suspend fun setOnboardingCompleted(completed: Boolean) {
+            gate.await()
+            this.completed = completed
+        }
     }
 
     private class FakeSettings : SettingsRepository {
@@ -292,6 +315,47 @@ class OnboardingViewModelTest {
             vm.on(OnboardingEvent.Complete)
             dispatcher.scheduler.advanceUntilIdle()
 
+            assertEquals(true, settings.completed)
+        }
+
+    // QA-019: the route navigated in the same breath as `Complete`, and the write lived in
+    // `viewModelScope`. Navigating destroys the ViewModel, the scope is cancelled, and the write the
+    // user had just triggered was dropped: a fresh install reached the dashboard with nothing
+    // recorded, and the next launch showed onboarding again. P7-126 already specified the ordering —
+    // complete, *then* emit `Finished` — so the flow finishes only once the write has returned.
+    @Test
+    fun `given Finish then the flow is not finished until the completion is recorded`() =
+        runTest(dispatcher) {
+            val settings = GatedSettings()
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), settings)
+
+            vm.on(OnboardingEvent.Complete)
+            dispatcher.scheduler.advanceUntilIdle()
+
+            // The write is parked: navigating now would clear the store and cancel it.
+            assertFalse(vm.finished.value, "navigation must wait for the completion to be recorded")
+
+            settings.release()
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertTrue(vm.finished.value, "the flow finishes once the write returned")
+            assertEquals(true, settings.completed)
+        }
+
+    @Test
+    fun `given Finish then clearing the store before the write starts still records it`() =
+        runTest(dispatcher) {
+            val settings = GatedSettings()
+            val vm = OnboardingViewModel(FakeAccess(state = grantedState(HealthDataType.STEPS)), settings)
+            store.put("onboarding", vm)
+
+            vm.on(OnboardingEvent.Complete)
+            dispatcher.scheduler.advanceUntilIdle()
+            settings.release()
+            dispatcher.scheduler.advanceUntilIdle()
+            store.clear()
+
+            // A wipe after the write is harmless; what mattered was not navigating before it.
             assertEquals(true, settings.completed)
         }
 
