@@ -40,7 +40,7 @@ class HeartRateImportResumeTest {
         override suspend fun read(
             type: HealthDataType,
             window: TimeWindow,
-            token: String?,
+            pageToken: String?,
             recordClasses: Set<HcRecordClass>,
         ): HcRecordsPage {
             reads++

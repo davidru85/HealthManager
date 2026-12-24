@@ -63,7 +63,7 @@ class HeartRateRetentionWorkerTest {
         override suspend fun deleteSamplesOlderThan(epochMs: Long) = Unit
 
         override suspend fun insertBuckets(
-            rows: List<com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity>,
+            buckets: List<com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity>,
         ) = Unit
 
         override suspend fun bucketsOn(

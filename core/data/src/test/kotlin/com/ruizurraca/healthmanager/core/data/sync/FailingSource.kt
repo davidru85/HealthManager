@@ -44,7 +44,7 @@ open class FailingSource : HealthConnectDataSource {
     override suspend fun read(
         type: HealthDataType,
         window: TimeWindow,
-        token: String?,
+        pageToken: String?,
         recordClasses: Set<HcRecordClass>,
     ): HcRecordsPage = error("unexpected")
 

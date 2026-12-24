@@ -15,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class DatabaseFactoryTest {
     @Test
     fun `given an injected driver when building then a row round-trips`() =

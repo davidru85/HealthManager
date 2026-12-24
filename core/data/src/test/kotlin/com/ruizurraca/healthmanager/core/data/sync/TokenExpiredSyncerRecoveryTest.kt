@@ -83,7 +83,7 @@ class TokenExpiredSyncerRecoveryTest {
             type: HealthDataType,
             window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow,
             pageToken: String?,
-            classes: Set<HcRecordClass>,
+            recordClasses: Set<HcRecordClass>,
         ): HcRecordsPage {
             reReads++
             onReRead()

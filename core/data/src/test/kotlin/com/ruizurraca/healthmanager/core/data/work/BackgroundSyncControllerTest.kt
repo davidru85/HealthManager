@@ -23,6 +23,7 @@ import java.time.LocalDate
  * The controller is the only place that decides whether background sync is even possible. The
  * danger it guards against is a permission change silently leaving periodic work running.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class BackgroundSyncControllerTest {
     private class FakeAccess(
         var state: PermissionState = PermissionState(emptySet(), false, false, true, true),

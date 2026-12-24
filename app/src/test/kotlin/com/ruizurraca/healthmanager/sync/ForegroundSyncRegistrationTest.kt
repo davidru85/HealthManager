@@ -41,6 +41,7 @@ import kotlin.test.assertTrue
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ForegroundSyncRegistrationTest {
     private val now = Instant.parse("2026-12-22T10:00:00Z")
 

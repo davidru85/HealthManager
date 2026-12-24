@@ -24,6 +24,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class HealthConnectDataSourceImplTest {
     private val day = LocalDate.of(2020, 12, 15)
     private val device = Device(Device.TYPE_UNKNOWN, manufacturer = null, model = null)

@@ -34,6 +34,7 @@ import kotlin.test.assertTrue
  * is already onboarded is not shown the flow again. Those are the failures a user actually hits, and they
  * are the ones nobody notices until a fresh install goes wrong.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class OnboardingFlowTest {
     private val dispatcher = StandardTestDispatcher()
 

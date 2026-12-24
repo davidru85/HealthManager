@@ -21,6 +21,7 @@ import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.assertEquals as eq
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 

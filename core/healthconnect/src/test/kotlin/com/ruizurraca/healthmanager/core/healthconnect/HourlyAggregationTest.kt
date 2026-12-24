@@ -36,6 +36,7 @@ import kotlin.test.assertTrue
  * metric mapping of `aggregateDaily`, and the bucket boundary rule recorded in V-14.
  */
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class HourlyAggregationTest {
     private val day = LocalDate.of(2020, 12, 15)
     private val start = day.atStartOfDay()

@@ -35,6 +35,7 @@ import kotlin.test.assertEquals
  * drives the route's own step content, because the defect was in the callback, not in the button.
  */
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class OnboardingNotNowTest {
     private val dispatcher = StandardTestDispatcher()
 
