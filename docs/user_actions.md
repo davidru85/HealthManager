@@ -300,8 +300,9 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
 
 ## 11. Phase 14 — warm visual language (added 2026-12-24)
 
-1. **Accept or reject ADR-029** (`docs/adr/029-warm-visual-language.md`). P14-01 does not start while it is
-   `Proposed`. Merging the pull request that adds it does not accept it; say so explicitly.
+1. ~~**Accept or reject ADR-029** (`docs/adr/029-warm-visual-language.md`).~~ **Done 2026-12-24:** the owner
+   accepted ADR-029, and P14-01 marked it `Accepted` in the ADR, in `docs/adr/README.md`, in the decision log
+   of `docs/HealthManager_definition.md` and here.
 2. **Device check (P14-08).** When the implementation is done, look at every screen on your phone in light
    and dark. Note that the wallpaper colour drives buttons and progress bars (you chose to keep dynamic
    colour).
