@@ -18,8 +18,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.Duration
 
 /**
  * The header's ViewModel. It never starts a sync from `init` (AGENTS.md): the process-level trigger
@@ -27,6 +29,11 @@ import java.time.Clock
  *
  * `ShowError` is emitted on a **transition** into Failed, or when the reason changes — not on every
  * emission, or a snackbar would reappear on each recomposition of unchanged state.
+ *
+ * [ticks] re-evaluates the age without waiting for an upstream emission: nothing emits between two
+ * syncs, so a screen left open kept claiming "Updated just now" past the 24-hour boundary (QA-018).
+ * The interval is the granularity the rendered copy needs — `AgeBucket` changes at the minute — and
+ * the ticker only recomputes freshness, never requests a sync.
  */
 @dagger.hilt.android.lifecycle.HiltViewModel
 class DashboardViewModel
@@ -35,6 +42,7 @@ class DashboardViewModel
         private val upstream: Flow<DashboardState>,
         private val requestSync: RequestSyncUseCase,
         clock: Clock,
+        ticks: Flow<Unit> = emptyFlow(),
     ) : ViewModel() {
         private val freshnessEvaluator = FreshnessEvaluator(clock)
 
@@ -54,9 +62,25 @@ class DashboardViewModel
         private val _snackbar = MutableStateFlow<DashboardBannerMessage?>(null)
         val snackbar: StateFlow<DashboardBannerMessage?> = _snackbar.asStateFlow()
 
+        /** The last upstream state, kept so a tick can re-evaluate the age without a new emission. */
+        private var lastState: DashboardState? = null
+
         init {
             viewModelScope.launch {
-                upstream.collect { state -> onState(state) }
+                upstream.collect { state ->
+                    lastState = state
+                    onState(state)
+                }
+            }
+            viewModelScope.launch {
+                ticks.collect {
+                    // Only the age moves: the sync status, banners and pending set are unchanged, so
+                    // re-running the mapper would rebuild an identical list.
+                    lastState?.let { state ->
+                        _uiState.value =
+                            _uiState.value.copy(freshness = freshnessEvaluator.evaluate(state.lastSuccessAt))
+                    }
+                }
             }
         }
 

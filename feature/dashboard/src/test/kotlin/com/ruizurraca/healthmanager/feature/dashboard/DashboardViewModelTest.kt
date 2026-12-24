@@ -110,6 +110,9 @@ class DashboardViewModelTest {
     private fun vm(
         sync: FakeSync,
         access: HealthAccessRepository = FakeAccess(),
+        // Empty by default: an always-looping ticker would make `advanceUntilIdle` never return.
+        ticks: Flow<Unit> = kotlinx.coroutines.flow.emptyFlow(),
+        viewClock: Clock = clock,
     ) = keep(
         DashboardViewModel(
             upstream =
@@ -131,7 +134,8 @@ class DashboardViewModelTest {
                     )
                 },
             requestSync = RequestSyncUseCase(sync),
-            clock = clock,
+            clock = viewClock,
+            ticks = ticks,
         ),
     )
 
@@ -260,6 +264,36 @@ class DashboardViewModelTest {
                 expectNoEvents()
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    // QA-018: freshness was only recomputed when the upstream emitted. Between two syncs nothing
+    // does, so a dashboard left open kept saying "Updated just now" past the 24-hour boundary and a
+    // stale screen never showed its warning. The clock moving is not a data change, so the ticker
+    // re-evaluates only the age.
+    @Test
+    fun `given the screen stays open past the stale boundary then freshness turns stale`() =
+        runTest(dispatcher) {
+            val lastSuccess = now.minus(Duration.ofHours(23))
+            val movingClock =
+                com.ruizurraca.healthmanager.core.testing
+                    .FakeClock(now)
+            val ticker = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+            val sync = FakeSync(MutableStateFlow(SyncStatus.Idle(lastSuccess)))
+            val vm = vm(sync, ticks = ticker, viewClock = movingClock)
+            settled()
+
+            // 23 hours old: still fresh, and saying so is correct.
+            assertTrue(vm.uiState.value.freshness is Freshness.Fresh)
+
+            // Two hours pass with no sync and no upstream emission of any kind.
+            movingClock.advanceBy(Duration.ofHours(2))
+            ticker.emit(Unit)
+            settled()
+
+            assertTrue(
+                vm.uiState.value.freshness is Freshness.Stale,
+                "a screen left open must not keep claiming the data is fresh",
+            )
         }
 
     @Test
