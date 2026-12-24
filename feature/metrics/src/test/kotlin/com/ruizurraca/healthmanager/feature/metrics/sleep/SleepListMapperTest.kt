@@ -91,8 +91,9 @@ class SleepListMapperTest {
                 ),
             )
 
-        assertThat(ui.chart!!.average).isEqualTo("8.0h")
-        assertThat(ui.chart!!.best).isEqualTo("9.0h")
+        val chart = ui.chart ?: error("a window with data has a chart")
+        assertThat(chart.average).isEqualTo("8.0h")
+        assertThat(chart.best).isEqualTo("9.0h")
     }
 
     @Test

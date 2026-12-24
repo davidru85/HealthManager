@@ -193,7 +193,7 @@ above is unchanged by them.
 
 ## ViewModels and Hilt
 
-Every `@HiltViewModel` is obtained with `hiltViewModel()` (`androidx.hilt.navigation.compose`), never
+Every `@HiltViewModel` is obtained with `hiltViewModel()` (`androidx.hilt.lifecycle.viewmodel.compose`), never
 with the plain Compose `viewModel()`. `viewModel()` has no Hilt factory and falls back to
 `SavedStateViewModelFactory`, which requires a no-arg constructor; a Hilt ViewModel has none, so the
 process dies with `Cannot create an instance of class …` during the first composition. Inside a
