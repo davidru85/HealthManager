@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -33,47 +34,49 @@ fun AvailabilityScreen(
     onOpenHealthConnect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            // With a large font scale or a small screen the action buttons fell off the bottom.
-            modifier =
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(HmSpacing.screenMargin),
-        ) {
-            Text(
-                text = stringResource(R.string.onboarding_availability_title),
-                style = HmType.title,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.semantics { heading() },
-            )
-            AvailabilityBody(state = state)
-            // Exactly one filled button per screen (DESIGN §6.1): continuing is the primary action, and
-            // updating Health Connect is the same action in the one case where continuing is blocked, so
-            // they are alternatives rather than two buttons the user has to choose between.
-            if (state.canContinue) {
-                Button(
-                    onClick = onContinue,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                top = HmSpacing.screenMargin,
-                            ).testTag("onboarding.primary"),
-                ) {
-                    Text(stringResource(R.string.onboarding_continue))
-                }
-            } else if (state.blocksWithMessage) {
-                Button(
-                    onClick = onOpenHealthConnect,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                top = HmSpacing.screenMargin,
-                            ).testTag("onboarding.primary"),
-                ) {
-                    Text(stringResource(R.string.onboarding_open_health_connect))
+    EdgeToEdgeContent(modifier = modifier) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                // With a large font scale or a small screen the action buttons fell off the bottom.
+                modifier =
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(HmSpacing.screenMargin),
+            ) {
+                Text(
+                    text = stringResource(R.string.onboarding_availability_title),
+                    style = HmType.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
+                AvailabilityBody(state = state)
+                // Exactly one filled button per screen (DESIGN §6.1): continuing is the primary action, and
+                // updating Health Connect is the same action in the one case where continuing is blocked, so
+                // they are alternatives rather than two buttons the user has to choose between.
+                if (state.canContinue) {
+                    Button(
+                        onClick = onContinue,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    top = HmSpacing.screenMargin,
+                                ).testTag("onboarding.primary"),
+                    ) {
+                        Text(stringResource(R.string.onboarding_continue))
+                    }
+                } else if (state.blocksWithMessage) {
+                    Button(
+                        onClick = onOpenHealthConnect,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    top = HmSpacing.screenMargin,
+                                ).testTag("onboarding.primary"),
+                    ) {
+                        Text(stringResource(R.string.onboarding_open_health_connect))
+                    }
                 }
             }
         }

@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
@@ -74,32 +75,36 @@ fun DashboardScreen(
             onSnackbarShown()
         }
     }
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { padding ->
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                DashboardTopBar(onOpenSettings = onOpenSettings, onRefresh = onRefresh)
-                Text(
-                    text = freshnessText(state),
-                    style = HmType.caption,
-                    color = freshnessColor(state),
-                    modifier =
-                        Modifier
-                            .padding(horizontal = HmSpacing.screenMargin)
-                            .testTag("dashboard.freshness"),
-                )
-                state.banners.forEach { banner ->
-                    DashboardBannerRow(banner = banner, onAction = { banner.action?.let(onBannerAction) })
+    // The screen clears the system bars itself (DESIGN §3.9): the activity applies no padding, so a
+    // background can draw behind them and the last card stays reachable.
+    EdgeToEdgeContent(modifier = modifier) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            containerColor = MaterialTheme.colorScheme.background,
+        ) { padding ->
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                    DashboardTopBar(onOpenSettings = onOpenSettings, onRefresh = onRefresh)
+                    Text(
+                        text = freshnessText(state),
+                        style = HmType.caption,
+                        color = freshnessColor(state),
+                        modifier =
+                            Modifier
+                                .padding(horizontal = HmSpacing.screenMargin)
+                                .testTag("dashboard.freshness"),
+                    )
+                    state.banners.forEach { banner ->
+                        DashboardBannerRow(banner = banner, onAction = { banner.action?.let(onBannerAction) })
+                    }
+                    PullToRefresh(
+                        isRefreshing = state.isRefreshing,
+                        onRefresh = onRefresh,
+                        hero = hero,
+                        cards = cards,
+                    )
                 }
-                PullToRefresh(
-                    isRefreshing = state.isRefreshing,
-                    onRefresh = onRefresh,
-                    hero = hero,
-                    cards = cards,
-                )
             }
         }
     }

@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
@@ -22,8 +21,10 @@ import javax.inject.Inject
  * The only activity. The start destination comes from [AppViewModel], which applies the pure policy;
  * the activity itself owns no state.
  *
- * `safeDrawingPadding` is here rather than in each screen: the window is edge-to-edge, and without it
- * the title overlapped the status bar and the last card sat under the navigation bar.
+ * The window is edge-to-edge and **no padding is applied here**: each screen clears the system bars
+ * itself (DESIGN §3.9), so a background draws behind them and a scrolling screen keeps its last item
+ * reachable. A single activity-wide `safeDrawingPadding` turned the status bar into a solid strip and
+ * still left the standalone rationale without one.
  *
  * Health Connect's permission-rationale entry points arrive as intents on this activity. They used to
  * open the dashboard, which is not a rationale; Play's review requires the actual explanation.
@@ -48,7 +49,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             } else {
-                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+                Box(modifier = Modifier.fillMaxSize()) {
                     val viewModel: AppViewModel = hiltViewModel()
                     val start by viewModel.start.collectAsStateWithLifecycle()
                     // One blank frame while the destination resolves, never a spinner and never a guess.

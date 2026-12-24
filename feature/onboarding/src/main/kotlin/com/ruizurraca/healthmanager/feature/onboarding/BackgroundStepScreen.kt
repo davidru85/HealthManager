@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -40,36 +41,45 @@ fun BackgroundStepScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            // With a large font scale or a small screen the action buttons fell off the bottom.
-            modifier =
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(HmSpacing.screenMargin),
-        ) {
-            Text(
-                text = stringResource(R.string.onboarding_background_title),
-                style = HmType.title,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.semantics { heading() },
-            )
-            BackgroundCards(
-                state = state,
-                onAllowBackground = onAllowBackground,
-                onSkipBackground = onSkipBackground,
-                onAllowHistory = onAllowHistory,
-            )
-            // The screen's one filled button (DESIGN §6.1); the two options above are tonal.
-            Button(
-                onClick = onFinish,
-                enabled = state.finishEnabled,
-                modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.screenMargin).testTag("onboarding.primary"),
+    EdgeToEdgeContent(modifier = modifier) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                // With a large font scale or a small screen the action buttons fell off the bottom.
+                modifier =
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(HmSpacing.screenMargin),
             ) {
-                Text(stringResource(R.string.onboarding_finish))
-            }
-            OutlinedButton(onClick = onBack, modifier = Modifier.padding(top = HmSpacing.grid)) {
-                Text(stringResource(R.string.onboarding_back))
+                Text(
+                    text = stringResource(R.string.onboarding_background_title),
+                    style = HmType.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
+                BackgroundCards(
+                    state = state,
+                    onAllowBackground = onAllowBackground,
+                    onSkipBackground = onSkipBackground,
+                    onAllowHistory = onAllowHistory,
+                )
+                // The screen's one filled button (DESIGN §6.1); the two options above are tonal.
+                Button(
+                    onClick = onFinish,
+                    enabled = state.finishEnabled,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = HmSpacing.screenMargin)
+                            .testTag("onboarding.primary"),
+                ) {
+                    Text(stringResource(R.string.onboarding_finish))
+                }
+                OutlinedButton(
+                    onClick = onBack,
+                    modifier = Modifier.padding(top = HmSpacing.grid),
+                ) {
+                    Text(stringResource(R.string.onboarding_back))
+                }
             }
         }
     }

@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -47,40 +48,42 @@ fun SettingsScreen(
     privacyUrl: String? = null,
     onOpenPrivacy: (String) -> Unit = {},
 ) {
-    DataDialogs(state, dataActions)
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().testTag("settings.list"),
-            // Screen margins are content padding, not a modifier around the list: the rows keep the
-            // window's full width for their divider, ripple and touch target (DESIGN §6.2).
-            contentPadding = PaddingValues(HmSpacing.screenMargin),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
-        ) {
-            item {
-                Text(text = stringResource(R.string.settings_title), style = HmType.title)
-            }
-            errorItem(state.error, onDismissError)
-            syncNowItem(state.canSyncNow, onSyncNow)
-            sectionHeading(R.string.settings_sync_section, tag = "settings.heading.sync")
-            items(state.rows, key = { it.type.name }) { row ->
-                SyncRow(row)
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            }
-            settingsValues(
-                values = state.values,
-                onFrequency = onFrequency,
-                onHistory = onHistory,
-                onUnits = onUnits,
-            )
-            // Only the types with a real per-source choice; steps and calories are aggregated.
-            items(PRIORITY_TYPES, key = { "priority.${it.name}" }) { type ->
-                SourcePrioritySection(
-                    type = type,
-                    sources = sources[type].orEmpty(),
-                    onMove = { from, to -> onMoveSource(type, from, to) },
+    EdgeToEdgeContent(modifier = modifier) {
+        DataDialogs(state, dataActions)
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().testTag("settings.list"),
+                // Screen margins are content padding, not a modifier around the list: the rows keep the
+                // window's full width for their divider, ripple and touch target (DESIGN §6.2).
+                contentPadding = PaddingValues(HmSpacing.screenMargin),
+                verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+            ) {
+                item {
+                    Text(text = stringResource(R.string.settings_title), style = HmType.title)
+                }
+                errorItem(state.error, onDismissError)
+                syncNowItem(state.canSyncNow, onSyncNow)
+                sectionHeading(R.string.settings_sync_section, tag = "settings.heading.sync")
+                items(state.rows, key = { it.type.name }) { row ->
+                    SyncRow(row)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                }
+                settingsValues(
+                    values = state.values,
+                    onFrequency = onFrequency,
+                    onHistory = onHistory,
+                    onUnits = onUnits,
                 )
+                // Only the types with a real per-source choice; steps and calories are aggregated.
+                items(PRIORITY_TYPES, key = { "priority.${it.name}" }) { type ->
+                    SourcePrioritySection(
+                        type = type,
+                        sources = sources[type].orEmpty(),
+                        onMove = { from, to -> onMoveSource(type, from, to) },
+                    )
+                }
+                dataControls(state, dataActions, privacyUrl, onOpenPrivacy)
             }
-            dataControls(state, dataActions, privacyUrl, onOpenPrivacy)
         }
     }
 }

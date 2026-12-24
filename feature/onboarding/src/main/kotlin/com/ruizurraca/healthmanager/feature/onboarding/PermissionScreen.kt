@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -42,39 +43,41 @@ fun PermissionScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            // With a large font scale or a small screen the action buttons fell off the bottom.
-            modifier =
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(HmSpacing.screenMargin),
-        ) {
-            Text(
-                text = stringResource(R.string.onboarding_permissions_title),
-                style = HmType.title,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = stringResource(R.string.onboarding_permissions_body),
-                style = HmType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = HmSpacing.cardGap),
-            )
-            state.rows.forEach { row -> PermissionRowItem(row) }
-            if (state.showDeniedMessage) {
+    EdgeToEdgeContent(modifier = modifier) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                // With a large font scale or a small screen the action buttons fell off the bottom.
+                modifier =
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(HmSpacing.screenMargin),
+            ) {
                 Text(
-                    text = stringResource(R.string.onboarding_permissions_denied),
-                    style = HmType.caption,
-                    color = MaterialTheme.colorScheme.error,
+                    text = stringResource(R.string.onboarding_permissions_title),
+                    style = HmType.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    text = stringResource(R.string.onboarding_permissions_body),
+                    style = HmType.body,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = HmSpacing.cardGap),
                 )
-            }
-            PermissionActions(state = state, onRequest = onRequest, onContinue = onContinue)
-            if (state.showSettingsButton) {
-                TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
-                    Text(stringResource(R.string.onboarding_open_settings))
+                state.rows.forEach { row -> PermissionRowItem(row) }
+                if (state.showDeniedMessage) {
+                    Text(
+                        text = stringResource(R.string.onboarding_permissions_denied),
+                        style = HmType.caption,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = HmSpacing.cardGap),
+                    )
+                }
+                PermissionActions(state = state, onRequest = onRequest, onContinue = onContinue)
+                if (state.showSettingsButton) {
+                    TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
+                        Text(stringResource(R.string.onboarding_open_settings))
+                    }
                 }
             }
         }

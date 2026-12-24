@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -54,57 +55,59 @@ fun MetricsScreen(
     // A Scaffold on every screen, as DESIGN §3.9 requires: it provides the background **and the
     // content colour**, so no unstyled text or icon can fall back to default black on the dark
     // surface. Without it the back and refresh icons were unreadable in the dark theme.
-    Scaffold(
-        modifier = modifier.fillMaxSize().testTag("metrics.frame"),
-        containerColor = MetricsTones.screenBackground(MaterialTheme.colorScheme),
-        contentColor = MetricsTones.screenContent(MaterialTheme.colorScheme),
-    ) { insets ->
-        Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                // Insets as padding, so the content scrolls behind the system bars and the last item
-                // stays reachable (DESIGN §3.9).
-                contentPadding =
-                    PaddingValues(
-                        start = HmSpacing.screenMargin,
-                        end = HmSpacing.screenMargin,
-                        top = HmSpacing.screenMargin + insets.calculateTopPadding(),
-                        // The pill floats over the last row; the padding is what keeps it from covering it.
-                        bottom =
-                            (if (pill == null) HmSpacing.screenMargin else PILL_CLEARANCE) +
-                                insets.calculateBottomPadding(),
-                    ),
-                verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
-            ) {
-                item(key = "header") {
-                    Header(eyebrow = eyebrow, title = title, onBack = onBack, trailing = trailing)
-                }
-                if (progress) {
-                    item(key = "progress") {
-                        LinearProgressIndicator(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = HmSpacing.grid)
-                                    .testTag("metrics.progress"),
-                        )
+    EdgeToEdgeContent(modifier = modifier) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize().testTag("metrics.frame"),
+            containerColor = MetricsTones.screenBackground(MaterialTheme.colorScheme),
+            contentColor = MetricsTones.screenContent(MaterialTheme.colorScheme),
+        ) { insets ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    // Insets as padding, so the content scrolls behind the system bars and the last item
+                    // stays reachable (DESIGN §3.9).
+                    contentPadding =
+                        PaddingValues(
+                            start = HmSpacing.screenMargin,
+                            end = HmSpacing.screenMargin,
+                            top = HmSpacing.screenMargin + insets.calculateTopPadding(),
+                            // The pill floats over the last row; the padding is what keeps it from covering it.
+                            bottom =
+                                (if (pill == null) HmSpacing.screenMargin else PILL_CLEARANCE) +
+                                    insets.calculateBottomPadding(),
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+                ) {
+                    item(key = "header") {
+                        Header(eyebrow = eyebrow, title = title, onBack = onBack, trailing = trailing)
                     }
+                    if (progress) {
+                        item(key = "progress") {
+                            LinearProgressIndicator(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = HmSpacing.grid)
+                                        .testTag("metrics.progress"),
+                            )
+                        }
+                    }
+                    freshness?.let {
+                        item(key = "freshness") { FreshnessLine(it) }
+                    }
+                    content()
                 }
-                freshness?.let {
-                    item(key = "freshness") { FreshnessLine(it) }
+                pill?.let {
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(
+                                    end = HmSpacing.screenMargin,
+                                    bottom = HmSpacing.screenMargin + insets.calculateBottomPadding(),
+                                ),
+                    ) { it() }
                 }
-                content()
-            }
-            pill?.let {
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(
-                                end = HmSpacing.screenMargin,
-                                bottom = HmSpacing.screenMargin + insets.calculateBottomPadding(),
-                            ),
-                ) { it() }
             }
         }
     }
