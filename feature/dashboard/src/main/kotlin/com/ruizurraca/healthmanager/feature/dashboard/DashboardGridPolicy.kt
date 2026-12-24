@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.feature.dashboard
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 
 /**
  * DESIGN §9: the dashboard grid is a function of the **width at that moment**, so a foldable that
@@ -29,6 +30,20 @@ object DashboardGridPolicy {
 
     /** The cap, or null below the breakpoint (the grid then fills the window). */
     fun maxContentWidth(width: Dp): Dp? = MAX_CONTENT_WIDTH.takeIf { width >= MAX_WIDTH_FROM }
+
+    /**
+     * The horizontal padding that puts the header in the same column as the capped grid.
+     *
+     * Without it the header keeps the window's margin while the grid is centred: on a 960 dp window the
+     * title started at 16 dp and the cards at 120 dp, which reads as two misaligned columns.
+     */
+    fun contentPadding(width: Dp): Dp =
+        maxContentWidth(width)?.let { cap ->
+            val gutter = (width - cap) / 2
+            if (gutter > SCREEN_MARGIN) gutter else SCREEN_MARGIN
+        } ?: SCREEN_MARGIN
+
+    private val SCREEN_MARGIN: Dp = HmSpacing.screenMargin
 
     /** The last card spans the whole row when the card count does not fill it. */
     fun spans(
