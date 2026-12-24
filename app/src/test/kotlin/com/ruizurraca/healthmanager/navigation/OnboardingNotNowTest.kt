@@ -81,7 +81,6 @@ class OnboardingNotNowTest {
                             viewModel = viewModel,
                             // No system dialog exists in a JVM; the launcher is the only thing a test omits.
                             launcher = null,
-                            onFinished = { finished.incrementAndGet() },
                             requestNotificationsAndFinish = { finished.incrementAndGet() },
                         ),
                     privacyLink =

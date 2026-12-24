@@ -35,6 +35,14 @@ class OnboardingViewModel
         val step: StateFlow<OnboardingStep> = _step.asStateFlow()
 
         /**
+         * True once the completion has been written. The route navigates on this and not on the tap:
+         * navigating destroys the ViewModel, so doing it first cancelled the write (QA-019). P7-126
+         * specifies the same order — complete, then emit `Finished`.
+         */
+        private val _finished = MutableStateFlow(false)
+        val finished: StateFlow<Boolean> = _finished.asStateFlow()
+
+        /**
          * The last snapshot the repository gave us. The background step draws its cards from this and
          * nothing ever supplied it before, so both cards were permanently hidden.
          */
@@ -187,6 +195,9 @@ class OnboardingViewModel
                 // Background read is optional: refusing it changes the schedule, not the user's progress,
                 // so it never blocks completion.
                 settings.setOnboardingCompleted(true)
+                // Published only after the write returned: the route navigates on this flag, so the
+                // cancel-on-destroy that follows cannot drop the completion (QA-019).
+                _finished.value = true
             }
         }
     }

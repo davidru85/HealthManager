@@ -57,15 +57,22 @@ fun OnboardingRoute(
     // answer does not change the flow, so both outcomes finish onboarding.
     val notificationLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            // No `onFinished()` here: the route navigates from `finished`, which flips only after the
+            // completion is written (QA-019). Navigating inline cancelled that write.
             viewModel.on(OnboardingEvent.Complete)
-            onFinished()
         }
     val step by viewModel.step.collectAsStateWithLifecycle()
     val availability by viewModel.availability.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val permissionState by viewModel.permissionState.collectAsStateWithLifecycle()
     val backgroundDecision by viewModel.backgroundDecision.collectAsStateWithLifecycle()
+    val finished by viewModel.finished.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.initialize() }
+    // Navigate once the write has landed. `onFinished` is not called inline from the button because
+    // that destroyed the ViewModel mid-write.
+    LaunchedEffect(finished) {
+        if (finished) onFinished()
+    }
 
     OnboardingStepContent(
         state =
@@ -81,7 +88,6 @@ fun OnboardingRoute(
             OnboardingActions(
                 viewModel = viewModel,
                 launcher = launcher,
-                onFinished = onFinished,
                 requestNotificationsAndFinish = {
                     notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 },
@@ -214,7 +220,6 @@ internal data class OnboardingStepState(
 internal class OnboardingActions(
     val viewModel: OnboardingViewModel,
     val launcher: androidx.activity.result.ActivityResultLauncher<Set<String>>?,
-    val onFinished: () -> Unit,
     val requestNotificationsAndFinish: () -> Unit,
 ) {
     /** A test passes no launcher: the system dialog is the one thing a JVM cannot show. */
@@ -225,8 +230,9 @@ internal class OnboardingActions(
     /** Without background reads the reminder needs its own grant before the flow ends. */
     fun finish(backgroundGranted: Boolean) {
         if (backgroundGranted) {
+            // `onFinished` is no longer invoked here: the route navigates when `finished` flips, after
+            // the completion is written. Calling it inline cancelled the write (QA-019).
             viewModel.on(OnboardingEvent.Complete)
-            onFinished()
         } else {
             requestNotificationsAndFinish()
         }
