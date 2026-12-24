@@ -158,8 +158,11 @@ object HmColorRoles {
 data class HmExtendedColors(
     val warning: Color,
     val onWarning: Color,
+    val eyebrow: Color,
     val accents: Map<AccentKey, Color>,
     val stages: HmStageColors,
+    /** Which palette this is: the icon badge's fill alpha differs between the two (DESIGN §3.3). */
+    val dark: Boolean,
 ) {
     fun accent(key: AccentKey): Color = accents.getValue(key)
 
@@ -168,16 +171,20 @@ data class HmExtendedColors(
             HmExtendedColors(
                 warning = HmDarkColors.warning,
                 onWarning = HmDarkColors.onWarning,
+                eyebrow = HmDarkColors.eyebrow,
                 accents = AccentKey.entries.associateWith(HmAccents::dark),
                 stages = HmStages.dark,
+                dark = true,
             )
 
         val light =
             HmExtendedColors(
                 warning = HmLightColors.warning,
                 onWarning = HmLightColors.onWarning,
+                eyebrow = HmLightColors.eyebrow,
                 accents = AccentKey.entries.associateWith(HmAccents::light),
                 stages = HmStages.light,
+                dark = false,
             )
     }
 }

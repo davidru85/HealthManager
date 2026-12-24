@@ -83,6 +83,27 @@ object HmAccents {
             AccentKey.EXERCISE -> EXERCISE_LIGHT
         }
 
+    /**
+     * DESIGN §3.3: the hero wash, "top-left `surface` to bottom-right accent composited at 8 % over
+     * `surface`". Pure, so the rule is asserted as two values and not as captured pixels.
+     */
+    fun wash(
+        accent: Color,
+        surface: Color,
+    ): Color =
+        Color(
+            red = accent.red * HERO_WASH_ALPHA + surface.red * (1 - HERO_WASH_ALPHA),
+            green = accent.green * HERO_WASH_ALPHA + surface.green * (1 - HERO_WASH_ALPHA),
+            blue = accent.blue * HERO_WASH_ALPHA + surface.blue * (1 - HERO_WASH_ALPHA),
+            alpha = 1f,
+        )
+
+    /** The two stops of the hero gradient: `surface` first, the [wash] second. */
+    fun heroStops(
+        accent: Color,
+        surface: Color,
+    ): List<Color> = listOf(surface, wash(accent, surface))
+
     /** The six accents, named so a value has one home and detekt does not read it as a magic number. */
     internal val STEPS_DARK = Color(0xFF38BDF8)
     internal val HEART_DARK = Color(0xFFF87171)
@@ -149,6 +170,7 @@ object HmShape {
     val cardBorder: Dp = 1.dp
     val roundButtonSize: Dp = 48.dp
     val minTouchTarget: Dp = 48.dp
+    val legendSwatch: Dp = 8.dp
     val chartHeightHero: Dp = 64.dp
     val chartHeightTrend: Dp = 160.dp
     val chartHeightBars: Dp = 170.dp
