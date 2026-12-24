@@ -14,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmAccents
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
@@ -30,13 +33,19 @@ import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 @Composable
 internal fun WeekChart(days: List<StepsWeekDay>) {
     val accent = hmAccent(AccentKey.STEPS)
+    // A chart with no bars describes nothing: announcing "last 7 days:" would claim a week the app does
+    // not have. An empty strip is the caller's empty state, not a week of zeroes.
+    val description = if (days.isEmpty()) null else weekDescription(days)
     Column(modifier = Modifier.padding(top = HmSpacing.cardGap)) {
         Canvas(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .height(HmShape.chartHeight)
-                    .testTag("steps.week_chart"),
+                    .testTag("steps.week_chart")
+                    // A Canvas draws nothing a screen reader can read: without this the hero is an
+                    // empty box, and the hero is the first number of the screen.
+                    .semantics { description?.let { contentDescription = it } },
         ) {
             if (days.isEmpty()) return@Canvas
             // The raw count, not the formatted string: parsing the user's locale broke every bar.
@@ -63,6 +72,22 @@ internal fun WeekChart(days: List<StepsWeekDay>) {
             }
         }
     }
+}
+
+/**
+ * The spoken week: every day with its count, a real zero as `0`, a missing day as "none". Built from
+ * resources so both languages read naturally; an empty week still names the chart.
+ */
+@Composable
+private fun weekDescription(days: List<StepsWeekDay>): String {
+    val noData = stringResource(R.string.steps_week_day_none)
+    val format = stringResource(R.string.steps_week_day_with_steps)
+    val spoken =
+        days.joinToString(", ") { day ->
+            // A count already formatted by the mapper, or "none" when the day has no record at all.
+            format.format(day.label, day.steps ?: noData)
+        }
+    return stringResource(R.string.steps_week_chart_description, spoken)
 }
 
 /** Gap between bars as a fraction of the chart width; 0.06 reads as separated without wasting space. */

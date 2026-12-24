@@ -1,12 +1,15 @@
 package com.ruizurraca.healthmanager.feature.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -19,6 +22,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -28,18 +32,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
-import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.domain.AgeBucket
 import com.ruizurraca.healthmanager.core.domain.Freshness
 import com.ruizurraca.healthmanager.core.domain.toAgeBucket
 
 /**
- * The dashboard frame: header, freshness line, banners, the hero slot and then the cards in a
- * two-column grid. It is stateless on purpose — every value comes in, every action goes out — so the
- * whole screen is testable with fake slots and no ViewModel.
+ * The dashboard frame: header, freshness line, banners, the hero slot and then the cards in a grid
+ * whose column count follows the width (DESIGN §9). It is stateless on purpose — every value comes in,
+ * every action goes out — so the whole screen is testable with fake slots and no ViewModel.
  *
  * There is no all-screen spinner: the first frame is "not synced yet" and each card owns its own
  * loading state, as the design requires.
@@ -82,7 +85,7 @@ fun DashboardScreen(
                 Text(
                     text = freshnessText(state),
                     style = HmType.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = freshnessColor(state),
                     modifier =
                         Modifier
                             .padding(horizontal = HmSpacing.screenMargin)
@@ -102,6 +105,18 @@ fun DashboardScreen(
     }
 }
 
+/**
+ * Stale data is a warning, not an error: it says the saved numbers are old, which is not a failure.
+ * It uses the extended `warning` token so the colour is the one the design measured.
+ */
+@Composable
+private fun freshnessColor(state: DashboardUiState): androidx.compose.ui.graphics.Color =
+    if (state.freshness is Freshness.Stale) {
+        LocalHmExtendedColors.current.warning
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
 @Composable
 private fun PullToRefresh(
     isRefreshing: Boolean,
@@ -114,32 +129,38 @@ private fun PullToRefresh(
         onRefresh = onRefresh,
         modifier = Modifier.testTag("dashboard.pull_to_refresh"),
     ) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            state = rememberLazyGridState(),
-            contentPadding =
-                androidx.compose.foundation.layout
-                    .PaddingValues(HmSpacing.screenMargin),
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(modifier = Modifier.testTag("dashboard.hero_slot")) { hero() }
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    text = stringResource(R.string.dashboard_cards),
-                    style = HmType.eyebrow,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
-            val spans = GridLayoutPolicy.spans(cards.size)
-            // The span comes from the policy: the last card of an odd count takes the full row, and
-            // without passing it here that decision never reached the grid.
-            itemsIndexed(cards, span = { index, _ -> GridItemSpan(spans.getOrElse(index) { 1 }) }) { index, card ->
-                Column(modifier = Modifier.fillMaxWidth().testTag("dashboard.card_slot.$index")) {
-                    card()
+        // The width the grid actually gets decides the layout, read from the box that holds it: a
+        // foldable that unfolds or a rotation re-lays out without a relaunch, and the number is the
+        // available width rather than the screen's, so insets are already accounted for.
+        BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            val columns = DashboardGridPolicy.columns(maxWidth)
+            val cap = DashboardGridPolicy.maxContentWidth(maxWidth)
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(columns),
+                state = rememberLazyGridState(),
+                modifier = cap?.let { Modifier.widthIn(max = it) } ?: Modifier,
+                contentPadding = PaddingValues(HmSpacing.screenMargin),
+                horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+                verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+            ) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Column(modifier = Modifier.testTag("dashboard.hero_slot")) { hero() }
+                }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        text = stringResource(R.string.dashboard_cards),
+                        style = HmType.eyebrow,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                }
+                val spans = DashboardGridPolicy.spans(cards.size, columns)
+                // The span comes from the policy: the last card of a count that leaves a cell empty takes
+                // the whole row, and without passing it here that decision never reached the grid.
+                itemsIndexed(cards, span = { index, _ -> GridItemSpan(spans.getOrElse(index) { 1 }) }) { index, card ->
+                    Column(modifier = Modifier.fillMaxWidth().testTag("dashboard.card_slot.$index")) {
+                        card()
+                    }
                 }
             }
         }
@@ -178,52 +199,17 @@ private fun DashboardTopBar(
             horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
             verticalArrangement = Arrangement.spacedBy(HmSpacing.grid),
         ) {
-            androidx.compose.material3.TextButton(
+            TextButton(
                 onClick = onOpenSettings,
                 modifier = Modifier.testTag("dashboard.settings_button"),
             ) {
                 Text(stringResource(R.string.dashboard_settings))
             }
-            androidx.compose.material3.TextButton(
+            TextButton(
                 onClick = onRefresh,
                 modifier = Modifier.testTag("dashboard.refresh_button"),
             ) {
                 Text(stringResource(R.string.dashboard_refresh))
-            }
-        }
-    }
-}
-
-@Composable
-private fun DashboardBannerRow(
-    banner: DashboardBanner,
-    onAction: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = HmSpacing.screenMargin, vertical = HmSpacing.grid)
-                .testTag("dashboard.banner.${banner.kind.name.lowercase()}"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(banner.message.stringRes()),
-            style = HmType.caption,
-            color =
-                if (banner.kind == DashboardBannerKind.ERROR) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            modifier = Modifier.weight(1f),
-        )
-        banner.action?.let { action ->
-            androidx.compose.material3.TextButton(
-                onClick = onAction,
-                modifier = Modifier.testTag("dashboard.banner_action"),
-            ) {
-                Text(stringResource(action.stringRes()))
             }
         }
     }
@@ -262,53 +248,3 @@ private fun ageTextFor(bucket: AgeBucket): String =
         is AgeBucket.Hours -> stringResource(R.string.updated_hours, bucket.n)
         is AgeBucket.Days -> stringResource(R.string.updated_days, bucket.n)
     }
-
-@Preview(name = "Dashboard light", showBackground = true)
-@Composable
-private fun DashboardScreenPreview() {
-    HmTheme(darkTheme = false) {
-        DashboardScreen(
-            state = DashboardUiState(),
-            onRefresh = {},
-            onOpenSettings = {},
-            onBannerAction = {},
-            hero = { Text("hero") },
-            cards = listOf({ Text("a") }, { Text("b") }),
-        )
-    }
-}
-
-@Preview(name = "Dashboard dark", showBackground = true)
-@Composable
-private fun DashboardScreenDarkPreview() {
-    HmTheme(darkTheme = true) {
-        DashboardScreen(
-            state = DashboardUiState(),
-            onRefresh = {},
-            onOpenSettings = {},
-            onBannerAction = {},
-            hero = { Text("hero") },
-            cards = listOf({ Text("a") }),
-        )
-    }
-}
-
-/**
- * The header at the largest font scale the design must survive. It is the visual counterpart of
- * `DashboardScreenTest`'s bounds assertion: the title keeps the full width and the actions wrap
- * under it instead of squeezing it.
- */
-@Preview(name = "Dashboard header, font scale 200 %", showBackground = true, fontScale = 2f)
-@Composable
-private fun DashboardScreenFontScalePreview() {
-    HmTheme(darkTheme = false) {
-        DashboardScreen(
-            state = DashboardUiState(),
-            onRefresh = {},
-            onOpenSettings = {},
-            onBannerAction = {},
-            hero = { Text("hero") },
-            cards = listOf({ Text("a") }, { Text("b") }),
-        )
-    }
-}
