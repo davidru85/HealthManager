@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -51,7 +50,7 @@ fun MetricsBarChart(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(HmShape.CHART_HEIGHT.dp)
+                .height(HmShape.chartHeight)
                 .testTag("metrics.chart.bars")
                 .clearAndSetSemantics { contentDescription = description },
     ) {
@@ -91,7 +90,7 @@ fun MetricsLineChart(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(HmShape.CHART_HEIGHT.dp)
+                .height(HmShape.chartHeight)
                 .testTag("metrics.chart.line")
                 .clearAndSetSemantics { contentDescription = description },
     ) {
@@ -149,7 +148,7 @@ private const val STROKE_WIDTH = 3f
 private const val DOT_RADIUS = 4f
 
 @Preview(name = "Bars, light", showBackground = true)
-@Preview(name = "Bars, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "Bars, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MetricsBarChartPreview() {
     HmTheme {
@@ -169,7 +168,7 @@ private fun MetricsBarChartPreview() {
 }
 
 @Preview(name = "Line, light", showBackground = true)
-@Preview(name = "Line, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "Line, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MetricsLineChartPreview() {
     HmTheme {

@@ -7,4 +7,8 @@
     <string name="steps_permission_missing">HealthManager cannot read steps.</string>
     <string name="steps_grant">Allow access</string>
     <string name="steps_importing_progress">Importing week %1$d of %2$d</string>
+    <!-- Spoken description of the seven-day strip: every day with its count, "none" for a missing day. -->
+    <string name="steps_week_chart_description">Steps, last 7 days: %1$s</string>
+    <string name="steps_week_day_none">none</string>
+    <string name="steps_week_day_with_steps">%1$s %2$s</string>
 </resources>

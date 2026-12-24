@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,11 +24,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
@@ -50,48 +52,63 @@ fun MetricsScreen(
     pill: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding =
-                PaddingValues(
-                    start = HmSpacing.SCREEN_MARGIN.dp,
-                    end = HmSpacing.SCREEN_MARGIN.dp,
-                    top = HmSpacing.SCREEN_MARGIN.dp,
-                    // The pill floats over the last row; the padding is what keeps it from covering it.
-                    bottom = if (pill == null) HmSpacing.SCREEN_MARGIN.dp else PILL_CLEARANCE.dp,
-                ),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
-        ) {
-            item(key = "header") {
-                Header(eyebrow = eyebrow, title = title, onBack = onBack, trailing = trailing)
-            }
-            if (progress) {
-                item(key = "progress") {
-                    LinearProgressIndicator(
+    // A Scaffold on every screen, as DESIGN §3.9 requires: it provides the background **and the
+    // content colour**, so no unstyled text or icon can fall back to default black on the dark
+    // surface. Without it the back and refresh icons were unreadable in the dark theme.
+    EdgeToEdgeContent(modifier = modifier) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize().testTag("metrics.frame"),
+            containerColor = MetricsTones.screenBackground(MaterialTheme.colorScheme),
+            contentColor = MetricsTones.screenContent(MaterialTheme.colorScheme),
+        ) { insets ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    // Insets as padding, so the content scrolls behind the system bars and the last item
+                    // stays reachable (DESIGN §3.9).
+                    contentPadding =
+                        PaddingValues(
+                            start = HmSpacing.screenMargin,
+                            end = HmSpacing.screenMargin,
+                            top = HmSpacing.screenMargin + insets.calculateTopPadding(),
+                            // The pill floats over the last row; the padding is what keeps it from covering it.
+                            bottom =
+                                (if (pill == null) HmSpacing.screenMargin else PILL_CLEARANCE) +
+                                    insets.calculateBottomPadding(),
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+                ) {
+                    item(key = "header") {
+                        Header(eyebrow = eyebrow, title = title, onBack = onBack, trailing = trailing)
+                    }
+                    if (progress) {
+                        item(key = "progress") {
+                            LinearProgressIndicator(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = HmSpacing.grid)
+                                        .testTag("metrics.progress"),
+                            )
+                        }
+                    }
+                    freshness?.let {
+                        item(key = "freshness") { FreshnessLine(it) }
+                    }
+                    content()
+                }
+                pill?.let {
+                    Box(
                         modifier =
                             Modifier
-                                .fillMaxWidth()
-                                .padding(top = HmSpacing.GRID.dp)
-                                .testTag("metrics.progress"),
-                    )
+                                .align(Alignment.BottomEnd)
+                                .padding(
+                                    end = HmSpacing.screenMargin,
+                                    bottom = HmSpacing.screenMargin + insets.calculateBottomPadding(),
+                                ),
+                    ) { it() }
                 }
             }
-            freshness?.let {
-                item(key = "freshness") { FreshnessLine(it) }
-            }
-            content()
-        }
-        pill?.let {
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(
-                            end = HmSpacing.SCREEN_MARGIN.dp,
-                            bottom = HmSpacing.SCREEN_MARGIN.dp,
-                        ),
-            ) { it() }
         }
     }
 }
@@ -113,7 +130,7 @@ private fun Header(
                 Icon(
                     painter = painterResource(DsR.drawable.ic_back),
                     contentDescription = stringResource(R.string.back),
-                    modifier = Modifier.size(HmShape.ICON_SIZE.dp),
+                    modifier = Modifier.size(HmShape.iconSize),
                 )
             }
             trailing?.invoke()
@@ -122,7 +139,7 @@ private fun Header(
             text = eyebrow,
             style = HmType.eyebrow,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = HmSpacing.GRID.dp).testTag("metrics.eyebrow"),
+            modifier = Modifier.padding(top = HmSpacing.grid).testTag("metrics.eyebrow"),
         )
         Text(
             text = title,
@@ -137,14 +154,14 @@ private fun Header(
 private fun FreshnessLine(freshness: MetricsFreshness) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+        horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
     ) {
         if (freshness.isStale) {
             Icon(
                 painter = painterResource(DsR.drawable.ic_warning),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(HmShape.ICON_SIZE.dp),
+                tint = MetricsTones.staleFreshness(LocalHmExtendedColors.current),
+                modifier = Modifier.size(HmShape.iconSize).testTag("metrics.freshness.warning"),
             )
         }
         Text(
@@ -152,22 +169,27 @@ private fun FreshnessLine(freshness: MetricsFreshness) {
             style = HmType.caption,
             color =
                 if (freshness.isStale) {
-                    MaterialTheme.colorScheme.error
+                    // Old data is a warning, not a failure: the error colour said "something broke".
+                    MetricsTones.staleFreshness(LocalHmExtendedColors.current)
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    MetricsTones.freshFreshness(MaterialTheme.colorScheme)
                 },
             modifier = Modifier.testTag("metrics.freshness"),
         )
     }
 }
 
-private const val PILL_CLEARANCE = HmSpacing.SCREEN_MARGIN + HmShape.MIN_TOUCH_TARGET + HmSpacing.CARD_GAP
+private val PILL_CLEARANCE = HmSpacing.screenMargin + HmShape.minTouchTarget + HmSpacing.cardGap
 
 @Preview(name = "MetricsScreen light", showBackground = true)
 @Composable
 private fun MetricsScreenLightPreview() = MetricsScreenPreview(dark = false)
 
-@Preview(name = "MetricsScreen dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "MetricsScreen dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun MetricsScreenDarkPreview() = MetricsScreenPreview(dark = true)
 

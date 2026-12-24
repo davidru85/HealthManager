@@ -8,7 +8,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -232,7 +231,7 @@ class DashboardScreenTest {
         // A title sharing the row with two buttons got the leftover width and broke inside a word
         // ("Healt/h/Mana/ger"). Full width minus the screen margin is what no longer forces that.
         assertEquals(
-            (root.width - (2 * HmSpacing.SCREEN_MARGIN).dp).value,
+            (root.width - HmSpacing.screenMargin - HmSpacing.screenMargin).value,
             title.width.value,
             absoluteTolerance = 0.5f,
             message = "the title must own the row, not the leftover width",

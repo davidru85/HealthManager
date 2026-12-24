@@ -1,10 +1,10 @@
 package com.ruizurraca.healthmanager.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -18,13 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
-import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.TypePhase
 
 /**
  * The settings surface: one row per data type with its state, and the manual sync.
@@ -49,43 +48,42 @@ fun SettingsScreen(
     privacyUrl: String? = null,
     onOpenPrivacy: (String) -> Unit = {},
 ) {
-    DataDialogs(state, dataActions)
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        LazyColumn(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(HmSpacing.SCREEN_MARGIN.dp)
-                    .testTag("settings.list"),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
-        ) {
-            item {
-                Text(text = stringResource(R.string.settings_title), style = HmType.title)
-            }
-            errorItem(state.error, onDismissError)
-            syncNowItem(state.canSyncNow, onSyncNow)
-            item {
-                Text(text = stringResource(R.string.settings_sync_section), style = HmType.cardLabel)
-            }
-            items(state.rows, key = { it.type.name }) { row ->
-                SyncRow(row)
-                HorizontalDivider()
-            }
-            settingsValues(
-                values = state.values,
-                onFrequency = onFrequency,
-                onHistory = onHistory,
-                onUnits = onUnits,
-            )
-            // Only the types with a real per-source choice; steps and calories are aggregated.
-            items(PRIORITY_TYPES, key = { "priority.${it.name}" }) { type ->
-                SourcePrioritySection(
-                    type = type,
-                    sources = sources[type].orEmpty(),
-                    onMove = { from, to -> onMoveSource(type, from, to) },
+    EdgeToEdgeContent(modifier = modifier) {
+        DataDialogs(state, dataActions)
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().testTag("settings.list"),
+                // Screen margins are content padding, not a modifier around the list: the rows keep the
+                // window's full width for their divider, ripple and touch target (DESIGN §6.2).
+                contentPadding = PaddingValues(HmSpacing.screenMargin),
+                verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+            ) {
+                item {
+                    Text(text = stringResource(R.string.settings_title), style = HmType.title)
+                }
+                errorItem(state.error, onDismissError)
+                syncNowItem(state.canSyncNow, onSyncNow)
+                sectionHeading(R.string.settings_sync_section, tag = "settings.heading.sync")
+                items(state.rows, key = { it.type.name }) { row ->
+                    SyncRow(row)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                }
+                settingsValues(
+                    values = state.values,
+                    onFrequency = onFrequency,
+                    onHistory = onHistory,
+                    onUnits = onUnits,
                 )
+                // Only the types with a real per-source choice; steps and calories are aggregated.
+                items(PRIORITY_TYPES, key = { "priority.${it.name}" }) { type ->
+                    SourcePrioritySection(
+                        type = type,
+                        sources = sources[type].orEmpty(),
+                        onMove = { from, to -> onMoveSource(type, from, to) },
+                    )
+                }
+                dataControls(state, dataActions, privacyUrl, onOpenPrivacy)
             }
-            dataControls(state, dataActions, privacyUrl, onOpenPrivacy)
         }
     }
 }
@@ -151,6 +149,24 @@ private val PRIORITY_TYPES =
         com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE,
     )
 
+/**
+ * A section header in the eyebrow style, marked as a heading so a screen reader can jump between
+ * sections instead of reading forty rows in a row (DESIGN §6.2).
+ */
+private fun androidx.compose.foundation.lazy.LazyListScope.sectionHeading(
+    @androidx.annotation.StringRes textRes: Int,
+    tag: String,
+) {
+    item(key = "heading.$tag") {
+        Text(
+            text = stringResource(textRes),
+            style = HmType.eyebrow,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { heading() }.testTag(tag),
+        )
+    }
+}
+
 private fun SettingsError.copyRes(): Int =
     when (this) {
         SettingsError.SYNC_FAILED -> R.string.settings_error_sync
@@ -159,44 +175,6 @@ private fun SettingsError.copyRes(): Int =
 
         SettingsError.UNLINK_FAILED -> R.string.settings_unlink_error
     }
-
-@Preview(name = "Settings light", showBackground = true)
-@Composable
-private fun SettingsScreenPreview() {
-    HmTheme(darkTheme = false) {
-        SettingsScreen(state = sampleState(), onSyncNow = {}, onDismissError = {})
-    }
-}
-
-@Preview(name = "Settings dark", showBackground = true)
-@Composable
-private fun SettingsScreenDarkPreview() {
-    HmTheme(darkTheme = true) {
-        SettingsScreen(
-            state = SettingsUiState(rows = emptyList(), canSyncNow = true, error = SettingsError.SYNC_FAILED),
-            onSyncNow = {},
-            onDismissError = {},
-        )
-    }
-}
-
-/** Preview fixtures only: the real screen never computes an age, the mapper does. */
-private const val PREVIEW_AGE_MINUTES = 10
-
-private fun sampleState() =
-    SettingsUiState(
-        rows =
-            HealthDataType.entries.map { type ->
-                SyncRowUiState(
-                    type = type,
-                    phase = TypePhase.UP_TO_DATE,
-                    detail = SyncRowDetail.LastSynced(AgeCopy.Minutes(PREVIEW_AGE_MINUTES)),
-                    isRunning = false,
-                )
-            },
-        canSyncNow = true,
-        error = null,
-    )
 
 @Composable
 private fun DataDialogs(
@@ -244,8 +222,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.dataControls(
         }
     }
     privacyUrl?.let { url ->
+        sectionHeading(R.string.settings_privacy_section, tag = "settings.heading.privacy")
         item(key = "privacy") {
-            Text(text = stringResource(R.string.settings_privacy_section), style = HmType.cardLabel)
             TextButton(
                 onClick = { onOpenPrivacy(url) },
                 modifier = Modifier.testTag("settings.privacy.open"),
@@ -254,8 +232,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.dataControls(
             }
         }
     }
+    sectionHeading(R.string.settings_wipe_section, tag = "settings.heading.data")
     item(key = "wipe") {
-        Text(text = stringResource(R.string.settings_wipe_section), style = HmType.cardLabel)
         TextButton(
             onClick = dataActions.openWipe,
             modifier = Modifier.testTag("settings.wipe.open"),

@@ -5,24 +5,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
+import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * One row per data type, in domain order. A granted type stays visible and ticked, because the user
@@ -36,56 +43,90 @@ fun PermissionScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            // With a large font scale or a small screen the action buttons fell off the bottom.
+    EdgeToEdgeContent(modifier = modifier) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                // With a large font scale or a small screen the action buttons fell off the bottom.
+                modifier =
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(HmSpacing.screenMargin),
+            ) {
+                Text(
+                    text = stringResource(R.string.onboarding_permissions_title),
+                    style = HmType.title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    text = stringResource(R.string.onboarding_permissions_body),
+                    style = HmType.body,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = HmSpacing.cardGap),
+                )
+                state.rows.forEach { row -> PermissionRowItem(row) }
+                if (state.showDeniedMessage) {
+                    Text(
+                        text = stringResource(R.string.onboarding_permissions_denied),
+                        style = HmType.caption,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = HmSpacing.cardGap),
+                    )
+                }
+                PermissionActions(state = state, onRequest = onRequest, onContinue = onContinue)
+                if (state.showSettingsButton) {
+                    TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
+                        Text(stringResource(R.string.onboarding_open_settings))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Exactly one filled button (DESIGN §6.1): "Allow access" while something is missing, "Continue" once
+ * everything is granted, with `Continue` outlined in between so a partial grant stays usable. Two
+ * filled buttons side by side left the user to guess which one the step wanted.
+ */
+@Composable
+private fun PermissionActions(
+    state: PermissionUiState,
+    onRequest: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    val allGranted = state.rows.isNotEmpty() && state.rows.all { it.granted }
+    if (!allGranted) {
+        Button(
+            onClick = onRequest,
+            enabled = !state.requestInFlight,
             modifier =
                 Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(HmSpacing.SCREEN_MARGIN.dp),
+                    .fillMaxWidth()
+                    .padding(top = HmSpacing.screenMargin)
+                    .testTag("onboarding.primary"),
         ) {
-            Text(
-                text = stringResource(R.string.onboarding_permissions_title),
-                style = HmType.title,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = stringResource(R.string.onboarding_permissions_body),
-                style = HmType.body,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
-            )
-            state.rows.forEach { row -> PermissionRowItem(row) }
-            if (state.showDeniedMessage) {
-                Text(
-                    text = stringResource(R.string.onboarding_permissions_denied),
-                    style = HmType.caption,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
-                )
-            }
-            // Hidden once every row is granted: "Allow access" after a full grant is a dead button.
-            val allGranted = state.rows.isNotEmpty() && state.rows.all { it.granted }
-            if (!allGranted) {
-                Button(
-                    onClick = onRequest,
-                    enabled = !state.requestInFlight,
-                    modifier = Modifier.padding(top = HmSpacing.SCREEN_MARGIN.dp),
-                ) {
-                    Text(stringResource(R.string.onboarding_allow_access))
-                }
-            }
-            if (state.canContinue) {
-                Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
-                    Text(stringResource(R.string.onboarding_continue))
-                }
-            }
-            if (state.showSettingsButton) {
-                TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
-                    Text(stringResource(R.string.onboarding_open_settings))
-                }
-            }
+            Text(stringResource(R.string.onboarding_allow_access))
+        }
+    } else if (state.canContinue) {
+        Button(
+            onClick = onContinue,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = HmSpacing.screenMargin)
+                    .testTag("onboarding.primary"),
+        ) {
+            Text(stringResource(R.string.onboarding_continue))
+        }
+    }
+    if (!allGranted && state.canContinue) {
+        // Outlined, never filled: the secondary path keeps the partial grant usable.
+        OutlinedButton(
+            onClick = onContinue,
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
+        ) {
+            Text(stringResource(R.string.onboarding_continue))
         }
     }
 }
@@ -94,7 +135,7 @@ fun PermissionScreen(
 @Composable
 private fun PermissionRowItem(row: PermissionRow) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.CARD_GAP.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -104,9 +145,15 @@ private fun PermissionRowItem(row: PermissionRow) {
             modifier = Modifier.weight(1f),
         )
         if (row.granted) {
-            // An icon as well as the colour: "granted" was colour-only, which fails a colour-blind
-            // reader and the accessibility rule that colour never carries meaning alone.
-            Text(text = "✓", style = HmType.unit, color = MaterialTheme.colorScheme.primary)
+            // The design's own icon rather than a bare "✓" character: a screen reader pronounced the
+            // glyph as "tick" instead of reading a checked state, and the font's tick is not the
+            // Material Symbols one (DESIGN §6.1).
+            Icon(
+                painter = painterResource(DsR.drawable.ic_check),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(HmShape.iconSize).testTag("onboarding.granted_icon.${row.type.name}"),
+            )
         }
         Text(
             text = stringResource(if (row.granted) R.string.onboarding_granted else R.string.onboarding_not_granted),
@@ -151,7 +198,11 @@ private fun PermissionPartialPreview() {
     }
 }
 
-@Preview(name = "Permissions: denied, settings needed", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Permissions: denied, settings needed",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun PermissionDeniedPreview() {
     HmTheme {

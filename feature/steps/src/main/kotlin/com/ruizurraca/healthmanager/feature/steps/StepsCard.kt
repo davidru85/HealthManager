@@ -1,13 +1,11 @@
 package com.ruizurraca.healthmanager.feature.steps
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,14 +16,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
-import com.ruizurraca.healthmanager.core.designsystem.hmCardClickable
 
 /**
  * The steps hero card. Stateless: every value comes from the mapper, and the only outbound action is
@@ -42,21 +39,15 @@ fun StepsCard(
     modifier: Modifier = Modifier,
     onOpen: (() -> Unit)? = null,
 ) {
-    OutlinedCard(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                // The hero has no arrow: it opens the list but draws no affordance the design omits.
-                .hmCardClickable(onOpen),
-    ) {
-        Column(modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp)) {
-            when (state) {
-                StepsCardUiState.Loading -> LoadingBody()
-                is StepsCardUiState.Content -> ContentBody(state.content)
-                StepsCardUiState.NoData -> Text(text = stringResource(R.string.steps_no_data), style = HmType.body)
-                is StepsCardUiState.Importing -> ImportingBody(state)
-                is StepsCardUiState.PermissionMissing -> PermissionBody(state, onGrant)
-            }
+    // The hero has no arrow: it opens the list but draws no affordance the design omits. It is still an
+    // `HmCard`, so its corners, border and ripple are the same as every other card's.
+    HmCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier, tag = "steps.card") {
+        when (state) {
+            StepsCardUiState.Loading -> LoadingBody()
+            is StepsCardUiState.Content -> ContentBody(state.content)
+            StepsCardUiState.NoData -> Text(text = stringResource(R.string.steps_no_data), style = HmType.body)
+            is StepsCardUiState.Importing -> ImportingBody(state)
+            is StepsCardUiState.PermissionMissing -> PermissionBody(state, onGrant)
         }
     }
 }
@@ -64,7 +55,7 @@ fun StepsCard(
 @Composable
 private fun LoadingBody() {
     // A skeleton, not a spinner: the design forbids an all-screen loader and a card is small.
-    Row(modifier = Modifier.height(HmShape.MIN_TOUCH_TARGET.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.height(HmShape.minTouchTarget), verticalAlignment = Alignment.CenterVertically) {
         Text(text = stringResource(R.string.steps_loading), style = HmType.caption)
     }
 }
@@ -121,7 +112,7 @@ private fun ImportingBody(state: StepsCardUiState.Importing) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(top = HmSpacing.GRID.dp)
+                .padding(top = HmSpacing.grid)
                 .testTag("steps.progress"),
     )
     state.content?.let { ContentBody(it) }

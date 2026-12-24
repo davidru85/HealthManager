@@ -1,11 +1,6 @@
 package com.ruizurraca.healthmanager.feature.calories
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,17 +9,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmAccents
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
 import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
-import com.ruizurraca.healthmanager.core.designsystem.HmShape
-import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
-import com.ruizurraca.healthmanager.core.designsystem.hmCardClickable
 
 /**
  * The calories card. Total is the headline; active is a secondary line and is never added to it.
@@ -40,49 +31,36 @@ fun CaloriesCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.CALORIES)
-    Surface(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .testTag("calories.card")
-                .hmCardClickable(onOpen),
-        shape =
-            androidx.compose.foundation.shape
-                .RoundedCornerShape(HmShape.CARD_RADIUS.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(HmShape.CARD_BORDER.dp, accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
-    ) {
-        Column(modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp)) {
-            HmCardHeader(
-                label = stringResource(R.string.calories_caption),
-                accent = accent,
-                onOpenTag = if (onOpen != null) "calories.open" else null,
-            )
-            when (state) {
-                is CaloriesCardUiState.Content -> Value(state.content, accent)
-                is CaloriesCardUiState.Importing ->
-                    if (state.content == null) {
-                        HmCardCaption(text = stringResource(R.string.calories_importing_narrow))
-                    } else {
-                        Value(state.content, accent, state.progress)
-                    }
-                is CaloriesCardUiState.PermissionMissing -> {
-                    HmCardCaption(text = stringResource(R.string.calories_need_access), style = HmType.unit)
-                    androidx.compose.material3.TextButton(
-                        onClick = onGrant,
-                        modifier = Modifier.testTag("calories.grant_button"),
-                    ) {
-                        Text(stringResource(R.string.calories_grant))
-                    }
-                    state.cached?.let { Value(it, accent) }
+    HmCard(accent = AccentKey.CALORIES, onClick = onOpen, modifier = modifier, tag = "calories.card") {
+        HmCardHeader(
+            label = stringResource(R.string.calories_caption),
+            accent = accent,
+            onOpenTag = if (onOpen != null) "calories.open" else null,
+        )
+        when (state) {
+            is CaloriesCardUiState.Content -> Value(state.content, accent)
+            is CaloriesCardUiState.Importing ->
+                if (state.content == null) {
+                    HmCardCaption(text = stringResource(R.string.calories_importing_narrow))
+                } else {
+                    Value(state.content, accent, state.progress)
                 }
-
-                CaloriesCardUiState.Loading ->
-                    HmCardCaption(text = stringResource(R.string.calories_loading))
-
-                CaloriesCardUiState.NoData ->
-                    HmCardCaption(text = stringResource(R.string.calories_no_data))
+            is CaloriesCardUiState.PermissionMissing -> {
+                HmCardCaption(text = stringResource(R.string.calories_need_access), style = HmType.unit)
+                androidx.compose.material3.TextButton(
+                    onClick = onGrant,
+                    modifier = Modifier.testTag("calories.grant_button"),
+                ) {
+                    Text(stringResource(R.string.calories_grant))
+                }
+                state.cached?.let { Value(it, accent) }
             }
+
+            CaloriesCardUiState.Loading ->
+                HmCardCaption(text = stringResource(R.string.calories_loading))
+
+            CaloriesCardUiState.NoData ->
+                HmCardCaption(text = stringResource(R.string.calories_no_data))
         }
     }
 }

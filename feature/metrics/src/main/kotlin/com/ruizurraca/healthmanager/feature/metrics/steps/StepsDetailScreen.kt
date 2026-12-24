@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -94,7 +93,7 @@ private fun SummaryCard(content: StepsDayContent) {
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
         ) {
             Text(
                 text = content.total ?: stringResource(R.string.no_records),
@@ -109,7 +108,7 @@ private fun SummaryCard(content: StepsDayContent) {
                 text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
                 style = HmType.unit,
                 color = hmAccent(AccentKey.STEPS),
-                modifier = Modifier.padding(top = HmSpacing.CARD_PADDING.dp),
+                modifier = Modifier.padding(top = HmSpacing.cardPadding),
             )
         }
     }
@@ -139,7 +138,7 @@ private fun ChartCard(chart: StepsDayChart) {
         // The legend names all three marks; `[Q13]=A` keeps the unit out of it and in the summary.
         Row(
             modifier = Modifier.fillMaxWidth().testTag("steps.detail.legend"),
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
         ) {
             LegendEntry(R.string.steps_legend_hourly)
             LegendEntry(R.string.steps_legend_cumulative)
@@ -170,7 +169,7 @@ private fun PeakCards(
     hour: String,
     value: String,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap)) {
         MetricsCard(accent = AccentKey.STEPS, onClick = null) {
             Text(
                 text = stringResource(R.string.steps_peak_hour),

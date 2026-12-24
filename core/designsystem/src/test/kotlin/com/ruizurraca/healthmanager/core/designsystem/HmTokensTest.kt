@@ -1,6 +1,8 @@
 package com.ruizurraca.healthmanager.core.designsystem
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import org.junit.Test
 import kotlin.test.assertEquals
 
@@ -77,12 +79,21 @@ class HmTokensTest {
 
     @Test
     fun `given the grid then spacing follows the four dp scale`() {
-        assertEquals(4, HmSpacing.GRID)
-        assertEquals(16, HmSpacing.SCREEN_MARGIN)
-        assertEquals(12, HmSpacing.CARD_GAP)
-        assertEquals(16, HmSpacing.CARD_PADDING)
-        assertEquals(28, HmShape.CARD_RADIUS)
-        assertEquals(40, HmShape.ICON_BADGE_SIZE)
-        assertEquals(48, HmShape.MIN_TOUCH_TARGET)
+        // `Dp` values, not `Int` + `.dp` at each call site: DESIGN §3.5 says the token carries the unit.
+        assertEquals(4.dp, HmSpacing.grid)
+        assertEquals(16.dp, HmSpacing.screenMargin)
+        assertEquals(12.dp, HmSpacing.cardGap)
+        assertEquals(16.dp, HmSpacing.cardPadding)
+        assertEquals(40.dp, HmShape.iconBadgeSize)
+        assertEquals(48.dp, HmShape.minTouchTarget)
+    }
+
+    @Test
+    fun `given the shape scale then the corners are the design radii`() {
+        assertEquals(RoundedCornerShape(4.dp), HmShapes.extraSmall)
+        assertEquals(RoundedCornerShape(8.dp), HmShapes.small)
+        assertEquals(RoundedCornerShape(12.dp), HmShapes.medium)
+        assertEquals(RoundedCornerShape(16.dp), HmShapes.large)
+        assertEquals(RoundedCornerShape(28.dp), HmShapes.extraLarge)
     }
 }

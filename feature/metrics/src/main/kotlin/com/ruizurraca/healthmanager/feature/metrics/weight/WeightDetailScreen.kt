@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
@@ -96,7 +95,7 @@ private fun WeightHero(ui: WeightDetailUi) {
                     text = ui.unit,
                     style = HmType.unit,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = HmSpacing.GRID.dp),
+                    modifier = Modifier.padding(start = HmSpacing.grid),
                 )
             }
             ui.change?.let {
@@ -119,7 +118,7 @@ private fun WeightRows(ui: WeightDetailUi) {
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(vertical = HmSpacing.GRID.dp)
+                        .padding(vertical = HmSpacing.grid)
                         .testTag("weight.detail.row.${row.labelKey}"),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {

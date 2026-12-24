@@ -7,4 +7,7 @@
     <string name="steps_permission_missing">HealthManager no puede leer los pasos.</string>
     <string name="steps_grant">Permitir acceso</string>
     <string name="steps_importing_progress">Importando semana %1$d de %2$d</string>
+    <string name="steps_week_chart_description">Pasos, últimos 7 días: %1$s</string>
+    <string name="steps_week_day_none">sin datos</string>
+    <string name="steps_week_day_with_steps">%1$s %2$s</string>
 </resources>

@@ -514,26 +514,31 @@ Shared look-and-feel lives in `:core:designsystem` (tokens, theme, `HmCard`, `Hm
 
 ## 11. Material 3 alignment: implementation brief
 
-Sections 3.7-3.9, 5.3, 6 and 9 are the target. This section records where `main` (commit `eae44439`) differed, found by reading the code; confirm each item on an emulator.
+Sections 3.7-3.9, 5.3, 6 and 9 are the target. This section recorded where `main` (commit `eae44439`) differed; **phase 13 (P13-01..P13-07, 2026-12-24) fixed every row below**, and the "Where" column names the file where the fix lives.
 
-### 11.1 Defects to fix first
+### 11.1 Defects fixed in phase 13
 
-| Defect | Where |
+| Defect | Where it was, and where the fix lives |
 | --- | --- |
-| Lists and details have no `Surface` or `Scaffold`: in dark theme the back and refresh icons and unstyled texts draw black | `MetricsScaffold.kt`, detail screens |
-| Dynamic colour not implemented | `HmTheme.kt` |
-| Unassigned colour roles show baseline purple (dialogs, snackbar, progress track, steps card, revocation prompt) | `HmTheme.kt` |
-| `hmAccent` ignores `HmTheme(darkTheme)`; several "dark" previews render light | `HmTheme.kt`, previews |
-| Skeleton bars have no fill | `MetricsStates.kt` |
-| Stale data uses `error` or no colour instead of `warning` | `MetricsScaffold.kt`, `DashboardScreen.kt` |
-| Grid is always two columns; section 9 asks for three from 600 dp and a 720 dp maximum from 840 dp | `DashboardScreen.kt` |
-| Heart rate card is clickable without the arrow | `HeartRateCard.kt` |
-| Steps hero uses `OutlinedCard` with a 12 dp radius | `StepsCard.kt` |
-| The weekly steps chart has no content description | `StepsWeekChart.kt` |
+| Lists and details had no `Surface` or `Scaffold`: in dark theme the back and refresh icons and unstyled texts drew black | was `MetricsScaffold.kt`, detail screens; now the `Scaffold` in `MetricsScaffold.kt` (P13-04) |
+| Dynamic colour not implemented | was `HmTheme.kt`; now `HmColorRoles.withDynamic` in `HmTheme.kt` (P13-01) |
+| Unassigned colour roles showed baseline purple (dialogs, snackbar, progress track, steps card, revocation prompt) | was `HmTheme.kt`; now all 48 roles in `HmColorRoles` (P13-01) |
+| `hmAccent` ignored `HmTheme(darkTheme)`; several "dark" previews rendered light | was `HmTheme.kt`, previews; now `LocalHmExtendedColors` and `uiMode` previews (P13-01) |
+| Skeleton bars had no fill | was `MetricsStates.kt`; now `background(MetricsTones.skeletonBar(…))` (P13-04) |
+| Stale data used `error` or no colour instead of `warning` | was `MetricsScaffold.kt`, `DashboardScreen.kt`; now `MetricsTones.staleFreshness` and `DashboardBannerTone` (P13-03, P13-04) |
+| Grid was always two columns; section 9 asks for three from 600 dp and a 720 dp maximum from 840 dp | was `DashboardScreen.kt`; now `DashboardGridPolicy` (P13-03) |
+| Heart rate card was clickable without the arrow | was `HeartRateCard.kt`; now `HmCardHeader` draws it (P13-02) |
+| Steps hero used `OutlinedCard` with a 12 dp radius | was `StepsCard.kt`; now `HmCard` (P13-02) |
+| The weekly steps chart had no content description | was `StepsWeekChart.kt`; now `weekDescription` (P13-03) |
 
 ### 11.2 Work order
 
 One commit per step, each with its tests and `@Preview`s: theme; `HmCard`; dashboard; lists and details; settings; onboarding; edge-to-edge. These are items P13-01 to P13-07 of `BACKLOG.md` (one sub-phase). Follow the delivery workflow in `AGENTS.md`.
+
+Delivered as seven commits on one branch (2026-12-24). Two rules learned while doing it, both now enforced by tests:
+
+- **A card's test tag is a parameter, not a modifier.** Two `testTag` modifiers on one node resolve to whichever ran first; `HmCard(tag = …)` makes the node's tag unambiguous, and the same defect is why the edge-to-edge inset is a wrapper node (`EdgeToEdgeContent`) rather than a modifier on each screen's root.
+- **A colour rule is asserted as a pure value, not by capturing pixels.** A Robolectric capture comes back transparent, so a screenshot test passes whatever the colour was; `MetricsTones` and `HmColorRoles` are pure and the tests read them inside the composition.
 
 ### 11.3 Constraints
 

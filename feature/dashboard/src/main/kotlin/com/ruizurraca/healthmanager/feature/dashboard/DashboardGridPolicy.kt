@@ -1,0 +1,50 @@
+package com.ruizurraca.healthmanager.feature.dashboard
+
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * DESIGN §9: the dashboard grid is a function of the **width at that moment**, so a foldable that
+ * unfolds gets the three-column layout without a new launch.
+ *
+ * - Below 600 dp: a two-column card grid.
+ * - From 600 dp: three columns.
+ * - From 840 dp: still three columns, inside a 720 dp content width, centred.
+ *
+ * The breakpoints are here, as a pure function, so the layout is testable without Compose — the
+ * previous grid was `GridCells.Fixed(2)` at every width, which on a tablet gave two oversized cards.
+ */
+object DashboardGridPolicy {
+    /** Below this width the cards are laid out two per row. */
+    val THREE_COLUMN_FROM: Dp = 600.dp
+
+    /** From this width the content stops growing and is centred. */
+    val MAX_WIDTH_FROM: Dp = 840.dp
+
+    /** The widest the card area may get, however wide the window is. */
+    val MAX_CONTENT_WIDTH: Dp = 720.dp
+
+    /** One hero column always; the card grid changes with the width. */
+    fun columns(width: Dp): Int = if (width >= THREE_COLUMN_FROM) THREE_COLUMNS else TWO_COLUMNS
+
+    /** The cap, or null below the breakpoint (the grid then fills the window). */
+    fun maxContentWidth(width: Dp): Dp? = MAX_CONTENT_WIDTH.takeIf { width >= MAX_WIDTH_FROM }
+
+    /** The last card spans the whole row when the card count does not fill it. */
+    fun spans(
+        count: Int,
+        columns: Int,
+    ): List<Int> {
+        require(count >= 0) { "a card count cannot be negative" }
+        require(columns >= 1) { "a grid needs at least one column" }
+        if (count == 0) return emptyList()
+        val last = count - 1
+        return List(count) { index ->
+            // A single card always fills the row; otherwise the widowed last card does.
+            if (index == last && (count == 1 || count % columns != 0)) columns else 1
+        }
+    }
+
+    private const val TWO_COLUMNS = 2
+    private const val THREE_COLUMNS = 3
+}

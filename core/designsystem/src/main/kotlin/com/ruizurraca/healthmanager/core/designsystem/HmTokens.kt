@@ -1,6 +1,10 @@
 package com.ruizurraca.healthmanager.core.designsystem
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /**
  * The palette from `docs/DESIGN.md` §3.1-3.2, measured there for WCAG contrast. Values are declared
@@ -92,21 +96,44 @@ object HmAccents {
     internal val EXERCISE_LIGHT = Color(0xFFBE185D)
 }
 
-/** 4 dp grid and the measured spacing from §3.5. */
+/**
+ * §3.5 spacing, declared as `Dp` so a call site writes `HmSpacing.cardGap`, not `…CARD_GAP.dp`:
+ * one conversion, in the token file, where it can be reviewed against the design.
+ */
 object HmSpacing {
-    const val GRID = 4
-    const val SCREEN_MARGIN = 16
-    const val CARD_GAP = 12
-    const val CARD_PADDING = 16
+    val grid: Dp = 4.dp
+    val screenMargin: Dp = 16.dp
+    val cardGap: Dp = 12.dp
+    val cardPadding: Dp = 16.dp
 }
 
-/** Shape tokens: a 28 dp card radius, a 40 dp badge and a 48 dp minimum touch target. */
+/** §3.5 sizes that are not corners: icon, badge, border, touch target, chart plot. */
 object HmShape {
-    const val CARD_RADIUS = 28
-    const val ICON_BADGE_SIZE = 40
-    const val ICON_BADGE_RING = 1.5f
-    const val ICON_SIZE = 20
-    const val CARD_BORDER = 1.5f
-    const val MIN_TOUCH_TARGET = 48
-    const val CHART_HEIGHT = 64
+    val iconBadgeSize: Dp = 40.dp
+    val iconSize: Dp = 20.dp
+    val cardBorder: Dp = 1.5.dp
+    val minTouchTarget: Dp = 48.dp
+    val chartHeight: Dp = 64.dp
+}
+
+/**
+ * §3.8: the five Material shape roles, `extraLarge` the card radius. Cards read
+ * `MaterialTheme.shapes.extraLarge`, so a dialog, a sheet or a card cannot drift apart.
+ */
+object HmShapes {
+    val extraSmall = RoundedCornerShape(4.dp)
+    val small = RoundedCornerShape(8.dp)
+    val medium = RoundedCornerShape(12.dp)
+    val large = RoundedCornerShape(16.dp)
+    val extraLarge = RoundedCornerShape(28.dp)
+
+    /** The [Shapes] handed to `MaterialTheme`. */
+    val material: Shapes =
+        Shapes(
+            extraSmall = extraSmall,
+            small = small,
+            medium = medium,
+            large = large,
+            extraLarge = extraLarge,
+        )
 }

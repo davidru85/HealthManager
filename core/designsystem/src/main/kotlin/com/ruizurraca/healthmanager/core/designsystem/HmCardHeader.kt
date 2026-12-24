@@ -1,6 +1,5 @@
 package com.ruizurraca.healthmanager.core.designsystem
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -12,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 
 /** A card's muted caption line: one style, five states, no repetition per call site. */
 @Composable
@@ -28,10 +26,6 @@ fun HmCardCaption(
         modifier = modifier,
     )
 }
-
-/** A card is clickable exactly when it has a destination: one rule for every dashboard card. */
-fun Modifier.hmCardClickable(onOpen: (() -> Unit)?): Modifier =
-    if (onOpen != null) clickable(onClick = onOpen) else this
 
 /**
  * A dashboard card's caption row: the label, and the arrow exactly when the card can be opened.
@@ -56,7 +50,7 @@ fun HmCardHeader(
                 painter = painterResource(R.drawable.ic_arrow_forward),
                 contentDescription = null,
                 tint = accent,
-                modifier = Modifier.size(HmShape.ICON_SIZE.dp).testTag(onOpenTag),
+                modifier = Modifier.size(HmShape.iconSize).testTag(onOpenTag),
             )
         }
     }

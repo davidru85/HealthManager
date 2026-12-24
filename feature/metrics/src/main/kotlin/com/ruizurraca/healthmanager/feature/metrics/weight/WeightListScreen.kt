@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
@@ -92,7 +91,7 @@ private fun WeightChartCard(ui: WeightListUi) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.CARD_GAP.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Column {
@@ -105,7 +104,7 @@ private fun WeightChartCard(ui: WeightListUi) {
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.GRID.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
             horizontalArrangement = Arrangement.End,
         ) {
             Text(ui.axis.xEnd, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -117,7 +116,7 @@ private fun WeightChartCard(ui: WeightListUi) {
 private fun WeightStatsRow(ui: WeightListUi) {
     Row(
         modifier = Modifier.fillMaxWidth().testTag("weight.list.stats"),
-        horizontalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
+        horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
     ) {
         ui.stats.forEach { stat ->
             Column(modifier = Modifier.weight(1f).testTag("weight.list.stat.${stat.nameKey}")) {
@@ -161,7 +160,7 @@ private fun WeightRowCard(
                 painter = painterResource(DsR.drawable.ic_chevron_right),
                 contentDescription = null,
                 tint = hmAccent(AccentKey.WEIGHT),
-                modifier = Modifier.size(HmShape.ICON_SIZE.dp).testTag("weight.list.chevron"),
+                modifier = Modifier.size(HmShape.iconSize).testTag("weight.list.chevron"),
             )
         }
     }

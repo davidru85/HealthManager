@@ -1,0 +1,66 @@
+package com.ruizurraca.healthmanager.feature.dashboard
+
+import androidx.compose.ui.unit.dp
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+/**
+ * The span rule at two and three columns: the widowed last card fills the row, so the grid never ends
+ * with an empty cell (DESIGN §9, problem 7 of the reference).
+ */
+class DashboardGridPolicyTest {
+    @Test
+    fun `given no cards then no spans`() {
+        assertEquals(emptyList(), DashboardGridPolicy.spans(0, columns = 2))
+    }
+
+    @Test
+    fun `given one card then it spans the whole row`() {
+        assertEquals(listOf(2), DashboardGridPolicy.spans(1, columns = 2))
+        assertEquals(listOf(3), DashboardGridPolicy.spans(1, columns = 3))
+    }
+
+    @Test
+    fun `given four cards then all span one`() {
+        assertEquals(listOf(1, 1, 1, 1), DashboardGridPolicy.spans(4, columns = 2))
+    }
+
+    @Test
+    fun `given five cards then the last spans the row it would leave half empty`() {
+        assertEquals(listOf(1, 1, 1, 1, 2), DashboardGridPolicy.spans(5, columns = 2))
+        assertEquals(listOf(1, 1, 1, 1, 3), DashboardGridPolicy.spans(5, columns = 3))
+    }
+
+    @Test
+    fun `given a width then the column count follows the design breakpoints`() {
+        assertEquals(2, DashboardGridPolicy.columns(360.dp))
+        assertEquals(2, DashboardGridPolicy.columns(599.dp))
+        assertEquals(3, DashboardGridPolicy.columns(600.dp))
+        assertEquals(3, DashboardGridPolicy.columns(1_000.dp))
+    }
+
+    @Test
+    fun `given a width then the content cap only applies from 840 dp`() {
+        assertEquals(null, DashboardGridPolicy.maxContentWidth(839.dp))
+        assertEquals(720.dp, DashboardGridPolicy.maxContentWidth(840.dp))
+        assertEquals(720.dp, DashboardGridPolicy.maxContentWidth(1_200.dp))
+    }
+
+    @Test
+    fun `given two cards then both span one`() {
+        assertEquals(listOf(1, 1), DashboardGridPolicy.spans(2, columns = 2))
+        assertEquals(listOf(1, 1, 1), DashboardGridPolicy.spans(3, columns = 3))
+    }
+
+    @Test
+    fun `given three cards then the last spans two`() {
+        assertEquals(listOf(1, 1, 2), DashboardGridPolicy.spans(3, columns = 2))
+    }
+
+    @Test
+    fun `given a negative count then it fails instead of returning a nonsense layout`() {
+        assertFailsWith<IllegalArgumentException> { DashboardGridPolicy.spans(-1, columns = 2) }
+        assertFailsWith<IllegalArgumentException> { DashboardGridPolicy.spans(3, columns = 0) }
+    }
+}
