@@ -3,6 +3,7 @@
 **Status:** Approved for implementation (provisional), 2026-12-13, by David Ruiz. This document is the binding visual/UX contract for P7/P8/P9 until a UI/UX specialist replaces it: that revision produces a new version of this document (and supersedes the affected ADRs) and the UI is reworked then. No alternatives, approximations or open questions remain for this provisional pass.
 
 - **Revision 2026-12-24 (Material 3 alignment), approved by David Ruiz.** Adds sections 3.7-3.9 and 11 and amends 3.5, 3.6, 5.3, 5.4, 6 and 7. Section 11 is the implementation brief. Numbers of earlier sections are unchanged because code and task files cite them.
+- **Revision 2026-12-24 (warm visual language, ADR-029, phase 14), pending the owner's acceptance of ADR-029.** Rewrites sections 3 and 5.1-5.2, amends 6, and adds 12 (charts) and 13 (reference mapping). Sections 2 and 11 are history: their colour values and fonts are superseded. Until phase 14 lands, `main` still looks as the previous revision describes. Implementation brief: `docs/tasks/P14.md`.
 - The reference screenshot is **not** in this repository. The review was **text-only** and approved by the user; nothing below reconstructs its pixels.
 - Light mode is defined here from scratch (section 3.2).
 - Every contrast pair below was **measured** with the WCAG 2.1 relative-luminance formula, not estimated (section 3.2.1).
@@ -14,7 +15,7 @@
 2. **"No data" is not "zero".** A day without records shows `--` and a "No records" caption; a real zero shows `0`. The reference screenshot shows `0 kcal` and `0 sessions` with no data; the design corrects that.
 3. **Always show the age of the data** ("Updated 3 h ago") and warn visibly beyond 24 h.
 4. **Errors never block.** A banner or snackbar explains the problem; content stays visible.
-5. **Calm, dark-first look** with one accent colour per data type. Colour is never the only carrier of meaning (icon and text always accompany it).
+5. **Calm, warm look** (cream canvas in light, warm near-black in dark) with one accent colour per data type. Colour is never the only carrier of meaning (icon and text always accompany it).
 6. **Simple.** One data screen (Dashboard), one settings screen, onboarding, plus one list per type and a detail screen where it earns its place (phase 11).
 
 ## 2. What the reference screenshot shows
@@ -51,15 +52,14 @@ Dashboard, dark mode, Spanish UI, no data yet:
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `background` | `#0A0B12` | Screen |
-| `surface` | `#161824` | Type cards |
-| `surfaceHeroStart` | `#101826` | Hero card gradient start |
-| `surfaceHeroEnd` | `#0E1420` | Hero card gradient end |
-| `outline` | `#262A3A` | Neutral borders, dividers |
-| `onSurface` | `#F2F3F7` | Titles, values |
-| `onSurfaceVariant` | `#A4A9BA` | Captions, units |
-| `eyebrow` | `#D9B26F` | Uppercase eyebrows |
-| `primary` | `#8ECAE6` | Focus, selected state, progress, refresh action |
+| `background` | `#141210` | Screen |
+| `surface` | `#1F1C19` | Cards, round buttons |
+| `surfaceHeroStart` | `#2C2619` | Container tint (`primaryContainer` fallback) |
+| `outline` | `#3A352F` | Neutral card borders, dividers, gridlines |
+| `onSurface` | `#F4F0EA` | Titles, values |
+| `onSurfaceVariant` | `#B5ADA3` | Captions, units, axis labels |
+| `eyebrow` | `#D9B26F` | Gold eyebrows, cumulative line |
+| `primary` | `#D9B26F` | Static fallback only (3.3) |
 | `warning` | `#FBBF24` | Stale-data banner icon and text |
 | `onWarning` | `#3B2A00` | Text/icons on a `warning` fill |
 | `error` | `#F2B8B5` | Error banner fill |
@@ -69,112 +69,108 @@ Dashboard, dark mode, Spanish UI, no data yet:
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `background` | `#F6F5F1` | Screen (warm off-white) |
-| `surface` | `#FFFFFF` | Type cards |
-| `surfaceHeroStart` | `#F0F7FB` | Hero card gradient start |
-| `surfaceHeroEnd` | `#E8F2F8` | Hero card gradient end |
-| `outline` | `#E3E0D8` | Neutral borders, dividers |
-| `onSurface` | `#14151C` | Titles, values |
-| `onSurfaceVariant` | `#5B6072` | Captions, units |
-| `eyebrow` | `#8A6416` | Uppercase eyebrows (darkened gold) |
-| `primary` | `#0B5E7D` | Focus, selected state, progress, refresh action |
+| `background` | `#F7F3ED` | Screen (cream) |
+| `surface` | `#FFFFFF` | Cards, round buttons |
+| `surfaceHeroStart` | `#F1EADB` | Container tint (`primaryContainer` fallback) |
+| `outline` | `#E9E2D8` | Neutral card borders, dividers, gridlines |
+| `onSurface` | `#1C1917` | Titles, values |
+| `onSurfaceVariant` | `#655E56` | Captions, units, axis labels |
+| `eyebrow` | `#7A5F1C` | Gold eyebrows, cumulative line |
+| `primary` | `#7A5F1C` | Static fallback only (3.3) |
 | `warning` | `#8A5300` | Stale-data banner icon and text |
 | `onWarning` | `#FFFFFF` | Text/icons on a `warning` fill |
 | `error` | `#B3261E` | Error banner fill |
 | `onError` | `#FFFFFF` | Text/icons on `error` |
 
-Both themes follow the system setting (ADR-021) and are the only theme sources: there is no in-app light/dark override.
+Both themes follow the system setting (ADR-021); there is no in-app override.
 
-### 3.2.1 Measured contrast (WCAG 2.1, done in P0-09)
+### 3.2.1 Measured contrast (WCAG 2.1, 2026-12-24)
 
-Body text needs >= 4.5:1; large text (>= 18 sp, or bold >= 14 sp) and non-text icons need >= 3:1. All pairs below pass at the stricter 4.5:1.
+Body text needs >= 4.5:1; large text and graphical objects >= 3:1.
 
-| Pair (theme) | Foreground / background | Ratio | Result |
-| --- | --- | --- | --- |
-| `onSurface` on `background` (dark) | `#F2F3F7` / `#0A0B12` | 17.71:1 | pass |
-| `onSurface` on `surface` (dark) | `#F2F3F7` / `#161824` | 15.91:1 | pass |
-| `onSurface` on `surfaceHeroStart` (dark) | `#F2F3F7` / `#101826` | 16.04:1 | pass |
-| `onSurfaceVariant` on `background` (dark) | `#A4A9BA` / `#0A0B12` | 8.38:1 | pass |
-| `onSurfaceVariant` on `surface` (dark) | `#A4A9BA` / `#161824` | 7.53:1 | pass |
-| `onSurfaceVariant` on `surfaceHeroStart` (dark) | `#A4A9BA` / `#101826` | 7.59:1 | pass |
-| `eyebrow` on `background` (dark) | `#D9B26F` / `#0A0B12` | 9.86:1 | pass |
-| `primary` on `surface` (dark) | `#8ECAE6` / `#161824` | 9.86:1 | pass |
-| `warning` on `background` (dark) | `#FBBF24` / `#0A0B12` | 11.76:1 | pass |
-| `onWarning` on `warning` (dark) | `#3B2A00` / `#FBBF24` | 8.29:1 | pass |
-| `onError` on `error` (dark) | `#601410` / `#F2B8B5` | 7.66:1 | pass |
-| steps accent on `surface` (dark) | `#38BDF8` / `#161824` | 8.24:1 | pass |
-| heart accent on `surface` (dark) | `#F87171` / `#161824` | 6.38:1 | pass |
-| sleep accent on `surface` (dark) | `#8B8CF8` / `#161824` | 6.05:1 | pass |
-| weight accent on `surface` (dark) | `#34D399` / `#161824` | 9.18:1 | pass |
-| calories accent on `surface` (dark) | `#FBBF24` / `#161824` | 10.57:1 | pass |
-| exercise accent on `surface` (dark) | `#F472B6` / `#161824` | 6.66:1 | pass |
-| `onSurface` on `background` (light) | `#14151C` / `#F6F5F1` | 16.68:1 | pass |
-| `onSurface` on `surface` (light) | `#14151C` / `#FFFFFF` | 18.20:1 | pass |
-| `onSurface` on `surfaceHeroStart` (light) | `#14151C` / `#F0F7FB` | 16.82:1 | pass |
-| `onSurfaceVariant` on `background` (light) | `#5B6072` / `#F6F5F1` | 5.73:1 | pass |
-| `onSurfaceVariant` on `surface` (light) | `#5B6072` / `#FFFFFF` | 6.25:1 | pass |
-| `onSurfaceVariant` on `surfaceHeroStart` (light) | `#5B6072` / `#F0F7FB` | 5.77:1 | pass |
-| `eyebrow` on `background` (light) | `#8A6416` / `#F6F5F1` | 4.92:1 | pass |
-| `primary` on `surface` (light) | `#0B5E7D` / `#FFFFFF` | 7.21:1 | pass |
-| `warning` on `background` (light) | `#8A5300` / `#F6F5F1` | 5.80:1 | pass |
-| `onWarning` on `warning` (light) | `#FFFFFF` / `#8A5300` | 6.33:1 | pass |
-| `onError` on `error` (light) | `#FFFFFF` / `#B3261E` | 6.54:1 | pass |
-| steps accent on `surface` (light) | `#0369A1` / `#FFFFFF` | 5.93:1 | pass |
-| heart accent on `surface` (light) | `#DC2626` / `#FFFFFF` | 4.83:1 | pass |
-| sleep accent on `surface` (light) | `#4F46E5` / `#FFFFFF` | 6.29:1 | pass |
-| weight accent on `surface` (light) | `#047857` / `#FFFFFF` | 5.48:1 | pass |
-| calories accent on `surface` (light) | `#B45309` / `#FFFFFF` | 5.02:1 | pass |
-| exercise accent on `surface` (light) | `#BE185D` / `#FFFFFF` | 6.04:1 | pass |
+| Foreground on background | Light | Dark |
+| --- | --- | --- |
+| `onSurface` on `background` / `surface` | 15.82 / 17.49 | 16.46 / 14.94 |
+| `onSurfaceVariant` on `background` / `surface` | 5.78 / 6.39 | 8.43 / 7.65 |
+| `eyebrow` on `background` / `surface` | 5.46 / 6.03 | 9.39 / 8.52 |
+| `warning` on `background` / `surface` | 5.73 / 6.33 | 11.19 / 10.16 |
+| `onWarning` on `warning` | 6.33 | 8.29 |
+| `onError` on `error` | 6.54 | 7.66 |
+| `onPrimary` on static `primary` | 6.03 | 9.39 |
+| `onSurface` / `onSurfaceVariant` on `surfaceHeroStart` | 14.60 / 5.33 | 13.23 / 6.77 |
+| steps accent on `surface` / hero wash | 5.93 / 5.28 | 7.92 / 6.92 |
+| heart accent on `surface` / hero wash | 5.74 / 5.04 | 6.13 / 5.47 |
+| sleep accent on `surface` / hero wash | 6.29 / 5.58 | 6.96 / 6.13 |
+| weight accent on `surface` / hero wash | 5.48 / 4.90 | 8.82 / 7.62 |
+| calories accent on `surface` / hero wash | 5.56 / 4.97 | 10.16 / 8.60 |
+| exercise accent on `surface` / hero wash | 6.04 / 5.31 | 6.40 / 5.69 |
+| stage awake / REM / light / deep on `surface` | 3.23 / 4.39 / 6.21 / 10.61 | 12.31 / 8.65 / 5.85 / 3.64 |
 
-The six type accents are **not** used for body copy: they appear on values >= 32 sp (large-text rule), units and icon tints, so the 3:1 large-text threshold applies and every measured value also passes 4.5:1.
+Borders and gridlines are decorative and are not measured.
 
 ### 3.3 Accent colours per data type
-
-Each type has one accent used for its icon, unit, border tint and chart.
 
 | Type | Icon (Material Symbols, outlined) | Dark accent | Light accent |
 | --- | --- | --- | --- |
 | Steps | `directions_walk` | `#38BDF8` | `#0369A1` |
-| Heart rate | `favorite` | `#F87171` | `#DC2626` |
-| Sleep | `bedtime` | `#8B8CF8` | `#4F46E5` |
+| Heart rate | `favorite` | `#F87171` | `#C81E1E` |
+| Sleep | `bedtime` | `#9C9DFA` | `#4F46E5` |
 | Weight | `scale` | `#34D399` | `#047857` |
-| Calories | `local_fire_department` | `#FBBF24` | `#B45309` |
+| Calories | `local_fire_department` | `#FBBF24` | `#A94E08` |
 | Exercise | `fitness_center` | `#F472B6` | `#BE185D` |
 
-Derived colours (same rule in both themes): card border = accent at **30 %** alpha; icon badge fill = accent at **16 %** (dark) / **10 %** (light); badge ring = accent at **45 %**.
+Sleep stages are four shades of the sleep hue, never other types' accents:
 
-Dynamic colour (Material You) is **on** for Android 12+ (ADR-021): the generated `primary` role follows the wallpaper, and the six per-type accents of the table below stay fixed so each data type keeps its identity. Below Android 12, or when dynamic colour is unavailable, `primary` falls back to the measured `#8ECAE6` (dark) / `#0B5E7D` (light).
+| Stage | Dark | Light |
+| --- | --- | --- |
+| Awake | `#DAD8FF` | `#8A84E4` |
+| REM | `#B4B2FC` | `#7069E0` |
+| Light | `#8E8CF7` | `#544CD6` |
+| Deep | `#6A64E0` | `#332AA0` |
+
+Derived colours (both themes):
+
+- **Accent card border:** accent at 30 % alpha.
+- **Icon badge:** fill accent at 16 % (dark) / 10 % (light), ring accent at 45 %.
+- **Hero wash:** linear gradient, top-left `surface` to bottom-right accent composited at 8 % over `surface`.
+
+Dynamic colour stays **on** (ADR-021, ADR-029). minSdk is 34, so on every supported device the wallpaper drives the `primary` family (buttons, progress bars, selection). Everything in the tables above, the gold `eyebrow` included, is fixed. The static `primary` is what previews and tests show.
 
 ### 3.4 Typography
 
 | Style | Font | Size / weight | Notes |
 | --- | --- | --- | --- |
-| `eyebrow` | sans | 12 sp, semi-bold, +1.5 sp tracking, UPPERCASE | colour `eyebrow` |
-| `title` | serif | 32 sp, bold | screen title |
-| `heroValue` | serif or sans (see problem 3) | 56 sp, bold | tabular lining figures |
-| `cardValue` | same as `heroValue` | 32 sp, bold | |
+| `eyebrow` | sans | 11 sp, semi-bold, +1.2 sp | UPPERCASE, colour `eyebrow` or an accent |
+| `title` | serif | 30 sp, bold | screen title |
+| `heroValue` | serif | 44 sp, bold | `lnum, tnum` |
+| `cardValue` | serif | 28 sp, bold | `lnum, tnum`; dashboard cards, peak cards |
+| `listValue` | sans | 20 sp, bold | `tnum`; headline of a list row (new) |
+| `statValue` | sans | 16 sp, bold | `tnum`; statistics and label/value rows (new) |
 | `unit` | sans | 14 sp, medium | accent colour in cards, `onSurfaceVariant` in the hero |
-| `cardLabel` | sans | 12 sp, semi-bold, +1.2 sp tracking, UPPERCASE | `onSurfaceVariant` |
-| `caption` | sans | 14 sp, regular | `onSurfaceVariant` |
+| `cardLabel` | sans | 11 sp, semi-bold, +0.8 sp | UPPERCASE, `onSurfaceVariant` |
+| `rowLabel` | sans | 13 sp, semi-bold | accent colour, sentence case (new) |
+| `caption` | sans | 13 sp, regular | `onSurfaceVariant` |
 | `body` | sans | 16 sp, regular | settings and onboarding |
 
-Fonts: **system font families only**: `FontFamily.Serif` for the title and `heroValue`, `FontFamily.SansSerif` for everything else. No font file is bundled, so there is no font licence to track. Numerals are rendered with `FontFeatureSetting("tnum")` where the family supports it; because a system serif cannot guarantee a distinct zero, `heroValue` and `cardValue` use `FontFamily.SansSerif` bold (problem 3 above) and the serif is reserved for the screen title. All sizes are `sp` and must survive **200 % font scale**: cards have a minimum height, never a fixed one; values may wrap.
+System font families only: `FontFamily.Serif` and `FontFamily.SansSerif`; no font file is bundled. All sizes are `sp` and survive **200 % font scale**: minimum heights, never fixed ones; text may wrap. P14-08 checks that the serif zero cannot be read as "o".
 
 ### 3.5 Shape, spacing, elevation
 
 | Token | Value |
 | --- | --- |
-| Grid | 8 dp for layout rhythm, 4 dp half-step for dense content |
-| Screen horizontal margin | 16 dp |
-| Gap between cards | 12 dp |
-| Card corner radius | 28 dp |
-| Card inner padding | 16 dp |
-| Icon badge | 40 dp circle, 1.5 dp ring, 20 dp icon |
-| Card border | 1.5 dp |
-| Elevation | none (flat); separation comes from border and surface colour |
+| Grid | 8 dp rhythm, 4 dp half-step |
+| Screen horizontal margin | 20 dp |
+| Gap between cards | 12 dp (lists and grid); 16 dp between detail sections |
+| Card corner radius | 24 dp |
+| Card inner padding | 18 dp |
+| Card border | 1 dp |
+| Elevation | none |
+| Icon badge | 40 dp circle, 1 dp ring, 20 dp icon |
+| Round icon button | 48 dp circle, `surface` fill, 1 dp `outline`, 20 dp icon |
 | Minimum touch target | 48 dp |
+| Chart heights | week strip 64 dp; hourly 200 dp; trend 160 dp; labeled bars 170 dp |
 
-Spacing and shape tokens are declared as `Dp` values in `:core:designsystem`, so call sites do not repeat `.dp` conversions.
+Tokens are `Dp` values in `:core:designsystem`.
 
 ### 3.6 Icons
 
@@ -191,7 +187,7 @@ Every `ColorScheme` role is assigned in both themes. A role left to the library 
 | `onSurface` / `onSurfaceVariant` | `onSurface` / `onSurfaceVariant` |
 | `surfaceTint` | `surface` (the design is flat, no tonal tint) |
 | `outline`, `outlineVariant` | `outline` |
-| `primary` / `onPrimary` | `primary` / `background` (dark), white (light) |
+| `primary` / `onPrimary` | `primary` / `background` (dark), white (light); replaced by dynamic colour on devices |
 | `primaryContainer` / `onPrimaryContainer` | `surfaceHeroStart` / `onSurface` |
 | `secondary` / `onSecondary` | same as `primary` / `onPrimary` |
 | `secondaryContainer` / `onSecondaryContainer` | `outline` / `onSurface` |
@@ -219,11 +215,13 @@ The styles of 3.4 map onto `MaterialTheme.typography`, and no role keeps the lib
 | `bodyLarge` / `bodyMedium` / `bodySmall` | `body` / `caption` / sans 12 sp regular |
 | `labelLarge` / `labelMedium` / `labelSmall` | `body` / `unit` / `cardLabel` |
 
-`MaterialTheme.shapes`: `extraSmall` 4 dp, `small` 8 dp, `medium` 12 dp, `large` 16 dp, `extraLarge` 28 dp. Cards use `extraLarge`.
+`MaterialTheme.shapes`: `extraSmall` 4 dp, `small` 8 dp, `medium` 12 dp, `large` 16 dp, `extraLarge` 24 dp. Cards use `extraLarge`. `listValue`, `statValue` and `rowLabel` have no Material role; they are read from `HmType`.
 
 ### 3.9 Shared components and screen frame
 
-- **`HmCard`** (`:core:designsystem`) is the only card, used by the dashboard, lists and details, the steps hero included: `extraLarge` shape, 1.5 dp accent border, `surface` fill, no elevation. A clickable card uses `Card(onClick = ...)` so the ripple follows the corners; an inert card exposes no click action. Every clickable card except the steps hero shows the forward arrow, heart rate included.
+- **`HmScreenHeader`**: optional round back button, gold eyebrow, serif title on its own full-width row, round action buttons. Used by the dashboard, lists, details and Settings.
+- **`HmHeroCard`**: the hero wash and accent border. Used by the dashboard steps card and the hero of each detail screen.
+- **`HmCard`** (`:core:designsystem`) is the card under all of these: `extraLarge` shape, 1 dp border, `surface` fill, no elevation. The border is the **accent** on the dashboard and on heroes, and **neutral** (`outline`) on lists, detail sections and Settings. A clickable card uses `Card(onClick = ...)` so the ripple follows the corners; an inert card exposes no click action. Every clickable dashboard card except the steps hero shows the forward arrow; a clickable list row shows a chevron.
 - **`Scaffold` on every screen.** It provides the background and the content colour, so no text or icon can fall back to the default black on the dark background.
 - **Edge-to-edge.** `MainActivity` applies no global `safeDrawingPadding`. Each screen applies the `Scaffold` insets: scrolling containers receive them as `contentPadding`, so content scrolls behind the system bars and the last item stays reachable. This includes the standalone rationale entry point.
 - **Headers scroll with the content.** No pinned `TopAppBar`: at 200 % font scale it takes most of the screen.
@@ -251,33 +249,28 @@ Onboarding (first run / permissions missing) ──► Dashboard ──► Setti
 
 ```
 ┌──────────────────────────────────────┐
-│ TODAY · MON 15 DEC                   │  eyebrow
-│ Health Manager                       │  title (serif), full width
-│ [Settings] [Refresh]                 │  top-bar actions, FlowRow under the title
-│ Updated 3 h ago                      │  freshness line (+ sync indicator)
+│ MY HEALTH TODAY            (⚙) (↻)   │  eyebrow + round buttons
+│ Health Manager                       │  title (serif), own row
+│ Updated 3 h ago                      │  freshness line
 │ [banner: stale / error / degraded]   │  only when needed
-│ ┌──────────────────────────────────┐ │
-│ │ 🚶 STEPS                          │ │  hero card (steps)
+│ ┌ hero: wash + accent border ──────┐ │
+│ │ STEPS                            │ │
 │ │ Steps today                      │ │
 │ │ 8,432 steps                      │ │
 │ │ ▂▃▅▆▃▇▅  7-day bars              │ │
 │ └──────────────────────────────────┘ │
-│ TODAY                                │  section eyebrow
+│ YOUR DATA                            │  section eyebrow
 │ ┌────────────┐ ┌────────────┐        │
-│ │ ♥ HEART    │ │ ☾ SLEEP    │        │
-│ │ 72 bpm     │ │ 7 h 12 min │        │
-│ │ avg today  │ │ last night │        │
+│ │ (♥)      → │ │ (☾)      → │        │  icon badge, arrow
+│ │ HEART RATE │ │ SLEEP      │        │
+│ │ 72 bpm     │ │ 7 h 12 min │        │  serif value + accent unit
+│ │ caption    │ │ caption    │        │
 │ └────────────┘ └────────────┘        │
-│ ┌────────────┐ ┌────────────┐        │
-│ │ WEIGHT     │ │ CALORIES   │        │
-│ └────────────┘ └────────────┘        │
-│ ┌──────────────────────────────────┐ │
-│ │ EXERCISE (spans both columns)    │ │  odd count → last card full width
-│ └──────────────────────────────────┘ │
+│  Weight · Calories · Exercise (wide) │
 └──────────────────────────────────────┘
 ```
 
-Order of cards is fixed: Steps (hero), Heart rate, Sleep, Weight, Calories, Exercise (same as the reference). A type the user has not permitted still appears (permission card, 5.3).
+Order of cards is fixed: Steps (hero), Heart rate, Sleep, Weight, Calories, Exercise. A type the user has not permitted still appears (5.3). Column rules are in section 9; an odd last card spans the row.
 
 ### 5.2 Card content (one card use case per type, ADR-020)
 
@@ -291,6 +284,8 @@ Order of cards is fixed: Steps (hero), Heart rate, Sleep, Weight, Calories, Exer
 | Exercise | number of today's sessions `2` | `sessions` | `Today` | latest session `Run · 42 min` |
 
 Numbers use the device locale's grouping (`8,432` / `8.432`).
+
+**Anatomy.** Grid card: row with `HmIconBadge` and the arrow; `cardLabel`; `cardValue` with the unit inline on the same baseline in the accent colour; caption; secondary line. Hero: accent `cardLabel`, caption, `heroValue` with the unit inline in `onSurfaceVariant`, week strip. Week strip: 6 dp rounded tops, today at full accent and other days at 30 %, day labels below.
 
 ### 5.3 States
 
@@ -343,13 +338,15 @@ Lists and details render states the same way: no data shows the shared "No recor
 3. **Why we need access (rationale / privacy).** Three short points (read only; data stays on the device; you can delete it any time) + link `Privacy policy` + `Continue`. This is also the screen Health Connect opens for the rationale intent.
 4. **Background and history.** Two cards: `Keep data up to date in the background` (mandatory step, button `Allow` and a secondary `Not now` that enters degraded mode) and `Import up to 1 year of history` (optional). Then `Finish`, which triggers the first sync and opens the Dashboard in its importing state.
 
+Visuals (phase 14): tokens of section 3; titles in the serif `title` style; permission rows lead with `HmIconBadge` in the type accent; the two background and history cards use the neutral border.
+
 Layout: the content scrolls. The primary button is full width and sits at the bottom when the content is short; it scrolls with the content when it is long. Each screen has one filled button. In Permissions it is `Allow access` while something is missing and `Continue` once all is granted (`Continue` is outlined before that). In Background and history, `Finish` is the filled button, the two options are cards with tonal buttons. A granted type shows `ic_check` next to its status text.
 
 Common: top step indicator (`1 / 4`), `Back` except on step 1, same tokens as the Dashboard.
 
 ### 6.2 Settings
 
-Single scrolling list with section headers (eyebrow style):
+Single scrolling list under an `HmScreenHeader` with a back button. Each section is a gold eyebrow followed by one neutral-border card holding its rows:
 
 | Section | Rows |
 | --- | --- |
@@ -363,19 +360,42 @@ Components: every row is a `ListItem`; section headers are marked as headings; s
 
 Confirmation dialogs use plain language and name the consequence (`Your data in Health Connect is not affected`).
 
-### 6.3 Detail per data type (phase 11, specified)
+### 6.3 Lists and detail screens
 
-One list per type (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart-rate day and weight entry, the last two added by questions Q4 and Q5), all in `:feature:metrics` (ADR-025, accepted in P11-01). The disabled AI analysis pill uses a `surface` fill, an `outline` border and `onSurfaceVariant` content, with no alpha. Chart legends and axis labels are spaced 8 dp from the plot. The visual language is this document's §3 tokens, **not** the mockups: header with a round back button, an uppercase eyebrow and a serif title, plus a refresh button on lists only; the per-type accent from §3.3; flat cards with the border and radius of §3.5. There is **no** 7/30/90 segmented control: each list uses one fixed window (`docs/tasks/P11.md`, question Q7).
+Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), all in `:feature:metrics` (ADR-025). There is **no** range selector: each list uses one fixed window (`docs/tasks/P11.md`, Q7). Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P14.md`, which win over P11 where they differ.
 
-Element by element, state by state and formula by formula, the contract is `docs/tasks/P11.md` (P11-03 chrome and states, P11-09..P11-17 and P11-19/P11-20 the screens). Where the two disagree, that file wins for layout because it was written from the mockups; this document wins for tokens, colour and type.
+**Frame.** `HmScreenHeader`: round back button; on lists a round refresh button. Lists: eyebrow `Telemetry and metrics`. Details: eyebrow = the long date of the item. The header scrolls with the content. Lists carry the disabled AI pill at the bottom end (`surface` fill, `outline` border, `onSurfaceVariant` content, no alpha); details do not.
+
+**List row** (neutral card): a column with `rowLabel` in the accent, `listValue` headline, optional caption line, caption timestamp; a chevron centred at the end when the row opens something.
+
+| List | Above the rows | `rowLabel` | Headline | Caption lines | Chevron |
+| --- | --- | --- | --- | --- | --- |
+| Steps | caption `Days with data: N` (no card) | `Today` / `Yesterday` / weekday and date | `8,432 steps` | numeric date | yes |
+| Sleep | chart card: title, 7-night labeled bars, then `Average` and `Best` `HmStat`s | `Sleep session` / `Nap` | duration | start → end | yes |
+| Weight | chart card: title, trend chart (fill, dashed latest), then Current, Min, Max, Change `HmStat`s in a `FlowRow` | `Weight entry` | value with unit | date and time | yes |
+| Calories | nothing | `Total` or `Active` title (as P11-17) | main figure or `--` | secondary figure; hour range | no |
+| Exercise | nothing | `Recorded activity` | type name | title when it adds something; start → end | yes |
+| Heart rate | nothing | day label | average with `bpm`, or `--` | range and resting; sample count | yes |
+
+**Details.** Sections are separated by 16 dp; section titles are gold `eyebrow` headings inside neutral cards.
+
+| Detail | Title | Sections, top to bottom |
+| --- | --- | --- |
+| Steps day | `Steps details` | hero (accent label `Steps`, total with unit); card `Distribution by hour` with the hourly chart and `HmLegend` (per hour, cumulative, total); two peak cards side by side (`Peak hour`, `Peak steps`), stacked when they do not fit |
+| Sleep night | `Sleep stages` | hero (label, `HH:mm - HH:mm`, duration); card: `Stage proportion` bar (20 dp, 2 dp gaps), `Night progression` (four labelled lanes); card `Breakdown` (swatch, name, duration in `statValue`, percent); heart-rate card. No stages: one line replaces the two cards |
+| Exercise session | `Exercise details` | unboxed block (type in `cardValue`, time range); card `Summary` (label left, value right); heart-rate card; card `Origin` |
+| Heart-rate day | `Heart rate day` | hero (average, range, samples, resting); heart-rate card |
+| Weight entry | `Weight entry` | hero (value, unit, signed change); trend card (dashed line at this entry); card of label/value rows |
+
+**Heart-rate card** (shared): gold title `Heart rate`, trend chart without fill, `Min`, `Average`, `Max` `HmStat`s aligned start, centre, end. A label/value row wraps the value under the label when both do not fit.
 
 ## 7. Copy (English default / Spanish)
 
 | Key | English | Spanish |
 | --- | --- | --- |
 | `app_name` | Health Manager | Health Manager |
-| `dashboard_eyebrow` | Today | Hoy |
-| `section_today` | Today | Hoy |
+| `dashboard_eyebrow` | My health today | Mi salud hoy |
+| `dashboard_cards` | Your data | Tus datos |
 | `steps_label` | Steps | Pasos |
 | `steps_caption` | Steps today | Pasos hoy |
 | `steps_unit` | steps | pasos |
@@ -477,6 +497,8 @@ Element by element, state by state and formula by formula, the contract is `docs
 | `exercise_type_yoga` | Yoga | Yoga |
 | `steps_week_chart_description` | Steps, last 7 days: %1$s | Pasos, últimos 7 días: %1$s |
 
+Strings added or removed by phase 14 are listed, with their exact text, in `docs/tasks/P14.md` (P14-04 to P14-06).
+
 All Spanish strings use Peninsular Spanish. Every key above is the exact resource name used by `docs/tasks/P7.md`, `P8.md` and `P9.md`; `HmIcons` drawable names are listed in section 3.6.
 
 ## 8. Module-per-feature and this design
@@ -548,3 +570,42 @@ Delivered as seven commits on one branch (2026-12-24). Two rules learned while d
 ### 11.4 Out of scope
 
 Per-type icon badges on cards, the onboarding step indicator and a back button in Settings are not part of this pass, even where sections 3.5 and 6.1 describe them.
+
+## 12. Charts
+
+All charts are drawn with `Canvas`; no chart dependency is added. Common rules:
+
+- Height from 3.5; full card width. Labels are `caption` text measured and drawn with the current font scale, `onSurfaceVariant`, 8 dp from the plot.
+- **No data is not zero:** a missing bar draws nothing, a real zero draws a 1 px stub, a missing point breaks the line.
+- Each chart is one semantics node with a spoken description that carries its figures.
+- Colour is never the only carrier: series are named in a legend or by labels.
+- No animation and no touch interaction.
+
+| Chart | Where | Marks |
+| --- | --- | --- |
+| Week strip | dashboard hero | 7 bars, 6 dp rounded tops; today full accent, others 30 % |
+| Hourly | steps day | one bar per hour bucket placed **by local hour** on a 24-slot axis (a repeated DST hour shares its slot), 56 % of the slot, 3 dp rounded tops, accent; cumulative line 2 dp in `eyebrow`, scaled so the day total is the top; 1 dp dashed line at the top in `outline`; x labels `0h 6h 12h 18h 24h` |
+| Labeled bars | sleep list | 7 slots, one per wake date; bar 26 dp at most, 6 dp rounded tops; value above (`8.6h`), weekday below; value labels are all hidden if any is wider than its slot |
+| Trend | weight list and detail | 3 gridlines with min, mid, max labels; line 2 dp with 3 dp dots; vertical fill from accent at 22 % to transparent (list only); dashed line in the accent at 35 %; first and last date below |
+| Heart rate | sleep, exercise and heart-rate details | 3 gridlines with labels; line 1.5 dp, no dots, gaps kept; start and end time below |
+| Proportion bar | sleep detail | one segment per stage present, stage colours |
+| Progression | sleep detail | one labelled lane per stage, blocks 8 dp high, stage colours |
+
+## 13. Reference mapping (ADR-029)
+
+The owner's reference (screen captures and a Google Stitch export) guides the look. It is not in the repository and is not a source of truth.
+
+| Reference | This design | Why |
+| --- | --- | --- |
+| Cream canvas, white cards, gold, per-type colours, serif titles and figures | Adopted, contrast corrected | the requested look; its gold and muted grey were below AA |
+| Playfair Display, Hanken Grotesk | System serif and sans | owner, 2026-12-24 |
+| Fixed gold buttons, light theme only | Dynamic colour kept; dark theme derived | owner; ADR-021 |
+| Gold "AI" floating button | Disabled neutral pill, lists only | AI is post-MVP (Q8); a filled button would look enabled |
+| `Mi Salud Hoy` three times; unit written twice | Once | section 2; Q13 |
+| Dashboard averages, all-time session count, active calories | Today, last night, total calories | Q12, ADR-014 |
+| 44 dp buttons; back button beside the title | 48 dp; title on its own row | 3.9; 200 % font scale (QA-015) |
+| Progress line under list headers | Only while importing | it is a state, not decoration |
+| Raw package name as origin | App label | P11-14 |
+| Calories per record | Per clock hour | P11-17 |
+| Hard-coded strings and colours, `Icons.Rounded` | Resources, tokens, vendored vectors | ADR-021; section 3.6 |
+

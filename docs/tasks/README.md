@@ -6,7 +6,7 @@ Step-by-step specs for every item in `BACKLOG.md`. They are written so that an a
 - `docs/tasks/P<n>.md` = how, for each item. Ticking a step inside a task file is progress inside the item, not item status.
 - Sources of truth, in order: `docs/HealthManager_definition.md`, `docs/adr/*`, `AGENTS.md`, then `docs/ARCHITECTURE.md`, `docs/SYNC_ENGINE.md`, `docs/TESTING.md`, then this folder. If this folder contradicts a higher source, the higher source wins and you must report the contradiction.
 
-Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11 (lists and detail screens)](P11.md) · [P12 (Play release)](P12.md) · [P13 (Material 3)](P13.md) · [X (post-MVP)](X.md)
+Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11 (lists and detail screens)](P11.md) · [P12 (Play release)](P12.md) · [P13 (Material 3)](P13.md) · [P14 (warm visual language)](P14.md) · [X (post-MVP)](X.md)
 
 ---
 
