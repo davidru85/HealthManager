@@ -2,6 +2,7 @@
 
 **Status:** Approved for implementation (provisional), 2026-12-13, by David Ruiz. This document is the binding visual/UX contract for P7/P8/P9 until a UI/UX specialist replaces it: that revision produces a new version of this document (and supersedes the affected ADRs) and the UI is reworked then. No alternatives, approximations or open questions remain for this provisional pass.
 
+- **Revision 2026-12-24 (Material 3 alignment), approved by David Ruiz.** Adds sections 3.7-3.9 and 11 and amends 3.5, 3.6, 5.3, 5.4, 6 and 7. Section 11 is the implementation brief. Numbers of earlier sections are unchanged because code and task files cite them.
 - The reference screenshot is **not** in this repository. The review was **text-only** and approved by the user; nothing below reconstructs its pixels.
 - Light mode is defined here from scratch (section 3.2).
 - Every contrast pair below was **measured** with the WCAG 2.1 relative-luminance formula, not estimated (section 3.2.1).
@@ -163,7 +164,7 @@ Fonts: **system font families only**: `FontFamily.Serif` for the title and `hero
 
 | Token | Value |
 | --- | --- |
-| Grid | 4 dp |
+| Grid | 8 dp for layout rhythm, 4 dp half-step for dense content |
 | Screen horizontal margin | 16 dp |
 | Gap between cards | 12 dp |
 | Card corner radius | 28 dp |
@@ -173,9 +174,62 @@ Fonts: **system font families only**: `FontFamily.Serif` for the title and `hero
 | Elevation | none (flat); separation comes from border and surface colour |
 | Minimum touch target | 48 dp |
 
+Spacing and shape tokens are declared as `Dp` values in `:core:designsystem`, so call sites do not repeat `.dp` conversions.
+
 ### 3.6 Icons
 
-Material Symbols (outlined, 24 px grid) as **vector drawables copied into `:core:designsystem`** (Apache 2.0). Do **not** add `material-icons-extended` (large dependency, not in the catalog). Final vector list (exactly these, no others): `ic_steps`, `ic_heart`, `ic_sleep`, `ic_weight`, `ic_flame`, `ic_exercise`, `ic_refresh`, `ic_settings`, `ic_lock`, `ic_warning`, `ic_check`, `ic_back`, `ic_arrow_forward`, `ic_check_circle`, `ic_error`, `ic_sync`, `ic_info`, `ic_chevron_right`, `ic_close`. Licences: Material Symbols are Apache 2.0; the vectors are copied into `:core:designsystem/src/main/res/drawable/` and `NOTICE` in that module records the licence.
+Material Symbols (outlined, 24 px grid) as **vector drawables copied into `:core:designsystem`** (Apache 2.0). Do **not** add `material-icons-extended` (large dependency, not in the catalog). Final vector list (exactly these, no others): `ic_steps`, `ic_heart`, `ic_sleep`, `ic_weight`, `ic_flame`, `ic_exercise`, `ic_refresh`, `ic_settings`, `ic_lock`, `ic_warning`, `ic_check`, `ic_back`, `ic_arrow_forward`, `ic_check_circle`, `ic_error`, `ic_sync`, `ic_info`, `ic_chevron_right`, `ic_close`, `ic_sparkle`, `ic_arrow_upward`, `ic_arrow_downward`. A drawable is added together with the screen that uses it. Licences: Material Symbols are Apache 2.0; the vectors are copied into `:core:designsystem/src/main/res/drawable/` and `NOTICE` in that module records the licence.
+
+### 3.7 Material 3 colour roles
+
+Every `ColorScheme` role is assigned in both themes. A role left to the library default renders Material's baseline purple. Screens read `MaterialTheme.colorScheme` only.
+
+| Role | Token |
+| --- | --- |
+| `background` / `onBackground` | `background` / `onSurface` |
+| `surface`, `surfaceVariant`, `surfaceDim`, `surfaceBright`, all `surfaceContainer*` | `surface` |
+| `onSurface` / `onSurfaceVariant` | `onSurface` / `onSurfaceVariant` |
+| `surfaceTint` | `surface` (the design is flat, no tonal tint) |
+| `outline`, `outlineVariant` | `outline` |
+| `primary` / `onPrimary` | `primary` / `background` (dark), white (light) |
+| `primaryContainer` / `onPrimaryContainer` | `surfaceHeroStart` / `onSurface` |
+| `secondary` / `onSecondary` | same as `primary` / `onPrimary` |
+| `secondaryContainer` / `onSecondaryContainer` | `outline` / `onSurface` |
+| `tertiary` / `onTertiary` | `eyebrow` / `background` |
+| `tertiaryContainer` / `onTertiaryContainer` | `surfaceHeroStart` / `onSurface` |
+| `error`, `errorContainer` / `onError`, `onErrorContainer` | `error` / `onError` |
+| `inverseSurface` / `inverseOnSurface` | the other theme's `surface` / the other theme's `onSurface` |
+| `inversePrimary` | the other theme's `primary` |
+
+- **Dynamic colour** (3.3) replaces only `primary`, `onPrimary`, `primaryContainer`, `onPrimaryContainer`, `secondary`, `onSecondary` and `inversePrimary`. It was specified but not implemented before this revision. The six type accents stay fixed.
+- `warning` / `onWarning` and the type accents are not Material roles. They are exposed by the theme as extended colours.
+- Extended colours follow the `darkTheme` value passed to `HmTheme`, not `isSystemInDarkTheme()` read a second time.
+
+### 3.8 Material 3 typography and shapes
+
+The styles of 3.4 map onto `MaterialTheme.typography`, and no role keeps the library default:
+
+| Role | Style |
+| --- | --- |
+| `displayLarge`, `displayMedium`, `displaySmall` | `heroValue` |
+| `headlineLarge` | `title` |
+| `headlineMedium` | `cardValue` |
+| `headlineSmall` | sans 24 sp, semi-bold (dialog titles) |
+| `titleLarge` / `titleMedium` / `titleSmall` | sans 22 sp semi-bold / 16 sp medium / 14 sp medium |
+| `bodyLarge` / `bodyMedium` / `bodySmall` | `body` / `caption` / sans 12 sp regular |
+| `labelLarge` / `labelMedium` / `labelSmall` | `body` / `unit` / `cardLabel` |
+
+`MaterialTheme.shapes`: `extraSmall` 4 dp, `small` 8 dp, `medium` 12 dp, `large` 16 dp, `extraLarge` 28 dp. Cards use `extraLarge`.
+
+### 3.9 Shared components and screen frame
+
+- **`HmCard`** (`:core:designsystem`) is the only card, used by the dashboard, lists and details, the steps hero included: `extraLarge` shape, 1.5 dp accent border, `surface` fill, no elevation. A clickable card uses `Card(onClick = ...)` so the ripple follows the corners; an inert card exposes no click action. Every clickable card except the steps hero shows the forward arrow, heart rate included.
+- **`Scaffold` on every screen.** It provides the background and the content colour, so no text or icon can fall back to the default black on the dark background.
+- **Edge-to-edge.** `MainActivity` applies no global `safeDrawingPadding`. Each screen applies the `Scaffold` insets: scrolling containers receive them as `contentPadding`, so content scrolls behind the system bars and the last item stays reachable. This includes the standalone rationale entry point.
+- **Headers scroll with the content.** No pinned `TopAppBar`: at 200 % font scale it takes most of the screen.
+- **No `NavigationBar` and no bottom sheets** (section 4).
+- **Touch targets** are at least 48 dp, including radio rows.
+- **Previews** cover light and dark with `uiMode = Configuration.UI_MODE_NIGHT_YES`; `backgroundColor` alone does not switch the theme.
 
 ## 4. Screen map and navigation
 
@@ -259,10 +313,16 @@ Numbers use the device locale's grouping (`8,432` / `8.432`).
 
 Banners stack in this priority (max two visible): error > stale > degraded mode.
 
+A banner is a card with a leading icon, the message and an optional text button: error uses `error` / `onError` with `ic_error`, stale uses `warning` / `onWarning` with `ic_warning`, degraded mode uses `surface` with an `outline` border and `ic_info`. Lists and details use the same component.
+
+The loading skeleton bars are filled with `outline`, so they are visible.
+
+Lists and details render states the same way: no data shows the shared "No records" component; permission missing shows the lock row with `Grant access`, then any cached content; failure shows the error banner, then any cached content.
+
 ### 5.4 Interaction
 
 - Pull to refresh and the round refresh button both trigger a manual sync (`SyncTrigger.MANUAL`). Both are required (accessibility: the button is the non-gesture path).
-- Cards are not clickable in the MVP (problem 5).
+- Cards open their list (problem 5, phase 11).
 - The screen never starts a sync by itself; the process-level trigger does (AGENTS rule).
 
 ### 5.5 Accessibility
@@ -283,6 +343,8 @@ Banners stack in this priority (max two visible): error > stale > degraded mode.
 3. **Why we need access (rationale / privacy).** Three short points (read only; data stays on the device; you can delete it any time) + link `Privacy policy` + `Continue`. This is also the screen Health Connect opens for the rationale intent.
 4. **Background and history.** Two cards: `Keep data up to date in the background` (mandatory step, button `Allow` and a secondary `Not now` that enters degraded mode) and `Import up to 1 year of history` (optional). Then `Finish`, which triggers the first sync and opens the Dashboard in its importing state.
 
+Layout: the content scrolls. The primary button is full width and sits at the bottom when the content is short; it scrolls with the content when it is long. Each screen has one filled button. In Permissions it is `Allow access` while something is missing and `Continue` once all is granted (`Continue` is outlined before that). In Background and history, `Finish` is the filled button, the two options are cards with tonal buttons. A granted type shows `ic_check` next to its status text.
+
 Common: top step indicator (`1 / 4`), `Back` except on step 1, same tokens as the Dashboard.
 
 ### 6.2 Settings
@@ -297,11 +359,13 @@ Single scrolling list with section headers (eyebrow style):
 | Privacy | `Privacy policy`; `Delete all local data` (confirmation dialog, destructive style) |
 | About | Version, licences |
 
+Components: every row is a `ListItem`; section headers are marked as headings; screen margins are applied as `contentPadding`. Choice rows are selectable over their full width with `Role.RadioButton` and are at least 48 dp high. Source priority uses `ic_arrow_upward` and `ic_arrow_downward` in icon buttons, keeping their current content descriptions. The revocation prompt is an `HmCard`.
+
 Confirmation dialogs use plain language and name the consequence (`Your data in Health Connect is not affected`).
 
 ### 6.3 Detail per data type (phase 11, specified)
 
-One list per type (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart-rate day and weight entry, the last two added by questions Q4 and Q5), all in `:feature:metrics` (ADR-025, accepted in P11-01). The visual language is this document's §3 tokens, **not** the mockups: header with a round back button, an uppercase eyebrow and a serif title, plus a refresh button on lists only; the per-type accent from §3.3; flat cards with the border and radius of §3.5. There is **no** 7/30/90 segmented control: each list uses one fixed window (`docs/tasks/P11.md`, question Q7).
+One list per type (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart-rate day and weight entry, the last two added by questions Q4 and Q5), all in `:feature:metrics` (ADR-025, accepted in P11-01). The disabled AI analysis pill uses a `surface` fill, an `outline` border and `onSurfaceVariant` content, with no alpha. Chart legends and axis labels are spaced 8 dp from the plot. The visual language is this document's §3 tokens, **not** the mockups: header with a round back button, an uppercase eyebrow and a serif title, plus a refresh button on lists only; the per-type accent from §3.3; flat cards with the border and radius of §3.5. There is **no** 7/30/90 segmented control: each list uses one fixed window (`docs/tasks/P11.md`, question Q7).
 
 Element by element, state by state and formula by formula, the contract is `docs/tasks/P11.md` (P11-03 chrome and states, P11-09..P11-17 and P11-19/P11-20 the screens). Where the two disagree, that file wins for layout because it was written from the mockups; this document wins for tokens, colour and type.
 
@@ -411,6 +475,7 @@ Element by element, state by state and formula by formula, the contract is `docs
 | `exercise_type_strength` | Strength | Fuerza |
 | `exercise_type_swimming` | Swimming | Natación |
 | `exercise_type_yoga` | Yoga | Yoga |
+| `steps_week_chart_description` | Steps, last 7 days: %1$s | Pasos, últimos 7 días: %1$s |
 
 All Spanish strings use Peninsular Spanish. Every key above is the exact resource name used by `docs/tasks/P7.md`, `P8.md` and `P9.md`; `HmIcons` drawable names are listed in section 3.6.
 
@@ -446,3 +511,35 @@ Shared look-and-feel lives in `:core:designsystem` (tokens, theme, `HmCard`, `Hm
 - **Approved by:** David Ruiz, 2026-12-13.
 - **Scope of the approval:** this provisional design, reviewed text-only (the reference screenshot is not in the repository), covering the ten decisions below. A later UI/UX specialist review produces a new version of this document and supersedes the affected ADRs; the UI is reworked at that point.
 - **Decisions closed here:** contrast measured for every pair (3.2.1); dynamic colour on with fixed per-type accents (3.3); system font families with sans numerals for values (3.4); 7-day steps chart drawn with Canvas in the MVP (5.2; P8-02 records it in ADR-022); breakpoints (9); no artwork (9); no manual theme override (3.2); Material Symbols vectors (3.6); static skeleton and system-driven motion (9); single-list Settings (9, 6.2).
+
+## 11. Material 3 alignment: implementation brief
+
+Sections 3.7-3.9, 5.3, 6 and 9 are the target. This section records where `main` (commit `eae44439`) differed, found by reading the code; confirm each item on an emulator.
+
+### 11.1 Defects to fix first
+
+| Defect | Where |
+| --- | --- |
+| Lists and details have no `Surface` or `Scaffold`: in dark theme the back and refresh icons and unstyled texts draw black | `MetricsScaffold.kt`, detail screens |
+| Dynamic colour not implemented | `HmTheme.kt` |
+| Unassigned colour roles show baseline purple (dialogs, snackbar, progress track, steps card, revocation prompt) | `HmTheme.kt` |
+| `hmAccent` ignores `HmTheme(darkTheme)`; several "dark" previews render light | `HmTheme.kt`, previews |
+| Skeleton bars have no fill | `MetricsStates.kt` |
+| Stale data uses `error` or no colour instead of `warning` | `MetricsScaffold.kt`, `DashboardScreen.kt` |
+| Grid is always two columns; section 9 asks for three from 600 dp and a 720 dp maximum from 840 dp | `DashboardScreen.kt` |
+| Heart rate card is clickable without the arrow | `HeartRateCard.kt` |
+| Steps hero uses `OutlinedCard` with a 12 dp radius | `StepsCard.kt` |
+| The weekly steps chart has no content description | `StepsWeekChart.kt` |
+
+### 11.2 Work order
+
+One commit per step, each with its tests and `@Preview`s: theme; `HmCard`; dashboard; lists and details; settings; onboarding; edge-to-edge. These are items P13-01 to P13-07 of `BACKLOG.md` (one sub-phase). Follow the delivery workflow in `AGENTS.md`.
+
+### 11.3 Constraints
+
+- No change to business logic, navigation routes, ViewModels or state contracts. Stateless composables may gain callback parameters wired in `:app`.
+- Existing test tags and accessibility summaries are preserved.
+
+### 11.4 Out of scope
+
+Per-type icon badges on cards, the onboarding step indicator and a back button in Settings are not part of this pass, even where sections 3.5 and 6.1 describe them.
