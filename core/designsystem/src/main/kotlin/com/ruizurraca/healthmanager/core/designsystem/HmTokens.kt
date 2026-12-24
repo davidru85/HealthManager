@@ -11,15 +11,14 @@ import androidx.compose.ui.unit.dp
  * once here; the theme maps them onto Material's roles and nothing else defines a colour.
  */
 object HmDarkColors {
-    val background = Color(0xFF0A0B12)
-    val surface = Color(0xFF161824)
-    val surfaceHeroStart = Color(0xFF101826)
-    val surfaceHeroEnd = Color(0xFF0E1420)
-    val outline = Color(0xFF262A3A)
-    val onSurface = Color(0xFFF2F3F7)
-    val onSurfaceVariant = Color(0xFFA4A9BA)
+    val background = Color(0xFF141210)
+    val surface = Color(0xFF1F1C19)
+    val surfaceHeroStart = Color(0xFF2C2619)
+    val outline = Color(0xFF3A352F)
+    val onSurface = Color(0xFFF4F0EA)
+    val onSurfaceVariant = Color(0xFFB5ADA3)
     val eyebrow = Color(0xFFD9B26F)
-    val primary = Color(0xFF8ECAE6)
+    val primary = Color(0xFFD9B26F)
     val warning = Color(0xFFFBBF24)
     val onWarning = Color(0xFF3B2A00)
     val error = Color(0xFFF2B8B5)
@@ -27,15 +26,14 @@ object HmDarkColors {
 }
 
 object HmLightColors {
-    val background = Color(0xFFF6F5F1)
+    val background = Color(0xFFF7F3ED)
     val surface = Color(0xFFFFFFFF)
-    val surfaceHeroStart = Color(0xFFF0F7FB)
-    val surfaceHeroEnd = Color(0xFFE8F2F8)
-    val outline = Color(0xFFE3E0D8)
-    val onSurface = Color(0xFF14151C)
-    val onSurfaceVariant = Color(0xFF5B6072)
-    val eyebrow = Color(0xFF8A6416)
-    val primary = Color(0xFF0B5E7D)
+    val surfaceHeroStart = Color(0xFFF1EADB)
+    val outline = Color(0xFFE9E2D8)
+    val onSurface = Color(0xFF1C1917)
+    val onSurfaceVariant = Color(0xFF655E56)
+    val eyebrow = Color(0xFF7A5F1C)
+    val primary = Color(0xFF7A5F1C)
     val warning = Color(0xFF8A5300)
     val onWarning = Color(0xFFFFFFFF)
     val error = Color(0xFFB3261E)
@@ -54,12 +52,16 @@ object HmAccents {
     private const val BADGE_DARK_PERCENT = 16
     private const val BADGE_LIGHT_PERCENT = 10
     private const val RING_PERCENT = 45
+    private const val WASH_PERCENT = 8
     private const val PERCENT = 100f
 
     const val CARD_BORDER_ALPHA: Float = BORDER_PERCENT / PERCENT
     const val BADGE_FILL_ALPHA_DARK: Float = BADGE_DARK_PERCENT / PERCENT
     const val BADGE_FILL_ALPHA_LIGHT: Float = BADGE_LIGHT_PERCENT / PERCENT
     const val BADGE_RING_ALPHA: Float = RING_PERCENT / PERCENT
+
+    /** The hero wash: the accent composited at 8 % over `surface` (§3.3). */
+    const val HERO_WASH_ALPHA: Float = WASH_PERCENT / PERCENT
 
     fun dark(key: AccentKey): Color =
         when (key) {
@@ -84,16 +86,46 @@ object HmAccents {
     /** The six accents, named so a value has one home and detekt does not read it as a magic number. */
     internal val STEPS_DARK = Color(0xFF38BDF8)
     internal val HEART_DARK = Color(0xFFF87171)
-    internal val SLEEP_DARK = Color(0xFF8B8CF8)
+    internal val SLEEP_DARK = Color(0xFF9C9DFA)
     internal val WEIGHT_DARK = Color(0xFF34D399)
     internal val CALORIES_DARK = Color(0xFFFBBF24)
     internal val EXERCISE_DARK = Color(0xFFF472B6)
     internal val STEPS_LIGHT = Color(0xFF0369A1)
-    internal val HEART_LIGHT = Color(0xFFDC2626)
+    internal val HEART_LIGHT = Color(0xFFC81E1E)
     internal val SLEEP_LIGHT = Color(0xFF4F46E5)
     internal val WEIGHT_LIGHT = Color(0xFF047857)
-    internal val CALORIES_LIGHT = Color(0xFFB45309)
+    internal val CALORIES_LIGHT = Color(0xFFA94E08)
     internal val EXERCISE_LIGHT = Color(0xFFBE185D)
+}
+
+/**
+ * DESIGN §3.3: sleep stages are four shades of the sleep hue, never another type's accent. The
+ * feature maps its own stage groups onto these four fields with an exhaustive `when`; this module
+ * cannot see the domain enum.
+ */
+data class HmStageColors(
+    val awake: Color,
+    val rem: Color,
+    val light: Color,
+    val deep: Color,
+)
+
+object HmStages {
+    val dark =
+        HmStageColors(
+            awake = Color(0xFFDAD8FF),
+            rem = Color(0xFFB4B2FC),
+            light = Color(0xFF8E8CF7),
+            deep = Color(0xFF6A64E0),
+        )
+
+    val light =
+        HmStageColors(
+            awake = Color(0xFF8A84E4),
+            rem = Color(0xFF7069E0),
+            light = Color(0xFF544CD6),
+            deep = Color(0xFF332AA0),
+        )
 }
 
 /**
@@ -101,19 +133,26 @@ object HmAccents {
  * one conversion, in the token file, where it can be reviewed against the design.
  */
 object HmSpacing {
-    val grid: Dp = 4.dp
-    val screenMargin: Dp = 16.dp
+    /** The 8 dp rhythm and its half step. */
+    val grid: Dp = 8.dp
+    val halfStep: Dp = 4.dp
+    val screenMargin: Dp = 20.dp
     val cardGap: Dp = 12.dp
-    val cardPadding: Dp = 16.dp
+    val sectionGap: Dp = 16.dp
+    val cardPadding: Dp = 18.dp
 }
 
-/** §3.5 sizes that are not corners: icon, badge, border, touch target, chart plot. */
+/** §3.5 sizes that are not corners: icon, badge, border, touch target, chart plots. */
 object HmShape {
     val iconBadgeSize: Dp = 40.dp
     val iconSize: Dp = 20.dp
-    val cardBorder: Dp = 1.5.dp
+    val cardBorder: Dp = 1.dp
+    val roundButtonSize: Dp = 48.dp
     val minTouchTarget: Dp = 48.dp
-    val chartHeight: Dp = 64.dp
+    val chartHeightHero: Dp = 64.dp
+    val chartHeightTrend: Dp = 160.dp
+    val chartHeightBars: Dp = 170.dp
+    val chartHeightHourly: Dp = 200.dp
 }
 
 /**
@@ -125,7 +164,7 @@ object HmShapes {
     val small = RoundedCornerShape(8.dp)
     val medium = RoundedCornerShape(12.dp)
     val large = RoundedCornerShape(16.dp)
-    val extraLarge = RoundedCornerShape(28.dp)
+    val extraLarge = RoundedCornerShape(24.dp)
 
     /** The [Shapes] handed to `MaterialTheme`. */
     val material: Shapes =

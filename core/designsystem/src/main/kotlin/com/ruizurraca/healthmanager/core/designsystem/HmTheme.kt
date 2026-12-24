@@ -149,15 +149,17 @@ object HmColorRoles {
 }
 
 /**
- * The colours Material has no role for: `warning` and the six type accents. They follow the
- * `darkTheme` passed to [HmTheme], not a second `isSystemInDarkTheme()`: that second read was why a
- * dark preview rendered light accents and several "dark" previews rendered light.
+ * The colours Material has no role for: `warning`, the six type accents and the four sleep-stage
+ * shades (DESIGN §3.3). They follow the `darkTheme` passed to [HmTheme], not a second
+ * `isSystemInDarkTheme()`: that second read was why a dark preview rendered light accents and several
+ * "dark" previews rendered light.
  */
 @Immutable
 data class HmExtendedColors(
     val warning: Color,
     val onWarning: Color,
     val accents: Map<AccentKey, Color>,
+    val stages: HmStageColors,
 ) {
     fun accent(key: AccentKey): Color = accents.getValue(key)
 
@@ -167,6 +169,7 @@ data class HmExtendedColors(
                 warning = HmDarkColors.warning,
                 onWarning = HmDarkColors.onWarning,
                 accents = AccentKey.entries.associateWith(HmAccents::dark),
+                stages = HmStages.dark,
             )
 
         val light =
@@ -174,6 +177,7 @@ data class HmExtendedColors(
                 warning = HmLightColors.warning,
                 onWarning = HmLightColors.onWarning,
                 accents = AccentKey.entries.associateWith(HmAccents::light),
+                stages = HmStages.light,
             )
     }
 }

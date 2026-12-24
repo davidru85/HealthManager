@@ -41,7 +41,7 @@ internal fun WeekChart(days: List<StepsWeekDay>) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(HmShape.chartHeight)
+                    .height(HmShape.chartHeightHero)
                     .testTag("steps.week_chart")
                     // A Canvas draws nothing a screen reader can read: without this the hero is an
                     // empty box, and the hero is the first number of the screen.

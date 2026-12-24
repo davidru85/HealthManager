@@ -50,7 +50,7 @@ fun MetricsBarChart(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(HmShape.chartHeight)
+                .height(HmShape.chartHeightHero)
                 .testTag("metrics.chart.bars")
                 .clearAndSetSemantics { contentDescription = description },
     ) {
@@ -90,7 +90,7 @@ fun MetricsLineChart(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(HmShape.chartHeight)
+                .height(HmShape.chartHeightHero)
                 .testTag("metrics.chart.line")
                 .clearAndSetSemantics { contentDescription = description },
     ) {
