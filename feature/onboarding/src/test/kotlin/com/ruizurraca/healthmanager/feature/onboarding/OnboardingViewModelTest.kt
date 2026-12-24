@@ -214,24 +214,17 @@ class OnboardingViewModelTest {
     @Test
     fun `given a partial grant then the user may continue and no denial is shown`() =
         runTest(dispatcher) {
-            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+            // Through the event the route actually emits: the repository is the authority on grants.
+            val access = FakeAccess(state = grantedState(HealthDataType.STEPS))
+            val vm = OnboardingViewModel(access, FakeSettings())
 
-            vm.on(OnboardingEvent.PermissionResult(grantedState(HealthDataType.STEPS), systemWillAskAgain = true))
+            vm.on(OnboardingEvent.PermissionsReturned(setOf("android.permission.health.READ_STEPS")))
+            dispatcher.scheduler.advanceUntilIdle()
 
             val state = vm.permissions.value
             assertTrue(state.canContinue)
             assertFalse(state.showDeniedMessage)
             assertFalse(state.requestInFlight)
-        }
-
-    @Test
-    fun `given an empty grant that will not be asked again then settings is offered`() =
-        runTest(dispatcher) {
-            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
-
-            vm.on(OnboardingEvent.PermissionResult(emptyState(), systemWillAskAgain = false))
-
-            assertTrue(vm.permissions.value.showSettingsButton)
         }
 
     @Test
@@ -244,8 +237,49 @@ class OnboardingViewModelTest {
 
             val state = vm.permissions.value
             assertTrue(state.showDeniedMessage)
-            // Only `afterPrompt` sets the shortcut; the plain mapper left a denial silent.
-            assertTrue(state.showSettingsButton)
+            // QA-023: the shortcut used to appear on the first denial, because the route only ever
+            // emits `PermissionsReturned` and that path hard-coded `systemWillAskAgain = false`.
+            // P7-02 is explicit: two consecutive empty results show it, and one does not.
+            assertFalse(
+                state.showSettingsButton,
+                "one denial is not the system refusing to ask again",
+            )
+        }
+
+    @Test
+    fun `given two consecutive empty results then settings is offered`() =
+        runTest(dispatcher) {
+            val vm = OnboardingViewModel(FakeAccess(state = emptyState()), FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(emptySet()))
+            dispatcher.scheduler.advanceUntilIdle()
+            vm.on(OnboardingEvent.PermissionsReturned(emptySet()))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertTrue(
+                vm.permissions.value.showSettingsButton,
+                "after two denials the dialog will not be shown again",
+            )
+        }
+
+    @Test
+    fun `given a grant between two empty results then the counter resets`() =
+        runTest(dispatcher) {
+            val access = FakeAccess(state = emptyState())
+            val vm = OnboardingViewModel(access, FakeSettings())
+
+            vm.on(OnboardingEvent.PermissionsReturned(emptySet()))
+            dispatcher.scheduler.advanceUntilIdle()
+            // A grant resets the streak, so the next empty result is the first again. The repository
+            // is the authority, so the grant has to be in it, not only in the returned set.
+            access.state = grantedState(HealthDataType.STEPS)
+            vm.on(OnboardingEvent.PermissionsReturned(setOf("android.permission.health.READ_STEPS")))
+            dispatcher.scheduler.advanceUntilIdle()
+            access.state = emptyState()
+            vm.on(OnboardingEvent.PermissionsReturned(emptySet()))
+            dispatcher.scheduler.advanceUntilIdle()
+
+            assertFalse(vm.permissions.value.showSettingsButton)
         }
 
     @Test
