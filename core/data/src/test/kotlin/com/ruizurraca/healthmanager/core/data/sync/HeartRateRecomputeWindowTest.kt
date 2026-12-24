@@ -19,7 +19,6 @@ import com.ruizurraca.healthmanager.core.database.entity.SourcePriorityEntity
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncReport
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith

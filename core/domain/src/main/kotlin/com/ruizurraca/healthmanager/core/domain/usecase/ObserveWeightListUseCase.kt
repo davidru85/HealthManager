@@ -4,7 +4,6 @@ import com.ruizurraca.healthmanager.core.domain.metrics.ListWindows
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
 import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.WeightEntry
 
 /**
  * The weight list: every non-duplicate entry in the `[Q7]` window, newest first. The DAO already

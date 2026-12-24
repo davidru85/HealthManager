@@ -17,7 +17,6 @@ import com.ruizurraca.healthmanager.core.database.access.DatabaseOpener
 import com.ruizurraca.healthmanager.core.database.access.LazyDatabaseAccess
 import com.ruizurraca.healthmanager.core.domain.repository.WipeResult
 import com.ruizurraca.healthmanager.core.model.SyncReport
-import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first

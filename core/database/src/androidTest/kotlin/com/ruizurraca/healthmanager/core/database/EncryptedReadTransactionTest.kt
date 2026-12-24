@@ -23,7 +23,7 @@ class EncryptedReadTransactionTest {
     fun `given the encrypted database then sleep sessions with stages can be observed`() {
         context.deleteDatabase(name)
         val driver = EncryptedSqlCipherDriver(FixedKey(), { context.deleteDatabase(name) })
-        val database = buildHealthDatabase(context, name, driver, Dispatchers.IO)
+        val database = buildHealthDatabase(context, name, driver, Dispatchers.Default)
         try {
             val day = LocalDate.of(2026, 12, 15)
             val sessions = runBlocking { database.sleepDao().observeSessionsWithStages(day, day).first() }

@@ -7,7 +7,7 @@ import com.ruizurraca.healthmanager.core.database.access.DatabaseOpener
 import com.ruizurraca.healthmanager.core.database.access.LazyDatabaseAccess
 import com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity
 import com.ruizurraca.healthmanager.core.domain.DayAssigner
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -48,12 +48,14 @@ class SleepRepositoryImplTest {
         duplicateOf = null,
     )
 
-    private fun repository(db: HealthDatabase) =
-        SleepRepositoryImpl(
-            LazyDatabaseAccess(DatabaseOpener { db }),
-            DayAssigner { ZoneId.of("UTC") },
-            Dispatchers.Unconfined,
-        )
+    private fun repository(
+        db: HealthDatabase,
+        scheduler: kotlinx.coroutines.test.TestCoroutineScheduler,
+    ) = SleepRepositoryImpl(
+        LazyDatabaseAccess(DatabaseOpener { db }),
+        DayAssigner { ZoneId.of("UTC") },
+        StandardTestDispatcher(scheduler),
+    )
 
     @Test
     fun `given a night then the day exposes it on its wake date`() =
@@ -61,7 +63,7 @@ class SleepRepositoryImplTest {
             val db = database()
             db.sleepDao().upsertSessions(listOf(session("night")))
 
-            repository(db).observeDays(wakeDate..wakeDate).test {
+            repository(db, testScheduler).observeDays(wakeDate..wakeDate).test {
                 val day = awaitItem().single()
                 assertEquals(wakeDate, day.date)
                 assertEquals(listOf("night"), day.night?.sessionIds)
@@ -76,7 +78,7 @@ class SleepRepositoryImplTest {
             val db = database()
             db.sleepDao().upsertSessions(listOf(session("other", wake = wakeDate.plusDays(5))))
 
-            repository(db).observeDays(wakeDate..wakeDate).test {
+            repository(db, testScheduler).observeDays(wakeDate..wakeDate).test {
                 assertTrue(awaitItem().isEmpty())
                 cancelAndIgnoreRemainingEvents()
             }

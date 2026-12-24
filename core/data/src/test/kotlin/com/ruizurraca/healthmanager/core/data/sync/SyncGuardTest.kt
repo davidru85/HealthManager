@@ -4,7 +4,6 @@ import com.ruizurraca.healthmanager.core.model.SyncFailure
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**

@@ -187,6 +187,6 @@ class WeightCardMapperTest {
             )
 
         assertTrue(state is WeightCardUiState.PermissionMissing)
-        assertEquals("159.6 lb", (state as WeightCardUiState.PermissionMissing).cached?.value)
+        assertEquals("159.6 lb", state.cached?.value)
     }
 }

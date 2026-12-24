@@ -5,7 +5,6 @@ import com.ruizurraca.healthmanager.core.domain.SleepAssembler
 import com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository
 import com.ruizurraca.healthmanager.core.domain.repository.CaloriesRepository
 import com.ruizurraca.healthmanager.core.domain.repository.ExerciseRepository
-import com.ruizurraca.healthmanager.core.domain.repository.HeartRateRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
@@ -13,9 +12,6 @@ import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveCaloriesListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateDayUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase

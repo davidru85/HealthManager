@@ -47,6 +47,7 @@ import kotlin.test.assertTrue
  * "System default" means "the device's region": a US user must not be shown kilograms. The old
  * composition passed `region = null`, so the unit resolver could not tell and defaulted to metric.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class DashboardCardsRegionTest {
     private val dispatcher = StandardTestDispatcher()
     private val now = Instant.parse("2026-12-15T12:00:00Z")

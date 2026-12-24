@@ -3,12 +3,10 @@ package com.ruizurraca.healthmanager.core.domain.usecase
 import app.cash.turbine.test
 import com.ruizurraca.healthmanager.core.domain.DayAssigner
 import com.ruizurraca.healthmanager.core.domain.SleepAssembler
-import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SleepDay
 import com.ruizurraca.healthmanager.core.model.SleepSession
 import com.ruizurraca.healthmanager.core.testing.FakeClock
 import com.ruizurraca.healthmanager.core.testing.TestDates
-import com.ruizurraca.healthmanager.core.testing.fakes.FakeSleepRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.test.runTest

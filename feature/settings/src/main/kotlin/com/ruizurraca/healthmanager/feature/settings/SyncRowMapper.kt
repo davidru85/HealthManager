@@ -41,8 +41,9 @@ class SyncRowMapper(
                 } ?: SyncRowDetail.Syncing
             row.isRunning -> runningDetail()
             row.phase == TypePhase.FAILED -> SyncRowDetail.Failed(failureCopy(row.lastFailure))
-            row.lastSuccessAt != null -> SyncRowDetail.LastSynced(ageCopy(row.lastSuccessAt!!))
-            else -> SyncRowDetail.NeverSynced
+            // `lastSuccessAt` is a property of another module, so it is read once into a local: a
+            // second read cannot be smart-cast and would need `!!`, a crash waiting for a refactor.
+            else -> row.lastSuccessAt?.let { SyncRowDetail.LastSynced(ageCopy(it)) } ?: SyncRowDetail.NeverSynced
         }
 
     /** While a type runs, the row says so; its stored phase is not reinterpreted here. */

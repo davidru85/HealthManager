@@ -32,6 +32,7 @@ import java.time.LocalDate
  * them duplicates work.
  */
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class BackgroundWorkIntegrationTest {
     private lateinit var work: TestWorkManager
 

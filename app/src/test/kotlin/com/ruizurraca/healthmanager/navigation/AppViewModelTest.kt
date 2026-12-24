@@ -1,14 +1,8 @@
 package com.ruizurraca.healthmanager.navigation
 
-import assertk.assertThat
-import assertk.assertions.isEqualTo
-import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.model.AppSettings
-import com.ruizurraca.healthmanager.core.model.HealthAvailability
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
-import com.ruizurraca.healthmanager.core.model.PermissionState
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +21,7 @@ import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.assertEquals as eq
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 

@@ -11,7 +11,7 @@ data class PageToken(
     val sdkPageToken: String?,
 ) {
     fun encode(): String {
-        val inner = sdkPageToken ?: ""
+        val inner = sdkPageToken.orEmpty()
         return "$index|" + Base64.getUrlEncoder().withoutPadding().encodeToString(inner.toByteArray())
     }
 

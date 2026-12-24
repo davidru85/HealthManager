@@ -6,7 +6,6 @@ import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SleepDay
-import com.ruizurraca.healthmanager.core.model.SleepNight
 import com.ruizurraca.healthmanager.core.model.SleepSession
 import java.time.Duration
 import java.time.Instant

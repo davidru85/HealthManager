@@ -4,9 +4,6 @@ import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
 import com.ruizurraca.healthmanager.core.data.sync.TypeSyncer
 import com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseDuplicateResolver
 import com.ruizurraca.healthmanager.core.data.sync.exercise.ExerciseSyncer
-import com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateApplier
-import com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver
-import com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer
 import com.ruizurraca.healthmanager.core.data.sync.sleep.SleepDuplicateResolver
 import com.ruizurraca.healthmanager.core.data.sync.sleep.SleepSyncer
 import com.ruizurraca.healthmanager.core.data.sync.weight.WeightDuplicateResolver

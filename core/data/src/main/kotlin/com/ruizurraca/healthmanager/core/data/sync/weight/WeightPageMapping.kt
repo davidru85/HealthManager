@@ -4,7 +4,6 @@ import com.ruizurraca.healthmanager.core.data.sync.TokenExpiredException
 import com.ruizurraca.healthmanager.core.database.entity.WeightRecordEntity
 import com.ruizurraca.healthmanager.core.database.model.WeightChangePage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
-import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcWeightRecord
 import com.ruizurraca.healthmanager.core.model.HealthDataType

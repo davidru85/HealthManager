@@ -2,11 +2,8 @@ package com.ruizurraca.healthmanager.feature.metrics.calories
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
-import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveCaloriesListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
-import com.ruizurraca.healthmanager.core.model.HourlyCalories
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync

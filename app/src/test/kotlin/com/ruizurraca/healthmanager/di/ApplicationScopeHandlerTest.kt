@@ -18,6 +18,7 @@ import kotlin.test.assertTrue
  * thread's uncaught handler and terminates the process — this is the crash the spec's item 2.1
  * describes, and the only way to prove the fix is to fail a child and keep going.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ApplicationScopeHandlerTest {
     private class Recorder : SyncLogger {
         val lines = mutableListOf<String>()

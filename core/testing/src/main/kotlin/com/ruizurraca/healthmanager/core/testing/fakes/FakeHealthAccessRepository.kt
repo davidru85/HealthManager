@@ -2,7 +2,6 @@ package com.ruizurraca.healthmanager.core.testing.fakes
 
 import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.model.HealthAvailability
-import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
 import com.ruizurraca.healthmanager.core.model.PermissionState
 import kotlinx.coroutines.flow.Flow

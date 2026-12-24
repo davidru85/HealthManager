@@ -1,7 +1,5 @@
 package com.ruizurraca.healthmanager.core.data.sync.calories
 
-import android.database.sqlite.SQLiteFullException
-import android.os.RemoteException
 import com.ruizurraca.healthmanager.core.data.sync.ResyncPlan
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
@@ -19,7 +17,6 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypeSyncResult
-import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant

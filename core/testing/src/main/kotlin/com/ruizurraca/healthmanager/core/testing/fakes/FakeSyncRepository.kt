@@ -9,7 +9,6 @@ import com.ruizurraca.healthmanager.core.model.TypeSyncState
 import com.ruizurraca.healthmanager.core.testing.TestDates
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 class FakeSyncRepository : SyncRepository {
     override val status = MutableStateFlow<SyncStatus>(SyncStatus.Idle(lastSuccessAt = null))

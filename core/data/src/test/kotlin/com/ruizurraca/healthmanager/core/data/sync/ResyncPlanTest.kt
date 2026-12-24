@@ -1,6 +1,5 @@
 package com.ruizurraca.healthmanager.core.data.sync
 
-import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate

@@ -3,14 +3,10 @@ package com.ruizurraca.healthmanager.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.repository.WipeResult
-import com.ruizurraca.healthmanager.core.domain.usecase.DeleteTypeDataUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveRevocationPromptUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncOverviewUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RevocationPromptUiState
 import com.ruizurraca.healthmanager.core.domain.usecase.UnlinkResult
-import com.ruizurraca.healthmanager.core.domain.usecase.UnlinkUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.WipeLocalDataUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger

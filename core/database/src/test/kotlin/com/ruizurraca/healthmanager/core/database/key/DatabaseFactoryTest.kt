@@ -4,9 +4,9 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.buildHealthDatabase
 import com.ruizurraca.healthmanager.core.database.entity.DailyStepsEntity
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -15,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class DatabaseFactoryTest {
     @Test
     fun `given an injected driver when building then a row round-trips`() =
@@ -24,7 +25,7 @@ class DatabaseFactoryTest {
                     context = RuntimeEnvironment.getApplication(),
                     name = "factory-test.db",
                     driver = AndroidSQLiteDriver(),
-                    queryContext = Dispatchers.IO,
+                    queryContext = UnconfinedTestDispatcher(),
                 )
             val day = LocalDate.of(2026, 12, 15)
 

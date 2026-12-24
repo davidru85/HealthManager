@@ -2,7 +2,6 @@ package com.ruizurraca.healthmanager.core.data.sync
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import assertk.assertions.isNull
 import com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateDayResolver
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.RoomTransactionRunner

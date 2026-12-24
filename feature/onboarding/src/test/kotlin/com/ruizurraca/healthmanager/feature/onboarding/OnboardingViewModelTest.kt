@@ -27,6 +27,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** The ViewModel owns the onboarding decisions; the screen only renders what it publishes. */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class OnboardingViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 

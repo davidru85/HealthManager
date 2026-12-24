@@ -1,7 +1,5 @@
 package com.ruizurraca.healthmanager.core.data.sync.steps
 
-import android.database.sqlite.SQLiteFullException
-import android.os.RemoteException
 import com.ruizurraca.healthmanager.core.data.sync.StepsPageMapping
 import com.ruizurraca.healthmanager.core.data.sync.SyncExceptionMapper
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
@@ -12,12 +10,10 @@ import com.ruizurraca.healthmanager.core.data.sync.readAll
 import com.ruizurraca.healthmanager.core.database.model.StepsChangePage
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
-import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypeSyncResult
-import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant

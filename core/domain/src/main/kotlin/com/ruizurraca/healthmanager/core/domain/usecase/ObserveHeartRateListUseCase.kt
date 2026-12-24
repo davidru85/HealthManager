@@ -4,7 +4,6 @@ import com.ruizurraca.healthmanager.core.domain.metrics.ListWindows
 import com.ruizurraca.healthmanager.core.domain.repository.HeartRateRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.HeartRateDaily
 
 /**
  * The heart-rate list: one card per day that has a stored summary, newest first. A day with

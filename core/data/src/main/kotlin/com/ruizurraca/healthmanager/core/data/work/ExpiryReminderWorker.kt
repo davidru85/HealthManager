@@ -11,7 +11,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
 import java.time.Clock
-import java.time.Duration
 
 /**
  * The daily reminder pass. Ordinary conditions always return success: "nothing to remind" is not a

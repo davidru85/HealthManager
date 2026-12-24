@@ -17,7 +17,6 @@ import com.ruizurraca.healthmanager.core.healthconnect.dto.HcMetric
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.testing.HourlyAggregatingHealthConnectClient
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -37,6 +36,7 @@ import kotlin.test.assertTrue
  * metric mapping of `aggregateDaily`, and the bucket boundary rule recorded in V-14.
  */
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class HourlyAggregationTest {
     private val day = LocalDate.of(2020, 12, 15)
     private val start = day.atStartOfDay()
@@ -105,7 +105,7 @@ class HourlyAggregationTest {
                     sdkStatus = { HealthConnectClient.SDK_AVAILABLE },
                     clientFactory = { client },
                 ),
-            io = Dispatchers.Unconfined,
+            io = kotlinx.coroutines.test.UnconfinedTestDispatcher(),
         )
 
     private fun expectedRequest(

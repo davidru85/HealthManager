@@ -11,7 +11,6 @@ import com.ruizurraca.healthmanager.core.model.PermissionState
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -24,6 +23,7 @@ import java.time.LocalDate
  * The controller is the only place that decides whether background sync is even possible. The
  * danger it guards against is a permission change silently leaving periodic work running.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class BackgroundSyncControllerTest {
     private class FakeAccess(
         var state: PermissionState = PermissionState(emptySet(), false, false, true, true),

@@ -14,6 +14,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SyncCoordinatorCancellationStatusTest {
     @Test
     fun `given a run whose caller is cancelled then the status leaves Running`() =

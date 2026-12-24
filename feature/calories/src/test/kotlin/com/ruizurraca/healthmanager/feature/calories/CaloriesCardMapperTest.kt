@@ -6,7 +6,6 @@ import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
 import com.ruizurraca.healthmanager.core.model.DailyCalories
 import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.core.model.TypePhase
-import com.ruizurraca.healthmanager.core.model.UnitSystem
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
@@ -107,7 +106,7 @@ class CaloriesCardMapperTest {
             )
 
         assertTrue(state is CaloriesCardUiState.PermissionMissing)
-        assertEquals("500", (state as CaloriesCardUiState.PermissionMissing).cached?.total)
+        assertEquals("500", state.cached?.total)
     }
 
     @Test
@@ -115,7 +114,7 @@ class CaloriesCardMapperTest {
         val state = mapper.map(card(null, TypePhase.PERMISSION_MISSING))
 
         assertTrue(state is CaloriesCardUiState.PermissionMissing)
-        assertNull((state as CaloriesCardUiState.PermissionMissing).cached)
+        assertNull(state.cached)
     }
 
     @Test
@@ -130,7 +129,7 @@ class CaloriesCardMapperTest {
             )
 
         assertTrue(state is CaloriesCardUiState.Importing)
-        assertEquals("500", (state as CaloriesCardUiState.Importing).content?.total)
+        assertEquals("500", state.content?.total)
         assertEquals(2, state.progress.completedBlocks)
     }
 

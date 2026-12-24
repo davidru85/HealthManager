@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.core.data.repository
 import com.ruizurraca.healthmanager.core.data.di.DefaultDispatcher
 import com.ruizurraca.healthmanager.core.data.mapping.toDomain
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
-import com.ruizurraca.healthmanager.core.database.dao.SourcePriorityDao
 import com.ruizurraca.healthmanager.core.domain.metrics.HeartRateChartMath
 import com.ruizurraca.healthmanager.core.domain.metrics.PreferredBucket
 import com.ruizurraca.healthmanager.core.domain.metrics.PreferredBucketSelection

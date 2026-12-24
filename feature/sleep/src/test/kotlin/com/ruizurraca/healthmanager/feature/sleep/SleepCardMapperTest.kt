@@ -158,7 +158,7 @@ class SleepCardMapperTest {
         val state = mapper.map(card(SleepSummary(night(), emptyList()), TypePhase.PERMISSION_MISSING))
 
         assertTrue(state is SleepCardUiState.PermissionMissing)
-        assertEquals("7 h 30 min", (state as SleepCardUiState.PermissionMissing).cached?.asleep)
+        assertEquals("7 h 30 min", state.cached?.asleep)
     }
 
     @Test

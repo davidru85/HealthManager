@@ -24,6 +24,7 @@ import kotlin.test.assertTrue
  * The manual trigger is exact: one call per accepted click, none while a run is in flight, and a
  * failure leaves the rows visible with a non-blocking error.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
     @get:Rule
     val dispatcher = MainDispatcherRule()

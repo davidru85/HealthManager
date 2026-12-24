@@ -1,6 +1,5 @@
 package com.ruizurraca.healthmanager.core.data.sync
 
-import com.ruizurraca.healthmanager.core.healthconnect.dto.HcCaloriesRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcStepsRecord

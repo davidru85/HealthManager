@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.di
 
 import android.content.Context
-import com.ruizurraca.healthmanager.core.data.label.AppLabelResolver
 import com.ruizurraca.healthmanager.core.data.label.DefaultAppLabelResolver
 import com.ruizurraca.healthmanager.core.data.label.PackageManagerAppInfoLookup
 import com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository

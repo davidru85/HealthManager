@@ -1,6 +1,6 @@
 package com.ruizurraca.healthmanager.navigation
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -35,6 +35,7 @@ import kotlin.test.assertEquals
  * drives the route's own step content, because the defect was in the callback, not in the button.
  */
 @RunWith(RobolectricTestRunner::class)
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class OnboardingNotNowTest {
     private val dispatcher = StandardTestDispatcher()
 

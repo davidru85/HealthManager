@@ -5,7 +5,6 @@ import assertk.assertions.isEqualTo
 import com.ruizurraca.healthmanager.core.data.sync.steps.StepsDayWriter
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.entity.DailyStepsEntity
-import com.ruizurraca.healthmanager.core.database.entity.DirtyDayEntity
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDailyAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcDurationAggregate
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcMetric

@@ -11,6 +11,7 @@ import kotlin.test.assertEquals
  * the age; this pins that the production ticker emits on its interval, so a screen opened once keeps
  * ageing for as long as it is visible.
  */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class PeriodicTicksUseCaseTest {
     @Test
     fun `given a one minute interval then three ticks arrive one minute apart`() =

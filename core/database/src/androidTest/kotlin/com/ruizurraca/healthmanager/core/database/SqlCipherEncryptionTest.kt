@@ -11,8 +11,6 @@ import com.ruizurraca.healthmanager.core.database.key.DatabaseKeyManager
 import com.ruizurraca.healthmanager.core.database.key.EncryptedBlob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import net.zetetic.database.sqlcipher.SQLiteDatabaseHook
-import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

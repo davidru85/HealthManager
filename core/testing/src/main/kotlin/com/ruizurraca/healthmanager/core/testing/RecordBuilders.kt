@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.core.testing
 
 import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 

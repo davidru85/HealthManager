@@ -3,12 +3,11 @@ package com.ruizurraca.healthmanager.core.data.repository
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import app.cash.turbine.test
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
-import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.database.access.DatabaseOpener
 import com.ruizurraca.healthmanager.core.database.access.LazyDatabaseAccess
 import com.ruizurraca.healthmanager.core.database.entity.DailyStepsEntity
 import com.ruizurraca.healthmanager.core.database.entity.SleepSessionEntity
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,8 +27,11 @@ class StepsRepositoryImplTest {
             .setDriver(AndroidSQLiteDriver())
             .build()
 
-    private fun repository(db: HealthDatabase): StepsRepositoryImpl =
-        StepsRepositoryImpl(LazyDatabaseAccess(DatabaseOpener { db }), Dispatchers.Unconfined)
+    private fun repository(
+        db: HealthDatabase,
+        scheduler: kotlinx.coroutines.test.TestCoroutineScheduler,
+    ): StepsRepositoryImpl =
+        StepsRepositoryImpl(LazyDatabaseAccess(DatabaseOpener { db }), StandardTestDispatcher(scheduler))
 
     @Test
     fun `given rows in and out of range when observing then only the range is mapped`() =
@@ -43,7 +45,7 @@ class StepsRepositoryImplTest {
                 ),
             )
 
-            repository(db).observeDaily(day13..day15).test {
+            repository(db, testScheduler).observeDaily(day13..day15).test {
                 val days = awaitItem()
                 assertEquals(listOf(day13, day15), days.map { it.date })
                 assertEquals(30, days.last().total)
@@ -57,7 +59,7 @@ class StepsRepositoryImplTest {
         runTest {
             val db = database()
 
-            repository(db).observeDaily(day13..day15).test {
+            repository(db, testScheduler).observeDaily(day13..day15).test {
                 assertEquals(emptyList(), awaitItem())
                 cancelAndIgnoreRemainingEvents()
             }
@@ -68,7 +70,7 @@ class StepsRepositoryImplTest {
     fun `given the same data written twice then no duplicate emission`() =
         runTest {
             val db = database()
-            val repository = repository(db)
+            val repository = repository(db, testScheduler)
 
             repository.observeDaily(day13..day15).test {
                 assertEquals(emptyList(), awaitItem())
@@ -85,7 +87,7 @@ class StepsRepositoryImplTest {
     fun `given an unrelated table changes then the steps flow does not re-emit`() =
         runTest {
             val db = database()
-            val repository = repository(db)
+            val repository = repository(db, testScheduler)
 
             repository.observeDaily(day13..day15).test {
                 assertEquals(emptyList(), awaitItem())

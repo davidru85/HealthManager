@@ -2,17 +2,14 @@ package com.ruizurraca.healthmanager.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.ruizurraca.healthmanager.R
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink
 import com.ruizurraca.healthmanager.core.domain.navigation.StartDestination
-import com.ruizurraca.healthmanager.core.domain.navigation.StartDestinationPolicy
 
 /**
  * One navigation for every screen the dashboard or a list opens. `launchSingleTop` is what makes a

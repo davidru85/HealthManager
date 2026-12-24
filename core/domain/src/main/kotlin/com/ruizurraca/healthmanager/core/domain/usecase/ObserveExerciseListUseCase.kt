@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.core.domain.usecase
 import com.ruizurraca.healthmanager.core.domain.metrics.ListWindows
 import com.ruizurraca.healthmanager.core.domain.repository.ExerciseRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
-import com.ruizurraca.healthmanager.core.model.ExerciseSession
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 
 /**
