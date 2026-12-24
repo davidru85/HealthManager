@@ -30,6 +30,9 @@ fun HmCard(
     accent: AccentKey,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    /** The node's test tag. A parameter, not a `Modifier.testTag` at the call site: two tags on one node
+     * resolve to whichever `semantics` modifier ran first, which is invisible in a test failure. */
+    tag: String = "hm.card",
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val border = BorderStroke(HmShape.cardBorder, hmAccent(accent).copy(alpha = HmAccents.CARD_BORDER_ALPHA))
@@ -44,7 +47,7 @@ fun HmCard(
     }
     if (onClick == null) {
         Card(
-            modifier = modifier.fillMaxWidth().testTag("hm.card"),
+            modifier = modifier.fillMaxWidth().testTag(tag),
             shape = shape,
             colors = colors,
             elevation = CardDefaults.cardElevation(defaultElevation = NO_ELEVATION),
@@ -54,7 +57,7 @@ fun HmCard(
     } else {
         Card(
             onClick = onClick,
-            modifier = modifier.fillMaxWidth().testTag("hm.card"),
+            modifier = modifier.fillMaxWidth().testTag(tag),
             shape = shape,
             colors = colors,
             elevation = CardDefaults.cardElevation(defaultElevation = NO_ELEVATION),

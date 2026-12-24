@@ -30,7 +30,7 @@ fun SleepCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.SLEEP)
-    HmCard(accent = AccentKey.SLEEP, onClick = onOpen, modifier = modifier.testTag("sleep.card")) {
+    HmCard(accent = AccentKey.SLEEP, onClick = onOpen, modifier = modifier, tag = "sleep.card") {
         HmCardHeader(
             label = stringResource(R.string.sleep_caption),
             accent = accent,

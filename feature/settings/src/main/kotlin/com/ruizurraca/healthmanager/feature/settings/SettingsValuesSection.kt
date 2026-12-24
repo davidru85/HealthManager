@@ -1,16 +1,23 @@
 package com.ruizurraca.healthmanager.feature.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.HmShape
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.model.UnitSystem
@@ -109,15 +116,25 @@ private fun ChoiceRow(
     tag: String,
     onSelect: () -> Unit,
 ) {
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier =
             Modifier
                 .fillMaxWidth()
+                // At least 48 dp and selectable over the whole row, announced as a radio button: a tap
+                // anywhere works and a screen reader knows it is one choice of a group (DESIGN §6.2).
+                .defaultMinSize(minHeight = HmShape.minTouchTarget)
                 .testTag(tag)
-                .selectable(selected = selected, enabled = enabled, onClick = onSelect),
+                .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
+                .padding(vertical = HmSpacing.grid),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null, enabled = enabled)
-        Text(text = label, style = HmType.body, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            text = label,
+            style = HmType.body,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = HmSpacing.cardGap),
+        )
     }
 }
 

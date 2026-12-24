@@ -31,7 +31,7 @@ fun CaloriesCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.CALORIES)
-    HmCard(accent = AccentKey.CALORIES, onClick = onOpen, modifier = modifier.testTag("calories.card")) {
+    HmCard(accent = AccentKey.CALORIES, onClick = onOpen, modifier = modifier, tag = "calories.card") {
         HmCardHeader(
             label = stringResource(R.string.calories_caption),
             accent = accent,

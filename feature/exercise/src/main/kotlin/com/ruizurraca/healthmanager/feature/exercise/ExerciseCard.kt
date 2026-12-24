@@ -31,7 +31,7 @@ fun ExerciseCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.EXERCISE)
-    HmCard(accent = AccentKey.EXERCISE, onClick = onOpen, modifier = modifier.testTag("exercise.card")) {
+    HmCard(accent = AccentKey.EXERCISE, onClick = onOpen, modifier = modifier, tag = "exercise.card") {
         HmCardHeader(
             label = stringResource(R.string.exercise_caption),
             accent = accent,

@@ -41,7 +41,7 @@ fun StepsCard(
 ) {
     // The hero has no arrow: it opens the list but draws no affordance the design omits. It is still an
     // `HmCard`, so its corners, border and ripple are the same as every other card's.
-    HmCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier.testTag("steps.card")) {
+    HmCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier, tag = "steps.card") {
         when (state) {
             StepsCardUiState.Loading -> LoadingBody()
             is StepsCardUiState.Content -> ContentBody(state.content)
