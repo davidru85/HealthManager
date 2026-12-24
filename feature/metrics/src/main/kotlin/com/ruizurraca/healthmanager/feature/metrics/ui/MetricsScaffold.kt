@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +28,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
@@ -49,48 +51,61 @@ fun MetricsScreen(
     pill: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding =
-                PaddingValues(
-                    start = HmSpacing.screenMargin,
-                    end = HmSpacing.screenMargin,
-                    top = HmSpacing.screenMargin,
-                    // The pill floats over the last row; the padding is what keeps it from covering it.
-                    bottom = if (pill == null) HmSpacing.screenMargin else PILL_CLEARANCE,
-                ),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
-        ) {
-            item(key = "header") {
-                Header(eyebrow = eyebrow, title = title, onBack = onBack, trailing = trailing)
-            }
-            if (progress) {
-                item(key = "progress") {
-                    LinearProgressIndicator(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(top = HmSpacing.grid)
-                                .testTag("metrics.progress"),
-                    )
+    // A Scaffold on every screen, as DESIGN §3.9 requires: it provides the background **and the
+    // content colour**, so no unstyled text or icon can fall back to default black on the dark
+    // surface. Without it the back and refresh icons were unreadable in the dark theme.
+    Scaffold(
+        modifier = modifier.fillMaxSize().testTag("metrics.frame"),
+        containerColor = MetricsTones.screenBackground(MaterialTheme.colorScheme),
+        contentColor = MetricsTones.screenContent(MaterialTheme.colorScheme),
+    ) { insets ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                // Insets as padding, so the content scrolls behind the system bars and the last item
+                // stays reachable (DESIGN §3.9).
+                contentPadding =
+                    PaddingValues(
+                        start = HmSpacing.screenMargin,
+                        end = HmSpacing.screenMargin,
+                        top = HmSpacing.screenMargin + insets.calculateTopPadding(),
+                        // The pill floats over the last row; the padding is what keeps it from covering it.
+                        bottom =
+                            (if (pill == null) HmSpacing.screenMargin else PILL_CLEARANCE) +
+                                insets.calculateBottomPadding(),
+                    ),
+                verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+            ) {
+                item(key = "header") {
+                    Header(eyebrow = eyebrow, title = title, onBack = onBack, trailing = trailing)
                 }
+                if (progress) {
+                    item(key = "progress") {
+                        LinearProgressIndicator(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = HmSpacing.grid)
+                                    .testTag("metrics.progress"),
+                        )
+                    }
+                }
+                freshness?.let {
+                    item(key = "freshness") { FreshnessLine(it) }
+                }
+                content()
             }
-            freshness?.let {
-                item(key = "freshness") { FreshnessLine(it) }
+            pill?.let {
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(
+                                end = HmSpacing.screenMargin,
+                                bottom = HmSpacing.screenMargin + insets.calculateBottomPadding(),
+                            ),
+                ) { it() }
             }
-            content()
-        }
-        pill?.let {
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(
-                            end = HmSpacing.screenMargin,
-                            bottom = HmSpacing.screenMargin,
-                        ),
-            ) { it() }
         }
     }
 }
@@ -142,8 +157,8 @@ private fun FreshnessLine(freshness: MetricsFreshness) {
             Icon(
                 painter = painterResource(DsR.drawable.ic_warning),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(HmShape.iconSize),
+                tint = MetricsTones.staleFreshness(LocalHmExtendedColors.current),
+                modifier = Modifier.size(HmShape.iconSize).testTag("metrics.freshness.warning"),
             )
         }
         Text(
@@ -151,9 +166,10 @@ private fun FreshnessLine(freshness: MetricsFreshness) {
             style = HmType.caption,
             color =
                 if (freshness.isStale) {
-                    MaterialTheme.colorScheme.error
+                    // Old data is a warning, not a failure: the error colour said "something broke".
+                    MetricsTones.staleFreshness(LocalHmExtendedColors.current)
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    MetricsTones.freshFreshness(MaterialTheme.colorScheme)
                 },
             modifier = Modifier.testTag("metrics.freshness"),
         )

@@ -49,7 +49,12 @@ fun AiPill(modifier: Modifier = Modifier) {
                     disabled()
                 },
         shape = RoundedCornerShape(HmShape.minTouchTarget),
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = PILL_ALPHA),
+        color = MetricsTones.aiPillFill(MaterialTheme.colorScheme),
+        border =
+            androidx.compose.foundation.BorderStroke(
+                HmShape.cardBorder,
+                MetricsTones.aiPillBorder(MaterialTheme.colorScheme),
+            ),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = HmSpacing.cardGap, vertical = HmSpacing.grid),
@@ -59,19 +64,17 @@ fun AiPill(modifier: Modifier = Modifier) {
             Icon(
                 painter = painterResource(DsR.drawable.ic_sparkle),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.surface,
+                tint = MetricsTones.aiPillContent(MaterialTheme.colorScheme),
                 modifier = Modifier.size(HmShape.iconSize),
             )
             Text(
                 text = label,
                 style = HmType.caption,
-                color = MaterialTheme.colorScheme.surface,
+                color = MetricsTones.aiPillContent(MaterialTheme.colorScheme),
             )
         }
     }
 }
-
-private const val PILL_ALPHA = 0.55f
 
 @Preview(name = "AI pill, light", showBackground = true)
 @Preview(name = "AI pill, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
