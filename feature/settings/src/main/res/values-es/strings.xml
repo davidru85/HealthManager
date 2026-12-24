@@ -36,7 +36,6 @@
     <string name="settings_source_move_down">Bajar %1$s; está en la posición %2$d de %3$d</string>
     <string name="settings_sources_none">Aún no hay fuentes para este tipo</string>
     <string name="settings_error_wipe">No se pudieron borrar los datos locales. Inténtalo de nuevo.</string>
-    <string name="settings_wipe_section">Datos</string>
     <string name="settings_wipe_action">Borrar todos los datos locales</string>
     <string name="settings_wipe_title">¿Borrar los datos locales?</string>
     <string name="settings_wipe_body">Esto elimina los datos guardados por esta app. Tus datos en Health Connect no se ven afectados.</string>
@@ -90,4 +89,8 @@
         <item quantity="many">Importando %1$d de %2$d semanas</item>
     </plurals>
     <string name="settings_detail_failed">La última sincronización falló</string>
+    <string name="settings_back">Atrás</string>
+    <string name="settings_status_title">Estado</string>
+    <string name="settings_data_section">Datos</string>
+    <string name="settings_access_section">Acceso</string>
 </resources>

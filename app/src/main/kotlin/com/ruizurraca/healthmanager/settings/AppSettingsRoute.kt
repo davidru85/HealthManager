@@ -13,6 +13,7 @@ import com.ruizurraca.healthmanager.feature.settings.SettingsViewModel
 @Composable
 fun AppSettingsRoute(
     onWiped: () -> Unit,
+    onBack: () -> Unit,
     privacyLink: com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink,
 ) {
     val viewModel: SettingsViewModel = hiltViewModel()
@@ -45,6 +46,7 @@ fun AppSettingsRoute(
                 keepRevoked = viewModel::keepRevokedData,
                 deleteRevoked = viewModel::deleteRevokedData,
             ),
+        onBack = onBack,
         privacyUrl = privacyLink.url,
         onOpenPrivacy = { url ->
             // The system browser, not an in-app view: the app has no network permission and must not
