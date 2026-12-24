@@ -22,8 +22,6 @@
     <string name="sleep_session">Sleep session</string>
     <string name="sleep_nap">Nap</string>
     <string name="sleep_week_title">Last 7 nights</string>
-    <string name="sleep_average">Avg %1$s</string>
-    <string name="sleep_best">Best %1$s</string>
     <string name="sleep_group_awake">Awake</string>
     <string name="sleep_group_rem">REM</string>
     <string name="sleep_group_light">Light</string>
@@ -68,4 +66,9 @@
         <item>18h</item>
         <item>24h</item>
     </string-array>
+    <string name="sleep_average_label">Average</string>
+    <string name="sleep_best_label">Best</string>
+    <string name="exercise_recorded">Recorded activity</string>
+    <string name="sleep_chart_description">Sleep, last 7 nights: %1$s</string>
+    <string name="weight_chart_description">Weight from %1$s to %2$s, between %3$s and %4$s</string>
 </resources>

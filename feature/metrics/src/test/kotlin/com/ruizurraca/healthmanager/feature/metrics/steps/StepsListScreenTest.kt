@@ -1,8 +1,7 @@
 package com.ruizurraca.healthmanager.feature.metrics.steps
 
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -115,7 +114,7 @@ class StepsListScreenTest {
         var calls = 0
         render(MetricsUiState.Content(content()), onRefresh = { calls += 1 })
 
-        composeRule.onNodeWithTag("steps.list.refresh").performClick()
+        composeRule.onNodeWithTag("metrics.refresh").performClick()
 
         assertEquals(1, calls)
     }
@@ -143,7 +142,8 @@ class StepsListScreenTest {
         render(MetricsUiState.Content(content(listOf(StepsListRow(today, StepDayLabel.Today, "0", "15 Dec")))))
 
         composeRule.onNodeWithTag("steps.list.row.2026-12-15").assertIsDisplayed()
-        // The value node carries the content description the card set, so a zero is readable.
-        composeRule.onNodeWithTag("steps.list.value", useUnmergedTree = true).assert(hasContentDescription("0"))
+        // The list row keeps the figure as its own text node, so a real zero is read as "0" and never
+        // confused with the "no record" dash of a missing day.
+        composeRule.onNodeWithTag("steps.list.value", useUnmergedTree = true).assertTextEquals("0")
     }
 }

@@ -57,17 +57,26 @@ class SleepListMapperTest {
     fun `given a merged night when mapping then one bar carries its asleep time and weekday`() {
         val ui = mapper.map(content(nights = mapOf(today to Duration.ofMinutes(516))))
 
-        val bar = ui.chart!!.bars.single()
+        // P14-05 formatting change 2: the figure above a bar keeps the one-decimal hours.
+        val bar = ui.chart!!.bars.single { it.asleepMinutes != null }
         assertThat(bar.hours).isEqualTo("8.6h")
+        assertThat(bar.asleepMinutes).isEqualTo(516L)
         assertThat(bar.weekday).isEqualTo("Tue")
         assertThat(bar.date).isEqualTo(today)
     }
 
     @Test
-    fun `given a date without a night when mapping then it has no bar at all`() {
+    fun `given a date without a night when mapping then its slot stays empty`() {
+        // DESIGN §12: seven slots, one per wake date; a night without data draws nothing but still
+        // occupies its weekday below, so the seven columns never shift.
         val ui = mapper.map(content(nights = mapOf(today.minusDays(2) to Duration.ofHours(7))))
 
-        assertThat(ui.chart!!.bars.map { it.date }).isEqualTo(listOf(today.minusDays(2)))
+        val bars = ui.chart!!.bars
+        assertThat(bars.size).isEqualTo(7)
+        assertThat(bars.count { it.asleepMinutes == null }).isEqualTo(6)
+        val night = bars.single { it.asleepMinutes != null }
+        assertThat(night.date).isEqualTo(today.minusDays(2))
+        assertThat(night.hours).isEqualTo("7.0h")
     }
 
     @Test
@@ -79,21 +88,22 @@ class SleepListMapperTest {
     }
 
     @Test
-    fun `given the average and the best when mapping then both are one decimal hours`() {
+    fun `given the average and the best when mapping then both are hours and minutes`() {
+        // P14-05 formatting change 1: the statistics under the chart read `7 h 5 min`, not `7.1h`.
         val ui =
             mapper.map(
                 content(
                     nights =
                         mapOf(
-                            today.minusDays(1) to Duration.ofHours(7),
+                            today.minusDays(1) to Duration.ofHours(7).plusMinutes(5),
                             today to Duration.ofHours(9),
                         ),
                 ),
             )
 
         val chart = ui.chart ?: error("a window with data has a chart")
-        assertThat(chart.average).isEqualTo("8.0h")
-        assertThat(chart.best).isEqualTo("9.0h")
+        assertThat(chart.average).isEqualTo("8 h 3 min")
+        assertThat(chart.best).isEqualTo("9 h 0 min")
     }
 
     @Test

@@ -22,8 +22,6 @@
     <string name="sleep_session">Sesión de sueño</string>
     <string name="sleep_nap">Siesta</string>
     <string name="sleep_week_title">Últimas 7 noches</string>
-    <string name="sleep_average">Media %1$s</string>
-    <string name="sleep_best">Mejor %1$s</string>
     <string name="sleep_group_awake">Despierto</string>
     <string name="sleep_group_rem">REM</string>
     <string name="sleep_group_light">Ligero</string>
@@ -68,4 +66,9 @@
         <item>18h</item>
         <item>24h</item>
     </string-array>
+    <string name="sleep_average_label">Promedio</string>
+    <string name="sleep_best_label">Mejor</string>
+    <string name="exercise_recorded">Actividad registrada</string>
+    <string name="sleep_chart_description">Sueño, últimas 7 noches: %1$s</string>
+    <string name="weight_chart_description">Peso del %1$s al %2$s, entre %3$s y %4$s</string>
 </resources>

@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.domain.metrics.WeightChartMath
 import com.ruizurraca.healthmanager.core.domain.usecase.WeightDetail
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 import com.ruizurraca.healthmanager.core.model.WeightEntry
+import com.ruizurraca.healthmanager.feature.metrics.ui.ChartGeometry
 
 /** One label/value row of the detail's second card. */
 data class WeightDetailRow(
@@ -87,13 +88,14 @@ class WeightDetailMapper(
         )
     }
 
+    /** The same fraction the list uses: one function, so an entry sits at one x on both screens. */
     private fun fraction(
         e: WeightEntry,
         trend: List<WeightEntry>,
-    ): Float {
-        val first = trend.minOf { it.time }
-        val last = trend.maxOf { it.time }
-        val total = (last.toEpochMilli() - first.toEpochMilli()).takeIf { it > 0 } ?: 1L
-        return ((e.time.toEpochMilli() - first.toEpochMilli()).toFloat() / total).coerceIn(0f, 1f)
-    }
+    ): Float =
+        ChartGeometry.windowFraction(
+            time = e.time.toEpochMilli(),
+            first = trend.minOf { it.time }.toEpochMilli(),
+            last = trend.maxOf { it.time }.toEpochMilli(),
+        )
 }

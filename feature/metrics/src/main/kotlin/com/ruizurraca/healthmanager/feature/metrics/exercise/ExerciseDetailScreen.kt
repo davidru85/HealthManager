@@ -5,14 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
@@ -24,7 +21,6 @@ import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
-import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * `exercise/{sessionId}`: date, type and time block, the summary rows, the shared heart-rate card
@@ -43,14 +39,7 @@ fun ExerciseDetailScreen(
         title = stringResource(R.string.exercise_label),
         onBack = onBack,
         modifier = modifier,
-        trailing = {
-            IconButton(onClick = onRefresh, modifier = Modifier.testTag("metrics.refresh")) {
-                Icon(
-                    painter = painterResource(DsR.drawable.ic_refresh),
-                    contentDescription = stringResource(R.string.refresh),
-                )
-            }
-        },
+        refresh = onRefresh,
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit

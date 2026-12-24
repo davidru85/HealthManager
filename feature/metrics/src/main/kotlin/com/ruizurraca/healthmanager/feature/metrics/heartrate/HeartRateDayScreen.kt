@@ -2,14 +2,11 @@ package com.ruizurraca.healthmanager.feature.metrics.heartrate
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
@@ -21,7 +18,6 @@ import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
-import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * `heartrate/{date}`: the day's hero and the shared range card for the whole local day. When the
@@ -40,14 +36,7 @@ fun HeartRateDayScreen(
         title = stringResource(R.string.heart_detail_title),
         onBack = onBack,
         modifier = modifier,
-        trailing = {
-            IconButton(onClick = onRefresh, modifier = Modifier.testTag("metrics.refresh")) {
-                Icon(
-                    painter = painterResource(DsR.drawable.ic_refresh),
-                    contentDescription = stringResource(R.string.refresh),
-                )
-            }
-        },
+        refresh = onRefresh,
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit

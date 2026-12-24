@@ -1,26 +1,17 @@
 package com.ruizurraca.healthmanager.feature.metrics.calories
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
-import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * `calories`: one non-clickable card per local clock hour, newest first, with no chevron and no
@@ -39,14 +30,8 @@ fun CaloriesListScreen(
         title = stringResource(R.string.calories_label),
         onBack = onBack,
         modifier = modifier,
-        trailing = {
-            IconButton(onClick = onRefresh, modifier = Modifier.testTag("metrics.refresh")) {
-                Icon(
-                    painter = painterResource(DsR.drawable.ic_refresh),
-                    contentDescription = stringResource(R.string.refresh),
-                )
-            }
-        },
+        pill = { AiPill() },
+        refresh = onRefresh,
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
@@ -68,31 +53,17 @@ fun CaloriesListScreen(
 
 @Composable
 private fun CaloriesHourCard(row: CaloriesHourRow) {
-    // A static card: no onClick, so no click action and no chevron is ever announced.
-    MetricsStaticCard(accent = AccentKey.CALORIES, modifier = Modifier.testTag("calories.list.row.${row.key}")) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(row.titleKey),
-                style = HmType.cardLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = row.main,
-                style = HmType.cardValue,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.testTag("calories.list.value"),
-            )
-            row.secondary?.let { secondary ->
-                Text(
-                    text = secondary,
-                    style = HmType.caption,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("calories.list.secondary"),
-                )
-            }
-            Text(text = row.caption, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+    // A static row: no onClick, so no click action and no chevron is ever announced.
+    MetricsListRow(
+        accent = AccentKey.CALORIES,
+        label = stringResource(row.titleKey),
+        headline = row.main,
+        captions = listOfNotNull(row.secondary, row.caption),
+        onClick = null,
+        tag = "calories.list.row.${row.key}",
+        headlineTag = "calories.list.value",
+        captionTags = listOf("calories.list.secondary"),
+    )
 }
 
 @androidx.compose.ui.tooling.preview.Preview(name = "Calories list", showBackground = true)

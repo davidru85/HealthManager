@@ -107,7 +107,7 @@ class ScreenFontScaleTest {
         }
 
         composeRule.onNodeWithTag("metrics.title").assertIsDisplayed()
-        composeRule.onNodeWithTag("steps.list.refresh").assertIsDisplayed()
+        composeRule.onNodeWithTag("metrics.refresh").assertIsDisplayed()
     }
 
     // --- Settings: the rows a user must read and the sync control they must press ------------------

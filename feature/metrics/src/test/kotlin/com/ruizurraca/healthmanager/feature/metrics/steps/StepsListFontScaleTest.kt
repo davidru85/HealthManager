@@ -50,6 +50,6 @@ class StepsListFontScaleTest {
 
         composeRule.onNodeWithTag("steps.list.row.2026-12-15").assertIsDisplayed()
         composeRule.onNodeWithTag("metrics.title").assertIsDisplayed()
-        composeRule.onNodeWithTag("steps.list.refresh").assertIsDisplayed()
+        composeRule.onNodeWithTag("metrics.refresh").assertIsDisplayed()
     }
 }

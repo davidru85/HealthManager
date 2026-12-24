@@ -82,6 +82,21 @@ object ChartGeometry {
     }
 
     /**
+     * Where an instant falls across a window, as a fraction in `0..1`: the horizontal position of a
+     * trend point. One shared function, so the list and the detail cannot place the same entry at two
+     * different x values.
+     */
+    fun windowFraction(
+        time: Long,
+        first: Long,
+        last: Long,
+    ): Float {
+        val span = last - first
+        if (span <= 0L) return 0f
+        return ((time - first).toFloat() / span.toFloat()).coerceIn(0f, 1f)
+    }
+
+    /**
      * Whether every value label fits above its bar. DESIGN §12 drops **all** of them when any is wider
      * than the slot: a row with four of seven labels reads as four hours, not as seven.
      */

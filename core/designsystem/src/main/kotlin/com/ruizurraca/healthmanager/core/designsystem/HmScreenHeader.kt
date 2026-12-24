@@ -49,6 +49,8 @@ fun HmScreenHeader(
     actions: @Composable RowScope.() -> Unit = {},
     /** The title node's test tag: a screen that already tags its title keeps that name. */
     titleTag: String = HEADER_TITLE_TAG,
+    /** The eyebrow node's test tag, for the same reason. */
+    eyebrowTag: String = HEADER_EYEBROW_TAG,
 ) {
     androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxWidth()) {
         if (leading != null) {
@@ -63,7 +65,7 @@ fun HmScreenHeader(
             if (eyebrow != null) {
                 HmEyebrow(
                     text = eyebrow,
-                    modifier = Modifier.padding(top = HmSpacing.grid).testTag(HEADER_EYEBROW_TAG),
+                    modifier = Modifier.padding(top = HmSpacing.grid).testTag(eyebrowTag),
                 )
             }
         } else if (eyebrow != null) {
@@ -73,7 +75,7 @@ fun HmScreenHeader(
             ) {
                 HmEyebrow(
                     text = eyebrow,
-                    modifier = Modifier.weight(1f).testTag(HEADER_EYEBROW_TAG),
+                    modifier = Modifier.weight(1f).testTag(eyebrowTag),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, content = actions)
             }
