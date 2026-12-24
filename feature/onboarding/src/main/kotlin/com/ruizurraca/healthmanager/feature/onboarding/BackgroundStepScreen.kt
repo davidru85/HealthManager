@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -19,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -57,10 +60,11 @@ fun BackgroundStepScreen(
                 onSkipBackground = onSkipBackground,
                 onAllowHistory = onAllowHistory,
             )
+            // The screen's one filled button (DESIGN §6.1); the two options above are tonal.
             Button(
                 onClick = onFinish,
                 enabled = state.finishEnabled,
-                modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.screenMargin),
+                modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.screenMargin).testTag("onboarding.primary"),
             ) {
                 Text(stringResource(R.string.onboarding_finish))
             }
@@ -100,44 +104,48 @@ private fun BackgroundCard(
     onAllowBackground: () -> Unit,
     onSkip: () -> Unit,
 ) {
-    Text(
-        text = stringResource(R.string.onboarding_background_body),
-        style = HmType.body,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    // A card with its own tonal buttons (DESIGN §6.1): the two optional permissions are choices, and a
+    // card is what says so. `Finish` stays the screen's only filled button.
+    HmCard(
+        accent = AccentKey.SLEEP,
+        tag = "onboarding.background.card",
         modifier = Modifier.padding(top = HmSpacing.cardGap),
-    )
-    when (state.backgroundStatus) {
-        BackgroundDecision.GRANTED ->
-            Text(
-                text = stringResource(R.string.onboarding_background_allowed),
-                style = HmType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = HmSpacing.cardGap),
-            )
+    ) {
+        Text(
+            text = stringResource(R.string.onboarding_background_body),
+            style = HmType.body,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        when (state.backgroundStatus) {
+            BackgroundDecision.GRANTED ->
+                Text(
+                    text = stringResource(R.string.onboarding_background_allowed),
+                    style = HmType.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
-        BackgroundDecision.UNDECIDED -> {
-            Button(
-                onClick = onAllowBackground,
-                enabled = !state.requestInFlight,
-                modifier = Modifier.padding(top = HmSpacing.cardGap),
-            ) {
-                Text(stringResource(R.string.onboarding_background_allow))
+            BackgroundDecision.UNDECIDED -> {
+                FilledTonalButton(
+                    onClick = onAllowBackground,
+                    enabled = !state.requestInFlight,
+                ) {
+                    Text(stringResource(R.string.onboarding_background_allow))
+                }
+                TextButton(
+                    onClick = onSkip,
+                    modifier = Modifier.testTag("background.not_now_button"),
+                ) {
+                    Text(stringResource(R.string.onboarding_background_not_now))
+                }
             }
-            TextButton(
-                onClick = onSkip,
-                modifier = Modifier.padding(top = HmSpacing.grid).testTag("background.not_now_button"),
-            ) {
-                Text(stringResource(R.string.onboarding_background_not_now))
-            }
+
+            BackgroundDecision.SKIPPED ->
+                Text(
+                    text = stringResource(R.string.onboarding_background_skipped),
+                    style = HmType.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
         }
-
-        BackgroundDecision.SKIPPED ->
-            Text(
-                text = stringResource(R.string.onboarding_background_skipped),
-                style = HmType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = HmSpacing.cardGap),
-            )
     }
 }
 
@@ -146,26 +154,30 @@ private fun HistoryCard(
     state: BackgroundStepUiState,
     onAllowHistory: () -> Unit,
 ) {
-    Text(
-        text = stringResource(R.string.onboarding_history_body),
-        style = HmType.body,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    HmCard(
+        accent = AccentKey.STEPS,
+        tag = "onboarding.history.card",
         modifier = Modifier.padding(top = HmSpacing.cardGap),
-    )
-    if (state.historyGranted) {
+    ) {
         Text(
-            text = stringResource(R.string.onboarding_history_granted),
-            style = HmType.caption,
+            text = stringResource(R.string.onboarding_history_body),
+            style = HmType.body,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = HmSpacing.grid),
         )
-    } else {
-        Button(
-            onClick = onAllowHistory,
-            enabled = !state.requestInFlight,
-            modifier = Modifier.padding(top = HmSpacing.grid),
-        ) {
-            Text(stringResource(R.string.onboarding_history_allow))
+        if (state.historyGranted) {
+            Text(
+                text = stringResource(R.string.onboarding_history_granted),
+                style = HmType.caption,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            // A tonal button: `Finish` is the screen's only filled one (DESIGN §6.1).
+            FilledTonalButton(
+                onClick = onAllowHistory,
+                enabled = !state.requestInFlight,
+            ) {
+                Text(stringResource(R.string.onboarding_history_allow))
+            }
         }
     }
 }

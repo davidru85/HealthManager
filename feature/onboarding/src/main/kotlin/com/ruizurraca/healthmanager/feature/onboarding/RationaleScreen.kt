@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.feature.onboarding
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -13,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -60,7 +62,14 @@ fun RationaleScreen(
                     modifier = Modifier.padding(top = HmSpacing.cardGap),
                 )
             }
-            Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.screenMargin)) {
+            Button(
+                onClick = onContinue,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = HmSpacing.screenMargin)
+                        .testTag("onboarding.primary"),
+            ) {
                 Text(stringResource(R.string.onboarding_continue))
             }
             TextButton(onClick = onOpenPrivacyPolicy, modifier = Modifier.padding(top = HmSpacing.cardGap)) {

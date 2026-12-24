@@ -5,23 +5,30 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * One row per data type, in domain order. A granted type stays visible and ticked, because the user
@@ -64,27 +71,59 @@ fun PermissionScreen(
                     modifier = Modifier.padding(top = HmSpacing.cardGap),
                 )
             }
-            // Hidden once every row is granted: "Allow access" after a full grant is a dead button.
-            val allGranted = state.rows.isNotEmpty() && state.rows.all { it.granted }
-            if (!allGranted) {
-                Button(
-                    onClick = onRequest,
-                    enabled = !state.requestInFlight,
-                    modifier = Modifier.padding(top = HmSpacing.screenMargin),
-                ) {
-                    Text(stringResource(R.string.onboarding_allow_access))
-                }
-            }
-            if (state.canContinue) {
-                Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
-                    Text(stringResource(R.string.onboarding_continue))
-                }
-            }
+            PermissionActions(state = state, onRequest = onRequest, onContinue = onContinue)
             if (state.showSettingsButton) {
                 TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
                     Text(stringResource(R.string.onboarding_open_settings))
                 }
             }
+        }
+    }
+}
+
+/**
+ * Exactly one filled button (DESIGN §6.1): "Allow access" while something is missing, "Continue" once
+ * everything is granted, with `Continue` outlined in between so a partial grant stays usable. Two
+ * filled buttons side by side left the user to guess which one the step wanted.
+ */
+@Composable
+private fun PermissionActions(
+    state: PermissionUiState,
+    onRequest: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    val allGranted = state.rows.isNotEmpty() && state.rows.all { it.granted }
+    if (!allGranted) {
+        Button(
+            onClick = onRequest,
+            enabled = !state.requestInFlight,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = HmSpacing.screenMargin)
+                    .testTag("onboarding.primary"),
+        ) {
+            Text(stringResource(R.string.onboarding_allow_access))
+        }
+    } else if (state.canContinue) {
+        Button(
+            onClick = onContinue,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = HmSpacing.screenMargin)
+                    .testTag("onboarding.primary"),
+        ) {
+            Text(stringResource(R.string.onboarding_continue))
+        }
+    }
+    if (!allGranted && state.canContinue) {
+        // Outlined, never filled: the secondary path keeps the partial grant usable.
+        OutlinedButton(
+            onClick = onContinue,
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
+        ) {
+            Text(stringResource(R.string.onboarding_continue))
         }
     }
 }
@@ -103,9 +142,15 @@ private fun PermissionRowItem(row: PermissionRow) {
             modifier = Modifier.weight(1f),
         )
         if (row.granted) {
-            // An icon as well as the colour: "granted" was colour-only, which fails a colour-blind
-            // reader and the accessibility rule that colour never carries meaning alone.
-            Text(text = "✓", style = HmType.unit, color = MaterialTheme.colorScheme.primary)
+            // The design's own icon rather than a bare "✓" character: a screen reader pronounced the
+            // glyph as "tick" instead of reading a checked state, and the font's tick is not the
+            // Material Symbols one (DESIGN §6.1).
+            Icon(
+                painter = painterResource(DsR.drawable.ic_check),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(HmShape.iconSize).testTag("onboarding.granted_icon.${row.type.name}"),
+            )
         }
         Text(
             text = stringResource(if (row.granted) R.string.onboarding_granted else R.string.onboarding_not_granted),
