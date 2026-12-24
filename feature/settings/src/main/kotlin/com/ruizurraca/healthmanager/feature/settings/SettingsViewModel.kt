@@ -128,8 +128,7 @@ class SettingsViewModel
             if (from !in current.indices || to !in current.indices) return
             val reordered = current.map { it.packageName }.toMutableList().apply { add(to, removeAt(from)) }
             viewModelScope.launch {
-                runCatching { sourcePriority.reorder(type, reordered) }
-                    .onFailure { error.value = SettingsError.SYNC_FAILED }
+                reportingFailuresAs(SettingsError.SYNC_FAILED) { sourcePriority.reorder(type, reordered) }
             }
         }
 
@@ -187,9 +186,8 @@ class SettingsViewModel
             viewModelScope.launch {
                 try {
                     error.value = null
-                    runCatching { requestSync(SyncTrigger.MANUAL) }
-                        // A failed run keeps the cached rows: the screen says so without hiding them.
-                        .onFailure { error.value = SettingsError.SYNC_FAILED }
+                    // A failed run keeps the cached rows: the screen says so without hiding them.
+                    reportingFailuresAs(SettingsError.SYNC_FAILED) { requestSync(SyncTrigger.MANUAL) }
                 } finally {
                     inFlight.value = false
                 }
@@ -237,9 +235,9 @@ class SettingsViewModel
                 // a question the user is answering right now.
                 val types = settingsRepository.settings.first().pendingRevocationPrompts
                 if (types.isEmpty()) return@launch
-                runCatching {
+                reportingFailuresAs(SettingsError.WIPE_FAILED) {
                     types.forEach { settingsRepository.clearPendingRevocationPrompt(it) }
-                }.onFailure { error.value = SettingsError.WIPE_FAILED }
+                }
             }
         }
 
@@ -251,8 +249,7 @@ class SettingsViewModel
                     error.value = null
                     val types = settingsRepository.settings.first().pendingRevocationPrompts
                     if (types.isEmpty()) return@launch
-                    runCatching { dataLifecycle.deleteTypes(types) }
-                        .onFailure { error.value = SettingsError.WIPE_FAILED }
+                    reportingFailuresAs(SettingsError.WIPE_FAILED) { dataLifecycle.deleteTypes(types) }
                 } finally {
                     revocationInFlight.value = false
                 }
@@ -306,23 +303,45 @@ class SettingsViewModel
         /** One write per accepted choice; the stored value is never changed implicitly. */
         fun setFrequency(choice: FrequencyChoice) {
             viewModelScope.launch {
-                runCatching { settingsRepository.setSyncInterval(java.time.Duration.ofMinutes(choice.minutes)) }
-                    // The new value arrives through `valuesFlow`; nothing is copied by hand.
-                    .onFailure { error.value = SettingsError.SYNC_FAILED }
+                // The new value arrives through `valuesFlow`; nothing is copied by hand.
+                reportingFailuresAs(SettingsError.SYNC_FAILED) {
+                    settingsRepository.setSyncInterval(java.time.Duration.ofMinutes(choice.minutes))
+                }
             }
         }
 
         fun setHistory(choice: HistoryChoice) {
             viewModelScope.launch {
-                runCatching { settingsRepository.setHistoryRange(java.time.Duration.ofDays(choice.days)) }
-                    .onFailure { error.value = SettingsError.SYNC_FAILED }
+                reportingFailuresAs(SettingsError.SYNC_FAILED) {
+                    settingsRepository.setHistoryRange(java.time.Duration.ofDays(choice.days))
+                }
             }
         }
 
         fun setUnits(units: com.ruizurraca.healthmanager.core.model.UnitSystem?) {
             viewModelScope.launch {
-                runCatching { settingsRepository.setUnitsOverride(units) }
-                    .onFailure { error.value = SettingsError.SYNC_FAILED }
+                reportingFailuresAs(SettingsError.SYNC_FAILED) { settingsRepository.setUnitsOverride(units) }
+            }
+        }
+
+        /**
+         * Runs [block] and turns a real failure into [shown].
+         *
+         * Cancellation is control flow, not a failure. `runCatching` catches `CancellationException`
+         * too, so every `onFailure { error.value = … }` here reported an action that never happened
+         * and left the coroutine running after it had been cancelled (QA-020). One helper instead of
+         * six copies of the guard, so a new action cannot reintroduce it by copy-paste.
+         */
+        private inline fun reportingFailuresAs(
+            shown: SettingsError,
+            block: () -> Unit,
+        ) {
+            try {
+                block()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (ignored: Throwable) {
+                error.value = shown
             }
         }
 
