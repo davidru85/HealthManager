@@ -353,6 +353,22 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ---
 
+## Phase 13. Material 3 alignment (P1)
+
+*(added 2026-12-24)* Specs: `docs/tasks/P13.md`; the design is `docs/DESIGN.md` §11 and the sections it cites. This section sits before phase 12 on purpose: the UI pass lands before the build is handed to contacts. No item changes business logic, navigation routes, ViewModels or state contracts.
+
+### 13.1 Material 3 pass
+
+- [ ] **P13-01** Theme: every `ColorScheme` role, typography and shapes of DESIGN §3.7-3.8, dynamic colour on the `primary` family, `Dp` spacing tokens, and extended colours that follow `HmTheme(darkTheme)`. **Done when:** tests prove no role keeps the library default and the accents follow `darkTheme` in both values, and the contrast tests stay green.
+- [ ] **P13-02** One `HmCard` for dashboard, lists and details (DESIGN §3.9). **Done when:** all six dashboard cards and the metrics cards use it, clickable cards use `Card(onClick)`, the heart rate card shows the arrow, inert cards expose no click action, and the existing test tags still pass.
+- [ ] **P13-03** Dashboard: the DESIGN §9 grid, banner cards, stale data in the warning colour, and a content description for the weekly steps chart. **Done when:** tests cover two and three columns and the 720 dp maximum, and each banner kind renders its icon.
+- [ ] **P13-04** Lists and details: a shared `Scaffold`, the same no-data, permission and failure states everywhere, filled skeleton bars, and a readable AI pill. **Done when:** no screen draws default black content in dark theme and each state has a test.
+- [ ] **P13-05** Settings: `ListItem` rows, section headings, list margins as `contentPadding`, 48 dp choice rows, arrow icons for source priority, and the revocation prompt as `HmCard`. **Done when:** choice rows expose `Role.RadioButton` and the existing settings tests pass.
+- [ ] **P13-06** Onboarding: the button layout of DESIGN §6.1, cards for background and history, and `ic_check` for granted types. **Done when:** each screen has one filled button and the actions stay reachable at 200 % font scale.
+- [ ] **P13-07** Edge-to-edge: remove the global `safeDrawingPadding` and apply insets per screen (DESIGN §3.9). **Done when:** tests or emulator captures show every screen, the standalone rationale included, clear of the system bars with its last item reachable, in light and dark.
+
+---
+
 ## Phase 12. Google Play release (P1)
 
 **Why this phase comes last:** the owner put the list and detail screens (phase 11) ahead of the Play handoff on 2026-12-19, so the first build that reaches contacts carries them. The two phases were then renumbered to match that order (phase 11 screens, phase 12 release); see SC-77 for the old-to-new mapping.
