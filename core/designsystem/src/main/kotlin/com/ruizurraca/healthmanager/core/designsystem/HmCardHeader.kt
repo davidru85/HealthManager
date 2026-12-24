@@ -1,6 +1,5 @@
 package com.ruizurraca.healthmanager.core.designsystem
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -27,10 +26,6 @@ fun HmCardCaption(
         modifier = modifier,
     )
 }
-
-/** A card is clickable exactly when it has a destination: one rule for every dashboard card. */
-fun Modifier.hmCardClickable(onOpen: (() -> Unit)?): Modifier =
-    if (onOpen != null) clickable(onClick = onOpen) else this
 
 /**
  * A dashboard card's caption row: the label, and the arrow exactly when the card can be opened.

@@ -1,11 +1,6 @@
 package com.ruizurraca.healthmanager.feature.sleep
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,15 +11,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmAccents
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
 import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
-import com.ruizurraca.healthmanager.core.designsystem.HmShape
-import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
-import com.ruizurraca.healthmanager.core.designsystem.hmCardClickable
 
 /**
  * The sleep card. Stages and naps are separate lines, and a night without stage data says so instead of
@@ -38,48 +30,37 @@ fun SleepCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.SLEEP)
-    Surface(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .testTag("sleep.card")
-                .hmCardClickable(onOpen),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(HmShape.cardBorder, accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
-    ) {
-        Column(modifier = Modifier.padding(HmSpacing.cardPadding)) {
-            HmCardHeader(
-                label = stringResource(R.string.sleep_caption),
-                accent = accent,
-                onOpenTag = if (onOpen != null) "sleep.open" else null,
-            )
-            when (state) {
-                is SleepCardUiState.Content -> Value(state.content, accent)
-                is SleepCardUiState.Importing ->
-                    if (state.content == null) {
-                        HmCardCaption(text = stringResource(R.string.sleep_loading))
-                    } else {
-                        Value(state.content, accent)
-                    }
-
-                is SleepCardUiState.PermissionMissing -> {
-                    HmCardCaption(text = stringResource(R.string.sleep_need_access), style = HmType.unit)
-                    androidx.compose.material3.TextButton(
-                        onClick = onGrant,
-                        modifier = Modifier.testTag("sleep.grant_button"),
-                    ) {
-                        Text(stringResource(R.string.sleep_grant))
-                    }
-                    state.cached?.let { Value(it, accent) }
+    HmCard(accent = AccentKey.SLEEP, onClick = onOpen, modifier = modifier.testTag("sleep.card")) {
+        HmCardHeader(
+            label = stringResource(R.string.sleep_caption),
+            accent = accent,
+            onOpenTag = if (onOpen != null) "sleep.open" else null,
+        )
+        when (state) {
+            is SleepCardUiState.Content -> Value(state.content, accent)
+            is SleepCardUiState.Importing ->
+                if (state.content == null) {
+                    HmCardCaption(text = stringResource(R.string.sleep_loading))
+                } else {
+                    Value(state.content, accent)
                 }
 
-                SleepCardUiState.Loading ->
-                    HmCardCaption(text = stringResource(R.string.sleep_loading))
-
-                SleepCardUiState.NoData ->
-                    HmCardCaption(text = stringResource(R.string.sleep_no_data))
+            is SleepCardUiState.PermissionMissing -> {
+                HmCardCaption(text = stringResource(R.string.sleep_need_access), style = HmType.unit)
+                androidx.compose.material3.TextButton(
+                    onClick = onGrant,
+                    modifier = Modifier.testTag("sleep.grant_button"),
+                ) {
+                    Text(stringResource(R.string.sleep_grant))
+                }
+                state.cached?.let { Value(it, accent) }
             }
+
+            SleepCardUiState.Loading ->
+                HmCardCaption(text = stringResource(R.string.sleep_loading))
+
+            SleepCardUiState.NoData ->
+                HmCardCaption(text = stringResource(R.string.sleep_no_data))
         }
     }
 }

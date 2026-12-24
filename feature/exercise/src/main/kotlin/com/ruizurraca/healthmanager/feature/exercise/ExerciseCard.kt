@@ -1,11 +1,6 @@
 package com.ruizurraca.healthmanager.feature.exercise
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,15 +11,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmAccents
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
 import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
-import com.ruizurraca.healthmanager.core.designsystem.HmShape
-import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
-import com.ruizurraca.healthmanager.core.designsystem.hmCardClickable
 import com.ruizurraca.healthmanager.core.model.ExerciseType
 
 /**
@@ -39,48 +31,37 @@ fun ExerciseCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.EXERCISE)
-    Surface(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .testTag("exercise.card")
-                .hmCardClickable(onOpen),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(HmShape.cardBorder, accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
-    ) {
-        Column(modifier = Modifier.padding(HmSpacing.cardPadding)) {
-            HmCardHeader(
-                label = stringResource(R.string.exercise_caption),
-                accent = accent,
-                onOpenTag = if (onOpen != null) "exercise.open" else null,
-            )
-            when (state) {
-                is ExerciseCardUiState.Content -> Value(state.content, accent)
-                is ExerciseCardUiState.Importing ->
-                    if (state.content == null) {
-                        HmCardCaption(text = stringResource(R.string.exercise_loading))
-                    } else {
-                        Value(state.content, accent)
-                    }
-
-                is ExerciseCardUiState.PermissionMissing -> {
-                    HmCardCaption(text = stringResource(R.string.exercise_need_access), style = HmType.unit)
-                    androidx.compose.material3.TextButton(
-                        onClick = onGrant,
-                        modifier = Modifier.testTag("exercise.grant_button"),
-                    ) {
-                        Text(stringResource(R.string.exercise_grant))
-                    }
-                    state.cached?.let { Value(it, accent) }
+    HmCard(accent = AccentKey.EXERCISE, onClick = onOpen, modifier = modifier.testTag("exercise.card")) {
+        HmCardHeader(
+            label = stringResource(R.string.exercise_caption),
+            accent = accent,
+            onOpenTag = if (onOpen != null) "exercise.open" else null,
+        )
+        when (state) {
+            is ExerciseCardUiState.Content -> Value(state.content, accent)
+            is ExerciseCardUiState.Importing ->
+                if (state.content == null) {
+                    HmCardCaption(text = stringResource(R.string.exercise_loading))
+                } else {
+                    Value(state.content, accent)
                 }
 
-                ExerciseCardUiState.Loading ->
-                    HmCardCaption(text = stringResource(R.string.exercise_loading))
-
-                ExerciseCardUiState.NoData ->
-                    HmCardCaption(text = stringResource(R.string.exercise_no_data))
+            is ExerciseCardUiState.PermissionMissing -> {
+                HmCardCaption(text = stringResource(R.string.exercise_need_access), style = HmType.unit)
+                androidx.compose.material3.TextButton(
+                    onClick = onGrant,
+                    modifier = Modifier.testTag("exercise.grant_button"),
+                ) {
+                    Text(stringResource(R.string.exercise_grant))
+                }
+                state.cached?.let { Value(it, accent) }
             }
+
+            ExerciseCardUiState.Loading ->
+                HmCardCaption(text = stringResource(R.string.exercise_loading))
+
+            ExerciseCardUiState.NoData ->
+                HmCardCaption(text = stringResource(R.string.exercise_no_data))
         }
     }
 }

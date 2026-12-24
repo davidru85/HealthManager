@@ -1,11 +1,6 @@
 package com.ruizurraca.healthmanager.feature.heartrate
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,18 +11,19 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmAccents
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
-import com.ruizurraca.healthmanager.core.designsystem.HmShape
-import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
-import com.ruizurraca.healthmanager.core.designsystem.hmCardClickable
 
 /**
  * The heart-rate card. The secondary line joins the parts that exist and omits the rest, so a missing
  * maximum never leaves a dangling separator.
+ *
+ * The card is clickable **and** draws the arrow whenever `onOpen` is given: it used to open the list
+ * with no affordance at all, so nothing told the user it was a link (DESIGN §3.9, §11.1).
  */
 @Composable
 fun HeartRateCard(
@@ -37,48 +33,37 @@ fun HeartRateCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.HEART_RATE)
-    Surface(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .testTag("heartrate.card")
-                .hmCardClickable(onOpen),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(HmShape.cardBorder, accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
-    ) {
-        Column(modifier = Modifier.padding(HmSpacing.cardPadding)) {
-            Text(
-                text = stringResource(R.string.heart_caption),
-                style = HmType.cardLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            when (state) {
-                is HeartRateCardUiState.Content -> Value(state.content, accent)
-                is HeartRateCardUiState.Importing ->
-                    if (state.content == null) {
-                        HmCardCaption(text = stringResource(R.string.heart_loading))
-                    } else {
-                        Value(state.content, accent)
-                    }
-
-                is HeartRateCardUiState.PermissionMissing -> {
-                    HmCardCaption(text = stringResource(R.string.heart_need_access), style = HmType.unit)
-                    androidx.compose.material3.TextButton(
-                        onClick = onGrant,
-                        modifier = Modifier.testTag("heartrate.grant_button"),
-                    ) {
-                        Text(stringResource(R.string.heartrate_grant))
-                    }
-                    state.cached?.let { Value(it, accent) }
+    HmCard(accent = AccentKey.HEART_RATE, onClick = onOpen, modifier = modifier.testTag("heartrate.card")) {
+        HmCardHeader(
+            label = stringResource(R.string.heart_caption),
+            accent = accent,
+            onOpenTag = if (onOpen != null) "heartrate.open" else null,
+        )
+        when (state) {
+            is HeartRateCardUiState.Content -> Value(state.content, accent)
+            is HeartRateCardUiState.Importing ->
+                if (state.content == null) {
+                    HmCardCaption(text = stringResource(R.string.heart_loading))
+                } else {
+                    Value(state.content, accent)
                 }
 
-                HeartRateCardUiState.Loading ->
-                    HmCardCaption(text = stringResource(R.string.heart_loading))
-
-                HeartRateCardUiState.NoData ->
-                    HmCardCaption(text = stringResource(R.string.heart_no_data))
+            is HeartRateCardUiState.PermissionMissing -> {
+                HmCardCaption(text = stringResource(R.string.heart_need_access), style = HmType.unit)
+                androidx.compose.material3.TextButton(
+                    onClick = onGrant,
+                    modifier = Modifier.testTag("heartrate.grant_button"),
+                ) {
+                    Text(stringResource(R.string.heartrate_grant))
+                }
+                state.cached?.let { Value(it, accent) }
             }
+
+            HeartRateCardUiState.Loading ->
+                HmCardCaption(text = stringResource(R.string.heart_loading))
+
+            HeartRateCardUiState.NoData ->
+                HmCardCaption(text = stringResource(R.string.heart_no_data))
         }
     }
 }
@@ -136,11 +121,15 @@ private fun secondaryLine(content: HeartRateContent): String? {
 @Composable
 private fun HeartRateCardPreview() {
     HmTheme(darkTheme = false) {
-        HeartRateCard(state = HeartRateCardUiState.Content(HeartRateContent("72", "60", "90", "58")), onGrant = {})
+        HeartRateCard(
+            state = HeartRateCardUiState.Content(HeartRateContent("72", "60", "90", "58")),
+            onGrant = {},
+            onOpen = {},
+        )
     }
 }
 
-@Preview(name = "Heart rate dark", showBackground = true)
+@Preview(name = "Heart rate dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun HeartRateCardDarkPreview() {
     HmTheme(darkTheme = true) { HeartRateCard(state = HeartRateCardUiState.NoData, onGrant = {}) }
