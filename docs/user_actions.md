@@ -296,3 +296,14 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
 2. **The console's review status**, when Google reports it. Tell the agent and it records the date and the
    status text verbatim; until then the record says "submitted", never "approved".
 
+---
+
+## 11. Phase 14 — warm visual language (added 2026-12-24)
+
+1. **Accept or reject ADR-029** (`docs/adr/029-warm-visual-language.md`). P14-01 does not start while it is
+   `Proposed`. Merging the pull request that adds it does not accept it; say so explicitly.
+2. **Device check (P14-08).** When the implementation is done, look at every screen on your phone in light
+   and dark. Note that the wallpaper colour drives buttons and progress bars (you chose to keep dynamic
+   colour).
+3. **Delete the reference exports** `mockups/Stitch01.txt` and `mockups/Stitch02.txt` when you like; no
+   document depends on them.

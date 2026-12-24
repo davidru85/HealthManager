@@ -370,6 +370,29 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ---
 
+## Phase 14. Warm visual language (P1)
+
+*(added 2026-12-24)* Specs: `docs/tasks/P14.md`; the design is `docs/DESIGN.md` §3, §5, §6, §12 and §13; the decision is ADR-029. Like phase 13 it sits before phase 12 so the build handed to contacts carries it. No item changes navigation routes, use cases, repositories or the schema.
+
+### 14.0 Design
+
+- [x] **P14-00** Design contract for the Stitch reference: tokens with measured contrast, components, screens, charts, ADR-029 and task specs. **Done when:** every visual value an implementer needs is written in `docs/`, with no dependency on the untracked reference files. **State:** closed 2026-12-24 with this document set.
+
+### 14.1 Implementation
+
+- [ ] **P14-01** Theme: palette, static gold `primary`, serif figures, shapes, spacing and sleep-stage colours (DESIGN §3).
+- [ ] **P14-02** Shared components: screen header, round icon button, card border variants, hero card, icon badge, legend and statistic blocks (DESIGN §3.9).
+- [ ] **P14-03** Chart primitives (DESIGN §12), including the fix for the flat cumulative line in the steps day detail.
+- [ ] **P14-04** Dashboard: header actions, hero card, grid cards and type icons (DESIGN §5).
+- [ ] **P14-05** The six list screens (DESIGN §6.3).
+- [ ] **P14-06** The five detail screens (DESIGN §6.3).
+- [ ] **P14-07** Settings and onboarding (DESIGN §6.1, §6.2).
+- [ ] **P14-08** Visual verification on emulator and device, light and dark, 100 % and 200 % font scale. **User action required** for the device.
+
+**Done when:** every screen matches DESIGN in both themes, `./gradlew check` and `tools/ci-local.sh` are green, and the owner accepts the result on the device.
+
+---
+
 ## Phase 12. Google Play release (P1)
 
 **Why this phase comes last:** the owner put the list and detail screens (phase 11) ahead of the Play handoff on 2026-12-19, so the first build that reaches contacts carries them. The two phases were then renumbered to match that order (phase 11 screens, phase 12 release); see SC-77 for the old-to-new mapping.
