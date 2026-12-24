@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -42,7 +41,7 @@ fun PermissionScreen(
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(HmSpacing.SCREEN_MARGIN.dp),
+                    .padding(HmSpacing.screenMargin),
         ) {
             Text(
                 text = stringResource(R.string.onboarding_permissions_title),
@@ -54,7 +53,7 @@ fun PermissionScreen(
                 text = stringResource(R.string.onboarding_permissions_body),
                 style = HmType.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                modifier = Modifier.padding(top = HmSpacing.cardGap),
             )
             state.rows.forEach { row -> PermissionRowItem(row) }
             if (state.showDeniedMessage) {
@@ -62,7 +61,7 @@ fun PermissionScreen(
                     text = stringResource(R.string.onboarding_permissions_denied),
                     style = HmType.caption,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                    modifier = Modifier.padding(top = HmSpacing.cardGap),
                 )
             }
             // Hidden once every row is granted: "Allow access" after a full grant is a dead button.
@@ -71,18 +70,18 @@ fun PermissionScreen(
                 Button(
                     onClick = onRequest,
                     enabled = !state.requestInFlight,
-                    modifier = Modifier.padding(top = HmSpacing.SCREEN_MARGIN.dp),
+                    modifier = Modifier.padding(top = HmSpacing.screenMargin),
                 ) {
                     Text(stringResource(R.string.onboarding_allow_access))
                 }
             }
             if (state.canContinue) {
-                Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
+                Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
                     Text(stringResource(R.string.onboarding_continue))
                 }
             }
             if (state.showSettingsButton) {
-                TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
+                TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
                     Text(stringResource(R.string.onboarding_open_settings))
                 }
             }
@@ -94,7 +93,7 @@ fun PermissionScreen(
 @Composable
 private fun PermissionRowItem(row: PermissionRow) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.CARD_GAP.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -151,7 +150,11 @@ private fun PermissionPartialPreview() {
     }
 }
 
-@Preview(name = "Permissions: denied, settings needed", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Permissions: denied, settings needed",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun PermissionDeniedPreview() {
     HmTheme {

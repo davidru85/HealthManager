@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -49,19 +48,19 @@ fun AiPill(modifier: Modifier = Modifier) {
                     contentDescription = label
                     disabled()
                 },
-        shape = RoundedCornerShape(HmShape.MIN_TOUCH_TARGET.dp),
+        shape = RoundedCornerShape(HmShape.minTouchTarget),
         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = PILL_ALPHA),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = HmSpacing.CARD_GAP.dp, vertical = HmSpacing.GRID.dp),
+            modifier = Modifier.padding(horizontal = HmSpacing.cardGap, vertical = HmSpacing.grid),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
         ) {
             Icon(
                 painter = painterResource(DsR.drawable.ic_sparkle),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.size(HmShape.ICON_SIZE.dp),
+                modifier = Modifier.size(HmShape.iconSize),
             )
             Text(
                 text = label,
@@ -75,7 +74,7 @@ fun AiPill(modifier: Modifier = Modifier) {
 private const val PILL_ALPHA = 0.55f
 
 @Preview(name = "AI pill, light", showBackground = true)
-@Preview(name = "AI pill, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "AI pill, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun AiPillPreview() {
     HmTheme { AiPill() }

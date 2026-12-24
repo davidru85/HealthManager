@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
@@ -49,7 +48,7 @@ fun StepsCard(
                 // The hero has no arrow: it opens the list but draws no affordance the design omits.
                 .hmCardClickable(onOpen),
     ) {
-        Column(modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp)) {
+        Column(modifier = Modifier.padding(HmSpacing.cardPadding)) {
             when (state) {
                 StepsCardUiState.Loading -> LoadingBody()
                 is StepsCardUiState.Content -> ContentBody(state.content)
@@ -64,7 +63,7 @@ fun StepsCard(
 @Composable
 private fun LoadingBody() {
     // A skeleton, not a spinner: the design forbids an all-screen loader and a card is small.
-    Row(modifier = Modifier.height(HmShape.MIN_TOUCH_TARGET.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.height(HmShape.minTouchTarget), verticalAlignment = Alignment.CenterVertically) {
         Text(text = stringResource(R.string.steps_loading), style = HmType.caption)
     }
 }
@@ -121,7 +120,7 @@ private fun ImportingBody(state: StepsCardUiState.Importing) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(top = HmSpacing.GRID.dp)
+                .padding(top = HmSpacing.grid)
                 .testTag("steps.progress"),
     )
     state.content?.let { ContentBody(it) }

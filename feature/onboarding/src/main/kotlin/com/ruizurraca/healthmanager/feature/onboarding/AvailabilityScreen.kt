@@ -15,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -38,7 +37,7 @@ fun AvailabilityScreen(
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(HmSpacing.SCREEN_MARGIN.dp),
+                    .padding(HmSpacing.screenMargin),
         ) {
             Text(
                 text = stringResource(R.string.onboarding_availability_title),
@@ -53,7 +52,7 @@ fun AvailabilityScreen(
                         text = stringResource(R.string.onboarding_availability_ok),
                         style = HmType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                        modifier = Modifier.padding(top = HmSpacing.cardGap),
                     )
 
                 state.availability == HealthAvailability.UPDATE_REQUIRED ->
@@ -61,7 +60,7 @@ fun AvailabilityScreen(
                         text = stringResource(R.string.onboarding_availability_update),
                         style = HmType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                        modifier = Modifier.padding(top = HmSpacing.cardGap),
                     )
 
                 else ->
@@ -69,15 +68,15 @@ fun AvailabilityScreen(
                         text = stringResource(R.string.onboarding_availability_missing),
                         style = HmType.body,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                        modifier = Modifier.padding(top = HmSpacing.cardGap),
                     )
             }
             if (state.canContinue) {
-                Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.SCREEN_MARGIN.dp)) {
+                Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.screenMargin)) {
                     Text(stringResource(R.string.onboarding_continue))
                 }
             } else if (state.blocksWithMessage) {
-                Button(onClick = onOpenHealthConnect, modifier = Modifier.padding(top = HmSpacing.SCREEN_MARGIN.dp)) {
+                Button(onClick = onOpenHealthConnect, modifier = Modifier.padding(top = HmSpacing.screenMargin)) {
                     Text(stringResource(R.string.onboarding_open_health_connect))
                 }
             }
@@ -97,7 +96,11 @@ private fun AvailabilityAvailablePreview() {
     }
 }
 
-@Preview(name = "Availability: update required", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Availability: update required",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun AvailabilityUpdatePreview() {
     HmTheme {

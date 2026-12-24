@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -44,7 +43,7 @@ fun BackgroundStepScreen(
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(HmSpacing.SCREEN_MARGIN.dp),
+                    .padding(HmSpacing.screenMargin),
         ) {
             Text(
                 text = stringResource(R.string.onboarding_background_title),
@@ -61,11 +60,11 @@ fun BackgroundStepScreen(
             Button(
                 onClick = onFinish,
                 enabled = state.finishEnabled,
-                modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.SCREEN_MARGIN.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.screenMargin),
             ) {
                 Text(stringResource(R.string.onboarding_finish))
             }
-            OutlinedButton(onClick = onBack, modifier = Modifier.padding(top = HmSpacing.GRID.dp)) {
+            OutlinedButton(onClick = onBack, modifier = Modifier.padding(top = HmSpacing.grid)) {
                 Text(stringResource(R.string.onboarding_back))
             }
         }
@@ -90,7 +89,7 @@ private fun BackgroundCards(
             text = stringResource(R.string.onboarding_notifications_rationale),
             style = HmType.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+            modifier = Modifier.padding(top = HmSpacing.cardGap),
         )
     }
 }
@@ -105,7 +104,7 @@ private fun BackgroundCard(
         text = stringResource(R.string.onboarding_background_body),
         style = HmType.body,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+        modifier = Modifier.padding(top = HmSpacing.cardGap),
     )
     when (state.backgroundStatus) {
         BackgroundDecision.GRANTED ->
@@ -113,20 +112,20 @@ private fun BackgroundCard(
                 text = stringResource(R.string.onboarding_background_allowed),
                 style = HmType.caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                modifier = Modifier.padding(top = HmSpacing.cardGap),
             )
 
         BackgroundDecision.UNDECIDED -> {
             Button(
                 onClick = onAllowBackground,
                 enabled = !state.requestInFlight,
-                modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                modifier = Modifier.padding(top = HmSpacing.cardGap),
             ) {
                 Text(stringResource(R.string.onboarding_background_allow))
             }
             TextButton(
                 onClick = onSkip,
-                modifier = Modifier.padding(top = HmSpacing.GRID.dp).testTag("background.not_now_button"),
+                modifier = Modifier.padding(top = HmSpacing.grid).testTag("background.not_now_button"),
             ) {
                 Text(stringResource(R.string.onboarding_background_not_now))
             }
@@ -137,7 +136,7 @@ private fun BackgroundCard(
                 text = stringResource(R.string.onboarding_background_skipped),
                 style = HmType.caption,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                modifier = Modifier.padding(top = HmSpacing.cardGap),
             )
     }
 }
@@ -151,20 +150,20 @@ private fun HistoryCard(
         text = stringResource(R.string.onboarding_history_body),
         style = HmType.body,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+        modifier = Modifier.padding(top = HmSpacing.cardGap),
     )
     if (state.historyGranted) {
         Text(
             text = stringResource(R.string.onboarding_history_granted),
             style = HmType.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = HmSpacing.GRID.dp),
+            modifier = Modifier.padding(top = HmSpacing.grid),
         )
     } else {
         Button(
             onClick = onAllowHistory,
             enabled = !state.requestInFlight,
-            modifier = Modifier.padding(top = HmSpacing.GRID.dp),
+            modifier = Modifier.padding(top = HmSpacing.grid),
         ) {
             Text(stringResource(R.string.onboarding_history_allow))
         }
@@ -189,7 +188,11 @@ private fun BackgroundStepUndecidedPreview() {
     }
 }
 
-@Preview(name = "Background step: skipped", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Background step: skipped",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun BackgroundStepSkippedPreview() {
     HmTheme {

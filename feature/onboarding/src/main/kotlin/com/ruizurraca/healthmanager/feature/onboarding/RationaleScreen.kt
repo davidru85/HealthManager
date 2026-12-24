@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -40,7 +39,7 @@ fun RationaleScreen(
                 Modifier
                     .safeDrawingPadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(HmSpacing.SCREEN_MARGIN.dp),
+                    .padding(HmSpacing.screenMargin),
         ) {
             Text(
                 text = stringResource(R.string.onboarding_rationale_title),
@@ -58,13 +57,13 @@ fun RationaleScreen(
                     text = stringResource(line),
                     style = HmType.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp),
+                    modifier = Modifier.padding(top = HmSpacing.cardGap),
                 )
             }
-            Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.SCREEN_MARGIN.dp)) {
+            Button(onClick = onContinue, modifier = Modifier.padding(top = HmSpacing.screenMargin)) {
                 Text(stringResource(R.string.onboarding_continue))
             }
-            TextButton(onClick = onOpenPrivacyPolicy, modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
+            TextButton(onClick = onOpenPrivacyPolicy, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
                 Text(stringResource(R.string.onboarding_privacy_policy))
             }
         }
@@ -72,7 +71,7 @@ fun RationaleScreen(
 }
 
 @Preview(name = "Rationale, light", showBackground = true)
-@Preview(name = "Rationale, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "Rationale, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun RationaleScreenPreview() {
     HmTheme { RationaleScreen(onContinue = { }, onOpenPrivacyPolicy = { }) }

@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
@@ -102,7 +101,7 @@ private fun SleepChartCard(chart: SleepListChart) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.CARD_GAP.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             chart.bars.forEach { bar ->
@@ -117,8 +116,8 @@ private fun SleepChartCard(chart: SleepListChart) {
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.CARD_GAP.dp),
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.SCREEN_MARGIN.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.screenMargin),
         ) {
             chart.average?.let { average ->
                 Text(
@@ -180,7 +179,7 @@ private fun SleepRowCard(
                 painter = painterResource(DsR.drawable.ic_chevron_right),
                 contentDescription = null,
                 tint = hmAccent(AccentKey.SLEEP),
-                modifier = Modifier.size(HmShape.ICON_SIZE.dp),
+                modifier = Modifier.size(HmShape.iconSize),
             )
         }
     }
@@ -199,7 +198,11 @@ private fun SleepListEmptyLightPreview() =
         )
     }
 
-@Preview(name = "Sleep list empty, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Sleep list empty, dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun SleepListEmptyDarkPreview() =
     HmTheme(darkTheme = true) {

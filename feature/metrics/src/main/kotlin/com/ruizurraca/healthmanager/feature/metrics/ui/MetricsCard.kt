@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -17,7 +16,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmAccents
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
@@ -40,13 +38,13 @@ fun MetricsCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp)
+    val shape = MaterialTheme.shapes.extraLarge
     val clickModifier =
         if (onClick == null) {
             Modifier
         } else {
             Modifier
-                .defaultMinSize(minHeight = HmShape.MIN_TOUCH_TARGET.dp)
+                .defaultMinSize(minHeight = HmShape.minTouchTarget)
                 .clickable(role = Role.Button, onClick = onClick)
                 .semantics(mergeDescendants = true) { role = Role.Button }
         }
@@ -54,11 +52,11 @@ fun MetricsCard(
         modifier = modifier.fillMaxWidth().then(clickModifier),
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(HmShape.CARD_BORDER.dp, hmAccent(accent).copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
+        border = BorderStroke(HmShape.cardBorder, hmAccent(accent).copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
     ) {
         Column(
-            modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+            modifier = Modifier.padding(HmSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.grid),
             content = content,
         )
     }
@@ -73,7 +71,7 @@ fun MetricsStaticCard(
 ) = MetricsCard(accent = accent, onClick = null, modifier = modifier, content = content)
 
 @Preview(name = "Card, light", showBackground = true)
-@Preview(name = "Card, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "Card, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MetricsCardPreview() {
     HmTheme {

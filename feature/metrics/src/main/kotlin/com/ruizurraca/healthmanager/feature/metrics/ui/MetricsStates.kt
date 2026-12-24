@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,13 +41,13 @@ fun MetricsSkeletonCard(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .height(SKELETON_HEIGHT.dp)
                 .testTag("metrics.skeleton"),
-        shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
     ) {
         Column(
-            modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+            modifier = Modifier.padding(HmSpacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.grid),
         ) {
             // Two neutral bars, nothing animated: a pulse would be a spinner by another name.
             Box(
@@ -71,7 +70,7 @@ fun MetricsNoRecords(modifier: Modifier = Modifier) {
         text = stringResource(R.string.no_records),
         style = HmType.body,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.fillMaxWidth().padding(vertical = HmSpacing.SCREEN_MARGIN.dp).testTag("metrics.no_records"),
+        modifier = modifier.fillMaxWidth().padding(vertical = HmSpacing.screenMargin).testTag("metrics.no_records"),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
     )
 }
@@ -83,15 +82,15 @@ fun MetricsPermission(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = HmSpacing.CARD_GAP.dp).testTag("metrics.permission"),
+        modifier = modifier.fillMaxWidth().padding(vertical = HmSpacing.cardGap).testTag("metrics.permission"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+        horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
     ) {
         Icon(
             painter = painterResource(DsR.drawable.ic_lock),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(HmShape.ICON_SIZE.dp),
+            modifier = Modifier.size(HmShape.iconSize),
         )
         Text(
             text = stringResource(R.string.permission_needed),
@@ -119,7 +118,7 @@ fun MetricsBanner(
     Row(
         modifier = modifier.fillMaxWidth().testTag("metrics.banner"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+        horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
     ) {
         Text(
             text = text,
@@ -141,28 +140,28 @@ private const val SKELETON_FIRST_BAR_FRACTION = 0.35f
 private const val SKELETON_SECOND_BAR_FRACTION = 0.6f
 
 @Preview(name = "Skeleton, light", showBackground = true)
-@Preview(name = "Skeleton, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "Skeleton, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MetricsSkeletonPreview() {
     HmTheme { MetricsSkeletonCard() }
 }
 
 @Preview(name = "No records, light", showBackground = true)
-@Preview(name = "No records, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "No records, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MetricsNoRecordsPreview() {
     HmTheme { MetricsNoRecords() }
 }
 
 @Preview(name = "Permission, light", showBackground = true)
-@Preview(name = "Permission, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "Permission, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MetricsPermissionPreview() {
     HmTheme { MetricsPermission(onGrant = {}) }
 }
 
 @Preview(name = "Banner, light", showBackground = true)
-@Preview(name = "Banner, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "Banner, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun MetricsBannerPreview() {
     HmTheme { MetricsBanner(text = "Could not refresh. Showing saved data.", actionLabel = "Retry", onAction = {}) }

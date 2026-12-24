@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,7 +15,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -38,11 +36,11 @@ fun RevocationPromptRow(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth().testTag("settings.revoked.row"),
-        shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(HmShape.CARD_BORDER.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(HmShape.cardBorder, MaterialTheme.colorScheme.outline),
     ) {
-        Column(modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp)) {
+        Column(modifier = Modifier.padding(HmSpacing.cardPadding)) {
             Text(
                 text = stringResource(R.string.settings_revoked_title),
                 style = HmType.cardLabel,

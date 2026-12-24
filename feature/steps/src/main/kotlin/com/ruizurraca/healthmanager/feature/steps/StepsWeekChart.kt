@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmAccents
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
@@ -31,12 +30,12 @@ import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 @Composable
 internal fun WeekChart(days: List<StepsWeekDay>) {
     val accent = hmAccent(AccentKey.STEPS)
-    Column(modifier = Modifier.padding(top = HmSpacing.CARD_GAP.dp)) {
+    Column(modifier = Modifier.padding(top = HmSpacing.cardGap)) {
         Canvas(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(HmShape.CHART_HEIGHT.dp)
+                    .height(HmShape.chartHeight)
                     .testTag("steps.week_chart"),
         ) {
             if (days.isEmpty()) return@Canvas

@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmAccents
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
@@ -45,11 +43,11 @@ fun HeartRateCard(
                 .fillMaxWidth()
                 .testTag("heartrate.card")
                 .hmCardClickable(onOpen),
-        shape = RoundedCornerShape(HmShape.CARD_RADIUS.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(HmShape.CARD_BORDER.dp, accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
+        border = BorderStroke(HmShape.cardBorder, accent.copy(alpha = HmAccents.CARD_BORDER_ALPHA)),
     ) {
-        Column(modifier = Modifier.padding(HmSpacing.CARD_PADDING.dp)) {
+        Column(modifier = Modifier.padding(HmSpacing.cardPadding)) {
             Text(
                 text = stringResource(R.string.heart_caption),
                 style = HmType.cardLabel,

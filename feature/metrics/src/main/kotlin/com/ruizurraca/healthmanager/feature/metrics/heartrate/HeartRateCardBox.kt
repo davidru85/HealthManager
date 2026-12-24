@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -45,15 +44,15 @@ fun HeartRateCardBox(
             accent = AccentKey.HEART_RATE,
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.GRID.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(text = ui.startLabel, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(text = ui.endLabel, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.CARD_GAP.dp),
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.SCREEN_MARGIN.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.screenMargin),
         ) {
             HeartFigure(stringResource(R.string.hr_min), ui.min, "hr.min")
             HeartFigure(stringResource(R.string.hr_avg), ui.avg, "hr.avg")
@@ -82,7 +81,11 @@ private fun HeartFigure(
 @Composable
 private fun HeartRateCardLightPreview() = HeartRateCardPreview(dark = false)
 
-@Preview(name = "Heart-rate card, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Heart-rate card, dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun HeartRateCardDarkPreview() = HeartRateCardPreview(dark = true)
 

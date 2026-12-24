@@ -75,19 +75,67 @@ object HmType {
             fontWeight = FontWeight.Normal,
         )
 
+    /** §3.8 dialog titles: sans 24 sp semi-bold. */
+    val headlineSmall =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+    /** §3.8 `titleLarge`: sans 22 sp semi-bold. */
+    val titleLarge =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+    /** §3.8 `titleMedium`: sans 16 sp medium. */
+    val titleMedium =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+        )
+
+    /** §3.8 `titleSmall`: sans 14 sp medium. */
+    val titleSmall =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+        )
+
+    /** §3.8 `bodySmall`: sans 12 sp regular, for a caption that must not outweigh a label. */
+    val bodySmall =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Normal,
+        )
+
     /**
-     * Material's own roles are mapped onto the tokens above so a `MaterialTheme` consumer
-     * (buttons, text fields) inherits the same sizes instead of Material's defaults.
+     * §3.8: all fifteen type roles, so a Material component (dialog, snackbar, button, list item)
+     * inherits the design's scale instead of the library's default. The expressive roles are left
+     * alone: nothing in this app uses an expressive component.
      */
     fun typography(): Typography =
         Typography(
             displayLarge = heroValue,
+            displayMedium = heroValue,
+            displaySmall = heroValue,
             headlineLarge = title,
             headlineMedium = cardValue,
+            headlineSmall = headlineSmall,
+            titleLarge = titleLarge,
+            titleMedium = titleMedium,
+            titleSmall = titleSmall,
+            bodyLarge = body,
+            bodyMedium = caption,
+            bodySmall = bodySmall,
             labelLarge = body,
             labelMedium = unit,
             labelSmall = cardLabel,
-            bodyLarge = body,
-            bodyMedium = caption,
         )
 }

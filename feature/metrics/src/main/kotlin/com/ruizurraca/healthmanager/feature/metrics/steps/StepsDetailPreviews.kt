@@ -11,7 +11,11 @@ import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 @Composable
 private fun StepsDetailLightPreview() = StepsDetailPreview(dark = false)
 
-@Preview(name = "Steps detail, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Steps detail, dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun StepsDetailDarkPreview() = StepsDetailPreview(dark = true)
 
@@ -27,7 +31,11 @@ private fun StepsDetailPreview(dark: Boolean) {
 }
 
 @Preview(name = "Steps detail without hours, light", showBackground = true)
-@Preview(name = "Steps detail without hours, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Steps detail without hours, dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun StepsDetailNoChartPreview() {
     HmTheme {

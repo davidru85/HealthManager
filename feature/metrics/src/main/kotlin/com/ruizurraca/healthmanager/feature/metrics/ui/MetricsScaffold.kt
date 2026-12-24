@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
@@ -55,13 +54,13 @@ fun MetricsScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding =
                 PaddingValues(
-                    start = HmSpacing.SCREEN_MARGIN.dp,
-                    end = HmSpacing.SCREEN_MARGIN.dp,
-                    top = HmSpacing.SCREEN_MARGIN.dp,
+                    start = HmSpacing.screenMargin,
+                    end = HmSpacing.screenMargin,
+                    top = HmSpacing.screenMargin,
                     // The pill floats over the last row; the padding is what keeps it from covering it.
-                    bottom = if (pill == null) HmSpacing.SCREEN_MARGIN.dp else PILL_CLEARANCE.dp,
+                    bottom = if (pill == null) HmSpacing.screenMargin else PILL_CLEARANCE,
                 ),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
         ) {
             item(key = "header") {
                 Header(eyebrow = eyebrow, title = title, onBack = onBack, trailing = trailing)
@@ -72,7 +71,7 @@ fun MetricsScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(top = HmSpacing.GRID.dp)
+                                .padding(top = HmSpacing.grid)
                                 .testTag("metrics.progress"),
                     )
                 }
@@ -88,8 +87,8 @@ fun MetricsScreen(
                     Modifier
                         .align(Alignment.BottomEnd)
                         .padding(
-                            end = HmSpacing.SCREEN_MARGIN.dp,
-                            bottom = HmSpacing.SCREEN_MARGIN.dp,
+                            end = HmSpacing.screenMargin,
+                            bottom = HmSpacing.screenMargin,
                         ),
             ) { it() }
         }
@@ -113,7 +112,7 @@ private fun Header(
                 Icon(
                     painter = painterResource(DsR.drawable.ic_back),
                     contentDescription = stringResource(R.string.back),
-                    modifier = Modifier.size(HmShape.ICON_SIZE.dp),
+                    modifier = Modifier.size(HmShape.iconSize),
                 )
             }
             trailing?.invoke()
@@ -122,7 +121,7 @@ private fun Header(
             text = eyebrow,
             style = HmType.eyebrow,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = HmSpacing.GRID.dp).testTag("metrics.eyebrow"),
+            modifier = Modifier.padding(top = HmSpacing.grid).testTag("metrics.eyebrow"),
         )
         Text(
             text = title,
@@ -137,14 +136,14 @@ private fun Header(
 private fun FreshnessLine(freshness: MetricsFreshness) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+        horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
     ) {
         if (freshness.isStale) {
             Icon(
                 painter = painterResource(DsR.drawable.ic_warning),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(HmShape.ICON_SIZE.dp),
+                modifier = Modifier.size(HmShape.iconSize),
             )
         }
         Text(
@@ -161,13 +160,17 @@ private fun FreshnessLine(freshness: MetricsFreshness) {
     }
 }
 
-private const val PILL_CLEARANCE = HmSpacing.SCREEN_MARGIN + HmShape.MIN_TOUCH_TARGET + HmSpacing.CARD_GAP
+private val PILL_CLEARANCE = HmSpacing.screenMargin + HmShape.minTouchTarget + HmSpacing.cardGap
 
 @Preview(name = "MetricsScreen light", showBackground = true)
 @Composable
 private fun MetricsScreenLightPreview() = MetricsScreenPreview(dark = false)
 
-@Preview(name = "MetricsScreen dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "MetricsScreen dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun MetricsScreenDarkPreview() = MetricsScreenPreview(dark = true)
 

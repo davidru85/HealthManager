@@ -134,8 +134,8 @@ private fun SleepProportionCard(detail: SleepDetailUi) {
 @Composable
 private fun SleepProgression(detail: SleepDetailUi) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.CARD_GAP.dp).testTag("sleep.detail.progression"),
-        verticalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap).testTag("sleep.detail.progression"),
+        verticalArrangement = Arrangement.spacedBy(HmSpacing.grid),
     ) {
         detail.progression.forEach { row ->
             val color = hmAccent(row.group.accent())
@@ -173,10 +173,10 @@ private fun SleepBreakdownCard(detail: SleepDetailUi) {
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(vertical = HmSpacing.GRID.dp)
+                        .padding(vertical = HmSpacing.grid)
                         .testTag("sleep.detail.breakdown.${row.group.name.lowercase()}"),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+                horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
             ) {
                 Box(modifier = Modifier.size(SWATCH.dp).background(hmAccent(row.group.accent())))
                 Text(
@@ -202,7 +202,7 @@ private fun SleepNoStages() {
             Modifier
                 .fillMaxWidth()
                 .padding(
-                    vertical = HmSpacing.SCREEN_MARGIN.dp,
+                    vertical = HmSpacing.screenMargin,
                 ).testTag("sleep.detail.no_stages"),
     )
 }

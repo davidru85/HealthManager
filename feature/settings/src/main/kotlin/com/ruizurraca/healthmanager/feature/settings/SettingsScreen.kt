@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -55,9 +54,9 @@ fun SettingsScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(HmSpacing.SCREEN_MARGIN.dp)
+                    .padding(HmSpacing.screenMargin)
                     .testTag("settings.list"),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
         ) {
             item {
                 Text(text = stringResource(R.string.settings_title), style = HmType.title)

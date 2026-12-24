@@ -359,7 +359,7 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ### 13.1 Material 3 pass
 
-- [ ] **P13-01** Theme: every `ColorScheme` role, typography and shapes of DESIGN §3.7-3.8, dynamic colour on the `primary` family, `Dp` spacing tokens, and extended colours that follow `HmTheme(darkTheme)`. **Done when:** tests prove no role keeps the library default and the accents follow `darkTheme` in both values, and the contrast tests stay green.
+- [~] **P13-01** Theme: every `ColorScheme` role, typography and shapes of DESIGN §3.7-3.8, dynamic colour on the `primary` family, `Dp` spacing tokens, and extended colours that follow `HmTheme(darkTheme)`. **Done when:** tests prove no role keeps the library default and the accents follow `darkTheme` in both values, and the contrast tests stay green.
 - [ ] **P13-02** One `HmCard` for dashboard, lists and details (DESIGN §3.9). **Done when:** all six dashboard cards and the metrics cards use it, clickable cards use `Card(onClick)`, the heart rate card shows the arrow, inert cards expose no click action, and the existing test tags still pass.
 - [ ] **P13-03** Dashboard: the DESIGN §9 grid, banner cards, stale data in the warning colour, and a content description for the weekly steps chart. **Done when:** tests cover two and three columns and the 720 dp maximum, and each banner kind renders its icon.
 - [ ] **P13-04** Lists and details: a shared `Scaffold`, the same no-data, permission and failure states everywhere, filled skeleton bars, and a readable AI pill. **Done when:** no screen draws default black content in dark theme and each state has a test.

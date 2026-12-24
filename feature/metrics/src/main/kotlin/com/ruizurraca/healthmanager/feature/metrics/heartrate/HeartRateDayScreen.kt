@@ -153,7 +153,11 @@ private fun HeartRateDayRestingOnlyLightPreview() =
         )
     }
 
-@Preview(name = "Heart-rate day empty, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Heart-rate day empty, dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun HeartRateDayEmptyDarkPreview() =
     HmTheme(darkTheme = true) {

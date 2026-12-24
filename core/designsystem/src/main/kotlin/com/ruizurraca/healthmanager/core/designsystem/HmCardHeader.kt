@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 
 /** A card's muted caption line: one style, five states, no repetition per call site. */
 @Composable
@@ -56,7 +55,7 @@ fun HmCardHeader(
                 painter = painterResource(R.drawable.ic_arrow_forward),
                 contentDescription = null,
                 tint = accent,
-                modifier = Modifier.size(HmShape.ICON_SIZE.dp).testTag(onOpenTag),
+                modifier = Modifier.size(HmShape.iconSize).testTag(onOpenTag),
             )
         }
     }

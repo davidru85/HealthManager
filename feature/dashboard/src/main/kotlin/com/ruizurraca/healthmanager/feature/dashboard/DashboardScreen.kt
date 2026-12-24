@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -86,7 +85,7 @@ fun DashboardScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier =
                         Modifier
-                            .padding(horizontal = HmSpacing.SCREEN_MARGIN.dp)
+                            .padding(horizontal = HmSpacing.screenMargin)
                             .testTag("dashboard.freshness"),
                 )
                 state.banners.forEach { banner ->
@@ -120,9 +119,9 @@ private fun PullToRefresh(
             state = rememberLazyGridState(),
             contentPadding =
                 androidx.compose.foundation.layout
-                    .PaddingValues(HmSpacing.SCREEN_MARGIN.dp),
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.CARD_GAP.dp),
+                    .PaddingValues(HmSpacing.screenMargin),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(modifier = Modifier.testTag("dashboard.hero_slot")) { hero() }
@@ -156,7 +155,7 @@ private fun DashboardTopBar(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = HmSpacing.SCREEN_MARGIN.dp, vertical = HmSpacing.GRID.dp),
+                .padding(horizontal = HmSpacing.screenMargin, vertical = HmSpacing.grid),
     ) {
         Text(
             text = stringResource(R.string.dashboard_eyebrow),
@@ -175,9 +174,9 @@ private fun DashboardTopBar(
         // "Refre/sh" on device, and in Spanish it was worse. A `FlowRow` keeps them whole and lets
         // the second fall under the first when two labels no longer fit side by side.
         FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.GRID.dp),
-            horizontalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
-            verticalArrangement = Arrangement.spacedBy(HmSpacing.GRID.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.grid),
         ) {
             androidx.compose.material3.TextButton(
                 onClick = onOpenSettings,
@@ -204,7 +203,7 @@ private fun DashboardBannerRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = HmSpacing.SCREEN_MARGIN.dp, vertical = HmSpacing.GRID.dp)
+                .padding(horizontal = HmSpacing.screenMargin, vertical = HmSpacing.grid)
                 .testTag("dashboard.banner.${banner.kind.name.lowercase()}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

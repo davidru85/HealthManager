@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
@@ -175,8 +174,8 @@ private fun StepsRow(
                 modifier =
                     Modifier
                         .padding(
-                            start = HmSpacing.GRID.dp,
-                        ).size(HmShape.ICON_SIZE.dp)
+                            start = HmSpacing.grid,
+                        ).size(HmShape.iconSize)
                         .testTag("steps.list.chevron"),
             )
         }
@@ -195,7 +194,7 @@ private fun labelText(label: StepDayLabel): String =
 @Composable
 private fun StepsListLightPreview() = StepsListPreview(dark = false)
 
-@Preview(name = "Steps list, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(name = "Steps list, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun StepsListDarkPreview() = StepsListPreview(dark = true)
 
@@ -213,7 +212,11 @@ private fun StepsListPreview(dark: Boolean) {
 }
 
 @Preview(name = "Steps list empty, light", showBackground = true)
-@Preview(name = "Steps list empty, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Steps list empty, dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun StepsListEmptyPreview() {
     HmTheme {
@@ -228,7 +231,11 @@ private fun StepsListEmptyPreview() {
 }
 
 @Preview(name = "Steps list permission, light", showBackground = true)
-@Preview(name = "Steps list permission, dark", showBackground = true, backgroundColor = 0xFF0A0B12)
+@Preview(
+    name = "Steps list permission, dark",
+    showBackground = true,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+)
 @Composable
 private fun StepsListPermissionPreview() {
     HmTheme {
