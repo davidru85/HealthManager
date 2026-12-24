@@ -15,7 +15,7 @@ Gradle wrapper on every build, so a version bumped in the catalog without this t
 | KSP | 2.3.15 | `repo1.maven.org/.../symbol-processing-gradle-plugin/maven-metadata.xml` | Matches Kotlin 2.3.21 |
 | Compose BOM | 2026.12.00 | `dl.google.com/.../androidx/compose/compose-bom/maven-metadata.xml` | Material 3 1.5.0 and Compose UI from one BOM |
 | Hilt | 2.61 | `repo1.maven.org/.../hilt-android-gradle-plugin/maven-metadata.xml` | First release whose plugin accepts AGP 9 |
-| AndroidX Hilt | 1.4.0 | `dl.google.com/.../androidx/hilt/hilt-work/maven-metadata.xml` | `hilt-work` and `hilt-navigation-compose` |
+| AndroidX Hilt | 1.4.0 | `dl.google.com/.../androidx/hilt/hilt-work/maven-metadata.xml`; `dl.google.com/.../androidx/hilt/hilt-lifecycle-viewmodel-compose/maven-metadata.xml` | `hilt-work` and `hilt-lifecycle-viewmodel-compose` |
 | Room 3 | 3.0.3 | `dl.google.com/.../androidx/room3/room3-runtime/maven-metadata.xml` | `androidx.room3` 3.0.x as decided (ADR-004) |
 | androidx.sqlite | 2.6.2 | `dl.google.com/.../androidx/sqlite/sqlite-framework/maven-metadata.xml` | `AndroidSQLiteDriver` for JVM tests and the pre-P9-06 path; production uses SQLCipher (P10-06 removed the unused `sqlite-bundled`) |
 | WorkManager | 2.12.0 | `dl.google.com/.../androidx/work/work-runtime-ktx/maven-metadata.xml` | `work-runtime-ktx` + `work-testing` |
