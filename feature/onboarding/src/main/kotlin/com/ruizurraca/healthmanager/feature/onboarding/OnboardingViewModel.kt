@@ -53,6 +53,12 @@ class OnboardingViewModel
         private var initialized = false
 
         /**
+         * How many dialogs in a row came back with nothing granted. P7-02: the settings shortcut is
+         * offered after the second, because until then re-asking is what works; any grant resets it.
+         */
+        private var consecutiveEmptyResults = 0
+
+        /**
          * Set by the first [complete]. The Finish button stays enabled until navigation happens, so a
          * second press is a real possibility and used to record the completion twice.
          */
@@ -104,8 +110,6 @@ class OnboardingViewModel
                     _permissions.value =
                         _permissions.value.copy(requestInFlight = true)
                 is OnboardingEvent.PermissionsReturned -> onPermissionsReturned()
-                is OnboardingEvent.PermissionResult ->
-                    _permissions.value = OnboardingMappers.afterPrompt(event.state, event.systemWillAskAgain)
                 is OnboardingEvent.BackgroundDecided -> _backgroundDecision.value = event.decision
                 OnboardingEvent.Complete -> complete()
             }
@@ -133,25 +137,35 @@ class OnboardingViewModel
         /**
          * After the system dialog: re-read the real snapshot rather than trusting the returned set,
          * because Health Connect is the authority on what is held. A grant moves the flow forward; an
-         * empty one shows the denial message and, when the system will not ask again, the settings
-         * shortcut.
+         * empty one shows the denial message, and the settings shortcut appears only once re-asking
+         * has stopped working.
          */
         private fun onPermissionsReturned() {
             viewModelScope.launch {
                 runCatching { healthAccess.refreshPermissionState() }
                 val state = runCatching { healthAccess.permissionState() }.getOrNull()
                 _permissionState.value = state
-                _permissions.value =
-                    if (state == null) {
-                        PermissionUiState()
-                    } else {
-                        // `afterPrompt` is the only mapper that can set `showDeniedMessage` and the
-                        // settings shortcut; the plain one made a denial indistinguishable from "not
-                        // asked yet", so the user was never told or offered a way out.
-                        OnboardingMappers.afterPrompt(state, systemWillAskAgain = false)
-                    }
-                if (_permissions.value.canContinue) {
+                if (state == null) {
+                    _permissions.value = PermissionUiState()
+                    return@launch
+                }
+                // `afterPrompt` is the only mapper that can set `showDeniedMessage` and the settings
+                // shortcut; the plain one made a denial indistinguishable from "not asked yet".
+                val prompt = OnboardingMappers.afterPrompt(state, systemWillAskAgain = true)
+                if (prompt.canContinue) {
+                    // Any grant resets the streak: the user is no longer stuck on the same dialog.
+                    consecutiveEmptyResults = 0
+                    _permissions.value = prompt
                     _step.value = OnboardingStep.BACKGROUND
+                } else {
+                    consecutiveEmptyResults += 1
+                    // QA-023: this path used to pass `systemWillAskAgain = false`, so the shortcut
+                    // appeared on the very first denial. P7-02 wants two consecutive empty results.
+                    _permissions.value =
+                        OnboardingMappers.afterPrompt(
+                            state,
+                            systemWillAskAgain = consecutiveEmptyResults < EMPTY_RESULTS_BEFORE_SETTINGS,
+                        )
                 }
             }
         }
@@ -199,5 +213,10 @@ class OnboardingViewModel
                 // cancel-on-destroy that follows cannot drop the completion (QA-019).
                 _finished.value = true
             }
+        }
+
+        private companion object {
+            /** P7-02: re-asking works until it does not; the second empty result is the signal. */
+            const val EMPTY_RESULTS_BEFORE_SETTINGS = 2
         }
     }
