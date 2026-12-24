@@ -142,8 +142,8 @@ class StepsListScreenTest {
         render(MetricsUiState.Content(content(listOf(StepsListRow(today, StepDayLabel.Today, "0", "15 Dec")))))
 
         composeRule.onNodeWithTag("steps.list.row.2026-12-15").assertIsDisplayed()
-        // The list row keeps the figure as its own text node, so a real zero is read as "0" and never
+        // The list row spells the unit once in its headline, so a real zero reads "0 steps" and is never
         // confused with the "no record" dash of a missing day.
-        composeRule.onNodeWithTag("steps.list.value", useUnmergedTree = true).assertTextEquals("0")
+        composeRule.onNodeWithTag("steps.list.value", useUnmergedTree = true).assertTextEquals("0 steps")
     }
 }

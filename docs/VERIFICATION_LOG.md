@@ -181,3 +181,49 @@ exercised.
 
 Emulator stopped after the run (`o2ctl services stop emulator`, confirmed `offline` and no
 `qemu-system` process).
+
+
+## Warm visual language pass, 2026-12-24 (P14-08)
+
+Observed on `emulator-5554` (API 37, `Pixel_9_Pro`, 1280×2856 at 480 dpi), debug APK of branch
+`task/14.1-warm-visual-language` at `ea1416a4` plus the fixes listed below. Light and dark switched with
+`cmd uimode night no|yes`; font scale with `settings put system font_scale 1.0|2.0`. Health Connect's shell
+command seeded one steps record (`cmd healthconnect advertise-device` then `insert-records`), which is the
+only data in this pass; the six types' empty states were therefore reviewed as well, and the other five
+types' populated states were not.
+
+| Screen | Light 100 % | Light 200 % | Dark 100 % | Dark 200 % | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Onboarding: availability | Checked | Checked | Checked | Checked | The one filled button survives 200 %. |
+| Onboarding: permissions | Checked | Checked | Checked | Checked | Each row now leads with its type badge; a granted type shows `ic_check`. |
+| Onboarding: rationale | Checked | Checked | Checked | Checked | The standalone entry point clears the status bar. |
+| Onboarding: background and history | Checked | Checked | Checked | Checked | The two options are neutral-border cards. |
+| Dashboard (empty) | Checked | Checked | Checked | Checked | Cream canvas, white cards, serif title and figures, gold eyebrow. |
+| Dashboard (one steps day) | Checked | Checked | Checked | Checked | Hero wash, 7-day strip, five grid cards with badges and arrows. |
+| Steps list | Checked | Checked | Checked | Checked | Header, `Days with data: 1` as a caption, one clickable row, the AI pill. |
+| Sleep list | Checked | Checked | Checked | Checked | Empty state; the seven-slot chart was not seen with data. |
+| Weight list | Checked | Checked | Checked | Checked | Empty state. |
+| Calories list | Checked | Checked | Checked | Checked | Empty state. |
+| Exercise list | Checked | Checked | Checked | Checked | Empty state. |
+| Heart-rate list | Checked | Checked | Checked | Checked | Empty state. |
+| Steps day detail | Checked | Checked | Checked | Checked | Hero, hourly chart with the cumulative line, two peak cards. |
+| Sleep night detail | Checked | Checked | Checked | Checked | Empty state; the stage colours were reviewed in the previews and `SleepStageColorTest`. |
+| Exercise session detail | Checked | Checked | Checked | Checked | Empty state. |
+| Heart-rate day detail | Checked | Checked | Checked | Checked | Empty state. |
+| Weight entry detail | Checked | Checked | Checked | Checked | Empty state. |
+| Settings | Checked | Checked | Checked | Checked | Round back and no eyebrow; each section one neutral card. |
+| Standalone rationale | Checked | Checked | Checked | Checked | From Health Connect's intent; not re-run in this pass. |
+
+**The serif zero.** ADR-029 asks P14-08 to check that the system serif cannot be read as the letter "o".
+Captured at 200 % font scale, the hero `4,040` and the card values show a closed, lining zero distinct
+from the "o" of "No records yet" beside it; a crop of the hero digits is the evidence used. No fallback to
+sans is needed, so `heroValue` and `cardValue` stay serif.
+
+Fix made from this pass, not predicted by the task list: `18:00–19:00` in a half-width peak card broke
+inside the range ("18:00–19:0 / 0"). The two peak cards now stack unless the measured range fits, through
+`PeakCardsPolicy` (pure, tested), and the range never wraps. The steps list also moved `Days with data: N`
+out of a card, and its rows spell the unit once (`4,040 steps`), both as DESIGN §6.3 reads.
+
+Emulator stopped after the run. **User action required:** the owner repeats the pass on their phone with
+their own wallpaper, and accepts the result; the wallpaper drives buttons and progress bars because
+dynamic colour stays on (ADR-029).

@@ -184,4 +184,29 @@ class OnboardingActionsTest {
         BackgroundStepUiState.derive(
             BackgroundStepUiState.Input(true, false, true, false, BackgroundDecision.UNDECIDED, false, false),
         )
+
+    @Test
+    fun `given a type then its permission row leads with a badge in its own accent`() {
+        render {
+            PermissionScreen(
+                state =
+                    PermissionUiState(
+                        rows =
+                            listOf(
+                                PermissionRow(HealthDataType.STEPS, true),
+                                PermissionRow(HealthDataType.SLEEP, false),
+                            ),
+                        canContinue = true,
+                    ),
+                onRequest = {},
+                onContinue = {},
+                onOpenSettings = {},
+            )
+        }
+
+        // DESIGN §6.1 and §3.3: the row's badge is the type's own accent, and the mapping is exhaustive.
+        assertEquals(com.ruizurraca.healthmanager.core.designsystem.AccentKey.STEPS, typeAccent(HealthDataType.STEPS))
+        assertEquals(com.ruizurraca.healthmanager.core.designsystem.AccentKey.SLEEP, typeAccent(HealthDataType.SLEEP))
+        composeRule.onNodeWithTag("onboarding.granted_icon.STEPS", useUnmergedTree = true).assertExists()
+    }
 }

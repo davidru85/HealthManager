@@ -12,11 +12,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
-import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsCard
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
@@ -90,7 +88,7 @@ fun StepsListScreen(
             }
 
             is MetricsUiState.Content -> {
-                item(key = "header_card") { StepsHeaderCard(content = state.value) }
+                item(key = "count") { StepsCount(state.value) }
                 items(
                     state.value.rows,
                     key = { it.date.toString() },
@@ -100,21 +98,18 @@ fun StepsListScreen(
     }
 }
 
+/**
+ * DESIGN §6.3: `Days with data: N` is a caption **without a card**, directly under the header. A card
+ * would give it the same weight as the rows, which carry the days themselves.
+ */
 @Composable
-private fun StepsHeaderCard(content: StepsListContent) {
-    MetricsCard(accent = AccentKey.STEPS, onClick = null) {
-        Text(
-            text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
-            style = HmType.cardLabel,
-            color = hmAccent(AccentKey.STEPS),
-        )
-        Text(
-            text = stringResource(R.string.steps_list_count, content.rows.size),
-            style = HmType.caption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("steps.list.count"),
-        )
-    }
+private fun StepsCount(content: StepsListContent) {
+    Text(
+        text = stringResource(R.string.steps_list_count, content.rows.size),
+        style = HmType.caption,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("steps.list.count"),
+    )
 }
 
 @Composable
@@ -125,7 +120,8 @@ private fun StepsRow(
     MetricsListRow(
         accent = AccentKey.STEPS,
         label = labelText(row.label),
-        headline = row.value,
+        // DESIGN §6.3: `8,432 steps` — the unit is part of the headline, written once.
+        headline = "${row.value} ${stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit)}",
         captions = listOf(row.numericDate),
         onClick = onClick,
         tag = "steps.list.row.${row.date}",

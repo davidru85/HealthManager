@@ -380,14 +380,14 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ### 14.1 Implementation
 
-- [ ] **P14-01** Theme: palette, static gold `primary`, serif figures, shapes, spacing and sleep-stage colours (DESIGN §3).
-- [ ] **P14-02** Shared components: screen header, round icon button, card border variants, hero card, icon badge, legend and statistic blocks (DESIGN §3.9).
-- [ ] **P14-03** Chart primitives (DESIGN §12), including the fix for the flat cumulative line in the steps day detail.
-- [ ] **P14-04** Dashboard: header actions, hero card, grid cards and type icons (DESIGN §5).
-- [ ] **P14-05** The six list screens (DESIGN §6.3).
-- [ ] **P14-06** The five detail screens (DESIGN §6.3).
-- [ ] **P14-07** Settings and onboarding (DESIGN §6.1, §6.2).
-- [ ] **P14-08** Visual verification on emulator and device, light and dark, 100 % and 200 % font scale. **User action required** for the device.
+- [x] **P14-01** Theme: palette, static gold `primary`, serif figures, shapes, spacing and sleep-stage colours (DESIGN §3). **State:** closed 2026-12-24. Every §3.1-§3.5 value is pinned in `HmTokensTest`, `HmContrastTest` measures the §3.2.1 pairs including the hero wash, and the four stage shades live in the extended colours beside the gold eyebrow and the dark flag.
+- [x] **P14-02** Shared components: screen header, round icon button, card border variants, hero card, icon badge, legend and statistic blocks (DESIGN §3.9). **State:** closed 2026-12-24. `HmScreenHeader` keeps the title on its own row (QA-015), `HmRoundIconButton`'s disabled state exposes no click action, `HmHeroCard` paints the 8 % wash, `HmCard` gained `ACCENT`/`NEUTRAL`, and `HmEyebrow`, `HmIconBadge`, `HmStat` and `HmLegend` carry the rest.
+- [x] **P14-03** Chart primitives (DESIGN §12), including the fix for the flat cumulative line in the steps day detail. **State:** closed 2026-12-24. `ChartGeometry` holds the arithmetic as pure functions; the three primitives carry the hourly, labeled-bar and trend charts; `StepsDayCumulativeRegressionTest` fails if the step total is passed as the line's `yMax`.
+- [x] **P14-04** Dashboard: header actions, hero card, grid cards and type icons (DESIGN §5). **State:** closed 2026-12-24. One `HmScreenHeader`, the hero as `HmHeroCard`, the five grid cards with their badges and arrows, the eyebrow renamed `My health today`, and the seven Material Symbols vectors the cards need.
+- [x] **P14-05** The six list screens (DESIGN §6.3). **State:** closed 2026-12-24. `MetricsListRow` is the one row; the frame is the shared header with a round refresh; every list carries the disabled pill; the sleep chart has seven slots and the weight trend its points.
+- [x] **P14-06** The five detail screens (DESIGN §6.3). **State:** closed 2026-12-24. Heroes, section eyebrows, the unboxed exercise block and the two peak cards; the sleep stages take `HmStageColors` through an exhaustive pure function; the two old chart primitives are deleted.
+- [x] **P14-07** Settings and onboarding (DESIGN §6.1, §6.2). **State:** closed 2026-12-24. Settings has the round back button that pops the back stack, one neutral card per section under its eyebrow; onboarding permission rows lead with the type badge.
+- [~] **P14-08** Visual verification on emulator and device, light and dark, 100 % and 200 % font scale. **User action required** for the device. **State:** the emulator pass is recorded in `docs/VERIFICATION_LOG.md` (every screen, four combinations, one seeded steps day, the serif zero read as a zero); the owner's device pass and acceptance are what remain.
 
 **Done when:** every screen matches DESIGN in both themes, `./gradlew check` and `tools/ci-local.sh` are green, and the owner accepts the result on the device.
 

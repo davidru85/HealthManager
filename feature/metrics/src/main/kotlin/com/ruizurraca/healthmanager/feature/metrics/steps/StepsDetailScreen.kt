@@ -1,7 +1,8 @@
 package com.ruizurraca.healthmanager.feature.metrics.steps
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,11 +10,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
@@ -186,42 +189,98 @@ private fun LegendEntry(
     )
 }
 
+/**
+ * DESIGN §6.3: the two peak cards sit side by side and **stack when they do not fit**. "Fit" is a
+ * measured fact, not a guess: the hour range is drawn at `cardValue` on one line, so a half-width card
+ * narrower than that range would split it (`18:00–19:0 / 0` on a 411 dp phone). [PeakCardsPolicy] turns
+ * the two measurements into the decision, and it is a pure function so the rule is asserted as a value.
+ */
 @Composable
 private fun PeakCards(
     hour: String,
     value: String,
 ) {
-    // DESIGN §6.3: two cards side by side, stacked when they no longer fit at 200 % font scale.
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
-        verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
-    ) {
-        MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.weight(1f, fill = false)) {
-            Text(
-                text = stringResource(R.string.steps_peak_hour),
-                style = HmType.cardLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    val gap = HmSpacing.cardGap
+    val padding = HmSpacing.cardPadding
+    val style = HmType.cardValue
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val available = with(LocalDensity.current) { maxWidth.toPx() }
+        val hourWidth =
+            measurer
+                .measure(hour, style)
+                .size.width
+                .toFloat()
+        val paddingPx = with(LocalDensity.current) { padding.toPx() }
+        val gapPx = with(LocalDensity.current) { gap.toPx() }
+        val sideBySide =
+            PeakCardsPolicy.sideBySide(
+                available = available,
+                hourWidth = hourWidth,
+                padding = paddingPx,
+                gap = gapPx,
             )
-            Text(
-                text = hour,
-                style = HmType.cardValue,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.testTag("steps.detail.peak_hour"),
-            )
+        if (sideBySide) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                PeakCard(
+                    labelRes = R.string.steps_peak_hour,
+                    figure = hour,
+                    tag = "steps.detail.peak_hour",
+                    modifier = Modifier.weight(1f),
+                    softWrap = false,
+                )
+                PeakCard(
+                    labelRes = R.string.steps_peak_value,
+                    figure = value,
+                    tag = "steps.detail.peak_value",
+                    modifier = Modifier.weight(1f),
+                    softWrap = false,
+                )
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                PeakCard(R.string.steps_peak_hour, hour, "steps.detail.peak_hour", Modifier, softWrap = false)
+                PeakCard(R.string.steps_peak_value, value, "steps.detail.peak_value")
+            }
         }
-        MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.weight(1f, fill = false)) {
-            Text(
-                text = stringResource(R.string.steps_peak_value),
-                style = HmType.cardLabel,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = value,
-                style = HmType.cardValue,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.testTag("steps.detail.peak_value"),
-            )
-        }
+    }
+}
+
+/** The side-by-side rule: a half-width card must hold the hour range plus its own inner padding. */
+internal object PeakCardsPolicy {
+    fun sideBySide(
+        available: Float,
+        hourWidth: Float,
+        padding: Float,
+        gap: Float,
+    ): Boolean {
+        val half = (available - gap) / HALF_DIVISOR
+        return half >= hourWidth + padding * HALF_DIVISOR
+    }
+
+    private const val HALF_DIVISOR = 2f
+}
+
+@Composable
+private fun PeakCard(
+    @androidx.annotation.StringRes labelRes: Int,
+    figure: String,
+    tag: String,
+    modifier: Modifier = Modifier,
+    softWrap: Boolean = true,
+) {
+    MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = modifier) {
+        Text(
+            text = stringResource(labelRes),
+            style = HmType.cardLabel,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = figure,
+            style = HmType.cardValue,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.testTag(tag),
+            softWrap = softWrap,
+        )
     }
 }

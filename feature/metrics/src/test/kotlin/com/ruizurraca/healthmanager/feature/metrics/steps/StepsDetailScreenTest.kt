@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 import kotlin.test.assertTrue
 
@@ -88,18 +89,34 @@ class StepsDetailScreenTest {
     }
 
     @Test
-    fun `given two peak cards then they sit side by side when they fit`() {
+    fun `given a phone width then the two peak cards stack rather than split the hour`() {
         render(MetricsUiState.Content(content(withChart = true)))
 
         // The peak cards sit below the fold; the list composes them lazily, so scroll first.
-        composeRule
-            .onNodeWithTag("metrics.list")
-            .performScrollToNode(hasTestTag("steps.detail.peak_value"))
+        composeRule.onNodeWithTag("metrics.list").performScrollToNode(hasTestTag("steps.detail.peak_value"))
         val hour = composeRule.onNodeWithTag("steps.detail.peak_hour").fetchSemanticsNode().boundsInRoot
         val value = composeRule.onNodeWithTag("steps.detail.peak_value").fetchSemanticsNode().boundsInRoot
 
-        // Side by side: the two cards' vertical bands overlap, which a stacked pair would not do.
-        assertTrue(hour.top < value.bottom && hour.bottom > value.top, "the peak cards must share a row")
+        // `18:00–19:00` at cardValue does not fit half of a 411 dp row beside the second card, so DESIGN
+        // §6.3 stacks them; the range itself never breaks (it is drawn on one line).
+        // The hour node is a single text node, so "one line" is its height against the value's: a range
+        // split across two lines would be taller than the single-line figure beside it.
+        assertTrue(
+            hour.height <= value.height,
+            "the range must stay on one line, hour=$hour value=$value",
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h891dp-xhdpi")
+    fun `given a wide window then the two peak cards share the row`() {
+        render(MetricsUiState.Content(content(withChart = true)))
+
+        composeRule.onNodeWithTag("metrics.list").performScrollToNode(hasTestTag("steps.detail.peak_value"))
+        val hour = composeRule.onNodeWithTag("steps.detail.peak_hour").fetchSemanticsNode().boundsInRoot
+        val value = composeRule.onNodeWithTag("steps.detail.peak_value").fetchSemanticsNode().boundsInRoot
+
+        assertTrue(hour.top < value.bottom && hour.bottom > value.top, "the cards must share a row when they fit")
     }
 
     @Test
