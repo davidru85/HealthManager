@@ -31,6 +31,7 @@ class StepsDetailScreenTest {
                 } else {
                     StepsDayChart(
                         bars = List(24) { BarValue(it.toDouble()) },
+                        hours = List(24) { it },
                         cumulative = List(24) { LinePoint(it / 23f, it / 23.0) },
                         barsMax = 23.0,
                         cumulativeMax = 23.0,

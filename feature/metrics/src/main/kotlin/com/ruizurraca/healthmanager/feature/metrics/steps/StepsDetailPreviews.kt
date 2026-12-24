@@ -61,6 +61,7 @@ private fun previewContent(withChart: Boolean): StepsDayContent {
             } else {
                 StepsDayChart(
                     bars = bars,
+                    hours = List(PREVIEW_HOURS) { it },
                     cumulative =
                         running.mapIndexed { index, value ->
                             LinePoint(

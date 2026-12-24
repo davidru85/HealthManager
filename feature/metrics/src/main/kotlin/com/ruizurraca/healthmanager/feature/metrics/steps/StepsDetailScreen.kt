@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -18,9 +19,8 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsBarChart
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsLineChart
+import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsHourlyChart
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
@@ -114,6 +114,10 @@ private fun SummaryCard(content: StepsDayContent) {
     }
 }
 
+/** DESIGN §12: the hourly axis prints `0h 6h 12h 18h 24h`. */
+@Composable
+private fun hourlyAxisLabels(): List<String> = stringArrayResource(R.array.steps_axis_labels).toList()
+
 @Composable
 private fun ChartCard(chart: StepsDayChart) {
     MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.testTag("steps.detail.chart")) {
@@ -122,18 +126,16 @@ private fun ChartCard(chart: StepsDayChart) {
             style = HmType.cardLabel,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        MetricsBarChart(
+        MetricsHourlyChart(
             bars = chart.bars,
+            hours = chart.hours,
             maxValue = chart.barsMax,
+            // The mapper already divided by its own scale: the line is drawn against 0..1. Passing the
+            // step total here flattened it onto the baseline (P14-03).
+            cumulative = chart.cumulative.map { it.y },
+            accent = AccentKey.STEPS,
+            xLabels = hourlyAxisLabels(),
             description = stringResource(R.string.steps_hourly_title),
-            accent = AccentKey.STEPS,
-        )
-        MetricsLineChart(
-            points = chart.cumulative,
-            yMin = 0.0,
-            yMax = chart.cumulativeMax,
-            description = stringResource(R.string.steps_legend_cumulative),
-            accent = AccentKey.STEPS,
         )
         // The legend names all three marks; `[Q13]=A` keeps the unit out of it and in the summary.
         Row(

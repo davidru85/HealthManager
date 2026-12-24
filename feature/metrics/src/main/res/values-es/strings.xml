@@ -61,4 +61,11 @@
     <string name="weight_row_source">Origen</string>
     <string name="weight_value">Peso</string>
     <string name="weight_no_previous">Sin registro anterior</string>
+    <string-array name="steps_axis_labels">
+        <item>0h</item>
+        <item>6h</item>
+        <item>12h</item>
+        <item>18h</item>
+        <item>24h</item>
+    </string-array>
 </resources>

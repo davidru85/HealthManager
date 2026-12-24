@@ -11,7 +11,9 @@ import java.time.LocalDate
 
 /** The chart as the composable needs it: bars, the cumulative line and every string already formatted. */
 data class StepsDayChart(
-    val bars: List<BarValue?>,
+    val bars: List<BarValue>,
+    /** The local hour of each bar, in the same order: the chart places each bar on its own slot. */
+    val hours: List<Int>,
     val cumulative: List<LinePoint>,
     val barsMax: Double,
     val cumulativeMax: Double,
@@ -75,6 +77,7 @@ class StepsDayMapper(
         val peak = StepsChartMath.peak(visible)
         return StepsDayChart(
             bars = bars,
+            hours = visible.map { it.hour },
             cumulative =
                 cumulative.mapIndexed { index, value ->
                     LinePoint(
