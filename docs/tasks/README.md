@@ -6,7 +6,7 @@ Step-by-step specs for every item in `BACKLOG.md`. They are written so that an a
 - `docs/tasks/P<n>.md` = how, for each item. Ticking a step inside a task file is progress inside the item, not item status.
 - Sources of truth, in order: `docs/HealthManager_definition.md`, `docs/adr/*`, `AGENTS.md`, then `docs/ARCHITECTURE.md`, `docs/SYNC_ENGINE.md`, `docs/TESTING.md`, then this folder. If this folder contradicts a higher source, the higher source wins and you must report the contradiction.
 
-Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11 (lists and detail screens)](P11.md) · [P12 (Play release)](P12.md) · [P13 (Material 3)](P13.md) · [P14 (warm visual language)](P14.md) · [X (post-MVP)](X.md)
+Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11 (lists and detail screens)](P11.md) · [P12 (Play release)](P12.md) · [P13 (Material 3)](P13.md) · [P14 (warm visual language)](P14.md) · [P15 (two-tier history sync)](P15.md), [executor prompt](P15-prompt.md) · [X (post-MVP)](X.md)
 
 ---
 
@@ -332,6 +332,8 @@ M2 exit: the 14 scenarios pass for all six types.
 **Pass 3, milestone M4 (lists and detail screens):** P11-01 (answers and ADRs; nothing else starts before it) → P11-02 → P11-03 → P11-04 → P11-05 → P11-06 → P11-07 → P11-08 → P11-09 → P11-10 → P11-11 → P11-15 (may run in parallel with P11-11) → P11-12 → P11-13 → P11-14 → P11-16 → P11-17 → P11-18 → P11-19 → P11-20. P11-04 depends on P11-01 only; P11-05..P11-08 are the data work; P11-09..P11-17 are the eight screens the requirement defined plus the shared heart-rate card (P11-15, which P11-12 and P11-14 reuse); P11-18 is the first item that edits `:app` navigation; P11-19 and P11-20 are the two screens the owner's answers added (Q4=B, Q5=B) and run after it as one pull request.
 
 **Pass 4, milestone M5 (Play release):** P12-01 → P12-05 → P12-02 → P12-06 → P12-03 → P12-04. It runs after the screens (SC-75) and the two phases were renumbered to match that order (SC-77). Post-MVP: the remaining X-*.
+
+**Pass 5 (owner review of 2026-12-26):** P15-01 → P15-09 in one pull request, then P15-10 on a device. It runs before the remaining Play-release items.
 
 Within a pass, never start an item before its **Depends on** items are `[x]`.
 
