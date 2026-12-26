@@ -18,6 +18,7 @@ Open questions the documentation does not answer. Verify on a real device (Pixel
 | V-12 | Is the runtime wiring actually exercised by the green build? | Green CI hid unwired DI (a heart-rate persistence lambda returning an empty set, a permission launcher never launched) | 1 | Closed | **No.** A defect audit on 2026-12-15 found the build green while the app could not grant permissions, repeated onboarding on every launch, and discarded every heart-rate sample. The audit items that survived re-checking against the later code are recorded in `BACKLOG.md`; the rest were already fixed by 8.3-P5-11. Guard added: the six syncers now classify through one `guardSync` instead of six ladders, so an unlisted exception can no longer leave a stale `last_error`. |
 | V-13 | Do hourly buckets survive a DST change: does a 23-hour or 25-hour day produce a collision on (`local_date`, `hour`), and which value wins if it does? | ADR-024/P11-04..P11-08: a collision decides whether an hour is overwritten or must be summed, and summing is forbidden | 11 | **Closed 2026-12-20** - collision found on the JVM, decided by the owner (D-02), ADR-024 amended; device confirmation remains a verification step, not a blocker | **Resolution 2026-12-20 (D-02):** the key is no longer the wall-clock hour. `bucket_start_epoch_ms` is the primary key, `local_date`/`hour`/`utc_offset_seconds` are derived, schema 3 ships `Migration(2, 3)`, and the writer stores 25 rows on 2026-10-25 and 23 on 2026-03-29 (`HourlyDayWriterDstTest`). Rows migrated from version 2 carry offset 0 until the next sync rewrites them, so any range with a transition must be re-synced. **Remaining verification (owner, Pixel, not a blocker):** read 2026-10-25 with the history permission and confirm 25 buckets, two with hour 2. **Original JVM finding:** the platform slices `Duration` buckets on real time (V-14), so a 25-hour day has 25 buckets and **two of them carry wall-clock hour 2**. With the schema's `PRIMARY KEY (local_date, hour)`, the second bucket overwrites the first: `HourlyDayWriterDstTest` on `Europe/Madrid` 2026-10-25 stores 24 rows for 25 buckets, i.e. one of the two 02:00 hours is lost and the other wins. That is exactly the collision this row was opened for, so P11-08 stops as the spec requires, and the row stays Open until the owner decides. Options, for the owner (an ADR-024 amendment is needed either way): (A) keep one row per clock hour and make the losing bucket explicit (which one: the first or the second?) so the screen can say the hour is partial; (B) add a disambiguating column to the key (for example the UTC offset or an ordinal) so both hours survive; (C) sum the two buckets, which principle 6 and ADR-024 forbid. The 23-hour day is clean: 23 buckets, no invented 02:00. Steps and calories behave identically. **Device half, still `User action required`:** the count-only `sqlite3` query in `docs/tasks/P11.md` (P11-08 step 3) on an authorized Pixel in `Europe/Madrid`, recording date, zone and hour keys only. |
 | V-14 | Does `connect-client` 1.1.0 support `AggregateGroupByDurationRequest` with a `Duration` slicer, and how does it place the bucket boundaries (inclusive start, exclusive end, local midnight)? | ADR-024/P11-05: the hourly table keys depend on the boundary rule, and a wrong assumption silently shifts every bar by one hour | 11 | Closed | **Yes, verified with `javap` on the cached artifact** `~/.gradle/caches/modules-2/files-2.1/androidx.health.connect/connect-client/1.1.0/c7b48065a60520a572021f326326249cffc842ea/connect-client-1.1.0.aar` (`classes.jar`). `HealthConnectClient.aggregateGroupByDuration(AggregateGroupByDurationRequest): List<AggregationResultGroupedByDuration>`; the request constructor is `(Set<AggregateMetric<?>> metrics, TimeRangeFilter timeRangeFilter, java.time.Duration timeRangeSlicer, Set<DataOrigin> dataOriginFilter)`; the slicer is `java.time.Duration` and the request rejects a slicer that is not a whole number of minutes when the filter is local-time based. Each `AggregationResultGroupedByDuration` carries `startTime: Instant`, `endTime: Instant` and `zoneOffset: ZoneOffset`. **Boundary rule, from the library sources:** buckets are anchored at the range start and advance by the slicer on **real time** (`getBucketStartTime = start + slicer * floor((time - start) / slicer)`), and cover `[start, start + slicer)`, so `09:00–10:00` is hour 9 and a record at exactly `10:00` belongs to hour 10. Because the slice is real time, a 23- or 25-hour local day does not produce 24 buckets; the local hour comes from `bucket.startTime.atOffset(bucket.zoneOffset)`, never from the device zone. **Covered by `HourlyAggregationTest`** (one call per range, bucket count and order, metric mapping with and without active calories, unmapped type, no bucket for an empty day, boundary at 10:00, and the 25-hour day keeping both 02:00 buckets uncollapsed). |
+| V-15 | Does the two-tier import behave as ADR-030 says on a real device: how long the first 30 days take, do rows fill block by block, does the count survive leaving the list, and is every list newest first? | Phase 15 (B1-B6); the emulator half is recorded in "Two-tier history smoke, 2026-12-26" | 15 | **Open: the device pass is P15-10 and is the owner's.** The emulator run verified flagging, newest-first and crash-freedom only; a Health Connect store too small to import left B2, B4 and the caption unobserved | Emulator half closed 2026-12-26 at `43dfcee3`; the phone run fills this cell with its timings and dates. |
 
 ## Test device
 
@@ -227,3 +228,34 @@ out of a card, and its rows spell the unit once (`4,040 steps`), both as DESIGN 
 Emulator stopped after the run. **User action required:** the owner repeats the pass on their phone with
 their own wallpaper, and accepts the result; the wallpaper drives buttons and progress bars because
 dynamic colour stays on (ADR-029).
+
+## Two-tier history smoke, 2026-12-26 (phase 15.1, emulator only)
+
+Observed on `emulator-5554` (API 37, `Pixel_9_Pro`, 1280×2856 at 480 dpi), debug APK of `main` at
+`43dfcee3`. This is the emulator half of the phase 15 verification. It does **not** close V-15 and does not
+close P15-10: those are the owner's device check with real data, and every timing below is an emulator
+timing with Health Connect's own store nearly empty.
+
+**What was exercised.** A clean install (`adb uninstall`, then the debug APK), the ten health permissions
+granted with `pm grant`, and the onboarding walked by hand to the dashboard. Opening each of the six types
+was done through its dashboard card.
+
+| Observation | Result |
+| --- | --- |
+| First frame after finishing onboarding | Dashboard rendered with its empty cards; no crash in `logcat -b crash`. |
+| Opening a list flags that type | `full_history_types` in `settings.preferences_pb` gained exactly the type whose list was opened: `WEIGHT`, then `STEPS`, then `CALORIES`, then `HEART_RATE`, then `SLEEP`, then `EXERCISE`. Six of six, never from `init`. |
+| List shows stored data at once | The steps list rendered a stored day from a previous install's Health Connect data (`4,040 steps`, `24 Dec`) with `Days with data: 1` before any new import finished. |
+| Newest first | The calories list rendered `20:00–21:00`, `19:00–20:00`, `18:00–19:00` … downwards; the steps list put the most recent day first. |
+| Imported-range inheritance | Reinstalling over the old AVD state, whose `sync_state` window was 365 days, left that type flagged without opening its list, which is ADR-030's rule for an existing install. |
+| Crash-free | `logcat -b crash` empty at every step. |
+
+**Not observed here, and not claimed.** The "Loading history: X of Y weeks" caption never appeared: the
+emulator's Health Connect store was too small for an import to outlast the screen, so the caption's
+runtime appearance is still unverified outside its Robolectric tests. The per-block fill (B2) and the
+resume-after-back behaviour (B4) likewise need an import long enough to interrupt. Those three are the
+core of P15-10.
+
+`uiautomator dump` was used to read real clickable bounds instead of guessing coordinates; a hero card
+opens its list while a grid card opens with its arrow, which is worth knowing for the device pass.
+
+Emulator stopped after the run.
