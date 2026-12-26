@@ -298,7 +298,7 @@ The loop on the left walks the changelog pages; the initial load and the resync 
 
 1. If the type's permission is missing, mark it `PermissionMissing` and move on to the next type.
 2. Request the changes token **before** reading and store it in `sync_state`. Anything written during the import will then arrive later through the changelog.
-3. Window: 30 days back without the history permission, or the configured range if it is granted. Persist the fixed inclusive-start/exclusive-end bounds in `sync_state` in the token transaction, before any read.
+3. Window: the type's target range, 30 days until its list is opened and the configured range (default 1 year) afterwards, capped at 30 days without the history permission (ADR-030). Persist the fixed inclusive-start/exclusive-end bounds in `sync_state` in the token transaction, before any read.
 4. Split the window into 7-day blocks, **newest first**, so the dashboard fills up as soon as possible. Clip the oldest block to the persisted start. Each block is read with paging.
 5. Each page is committed in one transaction: upsert and dirty days enqueued. After the last page and that block's successful aggregation/recompute, a transaction updates `import_cursor` and block counters. The original window bounds stay unchanged on resume.
 6. If the app is backgrounded or killed, the next sync resumes from the last completed block. Repeating a block is harmless because the upsert is idempotent.

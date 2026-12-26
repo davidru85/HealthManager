@@ -14,6 +14,7 @@ class DomainConstantsTest {
         assertEquals(Duration.ofDays(7), DomainConstants.IMPORT_BLOCK)
         assertEquals(Duration.ofDays(31), DomainConstants.AGGREGATE_MAX_RANGE)
         assertEquals(Duration.ofDays(30), DomainConstants.NO_HISTORY_WINDOW)
+        assertEquals(Duration.ofDays(30), DomainConstants.INITIAL_IMPORT_RANGE)
         assertEquals(Duration.ofDays(365), DomainConstants.DEFAULT_HISTORY_RANGE)
         assertEquals(3, DomainConstants.SYNC_MAX_RETRIES)
         assertEquals(Duration.ofHours(1), DomainConstants.DEFAULT_SYNC_INTERVAL)

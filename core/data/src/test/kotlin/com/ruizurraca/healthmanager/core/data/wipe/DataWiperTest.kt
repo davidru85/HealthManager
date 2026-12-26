@@ -92,7 +92,9 @@ class DataWiperTest {
 
     private fun settings(store: DataStore<Preferences>) = SettingsRepositoryImpl(store)
 
-    private fun fullHistory() = com.ruizurraca.healthmanager.core.testing.fakes.FakeFullHistoryStore()
+    private fun fullHistory() =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeFullHistoryStore()
 
     private fun memoryStore(initial: Preferences = emptyPreferences()): DataStore<Preferences> =
         object : DataStore<Preferences> {

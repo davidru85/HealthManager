@@ -31,11 +31,13 @@ object SyncClassificationModule {
         dataSource: com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource,
         settings: com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository,
         time: SyncTimeConfig,
+        historyWindows: com.ruizurraca.healthmanager.core.data.sync.HistoryWindowPolicy,
     ): SyncSharedDependencies =
         SyncSharedDependencies(
             mapper = mapper,
             settings = settings,
             time = time,
             grantedPermissions = { dataSource.grantedPermissions() },
+            historyWindows = historyWindows,
         )
 }
