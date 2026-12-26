@@ -40,7 +40,7 @@ Two further permissions are optional:
 
 - Background access, to keep your data up to date while you are not using the app. Without it, data refreshes when you open the app.
 
-- History access, to import data older than the period Health Connect allows by default (30 days before you first grant access). The app imports up to one year by default.
+- History access, to import data older than the period Health Connect allows by default (30 days before you first grant access). The app imports the last 30 days first, and up to one year of a category by default when you open its list.
 
 ## 2. How the data is used
 

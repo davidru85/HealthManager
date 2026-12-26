@@ -191,9 +191,13 @@ class StepsSyncer
                         ),
                     )
                 }
+                // Each block is aggregated before the next one is read (ADR-030), so the lists fill
+                // block by block instead of at the end of the whole range.
+                counts.daysRecomputed += drainPendingDays(counts.dirty.toList())
+                counts.dirty.clear()
             }
-            // The days the applier marked dirty are the only ones whose totals are recomputed.
-            counts.daysRecomputed = drainPendingDays(counts.dirty.toList())
+            // Days left queued by a run that died after its last block.
+            counts.daysRecomputed += drainPendingDays(counts.dirty.toList())
             store.markInitialCompleted(type, clock.instant())
             return counts
         }

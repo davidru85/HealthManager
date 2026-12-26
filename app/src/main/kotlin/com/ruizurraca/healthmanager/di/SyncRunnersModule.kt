@@ -15,12 +15,12 @@ import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.WeightChangeApplier
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
-import kotlinx.coroutines.flow.first
 import javax.inject.Singleton
 
 /**
@@ -78,11 +78,7 @@ object SyncRunnersModule {
             mapper = shared.mapper,
             clock = shared.time.clock,
             zone = shared.time.deviceZone,
-            historyRange = {
-                shared.settings.settings
-                    .first()
-                    .historyRange
-            },
+            historyRange = { shared.historyWindows.rangeFor(HealthDataType.WEIGHT) },
             historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
@@ -134,11 +130,7 @@ object SyncRunnersModule {
             mapper = shared.mapper,
             clock = shared.time.clock,
             zone = shared.time.deviceZone,
-            historyRange = {
-                shared.settings.settings
-                    .first()
-                    .historyRange
-            },
+            historyRange = { shared.historyWindows.rangeFor(HealthDataType.EXERCISE) },
             historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
@@ -190,11 +182,7 @@ object SyncRunnersModule {
             mapper = shared.mapper,
             clock = shared.time.clock,
             zone = shared.time.deviceZone,
-            historyRange = {
-                shared.settings.settings
-                    .first()
-                    .historyRange
-            },
+            historyRange = { shared.historyWindows.rangeFor(HealthDataType.SLEEP) },
             historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 }

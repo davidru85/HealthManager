@@ -92,6 +92,10 @@ class DataWiperTest {
 
     private fun settings(store: DataStore<Preferences>) = SettingsRepositoryImpl(store)
 
+    private fun fullHistory() =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeFullHistoryStore()
+
     private fun memoryStore(initial: Preferences = emptyPreferences()): DataStore<Preferences> =
         object : DataStore<Preferences> {
             private val state = kotlinx.coroutines.flow.MutableStateFlow(initial)
@@ -113,7 +117,7 @@ class DataWiperTest {
             val reminder = RecordingReminderScheduler()
             val retention = RecordingRetentionScheduler()
             val wiper =
-                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention)
+                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention, fullHistory())
 
             db.syncStateDao().upsert(syncStateRow())
 
@@ -146,7 +150,7 @@ class DataWiperTest {
                 }
             val store = memoryStore()
             val settings = settings(store)
-            val wiper = DataWiper(coordinator(), failing, settings, sync, reminder, retention)
+            val wiper = DataWiper(coordinator(), failing, settings, sync, reminder, retention, fullHistory())
 
             assertEquals(WipeResult.FAILURE, wiper.wipeAllLocalData())
             assertTrue(sync.log.isEmpty() && reminder.log.isEmpty() && retention.log.isEmpty())
@@ -172,7 +176,7 @@ class DataWiperTest {
                         throw IOException("datastore unavailable")
                 }
             val wiper =
-                DataWiper(coordinator(), access(db), settings(exploding), sync, reminder, retention)
+                DataWiper(coordinator(), access(db), settings(exploding), sync, reminder, retention, fullHistory())
 
             db.syncStateDao().upsert(syncStateRow())
 
@@ -196,7 +200,7 @@ class DataWiperTest {
             val reminder = RecordingReminderScheduler()
             val retention = RecordingRetentionScheduler()
             val wiper =
-                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention)
+                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention, fullHistory())
 
             assertEquals(WipeResult.FAILURE, wiper.wipeAllLocalData())
             // Sync failed, so nothing after it ran; earlier work is not rolled back.
@@ -212,7 +216,7 @@ class DataWiperTest {
             val reminder = RecordingReminderScheduler()
             val retention = RecordingRetentionScheduler()
             val wiper =
-                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention)
+                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention, fullHistory())
 
             assertEquals(WipeResult.SUCCESS, wiper.wipeAllLocalData())
             assertEquals(WipeResult.SUCCESS, wiper.wipeAllLocalData())
@@ -237,6 +241,7 @@ class DataWiperTest {
                     RecordingSyncScheduler(),
                     RecordingReminderScheduler(),
                     RecordingRetentionScheduler(),
+                    fullHistory(),
                 )
 
             db.syncStateDao().upsert(syncStateRow())
@@ -249,6 +254,33 @@ class DataWiperTest {
             assertEquals(
                 listOf(com.ruizurraca.healthmanager.core.model.HealthDataType.CALORIES),
                 remaining.map { it.dataType },
+            )
+        }
+
+    @Test
+    fun `given a flagged type when its data is deleted then the flag is removed and others stay`() =
+        runTest {
+            val db = database()
+            val flags = fullHistory()
+            val wiper =
+                DataWiper(
+                    coordinator(),
+                    access(db),
+                    settings(memoryStore()),
+                    RecordingSyncScheduler(),
+                    RecordingReminderScheduler(),
+                    RecordingRetentionScheduler(),
+                    flags,
+                )
+
+            flags.addFullHistoryType(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)
+            flags.addFullHistoryType(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT)
+
+            wiper.deleteLocalData(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)
+
+            assertEquals(
+                setOf(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT),
+                flags.types,
             )
         }
 

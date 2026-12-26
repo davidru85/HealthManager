@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.data.work.RetentionScheduler
 import com.ruizurraca.healthmanager.core.data.work.SyncScheduler
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.domain.repository.DataLifecycleRepository
+import com.ruizurraca.healthmanager.core.domain.repository.FullHistoryStore
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.WipeResult
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -33,6 +34,7 @@ class DataWiper
         private val syncScheduler: SyncScheduler,
         private val reminderScheduler: ReminderScheduler,
         private val retentionScheduler: RetentionScheduler,
+        private val fullHistory: FullHistoryStore,
     ) : DataLifecycleRepository {
         private companion object {
             const val TAG = "DataWiper"
@@ -104,6 +106,7 @@ class DataWiper
                         db.syncStateDao().delete(type)
                     }
                 }
+                fullHistory.removeFullHistoryType(type)
                 // The backfill is one-shot: without this a later grant never refills the hourly rows.
                 if (type == HealthDataType.STEPS || type == HealthDataType.CALORIES) {
                     settings.setHourlyBackfillCursor(type, null)

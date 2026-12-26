@@ -48,6 +48,10 @@ sealed interface SyncStatus {
 // Repository ports (`:core:domain`, package `...core.domain.repository`): StepsRepository,
 // CaloriesRepository, ExerciseRepository, SleepRepository, WeightRepository, HeartRateRepository,
 // SourcePriorityRepository, SettingsRepository, HealthAccessRepository, DataLifecycleRepository.
+// `FullHistoryStore` is the per-type full-history flag of ADR-030: a type flagged by opening its list
+// imports its configured range instead of 30 days; the wipe and a single-type delete clear it.
+// `HistoryRepository` (ADR-030) is what a list calls when it opens: it flags the type and runs the
+// import in the application scope, so leaving the screen does not cancel it.
 // Fakes for all of them live in `:core:testing/.../fakes`.
 interface SyncRepository {
     val status: StateFlow<SyncStatus>
