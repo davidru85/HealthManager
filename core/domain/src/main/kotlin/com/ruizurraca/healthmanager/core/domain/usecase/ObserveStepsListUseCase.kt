@@ -24,7 +24,7 @@ class ObserveStepsListUseCase(
             observeToday = observeToday,
             syncRepository = syncRepository,
             data = { today -> stepsRepository.observeDaily(ListWindows.window(today, ListWindows.STEPS_DAYS)) },
-            // Ordering is the repository's contract (newest first); this only maps "nothing" to null.
-            toContent = { _, days -> days.ifEmpty { null } },
+            // The DAO answers oldest first (the dashboard strip reads it that way), so the list sorts here.
+            toContent = { _, days -> days.sortedByDescending { it.date }.ifEmpty { null } },
         )
 }
