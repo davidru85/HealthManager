@@ -13,4 +13,6 @@ class SyncSharedDependencies(
     val time: SyncTimeConfig,
     /** Live: a grant or revocation is seen on the next run, not at process start. */
     val grantedPermissions: suspend () -> Set<String>,
+    /** ADR-030: 30 days until the type's list is opened, then the configured range. */
+    val historyWindows: com.ruizurraca.healthmanager.core.data.sync.HistoryWindowPolicy,
 )

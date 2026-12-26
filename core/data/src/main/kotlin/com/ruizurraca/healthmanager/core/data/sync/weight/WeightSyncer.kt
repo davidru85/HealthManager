@@ -113,8 +113,12 @@ class WeightSyncer(
                     ),
                 )
             }
+            // Each block is resolved before the next one is read (ADR-030).
+            counts.daysRecomputed += resolveAndDrain(counts.dirty)
+            counts.dirty.clear()
         }
-        counts.daysRecomputed = resolveAndDrain(counts.dirty)
+        // Days left queued by a run that died after its last block.
+        counts.daysRecomputed += resolveAndDrain(counts.dirty)
         store.markInitialCompleted(type, clock.instant())
         return counts
     }

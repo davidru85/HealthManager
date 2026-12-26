@@ -35,6 +35,7 @@ fun WeightListScreen(
     onRefresh: () -> Unit,
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
+    historyProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
 ) {
     MetricsScreen(
         eyebrow = stringResource(R.string.metrics_eyebrow),
@@ -42,6 +43,7 @@ fun WeightListScreen(
         onBack = onBack,
         modifier = modifier,
         pill = { AiPill() },
+        historyProgress = historyProgress,
         refresh = onRefresh,
     ) {
         when (state) {

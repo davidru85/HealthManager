@@ -21,7 +21,7 @@ class ListWindowsTest {
 
     @Test
     fun `given thirty days when windowing then it starts 29 days before today`() {
-        val window = ListWindows.window(today, ListWindows.CALORIES_DAYS)
+        val window = ListWindows.window(today, 30)
 
         assertThat(window.start).isEqualTo(LocalDate.of(2026, 11, 16))
         assertThat(window.endInclusive).isEqualTo(today)
@@ -38,8 +38,8 @@ class ListWindowsTest {
     }
 
     @Test
-    fun `given the calories window when comparing with steps then calories is the shorter one`() {
-        assertThat(ListWindows.CALORIES_DAYS < ListWindows.STEPS_DAYS).isEqualTo(true)
+    fun `given the calories window when comparing with steps then the two are equal`() {
+        assertThat(ListWindows.CALORIES_DAYS).isEqualTo(ListWindows.STEPS_DAYS)
         assertThat(ListWindows.SLEEP_DAYS).isEqualTo(ListWindows.STEPS_DAYS)
         assertThat(ListWindows.WEIGHT_DAYS).isEqualTo(ListWindows.STEPS_DAYS)
         assertThat(ListWindows.EXERCISE_DAYS).isEqualTo(ListWindows.STEPS_DAYS)

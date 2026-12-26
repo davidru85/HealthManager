@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.feature.metrics.calories
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNotEqualTo
 import assertk.assertions.isNull
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
@@ -88,7 +89,17 @@ class CaloriesListMapperTest {
     }
 
     @Test
-    fun `given two hours then the key is dateT hour`() {
-        assertThat(mapper.rows(listOf(hour(9))).single().key).isEqualTo("2026-12-15T9")
+    fun `given a repeated local hour then the two keys differ`() {
+        val first = hour(2)
+        val second = first.copy(bucketStartEpochMs = first.bucketStartEpochMs + 3_600_000)
+
+        val rows = mapper.rows(listOf(second, first))
+
+        assertThat(rows[0].key).isNotEqualTo(rows[1].key)
+    }
+
+    @Test
+    fun `given an hour then the key is its start instant`() {
+        assertThat(mapper.rows(listOf(hour(9))).single().key).isEqualTo(hour(9).bucketStartEpochMs.toString())
     }
 }

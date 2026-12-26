@@ -60,19 +60,31 @@ class HourlyBackfillTest {
         writer: RecordingWriter,
         settings: SettingsRepository,
         granted: Set<HcRecordClass> = setOf(HcRecordClass.CALORIES_TOTAL),
+        stepsDays: Int = HourlyBackfill.STEPS_DAYS,
     ) = HourlyBackfill(
         writer = writer,
         settings = settings,
         clock = Clock.fixed(today.atStartOfDay(zone).toInstant(), zone),
         grantedClasses = { granted },
+        stepsDays = stepsDays,
     )
+
+    @Test
+    fun `given a fresh install then each hourly type is backfilled for thirty days only`() =
+        runTest {
+            val writer = RecordingWriter()
+
+            backfill(writer, settings()).runIfNeeded()
+
+            assertThat(writer.steps).isEqualTo(listOf(today.minusDays(29)..today))
+        }
 
     @Test
     fun `given a fresh install when running then the newest thirty days are written first`() =
         runTest {
             val writer = RecordingWriter()
 
-            backfill(writer, settings()).runIfNeeded()
+            backfill(writer, settings(), stepsDays = 365).runIfNeeded()
 
             assertThat(writer.steps.first()).isEqualTo(today.minusDays(29)..today)
             assertThat(writer.steps.last()).isEqualTo(today.minusDays(364)..today.minusDays(360))

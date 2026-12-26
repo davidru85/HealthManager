@@ -34,6 +34,8 @@ A row marked **Unanswered** blocks every item that names it and nothing else.
 
 ## What did **not** change
 
+**Q7 amended on 2026-12-26 by ADR-030:** the calories list reads 365 days, like the other lists.
+
 - No answer reopens a closed decision except Q9, which ADR-026 supersedes for the list presentation only.
 - The visual language is still `docs/DESIGN.md`; the mockups decided layout, not tokens, colour or type.
 - Nothing from `mockups/` is quoted here: the values in the screenshots are real health data.

@@ -74,11 +74,21 @@ class HeartRateResolveChunksTest {
             val database = db()
             val dirty = (0 until 365).map { LocalDate.of(2026, 1, 1).plusDays(it.toLong()) }.toSet()
             val calls = mutableListOf<List<LocalDate>>()
+            // One page touches every day once, as a real page does; the per-block drain of ADR-030
+            // then resolves each day exactly once instead of re-resolving it for every block.
+            var firstPage = true
 
             HeartRateSyncer(
                 dataSource = Source(),
                 store = SyncStateStore(access(database)),
-                applySamples = { ApplyResult(written = 0, skippedStale = 0, deleted = 0, dirtyDays = dirty) },
+                applySamples = {
+                    ApplyResult(
+                        written = 0,
+                        skippedStale = 0,
+                        deleted = 0,
+                        dirtyDays = if (firstPage) dirty.also { firstPage = false } else emptySet(),
+                    )
+                },
                 resolveDays = { calls += it.toList() },
                 mapper = SyncExceptionMapper { },
                 clock = Clock.fixed(now, ZoneOffset.UTC),

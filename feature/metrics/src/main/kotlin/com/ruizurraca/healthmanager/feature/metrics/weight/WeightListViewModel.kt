@@ -7,7 +7,9 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.RequestFullHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
@@ -26,6 +28,7 @@ class WeightListViewModel
     constructor(
         observeList: ObserveWeightListUseCase,
         private val requestSync: RequestSyncUseCase,
+        private val requestFullHistory: RequestFullHistoryUseCase,
         private val formatters: Formatters,
         private val dates: DateFormatters,
         private val unitSystem: UnitSystemResolver,
@@ -56,6 +59,21 @@ class WeightListViewModel
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                 initialValue = MetricsUiState.Loading,
             )
+
+        /** ADR-030: how far this type's full-history import has got, so the list can say so. */
+        val importProgress: StateFlow<com.ruizurraca.healthmanager.core.model.ImportProgress?> =
+            observeList()
+                .map { it.importProgress }
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
+                )
+
+        /** Called by the route when the list is shown; a repeat call is a no-op in the data layer. */
+        fun onOpened() {
+            requestFullHistory(HealthDataType.WEIGHT)
+        }
 
         fun refresh() {
             requestManualSync(requestSync)

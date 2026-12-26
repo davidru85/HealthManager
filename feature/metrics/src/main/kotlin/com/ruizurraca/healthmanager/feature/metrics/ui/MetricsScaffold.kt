@@ -30,6 +30,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
+import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
@@ -49,6 +50,7 @@ fun MetricsScreen(
     refresh: (() -> Unit)? = null,
     progress: Boolean = false,
     freshness: MetricsFreshness? = null,
+    historyProgress: ImportProgress? = null,
     pill: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
@@ -94,6 +96,9 @@ fun MetricsScreen(
                     }
                     freshness?.let {
                         item(key = "freshness") { FreshnessLine(it) }
+                    }
+                    historyProgress?.let { value ->
+                        item(key = "history") { MetricsHistoryCaption(value) }
                     }
                     content()
                 }

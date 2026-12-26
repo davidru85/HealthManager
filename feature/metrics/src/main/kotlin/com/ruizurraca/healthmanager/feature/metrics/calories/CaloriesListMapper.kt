@@ -29,7 +29,7 @@ class CaloriesListMapper(
             val total = hour.totalKcal
             val active = hour.activeKcal
             CaloriesHourRow(
-                key = "${hour.date}T${hour.hour}",
+                key = hour.bucketStartEpochMs.toString(),
                 titleKey = labels.totalHour(),
                 main = total?.let { "${formatters.formatKcal(it)} kcal" } ?: DASH,
                 secondary =

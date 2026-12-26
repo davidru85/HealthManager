@@ -9,12 +9,12 @@ import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
-import kotlinx.coroutines.flow.first
 import javax.inject.Singleton
 
 /**
@@ -63,11 +63,7 @@ object HeartRateSyncModule {
             idsInWindow = { start, end -> database.heartRateDao().seriesIdsInWindow(start, end) },
             mapper = shared.mapper,
             clock = shared.time.clock,
-            historyRange = {
-                shared.settings.settings
-                    .first()
-                    .historyRange
-            },
+            historyRange = { shared.historyWindows.rangeFor(HealthDataType.HEART_RATE) },
             historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
             grantedPermissions = { shared.grantedPermissions() },
         )

@@ -31,14 +31,14 @@ class ObserveStepsListUseCaseTest {
     private val clock = FakeClock(Instant.parse("2026-12-15T12:00:00Z"))
     private val sync = FakeSyncRepository()
 
-    /** Records the requested range and answers newest first, as the real DAO orders it. */
+    /** Records the requested range and answers oldest first, as the real DAO orders it. */
     private class RecordingSteps : StepsRepository {
         val data = MutableStateFlow<List<DailySteps>>(emptyList())
         var requested: ClosedRange<LocalDate>? = null
 
         override fun observeDaily(days: ClosedRange<LocalDate>): Flow<List<DailySteps>> {
             requested = days
-            return data.map { rows -> rows.filter { it.date in days }.sortedByDescending { it.date } }
+            return data.map { rows -> rows.filter { it.date in days }.sortedBy { it.date } }
         }
 
         // The list never reads these two; the detail does.
@@ -111,6 +111,17 @@ class ObserveStepsListUseCaseTest {
                     listOf(TestDates.TODAY, TestDates.TODAY.minusDays(1), TestDates.TODAY.minusDays(2)),
                     awaitItem().content.orEmpty().map { it.date },
                 )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given days returned oldest first then the list is newest first`() =
+        runTest {
+            steps.data.value = listOf(day(2), day(1), day(0))
+
+            useCase().invoke().test {
+                assertEquals(listOf(day(0), day(1), day(2)), awaitItem().content)
                 cancelAndIgnoreRemainingEvents()
             }
         }

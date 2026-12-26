@@ -17,13 +17,13 @@ import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.healthconnect.HcAvailability
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
-import kotlinx.coroutines.flow.first
 import javax.inject.Singleton
 
 /**
@@ -112,11 +112,7 @@ object SyncModule {
             mapper = shared.mapper,
             clock = shared.time.clock,
             zone = shared.time.deviceZone,
-            historyRange = {
-                shared.settings.settings
-                    .first()
-                    .historyRange
-            },
+            historyRange = { shared.historyWindows.rangeFor(HealthDataType.STEPS) },
             historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
         )
 
@@ -177,11 +173,7 @@ object SyncModule {
             mapper = shared.mapper,
             clock = shared.time.clock,
             zone = shared.time.deviceZone,
-            historyRange = {
-                shared.settings.settings
-                    .first()
-                    .historyRange
-            },
+            historyRange = { shared.historyWindows.rangeFor(HealthDataType.CALORIES) },
             historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
             grantedPermissions = { dataSource.grantedPermissions() },
             storedActiveIds = { database.caloriesDao().idsOfKind(CaloriesSyncer.ACTIVE_KIND) },

@@ -44,6 +44,7 @@ fun StepsListScreen(
     modifier: Modifier = Modifier,
     progress: Boolean = false,
     freshness: com.ruizurraca.healthmanager.feature.metrics.ui.MetricsFreshness? = null,
+    historyProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
 ) {
     MetricsScreen(
         eyebrow = stringResource(R.string.metrics_eyebrow),
@@ -54,6 +55,7 @@ fun StepsListScreen(
         progress = progress,
         freshness = freshness,
         pill = { AiPill() },
+        historyProgress = historyProgress,
     ) {
         when (state) {
             MetricsUiState.Loading -> {

@@ -59,6 +59,19 @@ class ObserveCaloriesListUseCaseTest {
         }
 
     @Test
+    fun `given a repeated local hour then the later instant is first`() =
+        runTest {
+            val first = hour("2026-12-14", 2).copy(utcOffsetSeconds = 7200)
+            val second = first.copy(bucketStartEpochMs = first.bucketStartEpochMs + 3_600_000, utcOffsetSeconds = 3600)
+            repository.hourly.value = listOf(first, second)
+
+            useCase().test {
+                assertEquals(listOf(second, first), awaitItem().content)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `given no hourly row then content is null`() =
         runTest {
             useCase().test {
@@ -68,10 +81,10 @@ class ObserveCaloriesListUseCaseTest {
         }
 
     @Test
-    fun `given the list then it reads the thirty day window`() =
+    fun `given the calories list then it reads 365 days`() =
         runTest {
             useCase().test {
-                assertEquals(TestDates.day(15).minusDays(29), repository.observedHourly?.start)
+                assertEquals(TestDates.day(15).minusDays(364), repository.observedHourly?.start)
                 assertEquals(TestDates.day(15), repository.observedHourly?.endInclusive)
                 cancelAndIgnoreRemainingEvents()
             }

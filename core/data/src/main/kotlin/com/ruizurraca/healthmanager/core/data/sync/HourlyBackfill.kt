@@ -40,6 +40,7 @@ class HourlyBackfill(
     private val deviceZone: ZoneId = clock.zone,
     private val grantedClasses: suspend () -> Set<HcRecordClass>,
     private val logger: SyncLogger = SyncLogger { },
+    private val stepsDays: Int = STEPS_DAYS,
 ) {
     suspend fun runIfNeeded(): BackfillResult {
         if (settings.hourlyBackfillDone()) return BackfillResult.SKIPPED_DONE
@@ -121,7 +122,7 @@ class HourlyBackfill(
 
     private fun today(): LocalDate = clock.instant().atZone(deviceZone).toLocalDate()
 
-    /** `[Q7]`: the calories list reads 30 days, the steps windows 365; newest date first. */
+    /** 30 days for both hourly types (ADR-030); newest date first. */
     private fun windowOf(
         type: HealthDataType,
         today: LocalDate,
@@ -129,7 +130,7 @@ class HourlyBackfill(
         val days =
             when (type) {
                 HealthDataType.CALORIES -> CALORIES_DAYS
-                else -> STEPS_DAYS
+                else -> stepsDays
             }
         return (0 until days).map { today.minusDays(it.toLong()) }
     }
@@ -145,9 +146,9 @@ class HourlyBackfill(
     }
 
     companion object {
-        /** Q7: 30 for calories, 365 elsewhere. */
+        /** 30 days for both hourly types (ADR-030); the import's own drain covers older days. */
         const val CALORIES_DAYS: Int = 30
-        const val STEPS_DAYS: Int = 365
+        const val STEPS_DAYS: Int = 30
 
         /** One aggregate range the platform accepts well inside its own limit (P11-06 groups at 31). */
         const val MAX_CHUNK_DAYS: Int = 30
