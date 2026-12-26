@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.navigation
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -62,6 +63,7 @@ private fun NavGraphBuilder.stepsRoutes(
 ) {
     composable(Routes.STEPS) {
         val viewModel: StepsListViewModel = hiltViewModel()
+        LaunchedEffect(viewModel) { viewModel.onOpened() }
         val state by viewModel.state.collectAsStateWithLifecycle()
         StepsListScreen(
             state = state,
@@ -87,6 +89,7 @@ private fun NavGraphBuilder.heartRateRoutes(
 ) {
     composable(Routes.HEART_RATE) {
         val viewModel: HeartRateListViewModel = hiltViewModel()
+        LaunchedEffect(viewModel) { viewModel.onOpened() }
         val state by viewModel.state.collectAsStateWithLifecycle()
         HeartRateListScreen(
             state = state,
@@ -113,6 +116,7 @@ private fun NavGraphBuilder.sleepRoutes(
 ) {
     composable(Routes.SLEEP) {
         val viewModel: SleepListViewModel = hiltViewModel()
+        LaunchedEffect(viewModel) { viewModel.onOpened() }
         val state by viewModel.state.collectAsStateWithLifecycle()
         SleepListScreen(
             state = state,
@@ -139,6 +143,7 @@ private fun NavGraphBuilder.weightAndCaloriesRoutes(
 ) {
     composable(Routes.WEIGHT) {
         val viewModel: WeightListViewModel = hiltViewModel()
+        LaunchedEffect(viewModel) { viewModel.onOpened() }
         val state by viewModel.state.collectAsStateWithLifecycle()
         WeightListScreen(
             state = state,
@@ -158,6 +163,7 @@ private fun NavGraphBuilder.weightAndCaloriesRoutes(
     }
     composable(Routes.CALORIES) {
         val viewModel: CaloriesListViewModel = hiltViewModel()
+        LaunchedEffect(viewModel) { viewModel.onOpened() }
         val state by viewModel.state.collectAsStateWithLifecycle()
         CaloriesListScreen(
             state = state,
@@ -174,6 +180,7 @@ private fun NavGraphBuilder.exerciseRoutes(
 ) {
     composable(Routes.EXERCISE) {
         val viewModel: ExerciseListViewModel = hiltViewModel()
+        LaunchedEffect(viewModel) { viewModel.onOpened() }
         val state by viewModel.state.collectAsStateWithLifecycle()
         ExerciseListScreen(
             state = state,

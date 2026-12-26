@@ -81,10 +81,10 @@ class ObserveCaloriesListUseCaseTest {
         }
 
     @Test
-    fun `given the list then it reads the thirty day window`() =
+    fun `given the calories list then it reads 365 days`() =
         runTest {
             useCase().test {
-                assertEquals(TestDates.day(15).minusDays(29), repository.observedHourly?.start)
+                assertEquals(TestDates.day(15).minusDays(364), repository.observedHourly?.start)
                 assertEquals(TestDates.day(15), repository.observedHourly?.endInclusive)
                 cancelAndIgnoreRemainingEvents()
             }

@@ -3,15 +3,15 @@ package com.ruizurraca.healthmanager.core.domain.metrics
 import java.time.LocalDate
 
 /**
- * The history window each list screen reads (`[Q7]`: calories 30 days, every other list 365). The
- * hourly backfill uses the same numbers, so the screen never asks for a day the tables do not cover.
+ * The history window each list screen reads: every list reads 365 days (Q7, amended by ADR-030). The
+ * hourly backfill keeps its own 30-day window, which the import's drain extends day by day.
  */
 object ListWindows {
     const val STEPS_DAYS = 365
     const val SLEEP_DAYS = 365
     const val WEIGHT_DAYS = 365
     const val EXERCISE_DAYS = 365
-    const val CALORIES_DAYS = 30
+    const val CALORIES_DAYS = 365
 
     /** [days] dates ending at [today] inclusive: `days = 1` is today alone. */
     fun window(

@@ -362,7 +362,7 @@ Confirmation dialogs use plain language and name the consequence (`Your data in 
 
 ### 6.3 Lists and detail screens
 
-Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), all in `:feature:metrics` (ADR-025). There is **no** range selector: each list uses one fixed window (`docs/tasks/P11.md`, Q7). Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P14.md`, which win over P11 where they differ.
+Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), all in `:feature:metrics` (ADR-025). There is **no** range selector: every list covers **365 days** (`docs/tasks/P11.md`, Q7 as amended by ADR-030), and opening a list starts the background load of that full year while the stored rows are already on screen. Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P14.md`, which win over P11 where they differ.
 
 **Frame.** `HmScreenHeader`: round back button; on lists a round refresh button. Lists: eyebrow `Telemetry and metrics`. Details: eyebrow = the long date of the item. The header scrolls with the content. Lists carry the disabled AI pill at the bottom end (`surface` fill, `outline` border, `onSurfaceVariant` content, no alpha); details do not.
 
