@@ -764,6 +764,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Phase 11 decisions accepted (20 December 2026):** the owner accepted ADR-024, ADR-025 and ADR-026 in P11-01. Hourly steps and calories are stored in Room and read only from the Health Connect aggregate; every list and detail screen lives in `:feature:metrics` with routes and arguments in `:app`; the sleep list presents recorded sessions while the night aggregate keeps ADR-013's merge. The phase-11 items are unblocked from this date.
 - **Charts decision superseded, ADR-029 (24 December 2026):** ADR-022 chose Vico, and no module ever added it. ADR-029 draws the charts of `docs/DESIGN.md` §12 with `Canvas` and adds no dependency, which supersedes ADR-022's decision; the ADR stays as history.
 - **Warm visual language, ADR-029 (24 December 2026, accepted):** the UI adopts the warm palette, hierarchy and charts of the owner's Stitch reference. System fonts and dynamic colour stay (answered by the owner). Implemented by phase 14 (`docs/tasks/P14.md`).
+- **Two-tier history sync, ADR-030 (2026-12-26):** the automatic import covers 30 days; opening a list imports that type's configured range (1 year by default) in the background; the calories list reads 365 days; every list is newest first. No. 9 (history permission optional, 1 year by default) is unchanged.
 
 ## References
 

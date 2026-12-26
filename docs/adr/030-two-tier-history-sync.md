@@ -1,6 +1,6 @@
 # ADR-030: Two-tier history sync (30 days first, the full range when a list is opened)
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-26)
 - **Date:** 2026-12-26
 - **Deciders:** project owner
 - **Context task:** P15-01
