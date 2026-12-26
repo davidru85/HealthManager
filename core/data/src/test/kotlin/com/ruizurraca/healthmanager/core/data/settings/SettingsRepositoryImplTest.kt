@@ -116,56 +116,6 @@ class SettingsRepositoryImplTest {
         }
 
     @Test
-    fun `given no request then no type is flagged`() =
-        runTest {
-            val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-            val repository = repository(scope, folder.newFile("nohist.preferences_pb"))
-
-            assertEquals(emptySet(), repository.fullHistoryTypes())
-            scope.cancel()
-        }
-
-    @Test
-    fun `given two requests then both types are flagged`() =
-        runTest {
-            val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-            val repository = repository(scope, folder.newFile("twohist.preferences_pb"))
-
-            repository.addFullHistoryType(HealthDataType.STEPS)
-            repository.addFullHistoryType(HealthDataType.WEIGHT)
-
-            assertEquals(setOf(HealthDataType.STEPS, HealthDataType.WEIGHT), repository.fullHistoryTypes())
-            scope.cancel()
-        }
-
-    @Test
-    fun `given a removed type then only the other stays`() =
-        runTest {
-            val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-            val repository = repository(scope, folder.newFile("removedhist.preferences_pb"))
-
-            repository.addFullHistoryType(HealthDataType.STEPS)
-            repository.addFullHistoryType(HealthDataType.WEIGHT)
-            repository.removeFullHistoryType(HealthDataType.STEPS)
-
-            assertEquals(setOf(HealthDataType.WEIGHT), repository.fullHistoryTypes())
-            scope.cancel()
-        }
-
-    @Test
-    fun `given resetToDefaults then no type is flagged`() =
-        runTest {
-            val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-            val repository = repository(scope, folder.newFile("resethist.preferences_pb"))
-
-            repository.addFullHistoryType(HealthDataType.STEPS)
-            repository.resetToDefaults()
-
-            assertEquals(emptySet(), repository.fullHistoryTypes())
-            scope.cancel()
-        }
-
-    @Test
     fun `given two collectors then both see the update`() =
         runTest {
             val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))

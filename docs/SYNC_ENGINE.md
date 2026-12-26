@@ -32,7 +32,7 @@ Health Connect is unavailable the whole run reports `skippedUnavailable` and tou
 1. Permission missing → mark `PermissionMissing`, next type.
 2. Request changes token **first**; store in `sync_state`.
 3. Window: the type's target range, 30 days until its list is opened and the configured range (default 1 year) afterwards, capped at 30 days without the history permission (ADR-030). Persist fixed start/end bounds in the token transaction. Every later run compares the stored bounds with the window its grants and settings give today, and re-opens the import when it has grown (history granted, longer range): the token is kept and the cards stay in their importing phase with the cached content. A re-opened import has no bounds until its first block commits, so a stored block total is only reused when its window is stored too; otherwise it is recomputed. Without that, a window that widens and then narrows again combined the new bounds with the old total and `ImportPlanner` rejected every run.
-4. 7-day blocks, **newest first**, paged; oldest block clipped to the persisted start.
+4. 7-day blocks, **newest first**, paged; oldest block clipped to the persisted start. Each block's days are aggregated or resolved **before the next block is read** (ADR-030), so the lists and the dashboard fill block by block instead of at the end of the range.
 5. Each page = one transaction (upsert + dirty days). Cursor/counters commit only after the block's successful recompute.
 6. Interrupted → resume from last completed block (idempotent).
 7. Finish: `initial_sync_completed_at`, recompute days, immediate incremental pass.

@@ -125,8 +125,12 @@ class HeartRateSyncer(
                     )
                 }
             }
+            // Each block is resolved before the next one is read (ADR-030).
+            counts.daysRecomputed += resolveAndClear(counts.dirty)
+            counts.dirty.clear()
         }
-        counts.daysRecomputed = resolveAndClear(counts.dirty)
+        // Days left queued by a run that died after its last block.
+        counts.daysRecomputed += resolveAndClear(counts.dirty)
         store.saveToken(type, token, now, classes)
         store.markInitialCompleted(type, clock.instant())
         return counts

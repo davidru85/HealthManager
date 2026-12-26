@@ -52,7 +52,7 @@ abstract class DataModule {
 
     @Binds
     abstract fun fullHistoryStore(
-        impl: SettingsRepositoryImpl,
+        impl: com.ruizurraca.healthmanager.core.data.settings.FullHistoryPreferences,
     ): com.ruizurraca.healthmanager.core.domain.repository.FullHistoryStore
 
     @Binds

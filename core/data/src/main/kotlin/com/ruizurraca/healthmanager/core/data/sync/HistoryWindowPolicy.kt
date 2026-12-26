@@ -28,19 +28,20 @@ class HistoryWindowPolicy
         }
 
         private suspend fun isDeep(type: HealthDataType): Boolean {
-            if (type in fullHistory.fullHistoryTypes()) return true
-            val covered = store.get(type)?.coveredRange() ?: return false
-            if (covered <= DomainConstants.INITIAL_IMPORT_RANGE) return false
-            // Persisted now: re-opening an import erases its bounds, and without the flag the very
-            // next read would fall back to 30 days.
-            fullHistory.addFullHistoryType(type)
-            return true
+            val flagged = type in fullHistory.fullHistoryTypes()
+            val covered = store.get(type)?.coveredRange()
+            // A stored window longer than 30 days means the type was imported deep before this flag
+            // existed: persist it now, because re-opening an import erases its bounds and without the
+            // flag the very next read would fall back to 30 days.
+            val inherited = covered != null && covered > DomainConstants.INITIAL_IMPORT_RANGE
+            if (inherited) fullHistory.addFullHistoryType(type)
+            return flagged || inherited
         }
     }
 
 /** The span of the stored import window, or null when it has no bounds. */
 fun SyncStateEntity.coveredRange(): Duration? {
-    val start = importWindowStartEpochMs ?: return null
-    val end = importWindowEndEpochMs ?: return null
-    return Duration.ofMillis(end - start)
+    val start = importWindowStartEpochMs
+    val end = importWindowEndEpochMs
+    return if (start == null || end == null) null else Duration.ofMillis(end - start)
 }

@@ -402,7 +402,7 @@ From the owner's manual review of 2026-12-26 (ADR-030). Full specs: `docs/tasks/
 - [x] **P15-03** Calories list ordered by instant with a unique key per bucket, so a repeated local hour cannot crash the list. **Done when:** both tests pass.
 - [x] **P15-04** `FullHistoryStore`: the per-type full-history flag, cleared by the wipe and by deleting a type. **Done when:** its five tests pass.
 - [x] **P15-05** The automatic import and the hourly backfill cover 30 days. **Done when:** every syncer reads `HistoryWindowPolicy` and an install that already holds a year keeps it.
-- [ ] **P15-06** Each 7-day block is aggregated or resolved before the next is read, in all six syncers. **Done when:** the six ordering tests pass.
+- [x] **P15-06** Each 7-day block is aggregated or resolved before the next is read, in all six syncers. **Done when:** the six ordering tests pass.
 - [ ] **P15-07** `HistoryRepository`: flags a type and imports its full range in the application scope. **Done when:** its six tests pass.
 - [ ] **P15-08** The six lists request their full history when opened; the calories list reads 365 days. **Done when:** the request is never made from `init` and every list route makes it.
 - [ ] **P15-09** Lists show "Loading history: X of Y weeks" while their type imports. **Done when:** the caption appears with progress and only then.
