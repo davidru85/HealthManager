@@ -42,6 +42,7 @@ fun SleepListScreen(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
     freshness: MetricsFreshness? = null,
+    historyProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
 ) {
     MetricsScreen(
         eyebrow = stringResource(R.string.metrics_eyebrow),
@@ -51,6 +52,7 @@ fun SleepListScreen(
         freshness = freshness,
         modifier = modifier,
         pill = { AiPill() },
+        historyProgress = historyProgress,
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit

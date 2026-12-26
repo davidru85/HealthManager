@@ -48,6 +48,16 @@ class SleepListViewModel
                     initialValue = false,
                 )
 
+        /** ADR-030: how far this type's full-history import has got, so the list can say so. */
+        val importProgress: StateFlow<com.ruizurraca.healthmanager.core.model.ImportProgress?> =
+            observeList()
+                .map { it.importProgress }
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
+                )
+
         /** Called by the route when the list is shown; a repeat call is a no-op in the data layer. */
         fun onOpened() {
             requestFullHistory(HealthDataType.SLEEP)

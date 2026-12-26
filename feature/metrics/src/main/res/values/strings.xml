@@ -6,6 +6,10 @@
     <string name="permission_needed">Permission needed</string>
     <string name="grant_access">Grant access</string>
     <string name="ai_analysis">AI analysis</string>
+    <plurals name="metrics_history_importing">
+        <item quantity="one">Loading history: %1$d of %2$d weeks</item>
+        <item quantity="other">Loading history: %1$d of %2$d weeks</item>
+    </plurals>
     <string name="metrics_eyebrow">Telemetry and metrics</string>
     <string name="steps_label">Steps</string>
     <string name="today">Today</string>
