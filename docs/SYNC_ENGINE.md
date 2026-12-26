@@ -112,6 +112,7 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 | Periodic (unique, KEEP, 1 h default) | background permission + feature + battery not low |
 | Permissions just granted | `onboardingCompleted` flips to true, or a foreground entry finds a granted type cached as `PermissionMissing` (or never read), or a type cached as readable is no longer granted |
 | Expiry reminder | no background permission and 25 days without sync |
+| A list is opened | that type does not yet cover its range; not throttled; application scope (ADR-030) |
 
 No trigger reads Health Connect while onboarding is incomplete: the guard is in
 `ForegroundSyncRegistration`, and `BackgroundSyncController` already gated on the same flag. After a
