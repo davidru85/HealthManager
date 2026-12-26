@@ -227,6 +227,27 @@ private fun checkVersionTable(root: java.io.File): List<String> {
 }
 
 /**
+ * ADR-030: a syncer's window comes from `HistoryWindowPolicy`, never straight from the settings.
+ *
+ * Reading `historyRange` directly in `:app` looks harmless and silently disables the two-tier import:
+ * every type then imports the configured year, which is what the owner asked to stop. The read spans
+ * three lines, so the one-line `FORBIDDEN_PATTERNS` cannot see it.
+ */
+private fun checkSyncersAskTheWindowPolicy(root: java.io.File): List<String> {
+    val failures = mutableListOf<String>()
+    java.io.File(root, "app/src/main").walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
+        file.readLines().forEachIndexed { index, line ->
+            if (line.contains(".historyRange")) {
+                failures +=
+                    "${file.relativeTo(root).invariantSeparatorsPath}:${index + 1}: " +
+                        "the sync window comes from HistoryWindowPolicy, not from the settings (ADR-030)"
+            }
+        }
+    }
+    return failures
+}
+
+/**
  * The rest of the specification lint from `docs/tasks/README.md` §11, which lived only in that document.
  *
  * Three checks, each of which passes today; the point is that they keep passing. They are cheap and they
@@ -360,6 +381,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
         failures += checkTestingDocNames(java.io.File(sourceRoot.get()))
         failures += checkVersionTable(java.io.File(sourceRoot.get()))
         failures += checkDocumentation(java.io.File(sourceRoot.get()))
+        failures += checkSyncersAskTheWindowPolicy(java.io.File(sourceRoot.get()))
         if (migrationsEnabled.getOrElse(false)) failures += checkMigrations(java.io.File(sourceRoot.get()))
         if (releaseEnabled.getOrElse(false)) failures += checkPrivacyIsFinal(java.io.File(sourceRoot.get()))
 
