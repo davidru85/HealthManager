@@ -399,7 +399,7 @@ From the owner's manual review of 2026-12-26 (ADR-030). Full specs: `docs/tasks/
 
 - [x] **P15-01** Accept ADR-030 (**owner**) and record the decision in the ADR index, the definition and the Q7 answers. **Done when:** the four documents agree and `verifyProjectRules` is green.
 - [x] **P15-02** Steps list newest first: it shows the oldest day at the top today. **Done when:** each of the five sorted lists has a test that fails without its sort.
-- [ ] **P15-03** Calories list ordered by instant with a unique key per bucket, so a repeated local hour cannot crash the list. **Done when:** both tests pass.
+- [x] **P15-03** Calories list ordered by instant with a unique key per bucket, so a repeated local hour cannot crash the list. **Done when:** both tests pass.
 - [ ] **P15-04** `FullHistoryStore`: the per-type full-history flag, cleared by the wipe and by deleting a type. **Done when:** its five tests pass.
 - [ ] **P15-05** The automatic import and the hourly backfill cover 30 days. **Done when:** every syncer reads `HistoryWindowPolicy` and an install that already holds a year keeps it.
 - [ ] **P15-06** Each 7-day block is aggregated or resolved before the next is read, in all six syncers. **Done when:** the six ordering tests pass.
