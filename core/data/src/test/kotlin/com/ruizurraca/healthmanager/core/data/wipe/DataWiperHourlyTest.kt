@@ -98,6 +98,7 @@ class DataWiperHourlyTest {
                     noSync,
                     noReminder,
                     noRetention,
+                    com.ruizurraca.healthmanager.core.testing.fakes.FakeFullHistoryStore(),
                 )
             db.hourlyDao().upsertSteps(listOf(HourlyStepsEntity(1L, day, 0, 0, 100L, 1L)))
             db.hourlyDao().upsertCalories(listOf(HourlyCaloriesEntity(1L, day, 0, 0, 10.0, null, 1L)))

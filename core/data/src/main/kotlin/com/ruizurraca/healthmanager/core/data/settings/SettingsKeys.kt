@@ -9,6 +9,7 @@ object SettingsKeys {
     const val LAST_REMINDER_AT_EPOCH_MS = "last_reminder_at_epoch_ms"
     const val UNITS_OVERRIDE = "units_override"
     const val LAST_GRANTED_TYPES = "last_granted_types"
+    const val FULL_HISTORY_TYPES = "full_history_types"
 
     /**
      * Suffixed `_v2` on purpose: the previous key was set by a cleanup that deleted the wrong data,

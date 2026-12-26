@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.ruizurraca.healthmanager.core.domain.repository.FullHistoryStore
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.model.AppSettings
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -24,7 +25,8 @@ class SettingsRepositoryImpl
     constructor(
         private val dataStore: DataStore<Preferences>,
     ) : SettingsRepository,
-        LegacyCleanupFlag {
+        LegacyCleanupFlag,
+        FullHistoryStore {
         override val settings: Flow<AppSettings> = dataStore.data.map { it.toSettings() }
 
         override suspend fun setSyncInterval(interval: Duration) {
@@ -109,6 +111,21 @@ class SettingsRepositoryImpl
             dataStore.edit { it[BACKFILL_DONE] = done }
         }
 
+        override suspend fun fullHistoryTypes(): Set<HealthDataType> =
+            dataStore.data
+                .first()[FULL_HISTORY]
+                .orEmpty()
+                .mapNotNull { name -> HealthDataType.entries.firstOrNull { it.name == name } }
+                .toSet()
+
+        override suspend fun addFullHistoryType(type: HealthDataType) {
+            dataStore.edit { it[FULL_HISTORY] = it[FULL_HISTORY].orEmpty() + type.name }
+        }
+
+        override suspend fun removeFullHistoryType(type: HealthDataType) {
+            dataStore.edit { it[FULL_HISTORY] = it[FULL_HISTORY].orEmpty() - type.name }
+        }
+
         override suspend fun resetToDefaults() {
             dataStore.edit { preferences ->
                 val cleanupDone = preferences[LEGACY_CLEANUP_DONE]
@@ -153,6 +170,7 @@ class SettingsRepositoryImpl
             val UNITS = stringPreferencesKey(SettingsKeys.UNITS_OVERRIDE)
             val LEGACY_CLEANUP_DONE = booleanPreferencesKey(SettingsKeys.LEGACY_CLEANUP_DONE)
             val LAST_GRANTED = stringSetPreferencesKey(SettingsKeys.LAST_GRANTED_TYPES)
+            val FULL_HISTORY = stringSetPreferencesKey(SettingsKeys.FULL_HISTORY_TYPES)
             val BACKFILL_STEPS = stringPreferencesKey(SettingsKeys.HOURLY_BACKFILL_CURSOR_STEPS)
             val BACKFILL_CALORIES = stringPreferencesKey(SettingsKeys.HOURLY_BACKFILL_CURSOR_CALORIES)
             val BACKFILL_DONE = booleanPreferencesKey(SettingsKeys.HOURLY_BACKFILL_DONE)
