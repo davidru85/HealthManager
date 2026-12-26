@@ -310,3 +310,13 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
    other five types' populated states are the first thing to look at.
 3. **Delete the reference exports** `mockups/Stitch01.txt` and `mockups/Stitch02.txt` when you like; no
    document depends on them.
+
+---
+
+## 12. Phase 15 — fast first sync and full history on demand (added 2026-12-26)
+
+1. **Accept or reject ADR-030** (`docs/adr/030-two-tier-history-sync.md`). To accept, write
+   `I accept ADR-030` in the prompt of `docs/tasks/P15-prompt.md` when you start the agent. Check in
+   particular: the calories list moves from 30 to 365 days, and while a year is loading "Sync now" waits
+   for it.
+2. **Device check (P15-10, V-15)** after the sub-phase merges: the six steps are in `docs/tasks/P15.md`.
