@@ -112,7 +112,10 @@ private fun DrawScope.drawFill(
     )
 }
 
-/** DESIGN §12: the three gridlines and their labels sit at the top, the middle and the bottom. */
+/**
+ * DESIGN §12: the three gridlines and their labels are `[min, mid, max]`, and the line is plotted with
+ * the minimum at the bottom (`ChartGeometry.y`), so the maximum is the label at the top.
+ */
 private fun DrawScope.drawTrendFrame(
     measurer: TextMeasurer,
     style: TextStyle,
@@ -126,12 +129,7 @@ private fun DrawScope.drawTrendFrame(
     val widest = yLabels.maxOfOrNull { measurer.measure(it, style).size.width }?.toFloat() ?: 0f
     val plotLeft = (widest + ChartDrawing.plotGap.toPx()).coerceAtMost(size.width / 2f)
     yLabels.forEachIndexed { index, label ->
-        val y =
-            when (index) {
-                TOP_GRIDLINE -> 0f
-                MIDDLE_GRIDLINE -> plot / HALF_DIVISOR
-                else -> plot
-            }
+        val y = ChartGeometry.gridlineY(index, plot)
         drawLine(
             color = grid,
             start = Offset(plotLeft, y),
@@ -181,8 +179,6 @@ private fun List<LinePoint?>.toSegments(): List<List<LinePoint>> {
 }
 
 private const val GRIDLINE_LABELS = 3
-private const val TOP_GRIDLINE = 0
-private const val MIDDLE_GRIDLINE = 1
 private const val HALF_DIVISOR = 2f
 private const val DASHED_ALPHA = 0.35f
 private const val FILL_ALPHA = 0.22f
