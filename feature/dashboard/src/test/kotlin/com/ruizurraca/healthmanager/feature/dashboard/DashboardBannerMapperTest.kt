@@ -90,7 +90,9 @@ class DashboardBannerMapperTest {
             val banners = DashboardBannerMapper.map(SyncStatus.Idle(Instant.EPOCH), mode, fresh)
 
             assertEquals(DashboardBannerMessage.DEGRADED, banners.single().message)
-            assertEquals(BannerAction.TURN_ON_BACKGROUND, banners.single().action)
+            val expected =
+                BannerAction.TURN_ON_BACKGROUND.takeIf { mode == DegradedMode.BACKGROUND_PERMISSION_MISSING }
+            assertEquals(expected, banners.single().action)
         }
     }
 
