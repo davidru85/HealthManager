@@ -26,6 +26,7 @@ private fun SleepSessionRecord.Stage.toHcSleepStage(): HcSleepStage =
         type =
             when (stage) {
                 SleepSessionRecord.STAGE_TYPE_AWAKE -> SleepStageType.AWAKE
+                SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> SleepStageType.AWAKE_IN_BED
                 SleepSessionRecord.STAGE_TYPE_LIGHT -> SleepStageType.LIGHT
                 SleepSessionRecord.STAGE_TYPE_DEEP -> SleepStageType.DEEP
                 SleepSessionRecord.STAGE_TYPE_REM -> SleepStageType.REM
