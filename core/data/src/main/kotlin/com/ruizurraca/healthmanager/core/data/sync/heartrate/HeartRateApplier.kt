@@ -3,8 +3,10 @@ package com.ruizurraca.healthmanager.core.data.sync.heartrate
 import androidx.room3.withWriteTransaction
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.database.dao.HeartRateDao
+import com.ruizurraca.healthmanager.core.database.dao.HeartRateRetentionDao
 import com.ruizurraca.healthmanager.core.database.dao.RestingHeartRateDao
 import com.ruizurraca.healthmanager.core.database.entity.DirtyDayEntity
+import com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSampleEntity
 import com.ruizurraca.healthmanager.core.database.entity.HeartRateSeriesEntity
 import com.ruizurraca.healthmanager.core.database.entity.RestingHeartRateEntity
@@ -80,26 +82,10 @@ class HeartRateApplier(
                 // A replaced series may have occupied other days; those are dirty as well.
                 dirty += storedDays(fresh, stored)
 
-                val cutoff = retentionCutoffEpochMs()
                 val rows = fresh.map { record -> record.toSeries(deviceZone) }
-                val samples =
-                    fresh.flatMap { record ->
-                        val alreadyCondensed =
-                            cutoff != null &&
-                                db.heartRateRetentionDao().countBucketsOn(record.startLocalDate(deviceZone)) > 0
-                        record.samples
-                            .filterNot { sample ->
-                                // Already condensed into buckets: merging it again would double count.
-                                alreadyCondensed && sample.time.toEpochMilli() < cutoff
-                            }.map { sample ->
-                                HeartRateSampleEntity(
-                                    seriesHcId = record.id,
-                                    timeEpochMs = sample.time.toEpochMilli(),
-                                    localDate = localDateOf(sample.time, record.startOffsetSeconds, deviceZone),
-                                    bpm = sample.bpm,
-                                )
-                            }
-                    }
+                val routed = routeSamples(db.heartRateRetentionDao(), fresh, deviceZone)
+                val samples = routed.detail
+                dirty += routed.bucketedDays
                 dao.upsertSeries(rows)
                 // Replaced as a block: the series is the parent, so its samples are whatever the
                 // incoming record says, never a merge with what was there before.
@@ -120,6 +106,77 @@ class HeartRateApplier(
                 )
             }
         }
+
+    private class RoutedSamples(
+        val detail: List<HeartRateSampleEntity>,
+        val bucketedDays: Set<LocalDate>,
+    )
+
+    /**
+     * Samples are stored as detail, except those older than the retention cutoff on a day that was
+     * already condensed: those go straight into buckets.
+     */
+    private suspend fun routeSamples(
+        retention: HeartRateRetentionDao,
+        fresh: List<HcHeartRateRecord>,
+        deviceZone: ZoneId,
+    ): RoutedSamples {
+        val cutoff = retentionCutoffEpochMs()
+        val condensedDates = mutableMapOf<LocalDate, Boolean>()
+        val late = linkedMapOf<Pair<String, Long>, MutableList<Pair<LocalDate, Int>>>()
+        val detail =
+            fresh.flatMap { record ->
+                record.samples.mapNotNull { sample ->
+                    val time = sample.time.toEpochMilli()
+                    val date = localDateOf(sample.time, record.startOffsetSeconds, deviceZone)
+                    val condensed =
+                        cutoff != null &&
+                            time < cutoff &&
+                            condensedDates.getOrPut(date) { retention.countBucketsOn(date) > 0 }
+                    if (condensed) {
+                        val start = BucketMerge.bucketStartFor(time, DomainConstants.HR_BUCKET.toMillis())
+                        late.getOrPut(record.originPackage to start) { mutableListOf() }.add(date to sample.bpm)
+                        null
+                    } else {
+                        HeartRateSampleEntity(
+                            seriesHcId = record.id,
+                            timeEpochMs = time,
+                            localDate = date,
+                            bpm = sample.bpm,
+                        )
+                    }
+                }
+            }
+        return RoutedSamples(detail, bucketLateSamples(retention, late))
+    }
+
+    /**
+     * Samples that arrive after their day was condensed. A slot that already has a bucket for the
+     * origin has counted them (or a re-read is repeating them); any other slot gets its own bucket.
+     */
+    private suspend fun bucketLateSamples(
+        retention: HeartRateRetentionDao,
+        late: Map<Pair<String, Long>, List<Pair<LocalDate, Int>>>,
+    ): Set<LocalDate> {
+        val buckets =
+            late.mapNotNull { (key, rows) ->
+                val (origin, start) = key
+                if (retention.bucket(origin, start) != null) return@mapNotNull null
+                val merged = BucketMerge.of(rows.map { it.second }, origin, start)
+                HeartRateBucketEntity(
+                    originPackage = origin,
+                    bucketStartEpochMs = start,
+                    localDate = rows.first().first,
+                    minBpm = merged.minBpm,
+                    bpmSum = merged.bpmSum,
+                    avgBpm = merged.avgBpm,
+                    maxBpm = merged.maxBpm,
+                    samplesCount = merged.samplesCount,
+                )
+            }
+        if (buckets.isNotEmpty()) retention.insertBuckets(buckets)
+        return buckets.mapTo(linkedSetOf()) { it.localDate }
+    }
 
     /** One version query per chunk, not per series: a page is up to 1000 records. */
     private suspend fun storedVersions(
@@ -179,9 +236,6 @@ class HeartRateApplier(
         record: HcHeartRateRecord,
         stored: RecordVersion?,
     ): Boolean = stored != null && record.lastModified.toEpochMilli() < stored.lastModifiedEpochMs
-
-    private fun HcHeartRateRecord.startLocalDate(deviceZone: ZoneId): LocalDate =
-        localDateOf(start, startOffsetSeconds, deviceZone)
 
     private fun HcHeartRateRecord.toSeries(deviceZone: ZoneId) =
         HeartRateSeriesEntity(
