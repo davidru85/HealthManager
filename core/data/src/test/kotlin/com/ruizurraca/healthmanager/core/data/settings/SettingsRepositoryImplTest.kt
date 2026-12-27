@@ -34,6 +34,30 @@ class SettingsRepositoryImplTest {
     }
 
     @Test
+    fun `given nothing stored when the sync interval is read then it is four hours`() =
+        runTest {
+            val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
+            val repository = repository(scope, folder.newFile("four-hours.preferences_pb"))
+
+            val settings = repository.settings.first()
+
+            assertEquals(Duration.ofHours(4), settings.syncInterval)
+            scope.cancel()
+        }
+
+    @Test
+    fun `given one hour stored when the sync interval is read then the stored choice is kept`() =
+        runTest {
+            val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
+            val repository = repository(scope, folder.newFile("kept.preferences_pb"))
+
+            repository.setSyncInterval(Duration.ofHours(1))
+
+            assertEquals(Duration.ofHours(1), repository.settings.first().syncInterval)
+            scope.cancel()
+        }
+
+    @Test
     fun `given no stored value then the defaults are read`() =
         runTest {
             val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
@@ -41,7 +65,7 @@ class SettingsRepositoryImplTest {
 
             val settings = repository.settings.first()
 
-            assertEquals(Duration.ofHours(1), settings.syncInterval)
+            assertEquals(Duration.ofHours(4), settings.syncInterval)
             assertEquals(Duration.ofDays(365), settings.historyRange)
             assertEquals(false, settings.onboardingCompleted)
             assertEquals(emptySet(), settings.pendingRevocationPrompts)
@@ -80,7 +104,7 @@ class SettingsRepositoryImplTest {
 
             assertFailsWith<IllegalArgumentException> { repository.setSyncInterval(Duration.ofMinutes(14)) }
 
-            assertEquals(Duration.ofHours(1), repository.settings.first().syncInterval)
+            assertEquals(Duration.ofHours(4), repository.settings.first().syncInterval)
             scope.cancel()
         }
 
@@ -109,7 +133,7 @@ class SettingsRepositoryImplTest {
             repository.resetToDefaults()
 
             val settings = repository.settings.first()
-            assertEquals(Duration.ofHours(1), settings.syncInterval)
+            assertEquals(Duration.ofHours(4), settings.syncInterval)
             assertEquals(false, settings.onboardingCompleted)
             assertTrue(repository.isDone())
             scope.cancel()

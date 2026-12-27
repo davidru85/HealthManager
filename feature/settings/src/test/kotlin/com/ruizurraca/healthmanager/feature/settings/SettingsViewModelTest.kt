@@ -411,8 +411,9 @@ class SettingsViewModelTest {
             val viewModel = viewModel()
 
             viewModel.state.test {
-                val state = awaitWhere { it.values.frequency == FrequencyChoice.FOUR_HOURS }
-                assertEquals(HistoryChoice.NINETY, state.values.history)
+                // The default is FOUR_HOURS too, so the stored history is what proves the real value arrived.
+                val state = awaitWhere { it.values.history == HistoryChoice.NINETY }
+                assertEquals(FrequencyChoice.FOUR_HOURS, state.values.frequency)
                 cancelAndIgnoreRemainingEvents()
             }
         }

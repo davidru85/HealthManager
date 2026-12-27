@@ -1,6 +1,6 @@
 # ADR-009: History depth
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR-032, 2026-12-27: the depth is loaded from the end of each list)
 - **Date:** 2026-12-13
 
 ## Context

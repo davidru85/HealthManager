@@ -51,7 +51,7 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 1. **Onboarding and permissions:** Health Connect availability, per-type permission request, rationale screen (mandatory), mandatory background read permission request and optional history permission request.
 2. **Dashboard:** the MVP's only data screen, with all the data for the six types, last sync indicator and status.
 3. **Lists and details per type (phase 11):** six lists (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart rate day, weight entry), designed after the MVP was declared and now part of the build handed to contacts.
-4. **Settings:** per-type sync status, granted permissions, sync now, sync frequency (1 hour by default), per-type source priority, history range, units, unlink from Health Connect and local data wipe.
+4. **Settings:** per-type sync status, granted permissions, sync now, sync frequency (4 hours by default), per-type source priority, units, unlink from Health Connect and local data wipe. There is no history-range setting: history depth is loaded from the end of each list (ADR-032).
 
 ### Out of scope for v1
 
@@ -298,7 +298,7 @@ The loop on the left walks the changelog pages; the initial load and the resync 
 
 1. If the type's permission is missing, mark it `PermissionMissing` and move on to the next type.
 2. Request the changes token **before** reading and store it in `sync_state`. Anything written during the import will then arrive later through the changelog.
-3. Window: the type's target range, 30 days until its list is opened and the configured range (default 1 year) afterwards, capped at 30 days without the history permission (ADR-030). Persist the fixed inclusive-start/exclusive-end bounds in `sync_state` in the token transaction, before any read.
+3. Window: the type's requested depth, 30 days by default and 3 or 12 months after the user loads more from that type's list (ADR-032), capped at 30 days without the history permission. Persist the fixed inclusive-start/exclusive-end bounds in `sync_state` in the token transaction, before any read.
 4. Split the window into 7-day blocks, **newest first**, so the dashboard fills up as soon as possible. Clip the oldest block to the persisted start. Each block is read with paging.
 5. Each page is committed in one transaction: upsert and dirty days enqueued. After the last page and that block's successful aggregation/recompute, a transaction updates `import_cursor` and block counters. The original window bounds stay unchanged on resume.
 6. If the app is backgrounded or killed, the next sync resumes from the last completed block. Repeating a block is harmless because the upsert is idempotent.
@@ -657,7 +657,7 @@ The two-tier import of ADR-030 (`docs/tasks/P14.md`).
 
 ### Phase 15. Today first, load on demand, background freshness
 
-Planned on 2026-12-27 from the owner's manual review: stored data is shown at once, today is synchronised before the previous 30 days, lists show 30 days and load 3 months and then a year on request, and the periodic sync defaults to 4 hours. It changes parts of decisions No. 6 (ADR-006) and ADR-030, which stay in force until P15-01 supersedes them.
+Planned on 2026-12-27 from the owner's manual review: stored data is shown at once, today is synchronised before the previous 30 days, lists show 30 days and load 3 months and then a year on request, and the periodic sync defaults to 4 hours. ADR-031 (today first, previous 30 days once a day, 4-hour default) supersedes part of No. 6 (ADR-006); ADR-032 (history on demand) supersedes ADR-030 and amends No. 9 (ADR-009).
 
 **Done when:** the items of `docs/tasks/P15.md` are accepted on a device.
 
@@ -731,10 +731,10 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 | 3 | minSdk | 28 or 34 | Decided: minSdk 34 (Android 14) | Decided |
 | 4 | Room version | 2.8.x or 3.0.x | Decided: Room 3.0.x (`androidx.room3`) | Decided |
 | 5 | `connect-client` version | 1.1.0 stable or 1.2.0 alpha | Decided: 1.1.0 now; move to 1.2.0 once it reaches beta or stable | Decided |
-| 6 | Background sync frequency | 15 minutes, 1 hour or 2 to 4 hours | Decided: 1 hour by default, adjustable in Settings | Decided |
+| 6 | Background sync frequency | 15 minutes, 1 hour or 2 to 4 hours | Decided: 4 hours by default, adjustable in Settings | Decided |
 | 7 | Background permission denied or unavailable | Block the app or degraded mode | Decided: degraded mode with a persistent notice and a reminder after 25 days | Decided |
 | 8 | Deduplication method for sleep, exercise, heart rate and weight | Source priority, automatic rule or both | Decided: configurable source priority plus overlap detection | Decided |
-| 9 | History depth | 30 days or history permission with a configurable range | Decided: optional history permission, 1 year by default | Decided |
+| 9 | History depth | 30 days or history permission with a configurable range | Decided: optional history permission; lists load 30 days, then 3 months and a year on request (ADR-032) | Decided |
 | 10 | Database encryption | None or SQLCipher | Decided: SQLCipher prepared from v1 and enabled before handing the app to contacts; database always excluded from backups | Decided |
 | 11 | Heart rate sample retention | 7, 30, 90 days or everything | Decided: tiered, 30 days of detail and then 5-minute buckets | Decided |
 | 12 | Sleep day | Start day or wake-up day | Decided: wake-up day | Decided |
@@ -782,7 +782,9 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Phase 11 decisions accepted (20 December 2026):** the owner accepted ADR-024, ADR-025 and ADR-026 in P11-01. Hourly steps and calories are stored in Room and read only from the Health Connect aggregate; every list and detail screen lives in `:feature:metrics` with routes and arguments in `:app`; the sleep list presents recorded sessions while the night aggregate keeps ADR-013's merge. The phase-11 items are unblocked from this date.
 - **Charts decision superseded, ADR-029 (24 December 2026):** ADR-022 chose Vico, and no module ever added it. ADR-029 draws the charts of `docs/DESIGN.md` §12 with `Canvas` and adds no dependency, which supersedes ADR-022's decision; the ADR stays as history.
 - **Warm visual language, ADR-029 (24 December 2026, accepted):** the UI adopts the warm palette, hierarchy and charts of the owner's Stitch reference. System fonts and dynamic colour stay (answered by the owner). Implemented by phase 13 (`docs/tasks/P13.md`).
-- **Two-tier history sync, ADR-030 (2026-12-26):** the automatic import covers 30 days; opening a list imports that type's configured range (1 year by default) in the background; the calories list reads 365 days; every list is newest first. No. 9 (history permission optional, 1 year by default) is unchanged.
+- **Two-tier history sync, ADR-030 (2026-12-26):** the automatic import covers 30 days; opening a list imports that type's configured range (1 year by default) in the background; the calories list reads 365 days; every list is newest first. No. 9 (history permission optional, 1 year by default) is unchanged. Superseded by ADR-032 on 2026-12-27.
+- **Today first, ADR-031 (2026-12-27, accepted):** every run reads today for all permitted types before the per-type sync, and re-reads the previous 30 days at most once per local day and per type, without moving changes tokens or import cursors; a run already in flight is never preempted. The default background interval is 4 hours and a stored user choice is kept. Supersedes No. 6 (ADR-006) in part.
+- **History on demand, ADR-032 (2026-12-27, accepted):** lists show 30 days and load 3 months and then a year from a button at their end, for that type only, remembering the depth; the history permission is asked for by that button and a denial hides it; the history-range setting is removed; charts and detail screens never request older data. Supersedes ADR-030 and amends No. 9 (ADR-009).
 
 ## References
 

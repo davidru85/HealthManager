@@ -1,6 +1,6 @@
 # ADR-006: Background sync frequency
 
-- **Status:** Accepted
+- **Status:** Accepted (superseded in part by ADR-031, 2026-12-27: the default interval is 4 hours)
 - **Date:** 2026-12-13
 
 ## Context
