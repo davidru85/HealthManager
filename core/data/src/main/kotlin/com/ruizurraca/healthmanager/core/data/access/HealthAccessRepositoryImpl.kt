@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Caches the permission snapshot so navigation never sees a fabricated all-false state, and keeps a
  * revocation prompt pending only for a type that had been granted before.
  */
+@Singleton
 class HealthAccessRepositoryImpl
     @Inject
     constructor(
