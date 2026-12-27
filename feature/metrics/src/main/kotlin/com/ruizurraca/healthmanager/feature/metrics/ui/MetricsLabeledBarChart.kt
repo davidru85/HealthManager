@@ -60,7 +60,7 @@ fun MetricsLabeledBarChart(
             val centre = ChartGeometry.slotCentre(index, bars.size, size.width)
             if (value != null) {
                 val barWidth = minOf(LABELED_BAR_MAX.toPx(), slot * BAR_WIDTH_FRACTION)
-                val extent = ChartGeometry.bar(value, max = top, height = plot)
+                val extent = ChartGeometry.labeledBar(value, max = top, height = plot, band = band)
                 if (extent != null) {
                     drawRoundedBar(
                         color = accentColor,

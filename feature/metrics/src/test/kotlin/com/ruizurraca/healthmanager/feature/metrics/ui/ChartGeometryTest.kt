@@ -133,4 +133,13 @@ class ChartGeometryTest {
         assertEquals(50f, ChartGeometry.gridlineY(index = 1, height = height))
         assertEquals(0f, ChartGeometry.gridlineY(index = 2, height = height))
     }
+
+    @Test
+    fun `given the tallest labeled bar then it starts below the value label band`() {
+        val extent = ChartGeometry.labeledBar(value = 8.0, max = 8.0, height = height, band = 20f)
+
+        assertEquals(20f, extent?.start)
+        assertEquals(20f + height, extent?.endInclusive)
+    }
+
 }
