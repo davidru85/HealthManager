@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.model.DailySteps
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.HourlySteps
+import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.model.TypeSyncState
 import com.ruizurraca.healthmanager.core.testing.FakeClock
@@ -153,6 +154,37 @@ class ObserveStepsListUseCaseTest {
 
                 assertEquals(1, rows.size)
                 assertEquals(0, rows.single().total)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given stored days and a running sync when observed then the stored days are emitted first`() =
+        runTest {
+            // R1: the first emission carries Room's rows. A list that only emitted once Health
+            // Connect answered would blank the screen on every open.
+            steps.data.value = listOf(day(0), day(1))
+            sync.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to
+                        TypeSyncState(
+                            HealthDataType.STEPS,
+                            TypePhase.IMPORTING,
+                            null,
+                            null,
+                            ImportProgress(1, 5),
+                        ),
+                )
+
+            useCase().invoke().test {
+                val first = awaitItem()
+
+                assertEquals(
+                    listOf(TestDates.TODAY, TestDates.TODAY.minusDays(1)),
+                    first.content.orEmpty().map { it.date },
+                )
+                // The sync state decorates the card; it never gates the rows behind it.
+                assertEquals(TypePhase.IMPORTING, first.phase)
                 cancelAndIgnoreRemainingEvents()
             }
         }

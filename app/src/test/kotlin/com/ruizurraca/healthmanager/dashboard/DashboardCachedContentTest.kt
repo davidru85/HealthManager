@@ -26,6 +26,7 @@ import com.ruizurraca.healthmanager.core.testing.fakes.FakeSleepRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeStepsRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeWeightRepository
+import com.ruizurraca.healthmanager.feature.steps.StepsCardUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -172,6 +174,26 @@ class DashboardCachedContentTest {
 
             val state = withTimeout(2_000) { vm.state.first { it.hasCachedContent } }
 
+            assertTrue(state.hasCachedContent)
+        }
+
+    @Test
+    fun `given stored data and a gated sync when the dashboard opens then the stored values are shown`() =
+        runTest(dispatcher) {
+            // R1: the dashboard reads Room, never Health Connect. A sync held open must not delay,
+            // blank or gate the stored number.
+            val steps = FakeStepsRepository()
+            steps.data.value = listOf(DailySteps(TestDates.TODAY, total = 4_040, computedAt = TestDates.NOW))
+            val sync = FakeSyncRepository()
+            sync.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to TypeSyncState(HealthDataType.STEPS, TypePhase.UP_TO_DATE, now, null, null),
+                )
+            val vm = viewModel(steps = steps, sync = sync)
+
+            val state = withTimeout(2_000) { vm.state.first { it.steps is StepsCardUiState.Content } }
+
+            assertEquals("4,040", (state.steps as StepsCardUiState.Content).content.value)
             assertTrue(state.hasCachedContent)
         }
 
