@@ -28,15 +28,16 @@ class PermissionViewModel
         private val requestSync: RequestSyncUseCase,
     ) : ViewModel() {
         /**
-         * Every read permission, plus background and history. The optional grants are included on
-         * purpose: a user tapping "grant" wants the card filled, not half of it.
+         * The read permissions of the data types only. Background and history are optional and have
+         * their own entry points; once either is permanently declined the system closes the whole
+         * request without showing it, so bundling them would leave the card's button doing nothing.
          */
         fun allPermissions(): Set<String> =
             healthAccess.permissionsToRequest(
                 HealthPermissionRequest(
                     types = DATA_TYPE_ORDER.toSet(),
-                    includeBackground = true,
-                    includeHistory = true,
+                    includeBackground = false,
+                    includeHistory = false,
                 ),
             )
 
