@@ -96,7 +96,8 @@ class SyncCoordinator(
         val claim = CompletableDeferred<SyncReport>()
         val joined =
             mutex.withLock {
-                inFlight?.takeIf { it.isActive } ?: run {
+                // A new grant must be read: joining a run that already read the grants would miss it.
+                inFlight?.takeIf { it.isActive && trigger != SyncTrigger.PERMISSIONS_GRANTED } ?: run {
                     inFlight = claim
                     null
                 }

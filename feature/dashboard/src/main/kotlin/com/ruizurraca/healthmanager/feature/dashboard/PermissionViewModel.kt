@@ -55,7 +55,7 @@ class PermissionViewModel
             viewModelScope.launch {
                 runCatching {
                     healthAccess.refreshPermissionState()
-                    requestSync(SyncTrigger.MANUAL)
+                    requestSync(SyncTrigger.PERMISSIONS_GRANTED)
                 }.onFailure { if (it is CancellationException) throw it }
             }
         }
