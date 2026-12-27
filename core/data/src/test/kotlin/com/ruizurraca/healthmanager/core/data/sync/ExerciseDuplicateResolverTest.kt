@@ -138,4 +138,27 @@ class ExerciseDuplicateResolverTest {
             assertThat(db.exerciseDao().duplicateOf("b")).isNull()
             db.close()
         }
+
+    @Test
+    fun `given overlapping sessions of different types from different origins then both are kept`() =
+        runTest {
+            val db = db()
+            db.sourcePriorityDao().upsert(
+                listOf(
+                    SourcePriorityEntity(HealthDataType.EXERCISE.name, "com.watch", 0),
+                    SourcePriorityEntity(HealthDataType.EXERCISE.name, "com.phone", 1),
+                ),
+            )
+            db.exerciseDao().upsertSessions(
+                listOf(
+                    session("a", "com.watch", 600, 60).copy(exerciseType = 56),
+                    session("b", "com.phone", 610, 60).copy(exerciseType = 8),
+                ),
+            )
+
+            resolver(db).resolve(setOf(day))
+
+            assertThat(db.exerciseDao().duplicateOf("b")).isNull()
+            db.close()
+        }
 }
