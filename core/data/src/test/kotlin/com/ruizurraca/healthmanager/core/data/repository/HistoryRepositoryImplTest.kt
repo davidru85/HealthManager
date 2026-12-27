@@ -213,5 +213,4 @@ class HistoryRepositoryImplTest {
                 assertEquals(null, store.get(HealthDataType.STEPS))
             }
         }
-
 }

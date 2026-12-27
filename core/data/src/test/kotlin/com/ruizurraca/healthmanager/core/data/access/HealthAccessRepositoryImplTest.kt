@@ -374,5 +374,4 @@ class HealthAccessRepositoryImplTest {
             )
             assertFalse(repository.isUnlinked)
         }
-
 }

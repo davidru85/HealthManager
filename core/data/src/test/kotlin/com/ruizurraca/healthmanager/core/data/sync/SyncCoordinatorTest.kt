@@ -423,5 +423,4 @@ class SyncCoordinatorTest {
             assertThat(engine.runs).isEqualTo(0)
             assertThat(report.results).isEmpty()
         }
-
 }

@@ -124,5 +124,4 @@ class SleepDetailScreenTest {
             .onNodeWithTag("sleep.detail.proportion.segment.light", useUnmergedTree = true)
             .assertHeightIsEqualTo(14.dp)
     }
-
 }

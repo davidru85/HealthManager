@@ -141,5 +141,4 @@ class ChartGeometryTest {
         assertEquals(20f, extent?.start)
         assertEquals(20f + height, extent?.endInclusive)
     }
-
 }
