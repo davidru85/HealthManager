@@ -6,7 +6,7 @@ Step-by-step specs for every item in `BACKLOG.md`. They are written so that an a
 - `docs/tasks/P<n>.md` = how, for each item. Ticking a step inside a task file is progress inside the item, not item status.
 - Sources of truth, in order: `docs/HealthManager_definition.md`, `docs/adr/*`, `AGENTS.md`, then `docs/ARCHITECTURE.md`, `docs/SYNC_ENGINE.md`, `docs/TESTING.md`, then this folder. If this folder contradicts a higher source, the higher source wins and you must report the contradiction.
 
-Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11 (lists and detail screens)](P11.md) · [P12 (Play release)](P12.md) · [P13 (Material 3)](P13.md) · [P14 (warm visual language)](P14.md) · [P15 (two-tier history sync)](P15.md), [executor prompt](P15-prompt.md) · [X (post-MVP)](X.md)
+Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11 (lists and detail screens)](P11.md) · [P12 (Play release)](P12.md) · [P13 (Material 3)](P13.md) · [P14 (warm visual language)](P14.md) · [P15 (two-tier history sync)](P15.md), [executor prompt](P15-prompt.md) · [P16 (today first, load on demand)](P16.md) · [X (post-MVP)](X.md)
 
 ---
 
@@ -335,6 +335,8 @@ M2 exit: the 14 scenarios pass for all six types.
 **Pass 4, milestone M5 (Play release):** P12-01 → P12-05 → P12-02 → P12-06 → P12-03 → P12-04. It runs after the screens (SC-75) and the two phases were renumbered to match that order (SC-77). Post-MVP: the remaining X-*.
 
 **Pass 5 (owner review of 2026-12-26):** P15-01 → P15-09 in one pull request, then P15-10 on a device. It runs before the remaining Play-release items.
+
+**Pass 6 (owner review of 2026-12-27):** P16-01 → P16-10, one pull request per sub-phase. It also runs before the remaining Play-release items.
 
 Within a pass, never start an item before its **Depends on** items are `[x]`.
 

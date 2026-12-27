@@ -643,6 +643,12 @@ Follows phase 10 and precedes the Play release (phase 12): the screens ship in t
 
 **Done when:** every screen, state and formula in `docs/tasks/P11.md` is implemented and tested, the hourly tables survive the migration and a DST day on a device, and the owner confirms the entry points on the Pixel.
 
+### Phase 16. Today first, load on demand, background freshness
+
+Planned on 2026-12-27 from the owner's manual review: stored data is shown at once, today is synchronised before the previous 30 days, lists show 30 days and load 3 months and then a year on request, and the periodic sync defaults to 4 hours. It changes parts of decisions No. 6 (ADR-006) and ADR-030, which stay in force until P16-01 supersedes them.
+
+**Done when:** the items of `docs/tasks/P16.md` are accepted on a device.
+
 ### Phase 12. Google Play release (testing with contacts and, later, production)
 
 1. Health apps declaration in Play Console, consistent with the manifest permissions.

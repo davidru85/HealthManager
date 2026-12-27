@@ -410,6 +410,31 @@ From the owner's manual review of 2026-12-26 (ADR-030). Full specs: `docs/tasks/
 
 ---
 
+## Phase 16. Today first, load on demand, background freshness (P1)
+
+*(added 2026-12-27)* From the owner's manual review of 2026-12-27: opening the app takes too long to bring Health Connect up to date. Specs: `docs/tasks/P16.md`. The open questions and their proposed answers are there too; **P16-01 closes them before any code**.
+
+### 16.1 Decisions and background sync
+
+- [ ] **P16-01** Owner answers to the open questions, the ADRs that supersede ADR-006 (default frequency) and the parts of ADR-030 this replaces, the document sync, and the step-level specs of P16-02..P16-10. **Done when:** the answers are recorded with their date, the ADRs are `Accepted`, and every item below meets the Definition of Ready.
+- [ ] **P16-02** The periodic sync runs every **4 hours** by default (1 hour today); the user can still change it in Settings. A frequency the user already chose is kept. **Done when:** a new install schedules 4 hours, a stored choice is unchanged, and Settings shows the effective value.
+- [ ] **P16-03** With the app closed and the background read permission granted, the periodic sync stores new Health Connect data in Room. **Done when:** a worker test proves the write and the owner observes it on the device.
+
+### 16.2 Staged sync on open
+
+- [ ] **P16-04** Opening the app shows what Room holds at once, before and regardless of any Health Connect read. **Done when:** a test with a sync that never returns still renders the cached content on the dashboard and the lists.
+- [ ] **P16-05** First stage on open: today's data of every type is read, stored and shown before any older day. **Done when:** a test proves that all granted types have today's rows before the first read of an earlier day, including while an older import is running.
+- [ ] **P16-06** Second stage, automatic after the first: the previous days of the 30-day window, today excluded, newest first. **Done when:** the order is proven by test, an interrupted stage resumes, and applying it twice leaves Room identical.
+
+### 16.3 Lists load more on demand
+
+- [ ] **P16-07** The six lists show the last 30 days by default, newest first, and opening a list no longer imports its full history. **Done when:** each list is tested on both sides of the window and no import is requested on open.
+- [ ] **P16-08** A "Load more" button is the last item of each list. While loading, the list stays anchored at the bottom and a spinner replaces the button; the new rows are appended below. Not pressing it leaves the list as it is. **Done when:** button, spinner, anchoring and appended order are tested for the six lists.
+- [ ] **P16-09** First press: the selected type's last **3 months**. Second press: its last **year**. Every row goes into Room before the UI shows it, and there is no button after the year. **Done when:** tests cover both levels, a failure that brings the button back, and the other five types staying untouched.
+- [ ] **P16-10** Device check (**owner**): time to cached content, time to today's data, the order of the stages, both load levels, and a background run. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.
+
+---
+
 ## Phase 12. Google Play release (P1)
 
 **Why this phase comes last:** the owner put the list and detail screens (phase 11) ahead of the Play handoff on 2026-12-19, so the first build that reaches contacts carries them. The two phases were then renumbered to match that order (phase 11 screens, phase 12 release); see SC-77 for the old-to-new mapping.
