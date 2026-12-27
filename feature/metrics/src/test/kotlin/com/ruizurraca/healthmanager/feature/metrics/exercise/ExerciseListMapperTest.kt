@@ -61,8 +61,8 @@ class ExerciseListMapperTest {
     )
 
     @Test
-    fun `given code 79 then the row says Running`() {
-        assertThat(mapper.rows(listOf(session(79))).single().typeLabel).isEqualTo("Running")
+    fun `given code 56 then the row says Running`() {
+        assertThat(mapper.rows(listOf(session(56))).single().typeLabel).isEqualTo("Running")
     }
 
     @Test
@@ -72,17 +72,17 @@ class ExerciseListMapperTest {
 
     @Test
     fun `given a title equal to the type label then line 3 is absent`() {
-        assertThat(mapper.rows(listOf(session(79, title = "Running"))).single().title).isNull()
+        assertThat(mapper.rows(listOf(session(56, title = "Running"))).single().title).isNull()
     }
 
     @Test
     fun `given a title with blanks only then line 3 is absent`() {
-        assertThat(mapper.rows(listOf(session(79, title = "   "))).single().title).isNull()
+        assertThat(mapper.rows(listOf(session(56, title = "   "))).single().title).isNull()
     }
 
     @Test
     fun `given a different title then it is kept`() {
-        assertThat(mapper.rows(listOf(session(79, title = "Morning run"))).single().title).isEqualTo("Morning run")
+        assertThat(mapper.rows(listOf(session(56, title = "Morning run"))).single().title).isEqualTo("Morning run")
     }
 
     @Test
@@ -92,7 +92,7 @@ class ExerciseListMapperTest {
             mapper
                 .rows(
                     listOf(
-                        session(79, start = "2026-12-15T22:30:00Z", end = "2026-12-16T00:30:00Z"),
+                        session(56, start = "2026-12-15T22:30:00Z", end = "2026-12-16T00:30:00Z"),
                     ),
                 ).single()
 

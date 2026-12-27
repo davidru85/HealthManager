@@ -31,7 +31,7 @@ class ObserveExerciseDetailUseCaseTest {
     private fun session(id: String = "e1") =
         ExerciseSession(
             id = id,
-            exerciseTypeCode = 79,
+            exerciseTypeCode = 56,
             title = null,
             notes = null,
             start = Instant.parse("2026-12-15T08:00:00Z"),

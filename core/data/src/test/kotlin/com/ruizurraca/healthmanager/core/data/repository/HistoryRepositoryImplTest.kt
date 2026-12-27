@@ -60,6 +60,7 @@ class HistoryRepositoryImplTest {
         runner: CountingRunner,
         flags: FakeFullHistoryStore,
         grants: Set<String>,
+        mayRun: suspend () -> Boolean = { true },
     ): HistoryRepositoryImpl {
         rig.fake.grants = grants
         val store = SyncStateStore(rig.databaseAccess)
@@ -67,7 +68,7 @@ class HistoryRepositoryImplTest {
             fullHistory = flags,
             windows = HistoryWindowPolicy(rig.settings, flags, store),
             store = store,
-            coordinator = SyncCoordinator(runner, rig.clock, Duration.ofMinutes(5), { null }),
+            coordinator = SyncCoordinator(runner, rig.clock, Duration.ofMinutes(5), { null }, mayRun = mayRun),
             dataSource = rig.dataSource,
             scope = this,
             logger =
@@ -182,6 +183,34 @@ class HistoryRepositoryImplTest {
                 val repository = repository(rig, runner, flags, grantsWithHistory())
 
                 repository.request(HealthDataType.STEPS).join()
+            }
+        }
+
+    @Test
+    fun `given a wipe ended onboarding while a history request waits then nothing is read again`() =
+        runTest {
+            // QA-004 on a real database: the wipe empties sync_state and clears onboarding while the
+            // repository still has attempts queued; without the guard each attempt re-imports.
+            EngineTestRig().use { rig ->
+                val flags = FakeFullHistoryStore()
+                val store = SyncStateStore(rig.databaseAccess)
+                seedCompletedImport(store, month)
+                var onboarding = true
+                val runner =
+                    CountingRunner {
+                        if (!onboarding) {
+                            seedCompletedImport(store, month)
+                        }
+                    }
+                val repository =
+                    repository(rig, runner, flags, grantsWithHistory(), mayRun = { onboarding })
+
+                onboarding = false
+                rig.databaseAccess.write { it.clearAllTables() }
+                repository.request(HealthDataType.STEPS).join()
+
+                assertEquals(0, runner.calls)
+                assertEquals(null, store.get(HealthDataType.STEPS))
             }
         }
 }

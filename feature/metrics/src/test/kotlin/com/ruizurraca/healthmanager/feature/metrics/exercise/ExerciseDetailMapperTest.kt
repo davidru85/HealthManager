@@ -51,7 +51,7 @@ class ExerciseDetailMapperTest {
         session =
             ExerciseSession(
                 id = "e1",
-                exerciseTypeCode = 79,
+                exerciseTypeCode = 56,
                 title = null,
                 notes = null,
                 start = Instant.parse(start),
@@ -80,7 +80,7 @@ class ExerciseDetailMapperTest {
         val session =
             ExerciseSession(
                 id = "e1",
-                exerciseTypeCode = 79,
+                exerciseTypeCode = 56,
                 title = null,
                 notes = null,
                 start = Instant.parse("2026-12-15T23:00:00Z"),

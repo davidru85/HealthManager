@@ -404,4 +404,23 @@ class SyncCoordinatorTest {
             assertThat(coordinator.status.value is com.ruizurraca.healthmanager.core.model.SyncStatus.Failed)
                 .isEqualTo(true)
         }
+
+    @Test
+    fun `given a run that may not start when triggered then the engine is never called`() =
+        runTest {
+            val engine = FakeEngine()
+            val coordinator =
+                SyncCoordinator(
+                    runner = engine,
+                    clock = FakeClock(start),
+                    throttleWindow = Duration.ofMinutes(5),
+                    lastRunAtEpochMs = { null },
+                    mayRun = { false },
+                )
+
+            val report = coordinator.sync(SyncTrigger.MANUAL)
+
+            assertThat(engine.runs).isEqualTo(0)
+            assertThat(report.results).isEmpty()
+        }
 }

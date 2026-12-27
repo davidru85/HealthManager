@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.data.sync.SyncEngine
 import com.ruizurraca.healthmanager.core.data.sync.SyncLogger
 import com.ruizurraca.healthmanager.core.data.sync.SyncRunner
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
+import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
@@ -17,6 +18,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.Duration
 import javax.inject.Singleton
@@ -76,12 +78,15 @@ object SyncCoordinatorModule {
         runner: SyncRunner,
         clock: Clock,
         database: HealthDatabase,
+        settings: SettingsRepository,
+        healthAccess: HealthAccessRepository,
     ): SyncCoordinator =
         SyncCoordinator(
             runner = runner,
             clock = clock,
             throttleWindow = Duration.ofMinutes(THROTTLE_MINUTES),
             lastRunAtEpochMs = { database.syncStateDao().latestSuccessAtEpochMs() },
+            mayRun = { !healthAccess.isUnlinked && settings.settings.first().onboardingCompleted },
         )
 
     @Provides

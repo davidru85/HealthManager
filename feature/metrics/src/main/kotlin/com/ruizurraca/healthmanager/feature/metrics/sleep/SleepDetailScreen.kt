@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -128,8 +129,9 @@ private fun SleepProportionCard(detail: SleepDetailUi) {
                 Box(
                     modifier =
                         Modifier
+                            .testTag("sleep.detail.proportion.segment.${group.name.lowercase()}")
                             .weight(fraction.coerceAtLeast(MIN_FRACTION))
-                            .fillMaxWidth()
+                            .fillMaxHeight()
                             .background(stageColor(group, LocalHmExtendedColors.current.stages)),
                 )
             }

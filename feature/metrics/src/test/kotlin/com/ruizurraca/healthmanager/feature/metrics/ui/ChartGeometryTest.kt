@@ -126,4 +126,19 @@ class ChartGeometryTest {
     fun `given no labels then there is nothing to hide`() {
         assertTrue(ChartGeometry.valueLabelsFit(labelWidths = emptyList(), slotWidth = 20f))
     }
+
+    @Test
+    fun `given the min mid max labels then min sits on the baseline and max at the top`() {
+        assertEquals(height, ChartGeometry.gridlineY(index = 0, height = height))
+        assertEquals(50f, ChartGeometry.gridlineY(index = 1, height = height))
+        assertEquals(0f, ChartGeometry.gridlineY(index = 2, height = height))
+    }
+
+    @Test
+    fun `given the tallest labeled bar then it starts below the value label band`() {
+        val extent = ChartGeometry.labeledBar(value = 8.0, max = 8.0, height = height, band = 20f)
+
+        assertEquals(20f, extent?.start)
+        assertEquals(20f + height, extent?.endInclusive)
+    }
 }

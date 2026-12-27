@@ -8,6 +8,26 @@ package com.ruizurraca.healthmanager.feature.metrics.ui
  * is the direction a `Canvas` draws in.
  */
 object ChartGeometry {
+    /** Gridlines for labels given as `[min, mid, max]`: the minimum sits on the baseline. */
+    fun gridlineY(
+        index: Int,
+        height: Float,
+    ): Float =
+        when (index) {
+            0 -> height
+            1 -> height / 2f
+            else -> 0f
+        }
+
+    /** A labeled bar's vertical extent, moved below the band the value labels are drawn in. */
+    fun labeledBar(
+        value: Double,
+        max: Double,
+        height: Float,
+        band: Float,
+    ): ClosedFloatingPointRange<Float>? =
+        bar(value, max = max, height = height)?.let { it.start + band..it.endInclusive + band }
+
     /**
      * The y of [value] between [min] at the bottom and [max] at the top, clamped to the plot. A range
      * that is empty or inverted has no scale to divide by: every point then sits on the baseline

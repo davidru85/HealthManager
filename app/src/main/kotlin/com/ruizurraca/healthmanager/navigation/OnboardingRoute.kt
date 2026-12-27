@@ -68,6 +68,9 @@ fun OnboardingRoute(
     val backgroundDecision by viewModel.backgroundDecision.collectAsStateWithLifecycle()
     val finished by viewModel.finished.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.initialize() }
+    // A grant made in settings has no launcher result, so the permission snapshot is re-read on every
+    // resume (P7-02). `RequestPermissions` only re-reads the snapshot; the system dialog belongs to the Allow button.
+    RefreshPermissionsOnResume(step) { viewModel.on(OnboardingEvent.RequestPermissions) }
     // Navigate once the write has landed. `onFinished` is not called inline from the button because
     // that destroyed the ViewModel mid-write.
     LaunchedEffect(finished) {

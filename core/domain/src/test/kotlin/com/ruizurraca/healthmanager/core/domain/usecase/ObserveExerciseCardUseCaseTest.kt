@@ -29,7 +29,7 @@ class ObserveExerciseCardUseCaseTest {
         hour: Int,
     ) = ExerciseSession(
         id = id,
-        exerciseTypeCode = 79,
+        exerciseTypeCode = 56,
         title = null,
         notes = null,
         start = Instant.parse("2026-12-${day}T0$hour:00:00Z"),

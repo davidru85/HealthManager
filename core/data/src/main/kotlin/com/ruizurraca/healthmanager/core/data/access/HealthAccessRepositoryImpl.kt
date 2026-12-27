@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Caches the permission snapshot so navigation never sees a fabricated all-false state, and keeps a
  * revocation prompt pending only for a type that had been granted before.
  */
+@Singleton
 class HealthAccessRepositoryImpl
     @Inject
     constructor(
@@ -29,7 +31,10 @@ class HealthAccessRepositoryImpl
         private val snapshot = MutableStateFlow<PermissionState?>(null)
 
         /** The platform keeps reporting revoked grants until the process dies. */
+        @Volatile
         private var unlinked = false
+
+        override val isUnlinked: Boolean get() = unlinked
 
         /**
          * Types that lost a **required** permission, kept in the repository that survives a restart.

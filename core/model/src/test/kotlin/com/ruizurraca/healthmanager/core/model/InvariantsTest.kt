@@ -94,7 +94,7 @@ class InvariantsTest {
     @Test
     fun `given exercise codes when looking them up then known codes map and the rest is unknown`() {
         assertEquals(ExerciseType.OTHER, ExerciseType.fromCode(0))
-        assertEquals(ExerciseType.RUNNING, ExerciseType.fromCode(79))
+        assertEquals(ExerciseType.RUNNING, ExerciseType.fromCode(56))
         assertEquals(ExerciseType.UNKNOWN, ExerciseType.fromCode(1234))
         assertEquals("exercise_type_other", ExerciseType.UNKNOWN.labelKey)
     }
