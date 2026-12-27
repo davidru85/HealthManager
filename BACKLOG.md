@@ -412,26 +412,26 @@ From the owner's manual review of 2026-12-26 (ADR-030). Full specs: `docs/tasks/
 
 ## Phase 15. Today first, load on demand, background freshness (P1)
 
-*(added 2026-12-27)* From the owner's manual review of 2026-12-27: opening the app takes too long to bring Health Connect up to date. Specs: `docs/tasks/P15.md`. The open questions and their proposed answers are there too; **P15-01 closes them before any code**.
+*(added 2026-12-27)* From the owner's manual review of 2026-12-27: opening the app takes too long to bring Health Connect up to date. Specs: `docs/tasks/P15.md` (decisions D1-D7, answered by the owner on 2026-12-27, and step-level specs); executor prompt: `docs/tasks/P15-prompt.md`. The items replace parts of ADR-006 and ADR-030, so **no code starts before the owner accepts ADR-031 and ADR-032** (P15-01).
 
 ### 15.1 Decisions and background sync
 
-- [ ] **P15-01** Owner answers to the open questions, the ADRs that supersede ADR-006 (default frequency) and the parts of ADR-030 this replaces, the document sync, and the step-level specs of P15-02..P15-10. **Done when:** the answers are recorded with their date, the ADRs are `Accepted`, and every item below meets the Definition of Ready.
-- [ ] **P15-02** The periodic sync runs every **4 hours** by default (1 hour today); the user can still change it in Settings. A frequency the user already chose is kept. **Done when:** a new install schedules 4 hours, a stored choice is unchanged, and Settings shows the effective value.
-- [ ] **P15-03** With the app closed and the background read permission granted, the periodic sync stores new Health Connect data in Room. **Done when:** a worker test proves the write and the owner observes it on the device.
+- [ ] **P15-01** ADR-031 (today first, previous 30 days once a day, 4-hour default) and ADR-032 (history on demand, no history-range setting), and the document sync. **Done when:** both ADRs are `Accepted` with the owner's sentence and the documents agree.
+- [ ] **P15-02** The periodic sync runs every **4 hours** by default (1 hour today); the user can still change it in Settings. A frequency the user already chose is kept. **Done when:** a new install schedules 4 hours and a stored choice is unchanged.
+- [ ] **P15-03** With the app closed and the background read permission granted, the periodic sync stores new Health Connect data in Room. **Done when:** a worker test proves the write (the device observation is part of P15-10).
 
-### 15.2 Staged sync on open
+### 15.2 Today first
 
-- [ ] **P15-04** Opening the app shows what Room holds at once, before and regardless of any Health Connect read. **Done when:** a test with a sync that never returns still renders the cached content on the dashboard and the lists.
-- [ ] **P15-05** First stage on open: today's data of every type is read, stored and shown before any older day. **Done when:** a test proves that all granted types have today's rows before the first read of an earlier day, including while an older import is running.
-- [ ] **P15-06** Second stage, automatic after the first: the previous days of the 30-day window, today excluded, newest first. **Done when:** the order is proven by test, an interrupted stage resumes, and applying it twice leaves Room identical.
+- [ ] **P15-04** Opening the app shows what Room holds at once, regardless of any Health Connect read. **Done when:** tests prove it for a list and for the dashboard while a sync is held.
+- [ ] **P15-05** Every run starts by reading **today** for every permitted type, before any older day, without moving changes tokens or import cursors. No preemption of a run already in flight. **Done when:** a test proves the order and that the token and cursor are untouched.
+- [ ] **P15-06** After the normal sync, the **previous 30 days, today excluded,** are re-read at most once per local day and type. **Done when:** the window, the once-a-day rule, the retry after a failure and idempotence are proven by test.
 
 ### 15.3 Lists load more on demand
 
-- [ ] **P15-07** The six lists show the last 30 days by default, newest first, and opening a list no longer imports its full history. **Done when:** each list is tested on both sides of the window and no import is requested on open.
-- [ ] **P15-08** A "Load more" button is the last item of each list. While loading, the list stays anchored at the bottom and a spinner replaces the button; the new rows are appended below. Not pressing it leaves the list as it is. **Done when:** button, spinner, anchoring and appended order are tested for the six lists.
-- [ ] **P15-09** First press: the selected type's last **3 months**. Second press: its last **year**. Every row goes into Room before the UI shows it, and there is no button after the year. **Done when:** tests cover both levels, a failure that brings the button back, and the other five types staying untouched.
-- [ ] **P15-10** Device check (**owner**): time to cached content, time to today's data, the order of the stages, both load levels, and a background run. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.
+- [ ] **P15-07** The six lists show 30 days by default (or the depth already loaded), newest first; opening a list imports nothing; the Settings "history range" option is removed. **Done when:** each list is tested on both sides of the window and the option is gone.
+- [ ] **P15-08** A "Load more" button is the last item of each list: first press 90 days, second press 365 days, for that type only, then no button. While loading, a spinner replaces it and the list stays at the bottom; the loaded depth survives restarts. **Done when:** button, spinner, appended order, retry after failure and type isolation are tested.
+- [ ] **P15-09** Without the history permission the button requests it; if denied, the button disappears. **Done when:** tests cover granted, denied and granted later from settings.
+- [ ] **P15-10** Device check (**owner**), script in `docs/tasks/P15.md`. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.
 
 ---
 
