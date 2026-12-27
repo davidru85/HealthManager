@@ -41,6 +41,12 @@ class PermissionViewModel
                 ),
             )
 
+        /** The degraded-mode banner asks for background reads alone, never bundled with data types. */
+        fun backgroundPermissions(): Set<String> =
+            healthAccess.permissionsToRequest(
+                HealthPermissionRequest(types = emptySet(), includeBackground = true),
+            )
+
         /**
          * After the system dialog, or after the user came back from Health Connect's settings (where
          * the dialog sends them once it stops asking). The sync is what actually fills the cards.

@@ -42,4 +42,20 @@ class PermissionViewModelRequestTest {
         assertFalse(asked!!.includeBackground)
         assertFalse(asked!!.includeHistory)
     }
+
+    @Test
+    fun `given the background banner then the background permission is requested`() {
+        var asked: HealthPermissionRequest? = null
+        val access =
+            object : HealthAccessRepository by FakeHealthAccessRepository() {
+                override fun permissionsToRequest(request: HealthPermissionRequest): Set<String> {
+                    asked = request
+                    return emptySet()
+                }
+            }
+
+        PermissionViewModel(access, RequestSyncUseCase(noSync)).backgroundPermissions()
+
+        kotlin.test.assertTrue(asked!!.includeBackground)
+    }
 }
