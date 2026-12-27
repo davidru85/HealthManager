@@ -101,7 +101,7 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 2. Moved record → old and new day dirty.
 3. Children replaced as a block.
 4. `IN` chunked at 500.
-5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever. A sample that arrives after its day was condensed is written straight into a new per-origin bucket; if that origin already has a bucket for the slot, the sample is taken as counted and dropped. A source-priority change recomputes days that exist only as buckets: `HeartRateDao.distinctDates` unions `heart_rate_sample` with `heart_rate_bucket`, so a fully condensed day is not skipped. The day resolver loads every sample of the days it is given, so the syncer hands it at most 30 days per call.
+5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever. A sample that arrives after its day was condensed is written straight into a new per-origin bucket; if that origin already has a bucket for the slot, the sample is taken as counted and dropped. A source-priority change recomputes days that exist only as buckets: `HeartRateDao.distinctDates` unions `heart_rate_sample` with `heart_rate_bucket`, so a fully condensed day is not skipped. The day resolver loads every sample of the days it is given, so the syncer hands it one day per call.
 
 ## 7. Triggers
 
