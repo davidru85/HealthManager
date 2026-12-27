@@ -138,6 +138,31 @@ class StepsSyncer
             return counts.toResult()
         }
 
+        /**
+         * ADR-031: read a window as upserts only. The token is stored only when the type has none
+         * (a read before any token would be lost to the next change page), never advanced by this
+         * pass, and no import cursor is written. Days the applier marked dirty are recomputed.
+         */
+        override suspend fun readWindow(window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow) {
+            val token =
+                store.get(type)?.changesToken ?: dataSource.changesToken(type, CLASSES).also {
+                    store.saveToken(type, it, clock.instant(), CLASSES)
+                }
+            val now = clock.instant()
+            val dirty = mutableSetOf<java.time.LocalDate>()
+            dataSource.readAll(type, window, CLASSES) { page ->
+                val applied =
+                    applyPage(
+                        StepsPageMapping
+                            .toChangePage(page, type, token, now, zone())
+                            .copy(nextToken = null),
+                        null,
+                    )
+                dirty += applied.dirtyDays
+            }
+            drainPendingDays(dirty.toList())
+        }
+
         private suspend fun initialImport(): Counts {
             // Token first: a read that happens before the token would be lost to the next change page.
             // On a resume the stored token is the one that covers the blocks already imported;

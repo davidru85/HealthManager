@@ -423,7 +423,7 @@ From the owner's manual review of 2026-12-26 (ADR-030). Full specs: `docs/tasks/
 ### 15.2 Today first
 
 - [x] **P15-04** Opening the app shows what Room holds at once, regardless of any Health Connect read. **Done when:** tests prove it for a list and for the dashboard while a sync is held.
-- [ ] **P15-05** Every run starts by reading **today** for every permitted type, before any older day, without moving changes tokens or import cursors. No preemption of a run already in flight. **Done when:** a test proves the order and that the token and cursor are untouched.
+- [x] **P15-05** Every run starts by reading **today** for every permitted type, before any older day, without moving changes tokens or import cursors. No preemption of a run already in flight. **Done when:** a test proves the order and that the token and cursor are untouched.
 - [ ] **P15-06** After the normal sync, the **previous 30 days, today excluded,** are re-read at most once per local day and type. **Done when:** the window, the once-a-day rule, the retry after a failure and idempotence are proven by test.
 
 ### 15.3 Lists load more on demand

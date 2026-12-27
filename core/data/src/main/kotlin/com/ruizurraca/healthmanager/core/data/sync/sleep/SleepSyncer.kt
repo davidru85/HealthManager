@@ -157,6 +157,36 @@ class SleepSyncer(
     }
 
     /**
+     * ADR-031: read a window as upserts only. Token stored only when the type has none; no cursor,
+     * no reconciliation, no deletion. The days it dirtied are resolved.
+     */
+    override suspend fun readWindow(window: TimeWindow) {
+        val classes = setOf(HcRecordClass.SLEEP)
+        val token =
+            store.get(type)?.changesToken ?: dataSource.changesToken(type, classes).also {
+                store.saveToken(type, it, clock.instant(), classes)
+            }
+        val now = clock.instant()
+        val dirty = mutableSetOf<java.time.LocalDate>()
+        dataSource.readAll(type, window, classes) { page ->
+            val applied =
+                applyPage(
+                    mapping()
+                        .toChangePage(
+                            page = page,
+                            type = type,
+                            nextToken = token,
+                            now = now,
+                            recordClasses = classes.map { it.name }.toSet(),
+                        ).copy(nextToken = null),
+                    null,
+                )
+            dirty += applied.dirtyDays
+        }
+        resolveAndClear(dirty)
+    }
+
+    /**
      * The expired-token path: a new token first, every page of the bounded re-read as upserts only,
      * then one final page that deletes what disappeared and stores the token.
      */

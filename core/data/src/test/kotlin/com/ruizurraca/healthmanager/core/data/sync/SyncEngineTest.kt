@@ -19,6 +19,8 @@ class SyncEngineTest {
             return com.ruizurraca.healthmanager.core.model.TypeSyncResult
                 .Synced(0, 0, 0)
         }
+
+        override suspend fun readWindow(window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow) = Unit
     }
 
     private fun engine(
@@ -125,6 +127,10 @@ class SyncEngineTest {
                 object : TypeSyncer {
                     override val type = HealthDataType.STEPS
                     override val requiredPermissions = emptySet<String>()
+
+                    override suspend fun readWindow(
+                        window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow,
+                    ) = Unit
 
                     override suspend fun sync(trigger: String): com.ruizurraca.healthmanager.core.model.TypeSyncResult {
                         active++

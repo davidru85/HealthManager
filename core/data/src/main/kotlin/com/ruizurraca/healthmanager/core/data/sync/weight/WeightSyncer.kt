@@ -123,6 +123,37 @@ class WeightSyncer(
         return counts
     }
 
+    /**
+     * ADR-031: read a window as upserts only. Token stored only when the type has none; no cursor,
+     * no reconciliation, no deletion. The days it dirtied are resolved.
+     */
+    override suspend fun readWindow(window: TimeWindow) {
+        val classes = setOf(HcRecordClass.WEIGHT)
+        val token =
+            store.get(type)?.changesToken ?: dataSource.changesToken(type, classes).also {
+                store.saveToken(type, it, clock.instant(), classes)
+            }
+        val now = clock.instant()
+        val dirty = mutableSetOf<java.time.LocalDate>()
+        dataSource.readAll(type, window, classes) { page ->
+            val applied =
+                applyPage(
+                    WeightPageMapping
+                        .toChangePage(
+                            page = page,
+                            type = type,
+                            nextToken = token,
+                            now = now,
+                            zone = zone(),
+                            recordClasses = classes.map { it.name }.toSet(),
+                        ).copy(nextToken = null),
+                    null,
+                )
+            dirty += applied.dirtyDays
+        }
+        resolveAndDrain(dirty)
+    }
+
     private suspend fun incremental(): Counts {
         // A completed type with no token read nothing forever and reported success; restart the
         // import instead of pretending to be up to date.
