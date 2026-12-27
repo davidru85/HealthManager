@@ -1,6 +1,6 @@
 # Architecture decision records
 
-All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 added by P0-04; ADR-023 added 2026-12-14; ADR-024..ADR-026 written and accepted by P11-01 on 2026-12-19 and 2026-12-20). Do not reopen without the user; to change one, supersede it with a new ADR.
+All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 added by P0-04; ADR-023 added 2026-12-14; ADR-024..ADR-026 written and accepted by P11-01 on 2026-12-19 and 2026-12-20; ADR-031 and ADR-032 written and accepted by P15-01 on 2026-12-27). Do not reopen without the user; to change one, supersede it with a new ADR.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
@@ -9,10 +9,10 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 | [003](003-minsdk.md) | minSdk | Accepted |
 | [004](004-room-version.md) | Room version | Accepted |
 | [005](005-connect-client-version.md) | connect-client version | Accepted |
-| [006](006-background-sync-frequency.md) | Background sync frequency | Accepted |
+| [006](006-background-sync-frequency.md) | Background sync frequency | Superseded in part by ADR-031 (2026-12-27): 4 hours by default |
 | [007](007-background-permission-denied-or-unavailable.md) | Background permission denied or unavailable | Accepted |
 | [008](008-deduplication-for-sleep-exercise-heart-rate-and-weight.md) | Deduplication for sleep, exercise, heart rate and weight | Accepted |
-| [009](009-history-depth.md) | History depth | Accepted |
+| [009](009-history-depth.md) | History depth | Amended by ADR-032 (2026-12-27): the depth is loaded from each list |
 | [010](010-database-encryption.md) | Database encryption | Accepted |
 | [011](011-heart-rate-sample-retention.md) | Heart rate sample retention | Accepted |
 | [012](012-sleep-day.md) | Sleep day | Accepted |
@@ -33,7 +33,9 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 | [027](027-resting-heart-rate-rule.md) | The day's resting heart rate is the mean of its readings | Accepted 2026-12-21 — P5-14 |
 | [028](028-version-code-bumped-only-on-deployment.md) | `versionCode` is bumped only when a build is deployed | Accepted 2026-12-21 — POT-001, POT-004 |
 | [029](029-warm-visual-language.md) | Warm visual language from the Stitch reference | Accepted 2026-12-24 — P13-01 |
-| [030](030-two-tier-history-sync.md) | Two-tier history sync: 30 days first, the full range when a list is opened | Accepted 2026-12-26 — P14-01 |
+| [030](030-two-tier-history-sync.md) | Two-tier history sync: 30 days first, the full range when a list is opened | Superseded by ADR-032 (2026-12-27) |
+| [031](031-today-first-and-daily-recent-read.md) | Today first, previous 30 days once a day, 4-hour default | Accepted 2026-12-27 — P15-01 |
+| [032](032-history-on-demand.md) | History is loaded on demand from the end of each list | Accepted 2026-12-27 — P15-01 |
 
 ADR-001..ADR-020 were reviewed decision by decision against `docs/HealthManager_definition.md` (P0-01, 2026-12-14); each Decision section matches its row in the definition's Decisions table. ADR-021 (non-functional requirements) is added by P0-04 and ADR-022 (charts) by P8-02.
 

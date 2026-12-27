@@ -158,7 +158,7 @@ swipe order makes sense.
 **Why you.** TalkBack is a screen reader on your phone; it has to be switched on and listened to.
 
 **What to do.** On the Pixel, enable TalkBack, then swipe through: the dashboard top bar, the freshness line,
-any banner, the cards in order, then Settings (sync frequency, history range, units), the source reordering
+any banner, the cards in order, then Settings (sync frequency, units), the source reordering
 list, the wipe and unlink dialogs, and the privacy link. Repeat at font scale 1.3 and 2.0, at the largest
 display size, in light and dark, and with animations turned off. Record what each screen announced; the agent
 turns the observations into fixes.

@@ -350,8 +350,8 @@ Single scrolling list under an `HmScreenHeader` with a back button. Each section
 
 | Section | Rows |
 | --- | --- |
-| Sync | Last sync + status per type (six rows with icon, `Synced 3 h ago` / error / `Permission needed`); `Sync now` button; `Sync frequency` (15 min / 1 h / 2 h / 4 h; default 1 h) |
-| Data | `History range` (30 days … 1 year, limited to 30 days when history permission is missing); `Source priority` per type (reorderable list of the apps writing that type); `Units` (shows the regional default) |
+| Sync | Last sync + status per type (six rows with icon, `Synced 3 h ago` / error / `Permission needed`); `Sync now` button; `Sync frequency` (15 min / 1 h / 2 h / 4 h; default 4 h) |
+| Data | `Source priority` per type (reorderable list of the apps writing that type); `Units` (shows the regional default) |
 | Access | `Granted permissions` summary; `Open Health Connect settings`; `Unlink from Health Connect` (confirmation dialog) |
 | Privacy | `Privacy policy`; `Delete all local data` (confirmation dialog, destructive style) |
 | About | Version, licences |
@@ -362,7 +362,7 @@ Confirmation dialogs use plain language and name the consequence (`Your data in 
 
 ### 6.3 Lists and detail screens
 
-Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), all in `:feature:metrics` (ADR-025). There is **no** range selector: every list covers **365 days** (`docs/tasks/P11.md`, Q7 as amended by ADR-030), and opening a list starts the background load of that full year while the stored rows are already on screen. While that type imports, the frame shows the caption `metrics_history_importing` (`Loading history: 3 of 53 weeks` / `Cargando el historial: 3 de 53 semanas`) under the header, and nothing when the type is not importing. Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P13.md`, which win over P11 where they differ.
+Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), all in `:feature:metrics` (ADR-025). There is **no** range selector: every list covers **30 days** (today plus the 30 previous local days) or the depth that type already holds, and opening a list imports nothing (ADR-032). The depth grows from the list footer. While that type imports, the frame shows the caption `metrics_history_importing` (`Loading history: 3 of 53 weeks` / `Cargando el historial: 3 de 53 semanas`) under the header, and nothing when the type is not importing. Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P13.md`, which win over P11 where they differ.
 
 **Frame.** `HmScreenHeader`: round back button; on lists a round refresh button. Lists: eyebrow `Telemetry and metrics`. Details: eyebrow = the long date of the item. The header scrolls with the content. Lists carry the disabled AI pill at the bottom end (`surface` fill, `outline` border, `onSurfaceVariant` content, no alpha); details do not.
 
@@ -376,6 +376,17 @@ Six lists (steps, sleep, weight, calories, exercise, heart rate) and five detail
 | Calories | nothing | `Total` or `Active` title (as P11-17) | main figure or `--` | secondary figure; hour range | no |
 | Exercise | nothing | `Recorded activity` | type name | title when it adds something; start → end | yes |
 | Heart rate | nothing | day label | average with `bpm`, or `--` | range and resting; sample count | yes |
+
+**List footer.** A centred, full-width item after the last row, drawn only while the list has content or no rows at all (not while it is `Loading`, `Failed` or `PermissionMissing`). Four states, one per value of `LoadOlderState`:
+
+| State | Drawing |
+| --- | --- |
+| `HIDDEN` | Nothing. The last row is the end of the list |
+| `NEEDS_ACCESS` | Outlined button `Load more`; pressing it opens the history permission dialog |
+| `AVAILABLE` | Tonal button `Load more`; pressing it loads the next depth for that type and becomes `LOADING` |
+| `LOADING` | `CircularProgressIndicator` centred in the button's place, content description `Loading older data` |
+
+The footer stays at the bottom: new rows are inserted above it and Compose keeps the visible row in place, so the list does not jump. No snackbar or dialog reports a failed load; the footer returns to `AVAILABLE`. Test tags: `metrics.older.access`, `metrics.older.button`, `metrics.older.spinner`.
 
 **Details.** Sections are separated by 16 dp; section titles are gold `eyebrow` headings inside neutral cards.
 
@@ -457,7 +468,9 @@ Six lists (steps, sleep, weight, calories, exercise, heart rate) and five detail
 | `finish` | Finish | Finalizar |
 | `sync_now` | Sync now | Sincronizar ahora |
 | `sync_frequency` | Sync frequency | Frecuencia de sincronización |
-| `history_range` | History range | Rango de historial |
+| `metrics_load_older` | Load more | Cargar más |
+| `metrics_load_older_access` | Allow history access to load more | Permitir el historial para cargar más |
+| `metrics_load_older_loading` | Loading older data | Cargando datos anteriores |
 | `source_priority` | Source priority | Prioridad de fuentes |
 | `units` | Units | Unidades |
 | `granted_permissions` | Granted permissions | Permisos concedidos |

@@ -28,11 +28,43 @@ Health Connect is unavailable the whole run reports `skippedUnavailable` and tou
 - Period aggregates require `LocalDateTime` (an `Instant` throws `IllegalStateException`).
 - Total calories includes basal; active excludes it.
 
+## Run order: today, types, settle, recent, backfill
+
+One run is `SyncRunner` under `SyncCoordinator`, and its passes are fixed (ADR-031, ADR-032):
+
+1. **Today.** `SyncPasses.today()` calls `SyncEngine.readWindow(TimeWindow(startOfLocalDay, now))`,
+   which reads every permitted type and applies what is there **without touching the changes token or
+   the import cursor**: each page is applied with `nextToken = null` and `cursor = null`, and a type
+   that has no token yet stores one before its first read. The days the pass dirtied are recomputed with
+   the syncer's own helper, so the daily rows and the dashboard update before any 7-day block runs.
+2. **Per-type sync.** `engine.syncAll(trigger)`, unchanged: initial import, incremental with the changes
+   log, expired-token recovery.
+3. **Settle.** `HistorySettle.settle(type)` compares the requested depth with what the type has finished
+   importing and marks a finished load as loaded, so the list footer stops spinning.
+4. **Recent.** `SyncPasses.recent()` re-reads the previous 30 days, today excluded, at most once per
+   local day and per type. A type is included only when its initial import completed and it was not read
+   today; without the history permission the window start is never older than 30 days. The same
+   token-preserving read is used, and the date is stored **only for the types the read actually
+   returned**, so a failure retries the same day.
+5. **Hourly backfill.** `HourlyBackfill.runIfNeeded()`, unchanged (§3).
+
+Rules that hold across the passes:
+
+- **No preemption.** A trigger during a run joins it (one `Mutex`, one `Deferred`); the passes never
+  cancel a running import, and an open during a 3-month or 1-year load waits for it.
+- **The passes never delete and never mark success.** Deletions and reconciliation belong to the changes
+  log; `readWindow` only logs the type and the error class of a failing syncer and continues with the
+  next one.
+- **Idempotence.** Applying the same window twice leaves the database identical; the conditional upsert
+  and the dirty-day set make a repeated today or recent pass a no-op on Room.
+- **One run at a time.** The passes run inside the same `runExclusive` block as `syncAll`, so a wipe or a
+  source-priority recompute cannot interleave with them.
+
 ## 1. Initial load (per type)
 
 1. Permission missing → mark `PermissionMissing`, next type.
 2. Request changes token **first**; store in `sync_state`.
-3. Window: the type's target range, 30 days until its list is opened and the configured range (default 1 year) afterwards, capped at 30 days without the history permission (ADR-030). Persist fixed start/end bounds in the token transaction. Every later run compares the stored bounds with the window its grants and settings give today, and re-opens the import when it has grown (history granted, longer range): the token is kept and the cards stay in their importing phase with the cached content. A re-opened import has no bounds until its first block commits, so a stored block total is only reused when its window is stored too; otherwise it is recomputed. Without that, a window that widens and then narrows again combined the new bounds with the old total and `ImportPlanner` rejected every run.
+3. Window: the type's requested depth, 30 days until the user loads more from its list and 3 or 12 months afterwards (ADR-032), capped at 30 days without the history permission. Persist fixed start/end bounds in the token transaction. Every later run compares the stored bounds with the window its grants and settings give today, and re-opens the import when it has grown (history granted, longer range): the token is kept and the cards stay in their importing phase with the cached content. A re-opened import has no bounds until its first block commits, so a stored block total is only reused when its window is stored too; otherwise it is recomputed. Without that, a window that widens and then narrows again combined the new bounds with the old total and `ImportPlanner` rejected every run.
 4. 7-day blocks, **newest first**, paged; oldest block clipped to the persisted start. Each block's days are aggregated or resolved **before the next block is read** (ADR-030), so the lists and the dashboard fill block by block instead of at the end of the range.
 5. Each page = one transaction (upsert + dirty days). Cursor/counters commit only after the block's successful recompute.
 6. Interrupted → resume from last completed block (idempotent).
@@ -110,10 +142,10 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 | --- | --- |
 | Foreground (`ON_START`) | onboarding completed, and either > 5 min since last success or the stored type states disagree with the grants |
 | Pull to refresh / button | always |
-| Periodic (unique, KEEP, 1 h default) | background permission + feature + battery not low |
+| Periodic (unique, KEEP, 4 h default) | background permission + feature + battery not low |
 | Permissions just granted | `onboardingCompleted` flips to true, or a foreground entry finds a granted type cached as `PermissionMissing` (or never read), or a type cached as readable is no longer granted |
 | Expiry reminder | no background permission and 25 days without sync |
-| A list is opened | that type does not yet cover its range; not throttled; application scope (ADR-030) |
+| Load more pressed | the user asked for the next depth of that type from its list; not throttled; application scope (ADR-032) |
 
 No trigger reads Health Connect while onboarding is incomplete: the guard is in
 `ForegroundSyncRegistration`, and `BackgroundSyncController` already gated on the same flag. After a
@@ -191,7 +223,7 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   hours and inserts the new ones. An hour with no bucket loses its row; a real zero is stored as `0`; calories
   keep `total_kcal`/`active_kcal` nullable. `computed_at_epoch_ms` is the injected clock.
 - **Backfill.** After the migration, one one-shot pass fills the last 30 days for both hourly-backed types
-  (ADR-030; older days get their hourly rows from the import's own drain), in chunks of at most 30 days,
+  (older days get their hourly rows from the import's own drain), in chunks of at most 30 days,
   newest first. The cursor is persisted only
   after a chunk's transaction returns, so a kill resumes without a gap or a duplicate; quota and transient
   failures leave the cursor — an `IOException`, a `SecurityException` and a binder `RemoteException` alike, all
