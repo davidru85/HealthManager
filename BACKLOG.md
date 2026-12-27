@@ -418,7 +418,7 @@ From the owner's manual review of 2026-12-26 (ADR-030). Full specs: `docs/tasks/
 
 - [x] **P15-01** ADR-031 (today first, previous 30 days once a day, 4-hour default) and ADR-032 (history on demand, no history-range setting), and the document sync. **Done when:** both ADRs are `Accepted` with the owner's sentence and the documents agree. *Accepted 2026-12-27 by the owner: "I accept ADR-031 and ADR-032 as written".*
 - [x] **P15-02** The periodic sync runs every **4 hours** by default (1 hour today); the user can still change it in Settings. A frequency the user already chose is kept. **Done when:** a new install schedules 4 hours and a stored choice is unchanged.
-- [ ] **P15-03** With the app closed and the background read permission granted, the periodic sync stores new Health Connect data in Room. **Done when:** a worker test proves the write (the device observation is part of P15-10).
+- [x] **P15-03** With the app closed and the background read permission granted, the periodic sync stores new Health Connect data in Room. **Done when:** a worker test proves the write (the device observation is part of P15-10).
 
 ### 15.2 Today first
 
