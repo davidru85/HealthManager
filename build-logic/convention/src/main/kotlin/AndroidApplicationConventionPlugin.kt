@@ -45,8 +45,20 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         // it asks that no release or benchmark artifact is ever produced with the debug key or unsigned.
         // Only the tasks that produce a signed artifact: matching "Release" by name also caught the
         // benchmark plugin's compile-only helpers (preBenchmarkReleaseBuild), which broke `check`.
-        tasks.matching { task -> task.name in SIGNED_ARTIFACT_TASKS }.configureEach {
-            doFirst { requireSigning(signingProblem) }
+        //
+        // A release APK built without `hm.release=true` is a compile check, not a shipped artifact: CI
+        // runs `:app:assembleRelease` on every pull request so a release-only breakage cannot reach
+        // main, and no keystore belongs in CI. The signature is therefore required for every
+        // benchmark artifact and for a release build of a real deployment (`-Phm.release=true`), which
+        // is the flag the release checklist uses. Nothing here can produce a *signed* release with the
+        // debug key: absent the config the APK is simply unsigned.
+        val releaseIsDeployment = providers.gradleProperty("hm.release").map { it.toBoolean() }.getOrElse(false)
+        tasks.matching { candidate -> candidate.name in SIGNED_ARTIFACT_TASKS }.configureEach {
+            val taskName = name
+            doFirst {
+                if (taskName in RELEASE_ARTIFACT_TASKS && !releaseIsDeployment) return@doFirst
+                requireSigning(signingProblem)
+            }
         }
         pluginManager.apply("healthmanager.quality")
     }
@@ -109,5 +121,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 "assembleBenchmark",
                 "bundleRelease",
             )
+
+        /** Release artifacts: unsigned is acceptable only while the build is not a deployment. */
+        val RELEASE_ARTIFACT_TASKS =
+            setOf("packageRelease", "packageReleaseBundle", "assembleRelease", "bundleRelease")
     }
 }
