@@ -58,6 +58,13 @@ class SyncRunnerOrderTest {
                     engine = engine,
                     clock = Clock.fixed(now, ZoneOffset.UTC),
                     zone = { zone },
+                    recentReads =
+                        com.ruizurraca.healthmanager.core.testing.fakes
+                            .FakeRecentReadStore(),
+                    syncState =
+                        com.ruizurraca.healthmanager.core.data.sync
+                            .SyncStateStore(neverAccess()),
+                    historyGranted = { false },
                 )
 
             passes.today()
@@ -67,6 +74,21 @@ class SyncRunnerOrderTest {
             val lastRead = events.indexOfLast { it.startsWith("read:") }
             assertEquals(listOf("read:STEPS", "read:SLEEP", "sync:STEPS", "sync:SLEEP"), events)
             assertTrue(lastRead < firstSync, events.toString())
+        }
+
+    private fun neverAccess() =
+        object : com.ruizurraca.healthmanager.core.database.access.DatabaseAccess {
+            override suspend fun <T> read(
+                block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+            ): T = throw UnsupportedOperationException("no database in this test")
+
+            override suspend fun <T> write(
+                block: suspend (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> T,
+            ): T = throw UnsupportedOperationException("no database in this test")
+
+            override fun <T> observe(
+                query: (com.ruizurraca.healthmanager.core.database.HealthDatabase) -> kotlinx.coroutines.flow.Flow<T>,
+            ): kotlinx.coroutines.flow.Flow<T> = throw UnsupportedOperationException("no database in this test")
         }
 
     private fun assertTrue(

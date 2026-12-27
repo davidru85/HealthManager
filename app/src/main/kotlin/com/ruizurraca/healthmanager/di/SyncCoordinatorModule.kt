@@ -74,6 +74,8 @@ object SyncCoordinatorModule {
             // every change it would have seen.
             passes.today()
             val report = engine.syncAll(trigger.name)
+            // ADR-031: after the per-type sync, the previous 30 days once per local day and type.
+            passes.recent()
             backfill.runIfNeeded()
             report
         }
@@ -84,7 +86,20 @@ object SyncCoordinatorModule {
         engine: SyncEngine,
         clock: Clock,
         deviceZone: @kotlin.jvm.JvmSuppressWildcards () -> java.time.ZoneId,
-    ): SyncPasses = SyncPasses(engine = engine, clock = clock, zone = deviceZone)
+        recentReads: com.ruizurraca.healthmanager.core.domain.repository.RecentReadStore,
+        stateStore: com.ruizurraca.healthmanager.core.data.sync.SyncStateStore,
+        dataSource: com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource,
+    ): SyncPasses =
+        SyncPasses(
+            engine = engine,
+            clock = clock,
+            zone = deviceZone,
+            recentReads = recentReads,
+            syncState = stateStore,
+            historyGranted = {
+                HealthPermissions.HISTORY in dataSource.grantedPermissions()
+            },
+        )
 
     @Provides
     @Singleton

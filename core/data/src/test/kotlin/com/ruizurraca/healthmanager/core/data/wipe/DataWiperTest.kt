@@ -29,6 +29,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -92,6 +93,10 @@ class DataWiperTest {
 
     private fun settings(store: DataStore<Preferences>) = SettingsRepositoryImpl(store)
 
+    private fun recentReads() =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeRecentReadStore()
+
     private fun fullHistory() =
         com.ruizurraca.healthmanager.core.testing.fakes
             .FakeFullHistoryStore()
@@ -117,7 +122,16 @@ class DataWiperTest {
             val reminder = RecordingReminderScheduler()
             val retention = RecordingRetentionScheduler()
             val wiper =
-                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention, fullHistory())
+                DataWiper(
+                    coordinator(),
+                    access(db),
+                    settings(memoryStore()),
+                    sync,
+                    reminder,
+                    retention,
+                    fullHistory(),
+                    recentReads(),
+                )
 
             db.syncStateDao().upsert(syncStateRow())
 
@@ -150,7 +164,8 @@ class DataWiperTest {
                 }
             val store = memoryStore()
             val settings = settings(store)
-            val wiper = DataWiper(coordinator(), failing, settings, sync, reminder, retention, fullHistory())
+            val wiper =
+                DataWiper(coordinator(), failing, settings, sync, reminder, retention, fullHistory(), recentReads())
 
             assertEquals(WipeResult.FAILURE, wiper.wipeAllLocalData())
             assertTrue(sync.log.isEmpty() && reminder.log.isEmpty() && retention.log.isEmpty())
@@ -176,7 +191,16 @@ class DataWiperTest {
                         throw IOException("datastore unavailable")
                 }
             val wiper =
-                DataWiper(coordinator(), access(db), settings(exploding), sync, reminder, retention, fullHistory())
+                DataWiper(
+                    coordinator(),
+                    access(db),
+                    settings(exploding),
+                    sync,
+                    reminder,
+                    retention,
+                    fullHistory(),
+                    recentReads(),
+                )
 
             db.syncStateDao().upsert(syncStateRow())
 
@@ -200,7 +224,16 @@ class DataWiperTest {
             val reminder = RecordingReminderScheduler()
             val retention = RecordingRetentionScheduler()
             val wiper =
-                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention, fullHistory())
+                DataWiper(
+                    coordinator(),
+                    access(db),
+                    settings(memoryStore()),
+                    sync,
+                    reminder,
+                    retention,
+                    fullHistory(),
+                    recentReads(),
+                )
 
             assertEquals(WipeResult.FAILURE, wiper.wipeAllLocalData())
             // Sync failed, so nothing after it ran; earlier work is not rolled back.
@@ -216,7 +249,16 @@ class DataWiperTest {
             val reminder = RecordingReminderScheduler()
             val retention = RecordingRetentionScheduler()
             val wiper =
-                DataWiper(coordinator(), access(db), settings(memoryStore()), sync, reminder, retention, fullHistory())
+                DataWiper(
+                    coordinator(),
+                    access(db),
+                    settings(memoryStore()),
+                    sync,
+                    reminder,
+                    retention,
+                    fullHistory(),
+                    recentReads(),
+                )
 
             assertEquals(WipeResult.SUCCESS, wiper.wipeAllLocalData())
             assertEquals(WipeResult.SUCCESS, wiper.wipeAllLocalData())
@@ -242,6 +284,7 @@ class DataWiperTest {
                     RecordingReminderScheduler(),
                     RecordingRetentionScheduler(),
                     fullHistory(),
+                    recentReads(),
                 )
 
             db.syncStateDao().upsert(syncStateRow())
@@ -258,6 +301,38 @@ class DataWiperTest {
         }
 
     @Test
+    fun `given a type deleted then its recent read date is cleared`() =
+        runTest {
+            val db = database()
+            val recent = recentReads()
+            val wiper =
+                DataWiper(
+                    coordinator(),
+                    access(db),
+                    settings(memoryStore()),
+                    RecordingSyncScheduler(),
+                    RecordingReminderScheduler(),
+                    RecordingRetentionScheduler(),
+                    fullHistory(),
+                    recent,
+                )
+            recent.setLastReadOn(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS,
+                java.time.LocalDate.of(2026, 12, 15),
+            )
+            recent.setLastReadOn(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP,
+                java.time.LocalDate.of(2026, 12, 15),
+            )
+
+            wiper.deleteLocalData(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)
+
+            // Without this the next run of the day would skip the re-read of a type that now has no rows.
+            assertNull(recent.lastReadOn(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS))
+            assertTrue(recent.lastReadOn(com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP) != null)
+        }
+
+    @Test
     fun `given a flagged type when its data is deleted then the flag is removed and others stay`() =
         runTest {
             val db = database()
@@ -271,6 +346,7 @@ class DataWiperTest {
                     RecordingReminderScheduler(),
                     RecordingRetentionScheduler(),
                     flags,
+                    recentReads(),
                 )
 
             flags.addFullHistoryType(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)

@@ -17,6 +17,7 @@ import java.time.ZoneId
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * ADR-031: before any import block, every permitted type is read from the start of the local day to
@@ -26,6 +27,10 @@ import kotlin.test.assertNull
 @RunWith(RobolectricTestRunner::class)
 class SyncPassesTest {
     private val zone = ZoneId.of("UTC")
+    private val recentReads =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeRecentReadStore()
+    private var historyGranted = false
 
     private fun rig(grantAll: Boolean = true): EngineTestRig {
         val rig = EngineTestRig()
@@ -76,6 +81,9 @@ class SyncPassesTest {
                 ),
             clock = rig.clock,
             zone = { zone },
+            recentReads = recentReads,
+            syncState = SyncStateStore(rig.databaseAccess),
+            historyGranted = { historyGranted },
         )
 
     private fun stepsOnly(rig: EngineTestRig) = listOf(stepsSyncer(rig))
@@ -212,6 +220,136 @@ class SyncPassesTest {
                         .dirtyDayDao()
                         .pending(HealthDataType.STEPS)
                         .size,
+                )
+            }
+        }
+
+    /** Marks the type as imported, which is the gate the recent pass uses. */
+    private suspend fun markImported(
+        rig: EngineTestRig,
+        type: HealthDataType,
+    ) {
+        SyncStateStore(rig.databaseAccess).markInitialCompleted(type, TestDates.NOW.minusSeconds(86_400))
+    }
+
+    private fun recentPasses(
+        rig: EngineTestRig,
+        syncers: List<TypeSyncer>,
+    ): SyncPasses =
+        SyncPasses(
+            engine =
+                SyncEngine(
+                    syncers = syncers,
+                    clock = rig.clock,
+                    permissions = { HealthPermissions.required(HealthDataType.STEPS) },
+                    availability = { true },
+                ),
+            clock = rig.clock,
+            zone = { zone },
+            recentReads = recentReads,
+            syncState = SyncStateStore(rig.databaseAccess),
+            historyGranted = { historyGranted },
+        )
+
+    @Test
+    fun `given an imported type when recent runs then the window covers the previous thirty days`() =
+        runTest {
+            rig().use { rig ->
+                historyGranted = true
+                markImported(rig, HealthDataType.STEPS)
+                val syncer = RecordingSyncer(HealthDataType.STEPS, emptySet())
+
+                recentPasses(rig, listOf(syncer)).recent()
+
+                val window = syncer.windows.single()
+                assertEquals(TestDates.TODAY.atStartOfDay(zone).toInstant(), window.end)
+                assertEquals(
+                    TestDates.TODAY
+                        .minusDays(30)
+                        .atStartOfDay(zone)
+                        .toInstant(),
+                    window.start,
+                )
+            }
+        }
+
+    @Test
+    fun `given recent already ran today when it runs again then nothing is read`() =
+        runTest {
+            rig().use { rig ->
+                markImported(rig, HealthDataType.STEPS)
+                val syncer = RecordingSyncer(HealthDataType.STEPS, emptySet())
+                val passes = recentPasses(rig, listOf(syncer))
+
+                passes.recent()
+                passes.recent()
+
+                assertEquals(1, syncer.windows.size)
+            }
+        }
+
+    @Test
+    fun `given the next day when recent runs then it reads again`() =
+        runTest {
+            rig().use { rig ->
+                markImported(rig, HealthDataType.STEPS)
+                val syncer = RecordingSyncer(HealthDataType.STEPS, emptySet())
+                val passes = recentPasses(rig, listOf(syncer))
+                passes.recent()
+
+                rig.advanceClock(java.time.Duration.ofDays(1))
+                passes.recent()
+
+                assertEquals(2, syncer.windows.size)
+            }
+        }
+
+    @Test
+    fun `given a failed read when recent runs again the same day then it retries`() =
+        runTest {
+            rig().use { rig ->
+                markImported(rig, HealthDataType.STEPS)
+                val failing =
+                    RecordingSyncer(HealthDataType.STEPS, emptySet(), failWith = IllegalStateException("boom"))
+                recentPasses(rig, listOf(failing)).recent()
+
+                val working = RecordingSyncer(HealthDataType.STEPS, emptySet())
+                recentPasses(rig, listOf(working)).recent()
+
+                assertEquals(1, working.windows.size)
+            }
+        }
+
+    @Test
+    fun `given an import not completed when recent runs then the type is skipped`() =
+        runTest {
+            rig().use { rig ->
+                val syncer = RecordingSyncer(HealthDataType.STEPS, emptySet())
+
+                recentPasses(rig, listOf(syncer)).recent()
+
+                assertEquals(0, syncer.windows.size)
+            }
+        }
+
+    @Test
+    fun `given no history access when recent runs then the start is not older than thirty days`() =
+        runTest {
+            rig().use { rig ->
+                historyGranted = false
+                markImported(rig, HealthDataType.STEPS)
+                val syncer = RecordingSyncer(HealthDataType.STEPS, emptySet())
+
+                recentPasses(rig, listOf(syncer)).recent()
+
+                val window = syncer.windows.single()
+                // The clip is never older than the 30 days Health Connect exposes.
+                assertTrue(
+                    window.start >=
+                        TestDates.TODAY
+                            .atStartOfDay(zone)
+                            .toInstant()
+                            .minus(java.time.Duration.ofDays(30)),
                 )
             }
         }

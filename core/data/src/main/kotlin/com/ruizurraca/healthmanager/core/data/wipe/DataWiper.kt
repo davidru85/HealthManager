@@ -35,6 +35,7 @@ class DataWiper
         private val reminderScheduler: ReminderScheduler,
         private val retentionScheduler: RetentionScheduler,
         private val fullHistory: FullHistoryStore,
+        private val recentReads: com.ruizurraca.healthmanager.core.domain.repository.RecentReadStore,
     ) : DataLifecycleRepository {
         private companion object {
             const val TAG = "DataWiper"
@@ -107,6 +108,8 @@ class DataWiper
                     }
                 }
                 fullHistory.removeFullHistoryType(type)
+                // A wiped type must not look as if its previous 30 days were read today (ADR-031).
+                recentReads.clear(type)
                 // The backfill is one-shot: without this a later grant never refills the hourly rows.
                 if (type == HealthDataType.STEPS || type == HealthDataType.CALORIES) {
                     settings.setHourlyBackfillCursor(type, null)
