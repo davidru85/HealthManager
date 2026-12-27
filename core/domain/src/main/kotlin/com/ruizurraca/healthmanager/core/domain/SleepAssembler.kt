@@ -42,7 +42,7 @@ class SleepAssembler(
                 val onDate = sessionDays[date].orEmpty().sortedBy { it.start }
                 SleepDay(
                     date = date,
-                    night = items.filterIsInstance<SleepNight>().maxByOrNull { it.end },
+                    night = items.filterIsInstance<SleepNight>().maxByOrNull { it.inBed },
                     naps = items.filterIsInstance<SleepSession>().sortedBy { it.start },
                     sessions = onDate,
                 )

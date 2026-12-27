@@ -179,4 +179,14 @@ class SleepAssemblerTest {
         assertEquals(Duration.ofHours(8), night.asleep)
         assertEquals(Duration.ZERO, night.awake)
     }
+
+    @Test
+    fun `given two nights on one date then the one longest in bed is the night`() {
+        val long = session(id = "long", start = at(23, 0, day = 14), end = at(5, 0))
+        val short = session(id = "short", start = at(7, 30), end = at(8, 30))
+
+        val night = assembler.assemble(listOf(long, short)).single().night!!
+
+        assertEquals(listOf("long"), night.sessionIds)
+    }
 }
