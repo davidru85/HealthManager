@@ -31,7 +31,7 @@ import com.ruizurraca.healthmanager.core.designsystem.hmAccent
  *
  * [cumulative] holds fractions in `0..1`: the mapper already divided by its own scale, so the line is
  * drawn against `0..1` and never against the step total. Drawing it against the total was the defect
- * that flattened the line onto the baseline (P14-03).
+ * that flattened the line onto the baseline (P13-03).
  */
 @Composable
 fun MetricsHourlyChart(

@@ -39,7 +39,7 @@ class HeartRateCardMapperTest {
     fun `given the range then the y labels are the padded floor a rounded midpoint and the ceiling`() {
         val ui = mapper.map(range(listOf(HeartRatePoint(start, 60.0)), min = 50, avg = 90, max = 140))
 
-        // P14-06: the trend chart needs [min, mid, max] as strings, with no decimals.
+        // P13-06: the trend chart needs [min, mid, max] as strings, with no decimals.
         assertThat(ui.yLabels).isEqualTo(listOf("45", "95", "145"))
     }
 

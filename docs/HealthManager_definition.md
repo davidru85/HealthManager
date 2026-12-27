@@ -139,7 +139,7 @@ Arrows are compile-time dependencies. At runtime data flows from Health Connect 
 | `:core:data` | Android library | Repositories, `SyncEngine`, one syncer per type, `SyncCoordinator`, workers, settings, legacy cleanup | `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | Android library | Material 3 theme, components and layout primitives; it depends on nothing (no domain, no model) | Nothing |
 | `:core:testing` | Kotlin JVM | Repository fakes, `MainDispatcherRule`, `FakeClock`, test data builders | `:core:domain` |
-| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots; `:feature:metrics` holds the list and detail screens of phase 12) | `:core:model`, `:core:domain`, `:core:designsystem` |
+| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots; `:feature:metrics` holds the list and detail screens of phase 16) | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libraries | One per data type (ADR-020): the dashboard card, composable and ViewModel | `:core:model`, `:core:domain`, `:core:designsystem` |
 
 Dependency rules:
@@ -510,7 +510,7 @@ Every piece is built with the red, green, refactor cycle, from the inside out: d
 
 ## Step-by-step development plan
 
-Development runs in 12 phases, but phases 2 to 8 are first walked through for steps only, as a complete vertical slice (domain, Room, Health Connect, engine and UI), and then repeated for every other type. That way the main technical risk, the sync engine, is validated early in the project.
+Development runs in phases 0 to 16, but phases 2 to 8 are first walked through for steps only, as a complete vertical slice (domain, Room, Health Connect, engine and UI), and then repeated for every other type. That way the main technical risk, the sync engine, is validated early in the project.
 
 ### Replacing the previous HealthManager
 
@@ -634,7 +634,7 @@ The new app installs as an update of the old one (same applicationId), so the fi
 
 ### Phase 11. Lists and detail screens
 
-Follows phase 10 and precedes the Play release (phase 12): the screens ship in the build handed to contacts. The two phases were renumbered on 2026-12-19 to match their order (SC-77).
+Follows phase 10 and precedes the Play release (phase 16): the screens ship in the build handed to contacts. The two phases were renumbered on 2026-12-19 to match their order (SC-77).
 
 1. A list per data type: steps (one card per day), sleep (seven-day duration chart, one card per recorded session), weight (trend chart and clickable entries), calories (one card per local clock hour), exercise (one card per session), heart rate (one card per day with the daily summary).
 2. A detail screen for steps (hourly distribution with the cumulative and total lines, peak hour), sleep (stage proportion, night progression and breakdown), exercise (summary, origin app and heart-rate chart), a heart-rate day (sample chart with min, average and max) and a weight entry (value, signed change, trend and origin).
@@ -643,13 +643,25 @@ Follows phase 10 and precedes the Play release (phase 12): the screens ship in t
 
 **Done when:** every screen, state and formula in `docs/tasks/P11.md` is implemented and tested, the hourly tables survive the migration and a DST day on a device, and the owner confirms the entry points on the Pixel.
 
-### Phase 16. Today first, load on demand, background freshness
+### Phase 12. Material 3 alignment
 
-Planned on 2026-12-27 from the owner's manual review: stored data is shown at once, today is synchronised before the previous 30 days, lists show 30 days and load 3 months and then a year on request, and the periodic sync defaults to 4 hours. It changes parts of decisions No. 6 (ADR-006) and ADR-030, which stay in force until P16-01 supersedes them.
+The UI follows Material 3 (`docs/DESIGN.md` §11, `docs/tasks/P12.md`).
 
-**Done when:** the items of `docs/tasks/P16.md` are accepted on a device.
+### Phase 13. Warm visual language
 
-### Phase 12. Google Play release (testing with contacts and, later, production)
+The palette, hierarchy and charts of ADR-029 (`docs/tasks/P13.md`).
+
+### Phase 14. Fast first sync and full history on demand
+
+The two-tier import of ADR-030 (`docs/tasks/P14.md`).
+
+### Phase 15. Today first, load on demand, background freshness
+
+Planned on 2026-12-27 from the owner's manual review: stored data is shown at once, today is synchronised before the previous 30 days, lists show 30 days and load 3 months and then a year on request, and the periodic sync defaults to 4 hours. It changes parts of decisions No. 6 (ADR-006) and ADR-030, which stay in force until P15-01 supersedes them.
+
+**Done when:** the items of `docs/tasks/P15.md` are accepted on a device.
+
+### Phase 16. Google Play release (testing with contacts and, later, production)
 
 1. Health apps declaration in Play Console, consistent with the manifest permissions.
 2. Data safety form and published privacy policy.
@@ -765,11 +777,11 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Data after revoking permissions, No. 15 (13 December 2026):** when a permission is revoked, syncing that type stops. On the next app open, the app asks whether to also delete that type's local data; until the user answers, it is kept. Settings includes "Unlink from Health Connect" (revokes every permission from within the app, as the official test cases require) with the same question. The privacy policy explains this retention and deletion behaviour.
 - **Product questions and MVP scope, No. 17 (13 December 2026):** the MVP is only a dashboard with all the data, plus the essential onboarding and Settings. After the MVP come the per-type detail, general health questions (sleep, activity and weight) and integration with several LLMs to help analyse the data, as in the previous app.
 - **Mockup screens, answers (19 December 2026):** the thirteen design questions are answered in `docs/tasks/mockup-screens-decisions.md`: sleep duration is time **asleep**; the sleep detail header keeps the **wake date** (ADR-012 unchanged); total calories stay primary (ADR-014 unchanged); heart rate **gets a list and a day detail** and weight **gets a detail screen**, both added as P11-19 and P11-20 because the requirement had no mockup for them; the weight axis runs from the first to the last entry; calories lists 30 days and the rest 365; the AI buttons render **disabled**; the sleep list shows **recorded sessions** (ADR-026 supersedes ADR-013's presentation sentence, the merge rule stands); `SLEEPING`/`UNKNOWN` count as **Light**; the Settings button stays; dashboard card content is unchanged; the steps unit is shown once.
-- **Screens before the Play release (19 December 2026):** the lists and detail screens run before the Play handoff, so the build handed to contacts carries them. Recorded as SC-75 (the order) and SC-77 (the renumbering: screens are phase 11, the release is phase 12). ADR-001's distribution plan is untouched.
+- **Screens before the Play release (19 December 2026):** the lists and detail screens run before the Play handoff, so the build handed to contacts carries them. Recorded as SC-75 (the order) and SC-77 (the renumbering: screens are phase 11, the release is phase 16). ADR-001's distribution plan is untouched.
 - **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and detail screens, with hourly steps and calories aggregates stored in Room. They are phase 11 (`BACKLOG.md`, `docs/tasks/P11.md`). The structural decisions are written as ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`) and ADR-026 (sleep list of recorded sessions), and the thirteen answers are in `docs/tasks/mockup-screens-decisions.md`.
 - **Phase 11 decisions accepted (20 December 2026):** the owner accepted ADR-024, ADR-025 and ADR-026 in P11-01. Hourly steps and calories are stored in Room and read only from the Health Connect aggregate; every list and detail screen lives in `:feature:metrics` with routes and arguments in `:app`; the sleep list presents recorded sessions while the night aggregate keeps ADR-013's merge. The phase-11 items are unblocked from this date.
 - **Charts decision superseded, ADR-029 (24 December 2026):** ADR-022 chose Vico, and no module ever added it. ADR-029 draws the charts of `docs/DESIGN.md` §12 with `Canvas` and adds no dependency, which supersedes ADR-022's decision; the ADR stays as history.
-- **Warm visual language, ADR-029 (24 December 2026, accepted):** the UI adopts the warm palette, hierarchy and charts of the owner's Stitch reference. System fonts and dynamic colour stay (answered by the owner). Implemented by phase 14 (`docs/tasks/P14.md`).
+- **Warm visual language, ADR-029 (24 December 2026, accepted):** the UI adopts the warm palette, hierarchy and charts of the owner's Stitch reference. System fonts and dynamic colour stay (answered by the owner). Implemented by phase 13 (`docs/tasks/P13.md`).
 - **Two-tier history sync, ADR-030 (2026-12-26):** the automatic import covers 30 days; opening a list imports that type's configured range (1 year by default) in the background; the calories list reads 365 days; every list is newest first. No. 9 (history permission optional, 1 year by default) is unchanged.
 
 ## References

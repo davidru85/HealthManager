@@ -44,7 +44,7 @@ fun StepsDetailScreen(
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // P14-06: the eyebrow is the item's long date, and the eyebrow is all the header shows above the
+    // P13-06: the eyebrow is the item's long date, and the eyebrow is all the header shows above the
     // title. The loading and empty states have no date yet, so they keep the section eyebrow.
     MetricsScreen(
         eyebrow = eyebrowOf(state) ?: stringResource(R.string.metrics_eyebrow),
@@ -148,7 +148,7 @@ private fun ChartCard(chart: StepsDayChart) {
             hours = chart.hours,
             maxValue = chart.barsMax,
             // The mapper already divided by its own scale: the line is drawn against 0..1. Passing the
-            // step total here flattened it onto the baseline (P14-03).
+            // step total here flattened it onto the baseline (P13-03).
             cumulative = chart.cumulative.map { it.y },
             accent = AccentKey.STEPS,
             xLabels = hourlyAxisLabels(),

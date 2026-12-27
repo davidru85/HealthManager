@@ -42,6 +42,8 @@ A row marked **Unanswered** blocks every item that names it and nothing else.
 
 ## Renumbering (SC-77, 2026-12-19)
 
+The numbers in this section are those of 2026-12-19; the release phase was renumbered again on 2026-12-27 (SC-78).
+
 The owner asked for the two phases to be renumbered, not only reordered. This record and every item use the
 **new** numbers; the mapping is:
 

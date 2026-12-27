@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The regression P14-03 names: the mapper emits the cumulative line as **fractions** in `0..1`, and the
+ * The regression P13-03 names: the mapper emits the cumulative line as **fractions** in `0..1`, and the
  * screen drew it with `yMax = cumulativeMax` (the step total). Every point was therefore at most
  * `1 / total` of the plot high, and the line lay flat on the baseline.
  *

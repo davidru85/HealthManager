@@ -3,7 +3,7 @@
 **Status:** Approved for implementation (provisional), 2026-12-13, by David Ruiz. This document is the binding visual/UX contract for P7/P8/P9 until a UI/UX specialist replaces it: that revision produces a new version of this document (and supersedes the affected ADRs) and the UI is reworked then. No alternatives, approximations or open questions remain for this provisional pass.
 
 - **Revision 2026-12-24 (Material 3 alignment), approved by David Ruiz.** Adds sections 3.7-3.9 and 11 and amends 3.5, 3.6, 5.3, 5.4, 6 and 7. Section 11 is the implementation brief. Numbers of earlier sections are unchanged because code and task files cite them.
-- **Revision 2026-12-24 (warm visual language, ADR-029, phase 14), approved with ADR-029 accepted on 2026-12-24.** Rewrites sections 3 and 5.1-5.2, amends 6, and adds 12 (charts) and 13 (reference mapping). Sections 2 and 11 are history: their colour values and fonts are superseded. Implementation brief: `docs/tasks/P14.md`.
+- **Revision 2026-12-24 (warm visual language, ADR-029, phase 13), approved with ADR-029 accepted on 2026-12-24.** Rewrites sections 3 and 5.1-5.2, amends 6, and adds 12 (charts) and 13 (reference mapping). Sections 2 and 11 are history: their colour values and fonts are superseded. Implementation brief: `docs/tasks/P13.md`.
 - The reference screenshot is **not** in this repository. The review was **text-only** and approved by the user; nothing below reconstructs its pixels.
 - Light mode is defined here from scratch (section 3.2).
 - Every contrast pair below was **measured** with the WCAG 2.1 relative-luminance formula, not estimated (section 3.2.1).
@@ -152,7 +152,7 @@ Dynamic colour stays **on** (ADR-021, ADR-029). minSdk is 34, so on every suppor
 | `caption` | sans | 13 sp, regular | `onSurfaceVariant` |
 | `body` | sans | 16 sp, regular | settings and onboarding |
 
-System font families only: `FontFamily.Serif` and `FontFamily.SansSerif`; no font file is bundled. All sizes are `sp` and survive **200 % font scale**: minimum heights, never fixed ones; text may wrap. P14-08 checks that the serif zero cannot be read as "o".
+System font families only: `FontFamily.Serif` and `FontFamily.SansSerif`; no font file is bundled. All sizes are `sp` and survive **200 % font scale**: minimum heights, never fixed ones; text may wrap. P13-08 checks that the serif zero cannot be read as "o".
 
 ### 3.5 Shape, spacing, elevation
 
@@ -338,7 +338,7 @@ Lists and details render states the same way: no data shows the shared "No recor
 3. **Why we need access (rationale / privacy).** Three short points (read only; data stays on the device; you can delete it any time) + link `Privacy policy` + `Continue`. This is also the screen Health Connect opens for the rationale intent.
 4. **Background and history.** Two cards: `Keep data up to date in the background` (mandatory step, button `Allow` and a secondary `Not now` that enters degraded mode) and `Import up to 1 year of history` (optional). Then `Finish`, which triggers the first sync and opens the Dashboard in its importing state.
 
-Visuals (phase 14): tokens of section 3; titles in the serif `title` style; permission rows lead with `HmIconBadge` in the type accent; the two background and history cards use the neutral border.
+Visuals (phase 13): tokens of section 3; titles in the serif `title` style; permission rows lead with `HmIconBadge` in the type accent; the two background and history cards use the neutral border.
 
 Layout: the content scrolls. The primary button is full width and sits at the bottom when the content is short; it scrolls with the content when it is long. Each screen has one filled button. In Permissions it is `Allow access` while something is missing and `Continue` once all is granted (`Continue` is outlined before that). In Background and history, `Finish` is the filled button, the two options are cards with tonal buttons. A granted type shows `ic_check` next to its status text.
 
@@ -362,7 +362,7 @@ Confirmation dialogs use plain language and name the consequence (`Your data in 
 
 ### 6.3 Lists and detail screens
 
-Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), all in `:feature:metrics` (ADR-025). There is **no** range selector: every list covers **365 days** (`docs/tasks/P11.md`, Q7 as amended by ADR-030), and opening a list starts the background load of that full year while the stored rows are already on screen. While that type imports, the frame shows the caption `metrics_history_importing` (`Loading history: 3 of 53 weeks` / `Cargando el historial: 3 de 53 semanas`) under the header, and nothing when the type is not importing. Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P14.md`, which win over P11 where they differ.
+Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), all in `:feature:metrics` (ADR-025). There is **no** range selector: every list covers **365 days** (`docs/tasks/P11.md`, Q7 as amended by ADR-030), and opening a list starts the background load of that full year while the stored rows are already on screen. While that type imports, the frame shows the caption `metrics_history_importing` (`Loading history: 3 of 53 weeks` / `Cargando el historial: 3 de 53 semanas`) under the header, and nothing when the type is not importing. Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P13.md`, which win over P11 where they differ.
 
 **Frame.** `HmScreenHeader`: round back button; on lists a round refresh button. Lists: eyebrow `Telemetry and metrics`. Details: eyebrow = the long date of the item. The header scrolls with the content. Lists carry the disabled AI pill at the bottom end (`surface` fill, `outline` border, `onSurfaceVariant` content, no alpha); details do not.
 
@@ -497,7 +497,7 @@ Six lists (steps, sleep, weight, calories, exercise, heart rate) and five detail
 | `exercise_type_yoga` | Yoga | Yoga |
 | `steps_week_chart_description` | Steps, last 7 days: %1$s | Pasos, últimos 7 días: %1$s |
 
-Strings added or removed by phase 14 are listed, with their exact text, in `docs/tasks/P14.md` (P14-04 to P14-06).
+Strings added or removed by phase 13 are listed, with their exact text, in `docs/tasks/P13.md` (P13-04 to P13-06).
 
 All Spanish strings use Peninsular Spanish. Every key above is the exact resource name used by `docs/tasks/P7.md`, `P8.md` and `P9.md`; `HmIcons` drawable names are listed in section 3.6.
 
@@ -536,26 +536,26 @@ Shared look-and-feel lives in `:core:designsystem` (tokens, theme, `HmCard`, `Hm
 
 ## 11. Material 3 alignment: implementation brief
 
-Sections 3.7-3.9, 5.3, 6 and 9 are the target. This section recorded where `main` (commit `eae44439`) differed; **phase 13 (P13-01..P13-07, 2026-12-24) fixed every row below**, and the "Where" column names the file where the fix lives.
+Sections 3.7-3.9, 5.3, 6 and 9 are the target. This section recorded where `main` (commit `eae44439`) differed; **phase 12 (P12-01..P12-07, 2026-12-24) fixed every row below**, and the "Where" column names the file where the fix lives.
 
-### 11.1 Defects fixed in phase 13
+### 11.1 Defects fixed in phase 12
 
 | Defect | Where it was, and where the fix lives |
 | --- | --- |
-| Lists and details had no `Surface` or `Scaffold`: in dark theme the back and refresh icons and unstyled texts drew black | was `MetricsScaffold.kt`, detail screens; now the `Scaffold` in `MetricsScaffold.kt` (P13-04) |
-| Dynamic colour not implemented | was `HmTheme.kt`; now `HmColorRoles.withDynamic` in `HmTheme.kt` (P13-01) |
-| Unassigned colour roles showed baseline purple (dialogs, snackbar, progress track, steps card, revocation prompt) | was `HmTheme.kt`; now all 48 roles in `HmColorRoles` (P13-01) |
-| `hmAccent` ignored `HmTheme(darkTheme)`; several "dark" previews rendered light | was `HmTheme.kt`, previews; now `LocalHmExtendedColors` and `uiMode` previews (P13-01) |
-| Skeleton bars had no fill | was `MetricsStates.kt`; now `background(MetricsTones.skeletonBar(…))` (P13-04) |
-| Stale data used `error` or no colour instead of `warning` | was `MetricsScaffold.kt`, `DashboardScreen.kt`; now `MetricsTones.staleFreshness` and `DashboardBannerTone` (P13-03, P13-04) |
-| Grid was always two columns; section 9 asks for three from 600 dp and a 720 dp maximum from 840 dp | was `DashboardScreen.kt`; now `DashboardGridPolicy` (P13-03) |
-| Heart rate card was clickable without the arrow | was `HeartRateCard.kt`; now `HmCardHeader` draws it (P13-02) |
-| Steps hero used `OutlinedCard` with a 12 dp radius | was `StepsCard.kt`; now `HmCard` (P13-02) |
-| The weekly steps chart had no content description | was `StepsWeekChart.kt`; now `weekDescription` (P13-03), and the strip draws rounded tops with the other days at 30 % (P14-04) |
+| Lists and details had no `Surface` or `Scaffold`: in dark theme the back and refresh icons and unstyled texts drew black | was `MetricsScaffold.kt`, detail screens; now the `Scaffold` in `MetricsScaffold.kt` (P12-04) |
+| Dynamic colour not implemented | was `HmTheme.kt`; now `HmColorRoles.withDynamic` in `HmTheme.kt` (P12-01) |
+| Unassigned colour roles showed baseline purple (dialogs, snackbar, progress track, steps card, revocation prompt) | was `HmTheme.kt`; now all 48 roles in `HmColorRoles` (P12-01) |
+| `hmAccent` ignored `HmTheme(darkTheme)`; several "dark" previews rendered light | was `HmTheme.kt`, previews; now `LocalHmExtendedColors` and `uiMode` previews (P12-01) |
+| Skeleton bars had no fill | was `MetricsStates.kt`; now `background(MetricsTones.skeletonBar(…))` (P12-04) |
+| Stale data used `error` or no colour instead of `warning` | was `MetricsScaffold.kt`, `DashboardScreen.kt`; now `MetricsTones.staleFreshness` and `DashboardBannerTone` (P12-03, P12-04) |
+| Grid was always two columns; section 9 asks for three from 600 dp and a 720 dp maximum from 840 dp | was `DashboardScreen.kt`; now `DashboardGridPolicy` (P12-03) |
+| Heart rate card was clickable without the arrow | was `HeartRateCard.kt`; now `HmCardHeader` draws it (P12-02) |
+| Steps hero used `OutlinedCard` with a 12 dp radius | was `StepsCard.kt`; now `HmCard` (P12-02) |
+| The weekly steps chart had no content description | was `StepsWeekChart.kt`; now `weekDescription` (P12-03), and the strip draws rounded tops with the other days at 30 % (P13-04) |
 
 ### 11.2 Work order
 
-One commit per step, each with its tests and `@Preview`s: theme; `HmCard`; dashboard; lists and details; settings; onboarding; edge-to-edge. These are items P13-01 to P13-07 of `BACKLOG.md` (one sub-phase). Follow the delivery workflow in `AGENTS.md`.
+One commit per step, each with its tests and `@Preview`s: theme; `HmCard`; dashboard; lists and details; settings; onboarding; edge-to-edge. These are items P12-01 to P12-07 of `BACKLOG.md` (one sub-phase). Follow the delivery workflow in `AGENTS.md`.
 
 Delivered as seven commits on one branch (2026-12-24). Two rules learned while doing it, both now enforced by tests:
 
@@ -569,7 +569,7 @@ Delivered as seven commits on one branch (2026-12-24). Two rules learned while d
 
 ### 11.4 Out of scope
 
-Per-type icon badges on cards, the onboarding step indicator and a back button in Settings were out of scope for **phase 13** only. Phase 14 delivered the badges (P14-02, P14-04) and Settings' back button (P14-07); the onboarding step indicator is still not built, because P14 does not name it.
+Per-type icon badges on cards, the onboarding step indicator and a back button in Settings were out of scope for **phase 12** only. Phase 13 delivered the badges (P13-02, P13-04) and Settings' back button (P13-07); the onboarding step indicator is still not built, because P13 does not name it.
 
 ## 12. Charts
 

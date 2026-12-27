@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * DESIGN §3.3 and P14-06: the sleep stages are four shades of the sleep hue, never the weight,
+ * DESIGN §3.3 and P13-06: the sleep stages are four shades of the sleep hue, never the weight,
  * calories, sleep and heart-rate accents the screen used to borrow. The rule is a pure function, so it
  * is asserted as values: a Robolectric capture of the composition comes back transparent.
  */

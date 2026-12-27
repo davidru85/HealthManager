@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
  *
  * The gradient is `surface` at the top-left and the accent composited at 8 % over it at the
  * bottom-right. In left-to-right text a vertical gradient only reads as the diagonal the design asks
- * for when the two stops differ by 8 %; the visual verification of P14-08 is where that is judged.
+ * for when the two stops differ by 8 %; the visual verification of P13-08 is where that is judged.
  */
 @Composable
 fun HmHeroCard(

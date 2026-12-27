@@ -20,15 +20,15 @@ unblocks**. Items are ordered by when they block the project: the first ones are
 | # | Item | Type | Blocks | Effort |
 | --- | --- | --- | --- | --- |
 | 1 | ~~P9-06 — approve the SQLCipher library~~ **done 2026-12-22** | Decision + device check | Delivered: P9-06, P10-03, P10-07 closed | — |
-| 2 | ~~P12-06 — settle `ACCESS_NETWORK_STATE`~~ **decided 2026-12-22: option B** | Decision | Now: submit the form (row 10) | — |
+| 2 | ~~P16-06 — settle `ACCESS_NETWORK_STATE`~~ **decided 2026-12-22: option B** | Decision | Now: submit the form (row 10) | — |
 | 3 | P10-01 — approve the `:baselineprofile` module and signing | Decision + secrets | P10-01, P10-05 | 20 min |
 | 4 | P4-07, P7-07, P10-05, P10-02 — device runs | Device | Phase 4/7/10 closure | hours |
 | 5 | P10-08 — TalkBack accessibility pass | Device | P10-04, P10-08 | 1 h |
 | 6 | P4-08 — the three open device experiments | Device | V-01, V-03, V-04a | 1–2 days (waiting) |
-| 7 | P12 — Play Console submissions | External | Release | hours |
+| 7 | P16 — Play Console submissions | External | Release | hours |
 | 8 | POT-004 — confirm the `versionCode` on your phone | Device check | Nothing (see note) | 2 min |
-| 9 | ~~Publish the corrected privacy policy~~ **done 2026-12-22, verified live** | External edit | Unblocks P12-05, P12-06 | — |
-| 10 | ~~P12-06 — submit the Data safety form~~ **submitted 2026-12-23** | Play Console | Now: P12-05 (row 7) | — |
+| 9 | ~~Publish the corrected privacy policy~~ **done 2026-12-22, verified live** | External edit | Unblocks P16-05, P16-06 | — |
+| 10 | ~~P16-06 — submit the Data safety form~~ **submitted 2026-12-23** | Play Console | Now: P16-05 (row 7) | — |
 
 ---
 
@@ -55,7 +55,7 @@ tests green.
 
 ---
 
-## 2. P12-06 — `ACCESS_NETWORK_STATE`: decided (option B), and the form to submit
+## 2. P16-06 — `ACCESS_NETWORK_STATE`: decided (option B), and the form to submit
 
 **Status: closed 2026-12-22. You chose option B, the policy was published, and it is verified live.**
 
@@ -187,7 +187,7 @@ currently written from documentation rather than observation.
 
 ## 7. Play Console — submissions that no tool of ours may perform
 
-**What this is.** Phase 12 publishes the app to a closed testing track and fills in the two Google forms that
+**What this is.** Phase 16 publishes the app to a closed testing track and fills in the two Google forms that
 every health app must submit: the **Health apps declaration** and **Data safety**. The documents are already
 drafted and verified against the actual build; only the console steps remain.
 
@@ -199,14 +199,14 @@ testers or changing a track's status. It prepares the text and the commands; you
 *(Item 2, `ACCESS_NETWORK_STATE`, is already resolved: you chose option B, the policy is published and
 verified. Nothing blocks the sequence below any more.)*
 
-1. **Health apps declaration (P12-05).** Paste the ten justifications from `docs/PLAY_RELEASE.md` into the
+1. **Health apps declaration (P16-05).** Paste the ten justifications from `docs/PLAY_RELEASE.md` into the
    console, submit, and tell the agent the date and the status text it shows.
-2. **Data safety (P12-06).** Answer the questionnaire with the drafted answers; every answer must match the
+2. **Data safety (P16-06).** Answer the questionnaire with the drafted answers; every answer must match the
    published policy. Submit, and record the date and status.
-3. **Closed testing track (P12-03).** Create the track, upload the signed AAB, add your testers' email
+3. **Closed testing track (P16-03).** Create the track, upload the signed AAB, add your testers' email
    addresses, write the release notes, and submit for review. Your developer account predates November 2023,
    so the "12 testers for 14 days" rule does not apply.
-4. **Final checklist (P12-04).** With the build live on the track, walk the release checklist end to end and
+4. **Final checklist (P16-04).** With the build live on the track, walk the release checklist end to end and
    report anything that differs.
 
 **What a good result looks like.** The console shows each item as submitted or live, with a date. Google's
@@ -278,7 +278,7 @@ the phone showed 1 or 2. Your decision replaced that rule with the deployment po
 
 ---
 
-## 10. P12-06 — Data safety form: submitted (2026-12-23)
+## 10. P16-06 — Data safety form: submitted (2026-12-23)
 
 **Status: submitted by you on 23 December 2026. Google review is pending; nothing is pending on your side.**
 
@@ -291,19 +291,19 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
 
 **Two things still open from the same console area**, both yours and both small:
 
-1. **The Health apps declaration (P12-05)**, the other form. The owner reported the Data safety form; this
+1. **The Health apps declaration (P16-05)**, the other form. The owner reported the Data safety form; this
    one has not been confirmed as submitted, so the backlog keeps it `[~]` instead of assuming.
 2. **The console's review status**, when Google reports it. Tell the agent and it records the date and the
    status text verbatim; until then the record says "submitted", never "approved".
 
 ---
 
-## 11. Phase 14 — warm visual language (added 2026-12-24)
+## 11. Phase 13 — warm visual language (added 2026-12-24)
 
 1. ~~**Accept or reject ADR-029** (`docs/adr/029-warm-visual-language.md`).~~ **Done 2026-12-24:** the owner
-   accepted ADR-029, and P14-01 marked it `Accepted` in the ADR, in `docs/adr/README.md`, in the decision log
+   accepted ADR-029, and P13-01 marked it `Accepted` in the ADR, in `docs/adr/README.md`, in the decision log
    of `docs/HealthManager_definition.md` and here.
-2. **Device check (P14-08).** The emulator pass is done and recorded in `docs/VERIFICATION_LOG.md`; what
+2. **Device check (P13-08).** The emulator pass is done and recorded in `docs/VERIFICATION_LOG.md`; what
    remains is the same look on your phone. Check every screen in light and dark at font scale 100 % and
    200 %, and say whether you accept the result. Note that the wallpaper colour drives buttons and
    progress bars (you chose to keep dynamic colour), and that only steps had data on the emulator, so the
@@ -313,10 +313,10 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
 
 ---
 
-## 12. Phase 15 — fast first sync and full history on demand (added 2026-12-26)
+## 12. Phase 14 — fast first sync and full history on demand (added 2026-12-26)
 
 1. **Accept or reject ADR-030** (`docs/adr/030-two-tier-history-sync.md`). To accept, write
-   `I accept ADR-030` in the prompt of `docs/tasks/P15-prompt.md` when you start the agent. Check in
+   `I accept ADR-030` in the prompt of `docs/tasks/P14-prompt.md` when you start the agent. Check in
    particular: the calories list moves from 30 to 365 days, and while a year is loading "Sync now" waits
    for it.
-2. **Device check (P15-10, V-15)** after the sub-phase merges: the six steps are in `docs/tasks/P15.md`.
+2. **Device check (P14-10, V-15)** after the sub-phase merges: the six steps are in `docs/tasks/P14.md`.
