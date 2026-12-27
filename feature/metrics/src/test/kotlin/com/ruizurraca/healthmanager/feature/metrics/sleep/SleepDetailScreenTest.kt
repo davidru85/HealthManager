@@ -1,9 +1,11 @@
 package com.ruizurraca.healthmanager.feature.metrics.sleep
 
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
@@ -109,4 +111,18 @@ class SleepDetailScreenTest {
         composeRule.onNodeWithTag("sleep.detail.breakdown.light").assertExists()
         composeRule.onNodeWithTag("sleep.detail.breakdown.deep").assertExists()
     }
+
+    @Test
+    fun `given stages then each proportion segment is as tall as the bar`() {
+        composeRule.setContent {
+            HmTheme {
+                SleepDetailScreen(state = MetricsUiState.Content(ui()), onBack = {}, onRefresh = {})
+            }
+        }
+
+        composeRule
+            .onNodeWithTag("sleep.detail.proportion.segment.light", useUnmergedTree = true)
+            .assertHeightIsEqualTo(14.dp)
+    }
+
 }
