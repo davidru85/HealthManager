@@ -286,7 +286,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. The 2026-12-15
 
 ### 10.1 Performance
 
-- [ ] **P10-01** Baseline Profile + startup Macrobenchmark (target: first frame with cached data < 500 ms, Pixel 9 Pro, release).
+- [~] **P10-01** Baseline Profile + startup Macrobenchmark (target: first frame with cached data < 500 ms, Pixel 9 Pro, release). **Owner approved the module and local signing on 2026-12-27.** Done and verified without a device: the strict release signing (`RELEASE_*` from `local.properties` then environment; no debug or unsigned fallback — debug configures without keys, while `packageRelease`, `packageBenchmark` and their bundles fail naming only the missing keys, and a path that points at no keystore fails the same way); the `:baselineprofile` module (`com.android.test`, depends on `:app` only, 19 modules); the plugin moved to **1.5.0** because 1.4.1 refuses AGP 9.5.3; `hasCachedContent` on the cards and `ReportFullyDrawnEffect` wired in the route, with tests and mutation checks. **Still open:** the four `RELEASE_*` values (the owner adds them to `local.properties`), the profile generation and the acceptance `startupCompilationPartial` median on a Pixel — an emulator number is not the acceptance number. **Done when:** the Pixel median is < 500 ms and recorded in `docs/VERIFICATION_LOG.md`.
 - [ ] **P10-02** Manual matrix: watch + phone sources, time-zone travel, DST, airplane mode, permission revoked mid-sync, upgrade from old HealthManager.
 
 ### 10.2 Accessibility and matrix

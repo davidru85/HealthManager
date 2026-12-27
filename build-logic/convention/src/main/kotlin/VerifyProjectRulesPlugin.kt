@@ -89,6 +89,8 @@ private const val TEST = "test"
 
 private val ALLOWED_PROJECT_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     ":app" to setOf("*"),
+    // P10-01: a com.android.test module; it depends on :app and nothing in the app depends on it.
+    ":baselineprofile" to setOf(":app"),
     ":core:model" to emptySet(),
     ":core:domain" to setOf(":core:model"),
     ":core:database" to setOf(":core:model"),

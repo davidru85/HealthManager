@@ -40,7 +40,7 @@ Gradle wrapper on every build, so a version bumped in the catalog without this t
 | SQLCipher for Android | 4.22.0 | `repo1.maven.org/.../sqlcipher-android/maven-metadata.xml`; `javap` on the cached AAR | ADR-010/D-08, approved in P9-06 (V-07): `net.zetetic.database.sqlcipher.driver.SQLCipherDriver` implements `androidx.sqlite.SQLiteDriver` for Room 3 |
 | Kover | 0.9.9 | `plugins.gradle.org/.../kover.gradle.plugin/maven-metadata.xml` | Coverage gates |
 
-Deliberately absent: charts library (ADR-022 chose Vico, superseded by ADR-029: the charts are `Canvas`). SQLCipher was approved in P9-06 (V-07, ADR-010/D-08). Baseline Profile, Macrobenchmark and UiAutomator are in the catalog for P10 only.
+Deliberately absent: charts library (ADR-022 chose Vico, superseded by ADR-029: the charts are `Canvas`). SQLCipher was approved in P9-06 (V-07, ADR-010/D-08). Baseline Profile, Macrobenchmark and UiAutomator are in the catalog for P10 only. The Baseline Profile **Gradle plugin** is 1.5.0, not 1.4.1: 1.4.1 refuses AGP 9.5.3 (`Extension of type 'TestExtension' does not exist`) because it needs the `kotlin-android` plugin that AGP 9 removed, and 1.5.0 splits into producer and consumer plugins that configure on AGP 9. Decided by the owner on 2026-12-27 (P10-01).
 
 Notes:
 

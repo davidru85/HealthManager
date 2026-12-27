@@ -259,3 +259,21 @@ core of P15-10.
 opens its list while a grid card opens with its arrow, which is worth knowing for the device pass.
 
 Emulator stopped after the run.
+
+## Startup full-display signal, 2026-12-27 (P10-01, emulator only)
+
+Observed on `emulator-5554` (API 37, `Pixel_9_Pro`, 1280×2856 at 480 dpi), debug APK of branch
+`task/10.1-baseline-profile`. This checks the **signal**, not the budget: an emulator number is not the
+acceptance number and is not reported as one.
+
+| Observation | Result |
+| --- | --- |
+| `reportFullyDrawn` fires on real cached content | `logcat` shows `Displayed … MainActivity: +660ms` followed by `Fully drawn … MainActivity: +1s807ms`. The second line is the activity's own `reportFullyDrawn()`, which only this signal calls, so the false→true transition reaches the platform. |
+| No crash | `logcat -b crash` empty across the install and launch. |
+
+**Not observed here.** The startup **budget** (`startupCompilationPartial` median `timeToFullDisplayMs`
+< 500 ms) is unmeasured: the benchmark needs the signed `benchmark` APK, which the strict signing refuses
+to build without the four `RELEASE_*` values, and those are the owner's to add. The profile generation
+also needs an authorized device; both are open until P10-01's device step runs.
+
+Emulator stopped after the run.
