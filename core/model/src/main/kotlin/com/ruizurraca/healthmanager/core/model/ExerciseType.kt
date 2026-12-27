@@ -25,8 +25,8 @@ enum class ExerciseType(
 
 // Health Connect exercise-type codes; P4-03 verifies each against the SDK constant.
 private const val CODE_OTHER = 0
-private const val CODE_RUNNING = 79
-private const val CODE_WALKING = 37
+private const val CODE_RUNNING = 56
+private const val CODE_WALKING = 79
 private const val CODE_BIKING = 8
 private const val CODE_STRENGTH_TRAINING = 70
 private const val CODE_SWIMMING = 74
