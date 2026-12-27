@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.data.sync.SyncEngine
 import com.ruizurraca.healthmanager.core.data.sync.SyncLogger
 import com.ruizurraca.healthmanager.core.data.sync.SyncRunner
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
+import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
@@ -78,13 +79,14 @@ object SyncCoordinatorModule {
         clock: Clock,
         database: HealthDatabase,
         settings: SettingsRepository,
+        healthAccess: HealthAccessRepository,
     ): SyncCoordinator =
         SyncCoordinator(
             runner = runner,
             clock = clock,
             throttleWindow = Duration.ofMinutes(THROTTLE_MINUTES),
             lastRunAtEpochMs = { database.syncStateDao().latestSuccessAtEpochMs() },
-            mayRun = { settings.settings.first().onboardingCompleted },
+            mayRun = { !healthAccess.isUnlinked && settings.settings.first().onboardingCompleted },
         )
 
     @Provides

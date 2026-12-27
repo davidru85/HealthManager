@@ -358,4 +358,21 @@ class HealthAccessRepositoryImplTest {
 
             assertEquals(emptySet(), settings.settings.first().pendingRevocationPrompts)
         }
+
+    @Test
+    fun `given an unlink then isUnlinked is true until access is asked for again`() =
+        runTest {
+            // QA-003: the dialog promises the app stops reading. The flag is what the sync path asks;
+            // before this it lived only inside the instance and no sync path consulted it.
+            dataSource.granted = setOf(HealthPermissions.required(HealthDataType.STEPS).single())
+
+            repository.revokeAllPermissions()
+            assertTrue(repository.isUnlinked)
+
+            repository.permissionsToRequest(
+                HealthPermissionRequest(types = setOf(HealthDataType.STEPS)),
+            )
+            assertFalse(repository.isUnlinked)
+        }
+
 }

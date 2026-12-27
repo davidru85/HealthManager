@@ -31,7 +31,10 @@ class HealthAccessRepositoryImpl
         private val snapshot = MutableStateFlow<PermissionState?>(null)
 
         /** The platform keeps reporting revoked grants until the process dies. */
+        @Volatile
         private var unlinked = false
+
+        override val isUnlinked: Boolean get() = unlinked
 
         /**
          * Types that lost a **required** permission, kept in the repository that survives a restart.

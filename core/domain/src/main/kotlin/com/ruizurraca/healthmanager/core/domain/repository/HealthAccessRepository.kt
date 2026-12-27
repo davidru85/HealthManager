@@ -20,4 +20,7 @@ interface HealthAccessRepository {
 
     /** Revokes every Health Connect permission of this app (SDK `revokeAllPermissions`). */
     suspend fun revokeAllPermissions()
+
+    /** True from an unlink until access is requested again; nothing may be read meanwhile. */
+    val isUnlinked: Boolean get() = false
 }
