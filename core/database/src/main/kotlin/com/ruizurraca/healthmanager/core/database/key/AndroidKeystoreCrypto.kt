@@ -24,7 +24,9 @@ class AndroidKeystoreCrypto : KeystoreCrypto {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(GCM_TAG_BITS, blob.iv))
             cipher.doFinal(blob.cipherText)
-        } catch (e: java.security.GeneralSecurityException) {
+        } catch (e: javax.crypto.AEADBadTagException) {
+            throw DecryptionFailedException(e)
+        } catch (e: android.security.keystore.KeyPermanentlyInvalidatedException) {
             throw DecryptionFailedException(e)
         }
 

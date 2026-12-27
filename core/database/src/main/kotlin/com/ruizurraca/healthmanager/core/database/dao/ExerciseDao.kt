@@ -58,7 +58,7 @@ interface ExerciseDao {
     suspend fun findDates(ids: List<String>): List<RecordDates>
 
     @Query(
-        "SELECT hc_id, start_epoch_ms, end_epoch_ms, origin_package FROM exercise_session " +
+        "SELECT hc_id, start_epoch_ms, end_epoch_ms, origin_package, exercise_type FROM exercise_session " +
             "WHERE local_date_start IN (:dates) OR local_date_end IN (:dates)",
     )
     suspend fun candidatesForDates(dates: List<LocalDate>): List<ExerciseCandidate>
@@ -78,4 +78,5 @@ data class ExerciseCandidate(
     @androidx.room3.ColumnInfo("start_epoch_ms") val startEpochMs: Long,
     @androidx.room3.ColumnInfo("end_epoch_ms") val endEpochMs: Long,
     @androidx.room3.ColumnInfo("origin_package") val originPackage: String,
+    @androidx.room3.ColumnInfo("exercise_type") val exerciseType: Int,
 )

@@ -72,7 +72,7 @@ fun AppDashboardRoute(
             when (action) {
                 BannerAction.RETRY -> header.onBannerAction(action)
                 // Turning background reads on is a permission request, not a sync.
-                BannerAction.TURN_ON_BACKGROUND -> requestPermissions()
+                BannerAction.TURN_ON_BACKGROUND -> launcher.launch(permissions.backgroundPermissions())
             }
         },
         hero = { StepsCard(cardsState.steps, onGrant = requestPermissions, onOpen = onOpenSteps) },

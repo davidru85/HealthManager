@@ -48,7 +48,10 @@ object DashboardBannerMapper {
                 DashboardBanner(
                     kind = DashboardBannerKind.DEGRADED,
                     message = DashboardBannerMessage.DEGRADED,
-                    action = BannerAction.TURN_ON_BACKGROUND,
+                    action =
+                        BannerAction.TURN_ON_BACKGROUND.takeIf {
+                            degradedMode == DegradedMode.BACKGROUND_PERMISSION_MISSING
+                        },
                 )
         }
         return banners.take(MAX_BANNERS)

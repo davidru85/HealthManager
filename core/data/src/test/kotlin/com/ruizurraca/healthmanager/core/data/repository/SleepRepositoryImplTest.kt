@@ -84,4 +84,17 @@ class SleepRepositoryImplTest {
             }
             db.close()
         }
+
+    @Test
+    fun `given a night without stages then the detail duration is the time in the session`() =
+        runTest {
+            val db = database()
+            db.sleepDao().upsertSessions(listOf(session("night")))
+
+            repository(db, testScheduler).observeDetail("night").test {
+                assertEquals(java.time.Duration.ofHours(8), awaitItem()?.duration)
+                cancelAndIgnoreRemainingEvents()
+            }
+            db.close()
+        }
 }

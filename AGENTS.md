@@ -144,7 +144,7 @@ Do not claim a task is done without running the relevant tests. Report failures 
 - Children (sleep stages, HR samples) replaced as a block in the same transaction.
 - Aggregate per local day with `aggregateGroupByPeriod` and **`LocalDateTime`** ranges (never `Instant`).
 - Do not filter origins by a hard-coded package name.
-- Sync is sequential per type; one run at a time (process-wide `Mutex`); concurrent triggers join the in-flight run.
+- Sync is sequential per type; one run at a time (process-wide `Mutex`); concurrent triggers join the in-flight run, except `PERMISSIONS_GRANTED`, which queues its own run because the engine read the grants before the grant arrived (POT-002, `docs/SYNC_ENGINE.md`).
 - Sync is **never** launched from a ViewModel `init`; it comes from the process-level trigger.
 
 ### UI

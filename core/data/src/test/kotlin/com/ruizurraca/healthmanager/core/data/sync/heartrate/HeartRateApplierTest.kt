@@ -188,4 +188,46 @@ class HeartRateApplierTest {
             assertEquals(emptyList(), db.heartRateDao().samplesForDates(listOf(LocalDate.of(2026, 12, 16))))
             assertEquals(emptyList(), db.heartRateDao().seriesDates("s1"))
         }
+
+    @Test
+    fun `given a late new sample on a condensed day then it is bucketed once`() =
+        runTest {
+            val db = database()
+            val cutoff = Instant.parse("2026-11-16T00:00:00Z")
+            val applier =
+                HeartRateApplier(
+                    access(db),
+                    nowEpochMs = { Instant.parse("2026-12-16T00:00:00Z").toEpochMilli() },
+                    retentionCutoffEpochMs = { cutoff.toEpochMilli() },
+                ) { utc }
+            db.heartRateRetentionDao().insertBuckets(
+                listOf(
+                    com.ruizurraca.healthmanager.core.database.entity.HeartRateBucketEntity(
+                        originPackage = "com.test",
+                        bucketStartEpochMs = Instant.parse("2026-11-15T10:00:00Z").toEpochMilli(),
+                        localDate = LocalDate.of(2026, 11, 15),
+                        minBpm = 60,
+                        bpmSum = 60,
+                        avgBpm = 60,
+                        maxBpm = 60,
+                        samplesCount = 1,
+                    ),
+                ),
+            )
+            val lateRecord =
+                series(
+                    id = "s-late",
+                    start = Instant.parse("2026-11-15T14:00:00Z"),
+                    samples = listOf(Instant.parse("2026-11-15T14:00:00Z")),
+                )
+
+            val first = applier.apply(page(lateRecord))
+            applier.apply(page(lateRecord))
+
+            val buckets = db.heartRateRetentionDao().bucketsOn(LocalDate.of(2026, 11, 15))
+            assertEquals(listOf(1, 1), buckets.map { it.samplesCount })
+            assertEquals(0, db.heartRateDao().countSamples())
+            assertEquals(setOf(LocalDate.of(2026, 11, 15)), first.dirtyDays)
+            db.close()
+        }
 }

@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.core.data.sync.exercise
 import com.ruizurraca.healthmanager.core.database.TransactionRunner
 import com.ruizurraca.healthmanager.core.database.dao.ExerciseDao
 import com.ruizurraca.healthmanager.core.database.dao.SourcePriorityDao
+import com.ruizurraca.healthmanager.core.domain.DomainConstants
 import com.ruizurraca.healthmanager.core.domain.IntervalDeduplicator
 import com.ruizurraca.healthmanager.core.domain.SourcePriority
 import com.ruizurraca.healthmanager.core.domain.TimedInterval
@@ -37,14 +38,16 @@ class ExerciseDuplicateResolver(
                 candidates.map { it.originPackage }.distinct(),
             )
             val priority = SourcePriority(sourcePriorityDao.ordered(HealthDataType.EXERCISE.name))
+            val generic = DomainConstants.GENERIC_EXERCISE_TYPE_CODE
             val flags =
-                IntervalDeduplicator(priority).resolve(
+                IntervalDeduplicator(priority, sameKind = { a, b -> a == b || a == generic || b == generic }).resolve(
                     candidates.map {
                         TimedInterval(
                             id = it.hcId,
                             origin = it.originPackage,
                             start = Instant.ofEpochMilli(it.startEpochMs),
                             end = Instant.ofEpochMilli(it.endEpochMs),
+                            kind = it.exerciseType,
                         )
                     },
                 )

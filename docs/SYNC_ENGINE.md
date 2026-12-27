@@ -5,7 +5,8 @@ Condensed from `HealthManager_definition.md`; the definition prevails if they di
 ## Components
 
 `SyncEngine` runs every registered `TypeSyncer` in `SYNC_ORDER`, one at a time, behind a
-process-wide `Mutex`: a second trigger waits for the in-flight run instead of starting its own.
+process-wide `Mutex`: a second trigger waits for the in-flight run instead of starting its own, and
+joins it; only a permission grant queues a run of its own.
 A type whose `requiredPermissions` are not all granted is skipped and the rest still run; when
 Health Connect is unavailable the whole run reports `skippedUnavailable` and touches nothing.
 `recompute(type)` requires exactly one runner for that type and only drains local pending days.
@@ -101,7 +102,7 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 2. Moved record → old and new day dirty.
 3. Children replaced as a block.
 4. `IN` chunked at 500.
-5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever. A source-priority change recomputes days that exist only as buckets: `HeartRateDao.distinctDates` unions `heart_rate_sample` with `heart_rate_bucket`, so a fully condensed day is not skipped. The day resolver loads every sample of the days it is given, so the syncer hands it at most 30 days per call.
+5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever. A sample that arrives after its day was condensed is written straight into a new per-origin bucket; if that origin already has a bucket for the slot, the sample is taken as counted and dropped. A source-priority change recomputes days that exist only as buckets: `HeartRateDao.distinctDates` unions `heart_rate_sample` with `heart_rate_bucket`, so a fully condensed day is not skipped. The day resolver loads every sample of the days it is given, so the syncer hands it one day per call.
 
 ## 7. Triggers
 
@@ -127,9 +128,11 @@ P7-04 named `:app/navigation/OnboardingExternalActions.kt` as the owner of the f
 that file does not exist. `ForegroundSyncRegistration` owns the trigger, which is also what keeps it
 out of a ViewModel whose scope dies with the onboarding navigation.
 
-Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferred`). A run whose
-owning caller is cancelled cancels the joiners and publishes `Idle`, so the progress line and the
-Settings "Sync now" button do not stay disabled until the next trigger.
+Concurrency: process-wide `Mutex`; a trigger during a run joins it (same `Deferred`), except
+`PERMISSIONS_GRANTED`: the engine reads the granted permissions once per run, so a grant that arrived
+while a run was in flight would be missed. That trigger waits on the run `Mutex` and runs again
+(POT-002). A run whose owning caller is cancelled cancels the joiners and publishes `Idle`, so the
+progress line and the Settings "Sync now" button do not stay disabled until the next trigger.
 
 ## 8. Error handling
 

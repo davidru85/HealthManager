@@ -423,4 +423,24 @@ class SyncCoordinatorTest {
             assertThat(engine.runs).isEqualTo(0)
             assertThat(report.results).isEmpty()
         }
+
+    @Test
+    fun `given a permission grant during a run then a new run follows it`() =
+        runTest {
+            val engine = FakeEngine()
+            engine.gate = CompletableDeferred()
+            val started = CompletableDeferred<Unit>()
+            engine.onStart = { started.complete(Unit) }
+            val coordinator = coordinator(engine, FakeClock(start))
+
+            val first = async { coordinator.sync(SyncTrigger.FOREGROUND) }
+            started.await()
+            val second = async { coordinator.sync(SyncTrigger.PERMISSIONS_GRANTED) }
+            testScheduler.runCurrent()
+            engine.gate!!.complete(Unit)
+            first.await()
+            second.await()
+
+            assertThat(engine.runs).isEqualTo(2)
+        }
 }

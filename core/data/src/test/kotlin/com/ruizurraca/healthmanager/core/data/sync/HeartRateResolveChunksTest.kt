@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.core.data.sync
 
 import assertk.assertThat
-import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateSyncer
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
@@ -26,8 +25,8 @@ import java.time.ZoneOffset
 /**
  * POT-003: the day resolver loads every sample of the days it is given, so a year of dense heart rate
  * asked it for 365 days at once and the process died with `OutOfMemoryError` (206,736 KB against a
- * 196,608 KB heap, measured on a seeded fixture). The syncer now hands it at most a month per call; the
- * dirty days still all clear, so chunking changes memory, not the result.
+ * 196,608 KB heap, measured on a seeded fixture). The syncer now hands it one day per call; the dirty
+ * days still all clear, so chunking changes memory, not the result.
  */
 @RunWith(RobolectricTestRunner::class)
 class HeartRateResolveChunksTest {
@@ -69,7 +68,7 @@ class HeartRateResolveChunksTest {
     }
 
     @Test
-    fun `given a year of dirty days then the resolver is called with at most a month each time`() =
+    fun `given a year of dirty days then the resolver is called with one day each time`() =
         runTest {
             val database = db()
             val dirty = (0 until 365).map { LocalDate.of(2026, 1, 1).plusDays(it.toLong()) }.toSet()
@@ -94,8 +93,8 @@ class HeartRateResolveChunksTest {
                 clock = Clock.fixed(now, ZoneOffset.UTC),
             ).sync("manual")
 
-            // 365 days over a 30-day cap is twelve full passes and a five-day remainder.
-            assertThat(calls.map { it.size }).containsExactly(30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 5)
+            // One day per pass keeps a single day of samples in memory.
+            assertThat(calls.map { it.size }).isEqualTo(List(365) { 1 })
             // No day is dropped or resolved twice, and each pass is handed the sorted slice.
             assertThat(calls.flatten().toSet()).isEqualTo(dirty)
             assertThat(calls.flatten().size).isEqualTo(dirty.size)

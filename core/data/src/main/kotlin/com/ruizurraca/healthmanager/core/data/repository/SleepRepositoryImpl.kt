@@ -104,10 +104,15 @@ class SleepRepositoryImpl
                     .mapValues { (_, list) ->
                         list.fold(Duration.ZERO) { acc, segment -> acc + Duration.between(segment.start, segment.end) }
                     }
+            // A session without stages is asleep for its whole span, as on the card.
+            val unstaged =
+                spans
+                    .filter { it.stages.isEmpty() }
+                    .fold(Duration.ZERO) { acc, session -> acc + Duration.between(session.start, session.end) }
             val asleep =
                 breakdown.entries
                     .filter { it.key != SleepStageGroup.AWAKE }
-                    .fold(Duration.ZERO) { acc, entry -> acc + entry.value }
+                    .fold(unstaged) { acc, entry -> acc + entry.value }
             return SleepDetail(
                 wakeDate = day?.date ?: target.wakeDate,
                 start = start,
