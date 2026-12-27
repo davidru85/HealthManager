@@ -48,7 +48,84 @@ data class DashboardCardsState(
     val calories: CaloriesCardUiState = CaloriesCardUiState.Loading,
     val sleep: SleepCardUiState = SleepCardUiState.Loading,
     val exercise: ExerciseCardUiState = ExerciseCardUiState.Loading,
-)
+) {
+    /**
+     * P10-01: true only once a card has actually rendered cached rows, which is the moment the
+     * startup budget is about. A card still loading does not count, and neither does an empty table:
+     * there is no cached content to have drawn, so no startup score is claimed.
+     */
+    val hasCachedContent: Boolean =
+        steps.hasCached ||
+            weight.hasCached ||
+            heartRate.hasCached ||
+            calories.hasCached ||
+            sleep.hasCached ||
+            exercise.hasCached
+
+    /** True while any card is in its initial loading state; the tests wait for this to clear. */
+    val hasAnyLoading: Boolean =
+        steps is StepsCardUiState.Loading ||
+            weight is WeightCardUiState.Loading ||
+            heartRate is HeartRateCardUiState.Loading ||
+            calories is CaloriesCardUiState.Loading ||
+            sleep is SleepCardUiState.Loading ||
+            exercise is ExerciseCardUiState.Loading
+}
+
+/** Cached content per card, as the four `PermissionMissing`/`Importing`/`Content` forms carry it. */
+private val StepsCardUiState.hasCached: Boolean
+    get() =
+        when (this) {
+            is StepsCardUiState.Content -> true
+            is StepsCardUiState.PermissionMissing -> cached != null
+            is StepsCardUiState.Importing -> content != null
+            StepsCardUiState.Loading, StepsCardUiState.NoData -> false
+        }
+
+private val WeightCardUiState.hasCached: Boolean
+    get() =
+        when (this) {
+            is WeightCardUiState.Content -> true
+            is WeightCardUiState.PermissionMissing -> cached != null
+            is WeightCardUiState.Importing -> content != null
+            WeightCardUiState.Loading, WeightCardUiState.NoData -> false
+        }
+
+private val HeartRateCardUiState.hasCached: Boolean
+    get() =
+        when (this) {
+            is HeartRateCardUiState.Content -> true
+            is HeartRateCardUiState.PermissionMissing -> cached != null
+            is HeartRateCardUiState.Importing -> content != null
+            HeartRateCardUiState.Loading, HeartRateCardUiState.NoData -> false
+        }
+
+private val CaloriesCardUiState.hasCached: Boolean
+    get() =
+        when (this) {
+            is CaloriesCardUiState.Content -> true
+            is CaloriesCardUiState.PermissionMissing -> cached != null
+            is CaloriesCardUiState.Importing -> content != null
+            CaloriesCardUiState.Loading, CaloriesCardUiState.NoData -> false
+        }
+
+private val SleepCardUiState.hasCached: Boolean
+    get() =
+        when (this) {
+            is SleepCardUiState.Content -> true
+            is SleepCardUiState.PermissionMissing -> cached != null
+            is SleepCardUiState.Importing -> content != null
+            SleepCardUiState.Loading, SleepCardUiState.NoData -> false
+        }
+
+private val ExerciseCardUiState.hasCached: Boolean
+    get() =
+        when (this) {
+            is ExerciseCardUiState.Content -> true
+            is ExerciseCardUiState.PermissionMissing -> cached != null
+            is ExerciseCardUiState.Importing -> content != null
+            ExerciseCardUiState.Loading, ExerciseCardUiState.NoData -> false
+        }
 
 /**
  * The six card use cases as one value. They travel together everywhere the dashboard is built, and

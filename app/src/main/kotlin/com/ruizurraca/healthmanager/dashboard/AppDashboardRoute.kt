@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
@@ -16,6 +17,7 @@ import com.ruizurraca.healthmanager.feature.heartrate.HeartRateCard
 import com.ruizurraca.healthmanager.feature.sleep.SleepCard
 import com.ruizurraca.healthmanager.feature.steps.StepsCard
 import com.ruizurraca.healthmanager.feature.weight.WeightCard
+import com.ruizurraca.healthmanager.startup.ReportFullyDrawnEffect
 
 /**
  * The stateful dashboard. `:app` owns the composition because no feature may know another: the
@@ -51,6 +53,14 @@ fun AppDashboardRoute(
             permissions.onResult()
         }
     val requestPermissions: () -> Unit = { launcher.launch(permissions.allPermissions()) }
+
+    // P10-01: the startup budget is measured from process start to the first frame that actually
+    // shows cached rows. Android has no other signal for "the screen is really drawn", so the
+    // cards' own cached-content state drives reportFullyDrawn once.
+    val view = LocalView.current
+    ReportFullyDrawnEffect(hasCachedContent = cardsState.hasCachedContent) {
+        (view.context as? android.app.Activity)?.reportFullyDrawn()
+    }
 
     DashboardScreen(
         state = headerState,

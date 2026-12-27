@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P10-01: the test module's own manifest. It declares no permission and no component: the module
+     only hosts instrumentation that drives the app through the benchmark runner. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

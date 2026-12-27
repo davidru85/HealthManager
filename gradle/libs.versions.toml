@@ -42,7 +42,7 @@ kover = "0.9.9"
 profileinstaller = "1.4.1"
 benchmark-macro = "1.4.1"
 test-uiautomator = "2.3.0"
-baselineprofile = "1.4.1"
+baselineprofile = "1.5.0"
 
 [libraries]
 vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico" }

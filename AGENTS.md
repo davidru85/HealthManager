@@ -80,6 +80,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 :core:designsystem  :core:testing
 :feature:onboarding  :feature:dashboard  :feature:metrics  :feature:settings
 :feature:steps  :feature:heartrate  :feature:sleep  :feature:weight  :feature:calories  :feature:exercise   (one per data type, ADR-020)
+:baselineprofile   (com.android.test, depends on :app only; P10-01)
 ```
 
 - `:core:model`, `:core:domain` and `:core:testing` are Kotlin JVM with no Android dependency.
