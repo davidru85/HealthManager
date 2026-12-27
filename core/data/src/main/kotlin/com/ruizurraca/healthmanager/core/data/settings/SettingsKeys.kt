@@ -22,7 +22,7 @@ object SettingsKeys {
     const val HOURLY_BACKFILL_CURSOR_CALORIES = "hourly_backfill_cursor_calories"
     const val HOURLY_BACKFILL_DONE = "hourly_backfill_done"
 
-    const val DEFAULT_SYNC_INTERVAL_MINUTES = 60L
+    const val DEFAULT_SYNC_INTERVAL_MINUTES = 240L
     const val DEFAULT_HISTORY_RANGE_DAYS = 365L
     const val MIN_SYNC_INTERVAL_MINUTES = 15L
     const val MIN_HISTORY_RANGE_DAYS = 1L

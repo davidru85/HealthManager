@@ -156,7 +156,7 @@ class DataWiperTest {
             assertTrue(sync.log.isEmpty() && reminder.log.isEmpty() && retention.log.isEmpty())
             // The settings were never reset: the interval is still whatever it was.
             assertEquals(
-                Duration.ofHours(1),
+                Duration.ofHours(4),
                 settings.settings.first().syncInterval,
             )
         }

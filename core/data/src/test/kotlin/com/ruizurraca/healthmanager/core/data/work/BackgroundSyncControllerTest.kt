@@ -216,6 +216,20 @@ class BackgroundSyncControllerTest {
         }
 
     @Test
+    fun `given default settings when scheduled then the period is four hours`() =
+        runTest {
+            val access = FakeAccess(PermissionState(setOf(HealthDataType.STEPS), true, false, true, true))
+            val settings = FakeSettings(AppSettings(onboardingCompleted = true))
+            val sync = RecordingScheduler()
+
+            val job = controller(access, settings, sync, RecordingReminder(), this).start()
+            advanceUntilIdle()
+
+            assertThat(sync.scheduled.single()).isEqualTo(Duration.ofHours(4))
+            job.cancel()
+        }
+
+    @Test
     fun `given an interval change then the schedule is updated`() =
         runTest {
             val access = FakeAccess(PermissionState(setOf(HealthDataType.STEPS), true, false, true, true))

@@ -125,7 +125,7 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 | `NAP_MAX_DURATION` | strictly less than 3 hours | ADR-013 |
 | `SPLIT_NIGHT_MAX_GAP` | strictly less than 2 hours | ADR-013 |
 | `SYNC_MAX_RETRIES` | 3 | definition §7 |
-| `DEFAULT_SYNC_INTERVAL` | 1 hour (minimum allowed by WorkManager: 15 minutes) | ADR-006 |
+| `DEFAULT_SYNC_INTERVAL` | 4 hours (minimum allowed by WorkManager: 15 minutes) | ADR-031 (was ADR-006: 1 hour) |
 | `MIN_SYNC_INTERVAL` | 15 minutes | WorkManager; `AppSettings` invariant |
 | `REMINDER_MIN_INTERVAL` | 7 days | P6-05 spec decision |
 | `SLEEP_CROSSCHECK_TOLERANCE` | 60 seconds | SC-24 |

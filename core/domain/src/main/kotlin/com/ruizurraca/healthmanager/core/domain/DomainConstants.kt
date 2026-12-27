@@ -16,7 +16,7 @@ object DomainConstants {
     val INITIAL_IMPORT_RANGE: Duration = Duration.ofDays(30)
     val DEFAULT_HISTORY_RANGE: Duration = Duration.ofDays(365)
     const val SYNC_MAX_RETRIES: Int = 3
-    val DEFAULT_SYNC_INTERVAL: Duration = Duration.ofHours(1)
+    val DEFAULT_SYNC_INTERVAL: Duration = Duration.ofHours(4)
     val MIN_SYNC_INTERVAL: Duration = Duration.ofMinutes(15)
     const val IN_CLAUSE_CHUNK: Int = 500
     val HR_DETAIL_RETENTION: Duration = Duration.ofDays(30)
