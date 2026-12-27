@@ -55,6 +55,7 @@ class SyncCoordinator(
     throttleWindow: Duration,
     private val lastRunAtEpochMs: suspend () -> Long?,
     private val onStatus: (SyncStatus) -> Unit = {},
+    private val mayRun: suspend () -> Boolean = { true },
 ) {
     /** Guards the claim only: held for microseconds, never while a run happens. */
     private val mutex = Mutex()
@@ -104,7 +105,7 @@ class SyncCoordinator(
 
         try {
             // The run holds `runMutex`; the claim above was taken under the short `mutex`.
-            val report = runMutex.withLock { execute(trigger, publish) }
+            val report = runMutex.withLock { if (mayRun()) execute(trigger, publish) else notRun(trigger, publish) }
             claim.complete(report)
             return report
         } catch (cancellation: kotlinx.coroutines.CancellationException) {
@@ -127,6 +128,16 @@ class SyncCoordinator(
                 mutex.withLock { if (inFlight === claim) inFlight = null }
             }
         }
+    }
+
+    /** A run that may not start (no completed onboarding, or unlinked): nothing is read or written. */
+    private fun notRun(
+        trigger: SyncTrigger,
+        onStatus: (SyncStatus) -> Unit,
+    ): SyncReport {
+        val now = clock.instant()
+        onStatus(SyncStatus.Idle(lastSuccessAt = null))
+        return SyncReport(trigger, now, now, emptyMap())
     }
 
     private suspend fun execute(

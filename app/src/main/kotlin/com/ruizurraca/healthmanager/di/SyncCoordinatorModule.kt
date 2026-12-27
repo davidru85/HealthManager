@@ -17,6 +17,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.Duration
 import javax.inject.Singleton
@@ -76,12 +77,14 @@ object SyncCoordinatorModule {
         runner: SyncRunner,
         clock: Clock,
         database: HealthDatabase,
+        settings: SettingsRepository,
     ): SyncCoordinator =
         SyncCoordinator(
             runner = runner,
             clock = clock,
             throttleWindow = Duration.ofMinutes(THROTTLE_MINUTES),
             lastRunAtEpochMs = { database.syncStateDao().latestSuccessAtEpochMs() },
+            mayRun = { settings.settings.first().onboardingCompleted },
         )
 
     @Provides
