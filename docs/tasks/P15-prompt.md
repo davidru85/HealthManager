@@ -1,56 +1,23 @@
-# Executor prompt for phase 15
+# Prompt: execute phase 15
 
-Copy the block below into a new agent session opened at the repository root. **Owner:** replace
-`<write here>` with `I accept ADR-030` if you accept
-[ADR-030](../adr/030-two-tier-history-sync.md); without that sentence the agent stops at the first item.
+Paste the block below into a new session opened at the repository root.
 
 ```text
-You are implementing phase 15 of this Android repository. Answer me in Peninsular Spanish. Code, comments,
-documents and commit messages are in English.
+Execute phase 15 of this repository exactly as written in docs/tasks/P15.md.
 
-My statement on ADR-030: <write here>
+Read first, completely: AGENTS.md, docs/tasks/README.md, docs/tasks/P15.md.
 
-READ FIRST, completely, in this order, before changing anything:
-1. AGENTS.md
-2. docs/tasks/README.md sections 1-4, 6-8, 10 and 12
-3. docs/adr/030-two-tier-history-sync.md
-4. docs/tasks/P15.md
+Rules:
+- P15.md has no open design decisions. Do not make any. If the code does not match what it says, or
+  something is missing, stop, show the evidence and ask me.
+- Items in order, one commit per item, one branch and one pull request per sub-phase (section 0.6).
+- Red first: run each new test and show it failing for the stated reason before writing production code.
+- Before each pull request: ./gradlew check and tools/ci-local.sh with the twelve jobs PASS, then
+  tools/pr-gate.py with FAILURES: 0. Never pipe Gradle output through tail or head.
+- P15-01 needs my written acceptance of ADR-031 and ADR-032. Ask for it and wait.
+- P15-10 is mine. Write the script for me and do not tick it.
 
-WHAT YOU ARE BUILDING
-- After the permission grant the app imports only the last 30 days of each of the six data types.
-- Data appears 7 days at a time, newest first.
-- Opening a list (steps, heart rate, weight, calories, sleep, exercise) shows the stored data at once and
-  imports that type's 365 days in the background.
-- Every list is sorted newest first.
+Acceptance of ADR-031 and ADR-032: <the owner writes it here, or answers when asked>
 
-HOW TO WORK
-- Do items P15-01 to P15-09 from docs/tasks/P15.md, strictly in that order, one commit per item.
-- Before the first edit: git checkout main && git pull --ff-only && git checkout -b task/15.1-two-tier-history
-- For each item: set it to [~] in BACKLOG.md; read its section and the files it names; follow its numbered
-  Steps exactly; write the test first and show me the failure output; write the code; run its Verify command;
-  set it to [x]; commit only the files you edited, by name, with the message "P15-NN: <summary>".
-- No Co-Authored-By line or any other AI trailer in commit messages.
-- After P15-09: run ./gradlew check, then tools/ci-local.sh (all twelve jobs must say PASS), then push the
-  branch, open ONE pull request listing each commit and its item, run tools/pr-gate.py, and watch the pull
-  request until it is merged, as AGENTS.md "Mandatory delivery workflow" describes. Never approve or merge it.
-- P15-10 needs my phone. Do not do it; remind me about it.
-
-RULES THAT ARE EASY TO BREAK
-- Do not invent names, signatures or files. Use the ones written in P15.md.
-- Do not change the Room schema, DAO queries, permissions, Gradle files or module dependencies.
-- Do not add a parameter to any syncer. Only P15-06 edits syncers.
-- Never start a sync from a ViewModel init block. Never launch the history request in viewModelScope.
-- Never suppress a lint or detekt finding. Never loosen or delete a test to make it pass.
-- Never pipe Gradle output through tail or head. Success is "BUILD SUCCESSFUL" in the output.
-- Never log health values.
-
-WHEN TO STOP AND ASK ME
-- The statement on ADR-030 above is not an acceptance.
-- A file, class, signature or line that P15.md describes is not there or looks different.
-- A test fails for a reason you cannot explain in one sentence.
-- A step would need something listed under "Do not".
-Report what you found (file and line, full error text) and wait. Do not work around it.
-
-REPORT
-After each item, one short report with the template of docs/tasks/README.md section 12.
+Start with sub-phase 15.1. Report in the format of docs/tasks/README.md section 12.
 ```

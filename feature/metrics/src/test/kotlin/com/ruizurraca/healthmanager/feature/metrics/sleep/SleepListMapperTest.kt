@@ -57,7 +57,7 @@ class SleepListMapperTest {
     fun `given a merged night when mapping then one bar carries its asleep time and weekday`() {
         val ui = mapper.map(content(nights = mapOf(today to Duration.ofMinutes(516))))
 
-        // P14-05 formatting change 2: the figure above a bar keeps the one-decimal hours.
+        // P13-05 formatting change 2: the figure above a bar keeps the one-decimal hours.
         val bar = ui.chart!!.bars.single { it.asleepMinutes != null }
         assertThat(bar.hours).isEqualTo("8.6h")
         assertThat(bar.asleepMinutes).isEqualTo(516L)
@@ -89,7 +89,7 @@ class SleepListMapperTest {
 
     @Test
     fun `given the average and the best when mapping then both are hours and minutes`() {
-        // P14-05 formatting change 1: the statistics under the chart read `7 h 5 min`, not `7.1h`.
+        // P13-05 formatting change 1: the statistics under the chart read `7 h 5 min`, not `7.1h`.
         val ui =
             mapper.map(
                 content(

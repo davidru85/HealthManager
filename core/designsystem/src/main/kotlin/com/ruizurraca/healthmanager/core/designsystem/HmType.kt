@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.sp
 /**
  * §3.4: system font families only, so there is no font licence to track. The serif now carries the
  * screen title **and the large figures** (ADR-029); `lnum, tnum` keeps them lining and tabular so a
- * column of numbers aligns and the zero has the same width as every other digit. P14-08 verifies on a
+ * column of numbers aligns and the zero has the same width as every other digit. P13-08 verifies on a
  * device that the serif zero cannot be read as the letter "o".
  *
  * Every size is `sp` and wraps: the design requires surviving 200 % font scale, which means no

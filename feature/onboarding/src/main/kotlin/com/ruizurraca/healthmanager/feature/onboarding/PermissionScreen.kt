@@ -134,7 +134,7 @@ private fun PermissionActions(
 }
 
 /**
- * One type and whether it is granted; a granted type stays visible on purpose. DESIGN §6.1 (phase 14):
+ * One type and whether it is granted; a granted type stays visible on purpose. DESIGN §6.1 (phase 13):
  * the row leads with `HmIconBadge` in the type's own accent, so the six types are recognisable at a
  * glance and the row matches the dashboard's cards.
  */

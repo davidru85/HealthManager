@@ -43,7 +43,7 @@ fun StepsCard(
     // wash of DESIGN §3.3 and the accent border through `HmHeroCard`, and the label is in the type's
     // accent rather than the muted card tone.
     HmHeroCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier, tag = "steps.card") {
-        // DESIGN §5.2 and the P14-04 card anatomy: the accent label precedes the state body in every
+        // DESIGN §5.2 and the P13-04 card anatomy: the accent label precedes the state body in every
         // state, so the empty hero still says which card it is.
         Text(
             text = stringResource(R.string.steps_caption),

@@ -343,7 +343,7 @@ is also deleted locally after `git fetch --prune`.
 ## Working agreement for agents
 
 - **Before starting an item**, read `docs/tasks/README.md` (protocol, hard stops, canonical names, Definition of Ready) and the item's section in `docs/tasks/P<n>.md`.
-- **Pick work from `BACKLOG.md`**, in the order its sections appear, which is **not always numeric**: phases 2-8 are first done for **steps only** (vertical slice), then repeated for the other types. Item and phase numbers are stable and are never renumbered to match the order.
+- **Pick work from `BACKLOG.md`**, in the order its sections appear. Phase numbers follow that order, except that phases 2-8 are first done for **steps only** (vertical slice), then repeated for the other types. Item and phase numbers are renumbered only when the owner asks for it, and the mapping is recorded as an `SC` row in `docs/tasks/README.md`.
 - Update the item's status in `BACKLOG.md` when you start and finish it.
 - A new decision, or a change to a closed one, requires a new/updated ADR in `docs/adr/` and an entry in the decision log of the definition. Do not reopen closed decisions without the user.
 - Resolve a "Pending verification" item by recording the result in `docs/VERIFICATION_LOG.md` and, if it changes the design, an ADR.

@@ -60,7 +60,7 @@ fun SettingsScreen(
     /** The published policy, from the single source in `:app`; null hides the row rather than faking it. */
     privacyUrl: String? = null,
     onOpenPrivacy: (String) -> Unit = {},
-    /** P14-07: the design puts a round back button in Settings. `:app` pops the back stack. */
+    /** P13-07: the design puts a round back button in Settings. `:app` pops the back stack. */
     onBack: () -> Unit = {},
 ) {
     EdgeToEdgeContent(modifier = modifier) {

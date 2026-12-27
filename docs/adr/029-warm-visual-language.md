@@ -3,7 +3,7 @@
 - **Status:** Accepted 2026-12-24
 - **Date:** 2026-12-24
 - **Deciders:** project owner
-- **Context task:** P14-00
+- **Context task:** P13-00
 
 ## Context
 
@@ -38,6 +38,6 @@ dependencies or licences. Dynamic colour keeps the app native-looking.
   is therefore seen only in previews and tests; on a phone, buttons and progress bars follow the
   wallpaper. The gold identity reaches the screen through the fixed roles listed in point 3.
 - The sans-serif-values rule of DESIGN §3.4 is replaced. It existed because a serif zero in the first
-  reference read as the letter "o"; P14-08 verifies the system serif on a device and falls back to sans
+  reference read as the letter "o"; P13-08 verifies the system serif on a device and falls back to sans
   if it does.
-- `docs/DESIGN.md` §3 is rewritten in place; phase 14 (`docs/tasks/P14.md`) implements it.
+- `docs/DESIGN.md` §3 is rewritten in place; phase 13 (`docs/tasks/P13.md`) implements it.

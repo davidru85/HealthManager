@@ -53,7 +53,7 @@ class SleepListMapper(
             content.takeIf { it.nights.isNotEmpty() }?.let { withNights ->
                 SleepListChart(
                     bars = withNights.week.map { date -> bar(date, withNights.nights[date]) },
-                    // P14-05 formatting change 1: the statistics read `7 h 5 min`, not `7.1h`.
+                    // P13-05 formatting change 1: the statistics read `7 h 5 min`, not `7.1h`.
                     average = withNights.average?.let { formatters.formatDuration(it) },
                     best = withNights.best?.let { formatters.formatDuration(it) },
                 )
@@ -67,7 +67,7 @@ class SleepListMapper(
     ) = SleepBar(
         date = date,
         weekday = dates.dayLabel(date),
-        // P14-05 formatting change 2: the figure above a bar keeps the one-decimal hours.
+        // P13-05 formatting change 2: the figure above a bar keeps the one-decimal hours.
         hours = asleep?.let { formatters.formatHourlyDuration(it) },
         asleepMinutes = asleep?.toMinutes(),
     )
