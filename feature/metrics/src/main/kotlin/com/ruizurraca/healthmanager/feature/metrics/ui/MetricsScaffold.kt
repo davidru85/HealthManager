@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmRoundIconButton
 import com.ruizurraca.healthmanager.core.designsystem.HmScreenHeader
@@ -33,6 +34,17 @@ import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.feature.metrics.R
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
+
+/** A running sync is only an animated icon: nothing moves aside and nothing is blocked. */
+@Composable
+private fun SyncIndicator() {
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator(modifier = Modifier.size(24.dp).testTag("metrics.progress"))
+    }
+}
 
 /**
  * The frame every list and detail screen shares: back button, eyebrow, serif title, an optional refresh
@@ -88,13 +100,7 @@ fun MetricsScreen(
                     }
                     if (progress) {
                         item(key = "progress") {
-                            LinearProgressIndicator(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = HmSpacing.grid)
-                                        .testTag("metrics.progress"),
-                            )
+                            SyncIndicator()
                         }
                     }
                     freshness?.let {
