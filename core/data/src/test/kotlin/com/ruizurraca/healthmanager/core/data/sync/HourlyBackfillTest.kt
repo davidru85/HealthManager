@@ -70,6 +70,22 @@ class HourlyBackfillTest {
     )
 
     @Test
+    fun `given a device ahead of UTC then today is the device's local date`() =
+        runTest {
+            val writer = RecordingWriter()
+
+            HourlyBackfill(
+                writer = writer,
+                settings = settings(),
+                clock = Clock.fixed(Instant.parse("2026-12-15T23:30:00Z"), ZoneOffset.UTC),
+                deviceZone = { ZoneId.of("Europe/Madrid") },
+                grantedClasses = { setOf(HcRecordClass.CALORIES_TOTAL) },
+            ).runIfNeeded()
+
+            assertThat(writer.steps.first().endInclusive).isEqualTo(LocalDate.of(2026, 12, 16))
+        }
+
+    @Test
     fun `given a fresh install then each hourly type is backfilled for thirty days only`() =
         runTest {
             val writer = RecordingWriter()
