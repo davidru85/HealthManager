@@ -15,4 +15,14 @@ class DetailRoutesGrantTest {
 
         assertFalse(source.contains("onGrant = {}"))
     }
+
+    @Test
+    fun `given the six list routes then opening one imports nothing`() {
+        // ADR-032: a list shows what Room holds; only the footer's button asks for more. A route that
+        // requested history while composing would import a year on every tap of the list.
+        val source = File("src/main/kotlin/com/ruizurraca/healthmanager/navigation/DetailRoutes.kt").readText()
+
+        assertFalse(source.contains("onOpened"))
+        assertFalse(source.contains("requestFullHistory"))
+    }
 }
