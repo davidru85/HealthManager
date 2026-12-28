@@ -29,11 +29,13 @@ class WeightCardMapper(
         val content = card.content?.let { toContent(it) }
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> WeightCardUiState.PermissionMissing(cached = content)
+            // Saved data stays on screen exactly as it is while the import runs behind it.
             TypePhase.IMPORTING ->
-                WeightCardUiState.Importing(
-                    progress = card.importProgress ?: return WeightCardUiState.Loading,
-                    content = content,
-                )
+                content?.let { WeightCardUiState.Content(it) }
+                    ?: WeightCardUiState.Importing(
+                        progress = card.importProgress ?: return WeightCardUiState.Loading,
+                        content = null,
+                    )
 
             TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
                 content?.let { WeightCardUiState.Content(it) } ?: WeightCardUiState.NoData

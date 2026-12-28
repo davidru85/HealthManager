@@ -23,11 +23,13 @@ class SleepCardMapper(
         val content = card.content?.let { toContent(it) }
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> SleepCardUiState.PermissionMissing(cached = content)
+            // Saved data stays on screen exactly as it is while the import runs behind it.
             TypePhase.IMPORTING ->
-                SleepCardUiState.Importing(
-                    progress = card.importProgress ?: return SleepCardUiState.Loading,
-                    content = content,
-                )
+                content?.let { SleepCardUiState.Content(it) }
+                    ?: SleepCardUiState.Importing(
+                        progress = card.importProgress ?: return SleepCardUiState.Loading,
+                        content = null,
+                    )
 
             TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
                 content?.let { SleepCardUiState.Content(it) } ?: SleepCardUiState.NoData

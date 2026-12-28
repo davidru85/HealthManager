@@ -31,10 +31,11 @@ class StepsCardMapper(
                 StepsCardUiState.PermissionMissing(cached = content?.let { toContent(it) })
             TypePhase.IMPORTING -> {
                 val progress = card.importProgress
-                if (progress == null) {
-                    if (content == null) StepsCardUiState.NoData else StepsCardUiState.Content(toContent(content))
-                } else {
-                    StepsCardUiState.Importing(progress, content?.let { toContent(it) })
+                // Saved data stays on screen exactly as it is while the import runs behind it.
+                when {
+                    content != null -> StepsCardUiState.Content(toContent(content))
+                    progress == null -> StepsCardUiState.NoData
+                    else -> StepsCardUiState.Importing(progress, null)
                 }
             }
             TypePhase.UP_TO_DATE, TypePhase.FAILED ->

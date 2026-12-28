@@ -296,7 +296,7 @@ Numbers use the device locale's grouping (`8,432` / `8.432`).
 | No data for a type | card | Value `--`, caption `No records` |
 | No records today, but the period has data | card | Value `--`, caption `No records today` (`steps_no_data_today` / `Sin registros hoy`). The hero never shows the empty-state sentence over a chart that has bars |
 | Zero (real) | card | Value `0`, normal caption |
-| Importing (first run) | hero + affected cards | Card shows data already imported plus a line `Importing week 2 of 5` and a determinate linear progress bar in the accent colour |
+| Importing (first run) | hero + affected cards | A card with saved data shows it unchanged while the import runs behind it. Only a card with nothing saved yet shows the line `Importing week 2 of 5` and a determinate linear progress bar in the accent colour |
 | Syncing | top area | Refresh icon rotates; freshness line reads `Updating…` and keeps the previous age after it. Content untouched |
 | Fresh | freshness line | `Updated 3 h ago` (`onSurfaceVariant`) |
 | Stale (> 24 h) | freshness line + banner | Line in `warning` colour with `warning` icon; banner `Data is more than a day old. Open Health Connect or refresh.` |

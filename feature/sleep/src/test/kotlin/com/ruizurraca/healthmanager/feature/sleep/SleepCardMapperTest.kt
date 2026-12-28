@@ -162,9 +162,9 @@ class SleepCardMapperTest {
     }
 
     @Test
-    fun `given importing without progress then the card is Loading`() {
+    fun `given importing with cache and no progress then the cached night is shown`() {
         val state = mapper.map(card(SleepSummary(night(), emptyList()), TypePhase.IMPORTING))
 
-        assertEquals(SleepCardUiState.Loading, state)
+        assertTrue(state is SleepCardUiState.Content)
     }
 }

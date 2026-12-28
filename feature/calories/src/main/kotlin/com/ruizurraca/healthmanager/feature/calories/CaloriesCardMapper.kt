@@ -19,11 +19,13 @@ class CaloriesCardMapper(
         val content = card.content?.let { toContent(it) }
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> CaloriesCardUiState.PermissionMissing(cached = content)
+            // Saved data stays on screen exactly as it is while the import runs behind it.
             TypePhase.IMPORTING ->
-                CaloriesCardUiState.Importing(
-                    progress = card.importProgress ?: return CaloriesCardUiState.Loading,
-                    content = content,
-                )
+                content?.let { CaloriesCardUiState.Content(it) }
+                    ?: CaloriesCardUiState.Importing(
+                        progress = card.importProgress ?: return CaloriesCardUiState.Loading,
+                        content = null,
+                    )
 
             TypePhase.FAILED -> content?.let { CaloriesCardUiState.Content(it) } ?: CaloriesCardUiState.NoData
             TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->

@@ -152,8 +152,8 @@ class StepsCardMapperTest {
                 ),
             )
 
-        assertTrue(state is StepsCardUiState.Importing)
-        assertEquals("700", state.content?.value)
+        assertTrue(state is StepsCardUiState.Content)
+        assertEquals("700", state.content.value)
     }
 
     @Test
