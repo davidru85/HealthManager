@@ -73,7 +73,9 @@ class SleepDetailMapper(
             }
         return SleepDetailUi(
             wakeDate = dates.longDate(detail.wakeDate),
-            times = "${dates.time(detail.start, null)} - ${dates.time(detail.end, null)}",
+            times =
+                "${dates.time(detail.start, detail.startOffsetSeconds)} - " +
+                    dates.time(detail.end, detail.endOffsetSeconds),
             total = formatters.formatDuration(detail.duration),
             // No stages at all, or only SLEEPING/UNKNOWN, replaces the bar and the breakdown.
             hasStages = detail.breakdown.keys.any { it != SleepStageGroup.LIGHT } || detail.breakdown.size > 1,
