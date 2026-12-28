@@ -56,10 +56,13 @@ class WeightCardMapper(
                 },
             trend =
                 delta?.let {
+                    val magnitude = formatters.formatWeight(abs(it), unitSystem)
                     WeightTrend(
-                        magnitude = formatters.formatWeight(abs(it), unitSystem),
+                        magnitude = magnitude,
                         direction =
                             when {
+                                // The arrow must agree with the figure beside it.
+                                magnitude == formatters.formatWeight(0.0, unitSystem) -> TrendDirection.UNCHANGED
                                 it > 0.0 -> TrendDirection.UP
                                 it < 0.0 -> TrendDirection.DOWN
                                 else -> TrendDirection.UNCHANGED
