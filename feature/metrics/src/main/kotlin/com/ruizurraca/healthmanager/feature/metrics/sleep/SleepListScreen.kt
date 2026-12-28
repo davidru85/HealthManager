@@ -134,8 +134,9 @@ private fun SleepChartCard(chart: SleepListChart) {
     }
 }
 
-/** The seven nights as one spoken series: `8.6h, --, 7.0h`, so the description carries its figures. */
-private fun sleepSeries(bars: List<SleepBar>): String = bars.joinToString(", ") { it.hours ?: NO_DATA }
+/** The seven nights as one spoken series: `Mon 8.6h, Tue --`, so each figure has its night. */
+private fun sleepSeries(bars: List<SleepBar>): String =
+    bars.joinToString(", ") { "${it.weekday} ${it.hours ?: NO_DATA}" }
 
 private const val NO_DATA = "--"
 
