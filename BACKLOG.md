@@ -428,7 +428,7 @@ From the owner's manual review of 2026-12-26 (ADR-030). Full specs: `docs/tasks/
 
 ### 15.3 Lists load more on demand
 
-- [ ] **P15-07** The six lists show 30 days by default (or the depth already loaded), newest first; opening a list imports nothing; the Settings "history range" option is removed. **Done when:** each list is tested on both sides of the window and the option is gone.
+- [x] **P15-07** The six lists show 30 days by default (or the depth already loaded), newest first; opening a list imports nothing; the Settings "history range" option is removed. **Done when:** each list is tested on both sides of the window and the option is gone.
 - [ ] **P15-08** A "Load more" button is the last item of each list: first press 90 days, second press 365 days, for that type only, then no button. While loading, a spinner replaces it and the list stays at the bottom; the loaded depth survives restarts. **Done when:** button, spinner, appended order, retry after failure and type isolation are tested.
 - [ ] **P15-09** Without the history permission the button requests it; if denied, the button disappears. **Done when:** tests cover granted, denied and granted later from settings.
 - [ ] **P15-10** Device check (**owner**), script in `docs/tasks/P15.md`. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.

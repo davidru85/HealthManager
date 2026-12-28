@@ -23,7 +23,8 @@ object HeartRateUseCasesModule {
         observeToday: ObserveTodayUseCase,
         syncRepository: com.ruizurraca.healthmanager.core.domain.repository.SyncRepository,
         repository: HeartRateRepository,
-    ): ObserveHeartRateListUseCase = ObserveHeartRateListUseCase(observeToday, syncRepository, repository)
+        depths: com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore,
+    ): ObserveHeartRateListUseCase = ObserveHeartRateListUseCase(observeToday, syncRepository, repository, depths)
 
     @Provides
     fun observeHeartRateDay(

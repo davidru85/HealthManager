@@ -2,40 +2,40 @@ package com.ruizurraca.healthmanager.core.data.sync
 
 import com.ruizurraca.healthmanager.core.database.entity.SyncStateEntity
 import com.ruizurraca.healthmanager.core.domain.DomainConstants
-import com.ruizurraca.healthmanager.core.domain.repository.FullHistoryStore
-import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
+import com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import kotlinx.coroutines.flow.first
+import com.ruizurraca.healthmanager.core.model.HistoryDepth
 import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * How far back one type imports (ADR-030): 30 days until its list is opened, then the configured range.
+ * How far back one type imports (ADR-032): the depth its list has requested. A stored window longer
+ * than 30 days was imported before this phase, so the depth it already covers becomes both the
+ * requested and the loaded value; without that, the next read would silently fall back to 30 days.
+ *
  * The history permission cap is not applied here: each syncer's `effectiveWindow` already does it.
  */
 @Singleton
 class HistoryWindowPolicy
     @Inject
     constructor(
-        private val settings: SettingsRepository,
-        private val fullHistory: FullHistoryStore,
+        private val depths: HistoryDepthStore,
         private val store: SyncStateStore,
     ) {
         suspend fun rangeFor(type: HealthDataType): Duration {
-            val configured = settings.settings.first().historyRange
-            return if (isDeep(type)) configured else minOf(configured, DomainConstants.INITIAL_IMPORT_RANGE)
-        }
-
-        private suspend fun isDeep(type: HealthDataType): Boolean {
-            val flagged = type in fullHistory.fullHistoryTypes()
+            val state = depths.get(type)
             val covered = store.get(type)?.coveredRange()
-            // A stored window longer than 30 days means the type was imported deep before this flag
-            // existed: persist it now, because re-opening an import erases its bounds and without the
-            // flag the very next read would fall back to 30 days.
             val inherited = covered != null && covered > DomainConstants.INITIAL_IMPORT_RANGE
-            if (inherited) fullHistory.addFullHistoryType(type)
-            return flagged || inherited
+            if (state.requested == HistoryDepth.THIRTY_DAYS && inherited) {
+                val kept =
+                    HistoryDepth.entries.firstOrNull { Duration.ofDays(it.days.toLong()) >= covered }
+                        ?: HistoryDepth.ONE_YEAR
+                depths.setRequested(type, kept)
+                depths.setLoaded(type, kept)
+                return Duration.ofDays(kept.days.toLong())
+            }
+            return Duration.ofDays(state.requested.days.toLong())
         }
     }
 

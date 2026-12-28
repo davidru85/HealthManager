@@ -84,8 +84,6 @@ class OnboardingViewModelTest {
 
         override suspend fun setSyncInterval(interval: Duration) = Unit
 
-        override suspend fun setHistoryRange(range: Duration) = Unit
-
         override suspend fun setOnboardingCompleted(completed: Boolean) {
             this.completed = completed
         }

@@ -51,9 +51,9 @@ abstract class DataModule {
     abstract fun legacyCleanupFlag(impl: SettingsRepositoryImpl): LegacyCleanupFlag
 
     @Binds
-    abstract fun fullHistoryStore(
-        impl: com.ruizurraca.healthmanager.core.data.settings.FullHistoryPreferences,
-    ): com.ruizurraca.healthmanager.core.domain.repository.FullHistoryStore
+    abstract fun historyDepthStore(
+        impl: com.ruizurraca.healthmanager.core.data.settings.HistoryDepthPreferences,
+    ): com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore
 
     @Binds
     abstract fun recentReadStore(

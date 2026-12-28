@@ -13,8 +13,6 @@ interface SettingsRepository {
 
     suspend fun setSyncInterval(interval: Duration)
 
-    suspend fun setHistoryRange(range: Duration)
-
     suspend fun setOnboardingCompleted(completed: Boolean)
 
     suspend fun addPendingRevocationPrompt(type: HealthDataType)

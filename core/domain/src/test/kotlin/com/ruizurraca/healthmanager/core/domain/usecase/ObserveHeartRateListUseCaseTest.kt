@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.testing.fakes.FakeHeartRateRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
 import kotlinx.coroutines.test.runTest
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,8 +19,11 @@ class ObserveHeartRateListUseCaseTest {
     private val clock = FakeClock(Instant.parse("2026-12-15T12:00:00Z"))
     private val zone = ZoneId.of("UTC")
     private val sync = FakeSyncRepository()
+    private val depths =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeHistoryDepthStore()
     private val repository = FakeHeartRateRepository()
-    private val useCase = ObserveHeartRateListUseCase(ObserveTodayUseCase(clock) { zone }, sync, repository)
+    private val useCase = ObserveHeartRateListUseCase(ObserveTodayUseCase(clock) { zone }, sync, repository, depths)
 
     private fun day(
         date: String,
@@ -69,4 +73,37 @@ class ObserveHeartRateListUseCaseTest {
                 cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun `given loaded three months when observed then the request starts eighty nine days before today`() =
+        runTest {
+            val recording = RecordingHeartRate()
+            depths.setLoaded(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE,
+                com.ruizurraca.healthmanager.core.model.HistoryDepth.THREE_MONTHS,
+            )
+            val list =
+                ObserveHeartRateListUseCase(ObserveTodayUseCase(clock) { zone }, sync, recording, depths)
+
+            list().test {
+                assertEquals(TestDates.day(15).minusDays(90), recording.observed?.start)
+                assertEquals(TestDates.day(15), recording.observed?.endInclusive)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+}
+
+private class RecordingHeartRate : com.ruizurraca.healthmanager.core.domain.repository.HeartRateRepository {
+    var observed: ClosedRange<LocalDate>? = null
+
+    override fun observeDaily(days: ClosedRange<LocalDate>): kotlinx.coroutines.flow.Flow<List<HeartRateDaily>> {
+        observed = days
+        return kotlinx.coroutines.flow.flowOf(emptyList())
+    }
+
+    override fun observeRange(
+        start: Instant,
+        end: Instant,
+    ): kotlinx.coroutines.flow.Flow<com.ruizurraca.healthmanager.core.model.HeartRateRange?> =
+        kotlinx.coroutines.flow.flowOf(null)
 }

@@ -38,7 +38,8 @@ object MetricsUseCasesModule {
         observeToday: ObserveTodayUseCase,
         syncRepository: SyncRepository,
         repository: StepsRepository,
-    ): ObserveStepsListUseCase = ObserveStepsListUseCase(observeToday, syncRepository, repository)
+        depths: com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore,
+    ): ObserveStepsListUseCase = ObserveStepsListUseCase(observeToday, syncRepository, repository, depths)
 
     @Provides
     fun observeStepsDay(repository: StepsRepository): ObserveStepsDayUseCase = ObserveStepsDayUseCase(repository)
@@ -52,7 +53,8 @@ object MetricsUseCasesModule {
         observeToday: ObserveTodayUseCase,
         syncRepository: SyncRepository,
         repository: ExerciseRepository,
-    ): ObserveExerciseListUseCase = ObserveExerciseListUseCase(observeToday, syncRepository, repository)
+        depths: com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore,
+    ): ObserveExerciseListUseCase = ObserveExerciseListUseCase(observeToday, syncRepository, repository, depths)
 
     @Provides
     fun observeExerciseDetail(
@@ -66,7 +68,8 @@ object MetricsUseCasesModule {
         observeToday: ObserveTodayUseCase,
         syncRepository: SyncRepository,
         repository: WeightRepository,
-    ): ObserveWeightListUseCase = ObserveWeightListUseCase(observeToday, syncRepository, repository)
+        depths: com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore,
+    ): ObserveWeightListUseCase = ObserveWeightListUseCase(observeToday, syncRepository, repository, depths)
 
     @Provides
     fun observeWeightDetail(
@@ -79,7 +82,8 @@ object MetricsUseCasesModule {
         observeToday: ObserveTodayUseCase,
         syncRepository: SyncRepository,
         repository: CaloriesRepository,
-    ): ObserveCaloriesListUseCase = ObserveCaloriesListUseCase(observeToday, syncRepository, repository)
+        depths: com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore,
+    ): ObserveCaloriesListUseCase = ObserveCaloriesListUseCase(observeToday, syncRepository, repository, depths)
 
     @Provides
     fun observeSleepList(
@@ -87,6 +91,7 @@ object MetricsUseCasesModule {
         syncRepository: SyncRepository,
         repository: SleepRepository,
         dayAssigner: DayAssigner,
+        depths: com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore,
     ): ObserveSleepListUseCase =
         // The nap rule has one owner (ADR-013); the list asks it, it does not reimplement it.
         ObserveSleepListUseCase(
@@ -94,5 +99,6 @@ object MetricsUseCasesModule {
             syncRepository = syncRepository,
             sleepRepository = repository,
             isNap = SleepAssembler(dayAssigner)::isNap,
+            depths = depths,
         )
 }

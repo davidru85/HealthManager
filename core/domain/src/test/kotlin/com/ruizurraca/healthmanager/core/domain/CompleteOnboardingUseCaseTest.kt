@@ -23,8 +23,6 @@ class CompleteOnboardingUseCaseTest {
 
         override suspend fun setSyncInterval(interval: Duration) = Unit
 
-        override suspend fun setHistoryRange(range: Duration) = Unit
-
         override suspend fun setOnboardingCompleted(completed: Boolean) {
             completedCalls += 1
             lastValue = completed
@@ -76,7 +74,7 @@ class CompleteOnboardingUseCaseTest {
             CompleteOnboardingUseCase(settings)()
 
             // It must not touch the history range or the sync interval: those have their own owners.
-            assertEquals(before.historyRange, settings.state.value.historyRange)
+            assertEquals(before.syncInterval, settings.state.value.syncInterval)
             assertEquals(before.syncInterval, settings.state.value.syncInterval)
         }
 }

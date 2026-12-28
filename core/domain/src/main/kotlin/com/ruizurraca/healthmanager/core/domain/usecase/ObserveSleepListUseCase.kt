@@ -7,6 +7,9 @@ import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SleepDay
 import com.ruizurraca.healthmanager.core.model.SleepSession
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -42,6 +45,7 @@ class ObserveSleepListUseCase(
     private val syncRepository: SyncRepository,
     private val sleepRepository: SleepRepository,
     private val isNap: (SleepSession) -> Boolean,
+    private val depths: com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore,
 ) {
     operator fun invoke() =
         typeCardFlow(
@@ -49,7 +53,11 @@ class ObserveSleepListUseCase(
             observeToday = observeToday,
             syncRepository = syncRepository,
             data = { today ->
-                sleepRepository.observeDays(ListWindows.window(today, ListWindows.SLEEP_DAYS))
+                depths
+                    .observe(HealthDataType.SLEEP)
+                    .map { it.loaded }
+                    .distinctUntilChanged()
+                    .flatMapLatest { sleepRepository.observeDays(ListWindows.window(today, ListWindows.listDays(it))) }
             },
             toContent = { today, days -> toContent(today, days) },
         )

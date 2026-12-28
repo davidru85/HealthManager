@@ -8,7 +8,6 @@ import com.ruizurraca.healthmanager.core.data.work.RetentionScheduler
 import com.ruizurraca.healthmanager.core.data.work.SyncScheduler
 import com.ruizurraca.healthmanager.core.database.access.DatabaseAccess
 import com.ruizurraca.healthmanager.core.domain.repository.DataLifecycleRepository
-import com.ruizurraca.healthmanager.core.domain.repository.FullHistoryStore
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.repository.WipeResult
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -34,7 +33,7 @@ class DataWiper
         private val syncScheduler: SyncScheduler,
         private val reminderScheduler: ReminderScheduler,
         private val retentionScheduler: RetentionScheduler,
-        private val fullHistory: FullHistoryStore,
+        private val historyDepths: com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore,
         private val recentReads: com.ruizurraca.healthmanager.core.domain.repository.RecentReadStore,
     ) : DataLifecycleRepository {
         private companion object {
@@ -107,7 +106,7 @@ class DataWiper
                         db.syncStateDao().delete(type)
                     }
                 }
-                fullHistory.removeFullHistoryType(type)
+                historyDepths.clear(type)
                 // A wiped type must not look as if its previous 30 days were read today (ADR-031).
                 recentReads.clear(type)
                 // The backfill is one-shot: without this a later grant never refills the hourly rows.

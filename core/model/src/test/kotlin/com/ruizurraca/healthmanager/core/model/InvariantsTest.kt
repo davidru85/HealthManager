@@ -86,7 +86,6 @@ class InvariantsTest {
         val settings = AppSettings()
 
         assertEquals(Duration.ofHours(4), settings.syncInterval)
-        assertEquals(Duration.ofDays(365), settings.historyRange)
         assertEquals(false, settings.onboardingCompleted)
         assertEquals(null, settings.unitsOverride)
     }

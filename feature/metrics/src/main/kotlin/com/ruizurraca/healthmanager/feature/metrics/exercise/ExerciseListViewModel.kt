@@ -4,11 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.RequestFullHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
 import com.ruizurraca.healthmanager.core.model.ExerciseSession
-import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
@@ -29,7 +27,6 @@ class ExerciseListViewModel
     constructor(
         observeList: ObserveExerciseListUseCase,
         private val requestSync: RequestSyncUseCase,
-        private val requestFullHistory: RequestFullHistoryUseCase,
         private val dates: DateFormatters,
         private val labels: ExerciseTypeLabels,
     ) : ViewModel() {
@@ -53,11 +50,6 @@ class ExerciseListViewModel
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = null,
                 )
-
-        /** Called by the route when the list is shown; a repeat call is a no-op in the data layer. */
-        fun onOpened() {
-            requestFullHistory(HealthDataType.EXERCISE)
-        }
 
         fun refresh() {
             requestManualSync(requestSync)

@@ -25,6 +25,9 @@ class ObserveSleepListUseCaseTest {
     private val dayAssigner = DayAssigner { zone }
     private val assembler = SleepAssembler(dayAssigner)
     private val sync = FakeSyncRepository()
+    private val depths =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeHistoryDepthStore()
 
     private class Repo(
         val data: Flow<List<SleepDay>>,
@@ -41,6 +44,7 @@ class ObserveSleepListUseCaseTest {
             syncRepository = sync,
             sleepRepository = Repo(kotlinx.coroutines.flow.flowOf(days)),
             isNap = assembler::isNap,
+            depths = depths,
         )
 
     private fun session(
@@ -213,10 +217,11 @@ class ObserveSleepListUseCaseTest {
                     syncRepository = sync,
                     sleepRepository = repo,
                     isNap = assembler::isNap,
+                    depths = depths,
                 )
 
             useCase().test {
-                assertEquals(TestDates.day(15).minusDays(364), repo.observed?.start)
+                assertEquals(TestDates.day(15).minusDays(30), repo.observed?.start)
                 assertEquals(TestDates.day(15), repo.observed?.endInclusive)
                 cancelAndIgnoreRemainingEvents()
             }

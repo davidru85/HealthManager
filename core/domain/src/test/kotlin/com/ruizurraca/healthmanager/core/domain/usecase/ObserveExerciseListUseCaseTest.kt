@@ -18,8 +18,11 @@ class ObserveExerciseListUseCaseTest {
     private val clock = FakeClock(Instant.parse("2026-12-15T12:00:00Z"))
     private val zone = ZoneId.of("UTC")
     private val sync = FakeSyncRepository()
+    private val depths =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeHistoryDepthStore()
     private val repository = FakeExerciseRepository()
-    private val useCase = ObserveExerciseListUseCase(ObserveTodayUseCase(clock) { zone }, sync, repository)
+    private val useCase = ObserveExerciseListUseCase(ObserveTodayUseCase(clock) { zone }, sync, repository, depths)
 
     private fun session(
         id: String,
@@ -68,7 +71,7 @@ class ObserveExerciseListUseCaseTest {
             repository.observed = null
 
             useCase().test {
-                assertEquals(TestDates.day(15).minusDays(364), repository.observed?.start)
+                assertEquals(TestDates.day(15).minusDays(30), repository.observed?.start)
                 assertEquals(TestDates.day(15), repository.observed?.endInclusive)
                 cancelAndIgnoreRemainingEvents()
             }
@@ -79,6 +82,22 @@ class ObserveExerciseListUseCaseTest {
         runTest {
             useCase().test {
                 assertEquals(com.ruizurraca.healthmanager.core.model.TypePhase.NEVER_SYNCED, awaitItem().phase)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given loaded three months when observed then the request starts eighty nine days before today`() =
+        runTest {
+            depths.setLoaded(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE,
+                com.ruizurraca.healthmanager.core.model.HistoryDepth.THREE_MONTHS,
+            )
+            repository.observed = null
+
+            useCase().test {
+                assertEquals(TestDates.day(15).minusDays(90), repository.observed?.start)
+                assertEquals(TestDates.day(15), repository.observed?.endInclusive)
                 cancelAndIgnoreRemainingEvents()
             }
         }

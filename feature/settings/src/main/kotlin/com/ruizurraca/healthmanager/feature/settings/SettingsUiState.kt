@@ -79,14 +79,12 @@ data class SettingsUiState(
     val revocationTypes: List<com.ruizurraca.healthmanager.core.model.HealthDataType> = emptyList(),
     /** True while a type deletion is running: both answers are disabled. */
     val revocationInFlight: Boolean = false,
-    /** Frequency, history and units; the defaults are the model's, not a fresh guess. */
+    /** Frequency and units; the defaults are the model's, not a fresh guess. */
     val values: SettingsValues =
         SettingsValues(
             frequency = FrequencyChoice.FOUR_HOURS,
-            history = HistoryChoice.YEAR,
             units = null,
             syncChoicesEnabled = true,
-            historyChoicesEnabled = true,
         ),
 )
 
@@ -113,23 +111,11 @@ enum class FrequencyChoice(
     FOUR_HOURS(MINUTES_FOUR_HOURS),
 }
 
-/** One history-range choice, in days. Above 30 needs history access, which is a separate grant. */
-enum class HistoryChoice(
-    val days: Long,
-) {
-    THIRTY(DAYS_MONTH),
-    NINETY(DAYS_NINETY),
-    ONE_EIGHTY(DAYS_ONE_EIGHTY),
-    YEAR(DAYS_YEAR),
-}
-
 /** The settings values that are not sync rows, already resolved into what the screen shows. */
 data class SettingsValues(
     val frequency: FrequencyChoice,
-    val history: HistoryChoice,
     val units: com.ruizurraca.healthmanager.core.model.UnitSystem?,
     val syncChoicesEnabled: Boolean,
-    val historyChoicesEnabled: Boolean,
 )
 
 /** The offered values, named once so the enum and the tests cannot drift from them. */
@@ -137,7 +123,3 @@ internal const val MINUTES_QUARTER = 15L
 internal const val MINUTES_HOUR = 60L
 internal const val MINUTES_TWO_HOURS = 120L
 internal const val MINUTES_FOUR_HOURS = 240L
-internal const val DAYS_MONTH = 30L
-internal const val DAYS_NINETY = 90L
-internal const val DAYS_ONE_EIGHTY = 180L
-internal const val DAYS_YEAR = 365L

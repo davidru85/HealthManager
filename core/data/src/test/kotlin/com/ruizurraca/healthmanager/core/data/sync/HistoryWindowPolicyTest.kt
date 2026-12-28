@@ -8,8 +8,8 @@ import com.ruizurraca.healthmanager.core.database.access.DatabaseOpener
 import com.ruizurraca.healthmanager.core.database.access.LazyDatabaseAccess
 import com.ruizurraca.healthmanager.core.domain.DomainConstants
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.testing.fakes.FakeFullHistoryStore
-import com.ruizurraca.healthmanager.core.testing.fakes.FakeSettingsRepository
+import com.ruizurraca.healthmanager.core.model.HistoryDepth
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeHistoryDepthStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,12 +17,10 @@ import org.robolectric.RobolectricTestRunner
 import java.time.Duration
 import java.time.Instant
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
- * ADR-030: 30 days until the type's list is opened, then the configured range. A type whose stored
- * window already spans more than 30 days counts as deep and is flagged, so an existing install keeps
- * its depth; a window of exactly 30 days does not.
+ * ADR-032: the import range is the requested depth, and a stored window longer than 30 days is
+ * remembered as the depth it already covers, so an install coming from ADR-030 keeps what it imported.
  */
 @RunWith(RobolectricTestRunner::class)
 class HistoryWindowPolicyTest {
@@ -38,12 +36,11 @@ class HistoryWindowPolicyTest {
 
     private fun policy(
         db: HealthDatabase,
-        settings: FakeSettingsRepository = FakeSettingsRepository(),
-        flags: FakeFullHistoryStore = FakeFullHistoryStore(),
-    ) = HistoryWindowPolicy(settings, flags, SyncStateStore(access(db)))
+        depths: FakeHistoryDepthStore = FakeHistoryDepthStore(),
+    ) = HistoryWindowPolicy(depths, SyncStateStore(access(db)))
 
     @Test
-    fun `given an unflagged type with no import then the range is thirty days`() =
+    fun `given no depth stored when asked then the range is thirty days`() =
         runTest {
             val db = database()
             val policy = policy(db)
@@ -53,76 +50,40 @@ class HistoryWindowPolicyTest {
         }
 
     @Test
-    fun `given a flagged type then the range is the configured one`() =
+    fun `given a stored depth of three months then the range is ninety days`() =
         runTest {
             val db = database()
-            val flags = FakeFullHistoryStore()
-            flags.addFullHistoryType(HealthDataType.STEPS)
+            val depths = FakeHistoryDepthStore()
+            depths.setRequested(HealthDataType.STEPS, HistoryDepth.THREE_MONTHS)
 
-            assertEquals(Duration.ofDays(365), policy(db, flags = flags).rangeFor(HealthDataType.STEPS))
+            assertEquals(Duration.ofDays(90), policy(db, depths).rangeFor(HealthDataType.STEPS))
             db.close()
         }
 
     @Test
-    fun `given a configured range under thirty days then it wins for a flagged and an unflagged type`() =
+    fun `given a stored window of ninety days when asked then three months is remembered`() =
         runTest {
             val db = database()
-            val settings = FakeSettingsRepository()
-            settings.state.value = settings.state.value.copy(historyRange = Duration.ofDays(10))
-            val flags = FakeFullHistoryStore()
-            val policy = policy(db, settings, flags)
-
-            assertEquals(Duration.ofDays(10), policy.rangeFor(HealthDataType.STEPS))
-
-            flags.addFullHistoryType(HealthDataType.STEPS)
-
-            assertEquals(Duration.ofDays(10), policy.rangeFor(HealthDataType.STEPS))
-            db.close()
-        }
-
-    @Test
-    fun `given a stored window of 365 days then the type is deep and becomes flagged`() =
-        runTest {
-            val db = database()
-            val flags = FakeFullHistoryStore()
+            val depths = FakeHistoryDepthStore()
             val store = SyncStateStore(access(db))
-            store.saveToken(HealthDataType.STEPS, "token", now, emptySet())
-            store.saveImportProgress(
-                HealthDataType.STEPS,
-                now.minus(Duration.ofDays(365)),
-                now,
-                52,
-                52,
-                now,
-            )
-            store.markInitialCompleted(HealthDataType.STEPS, now)
-            val policy = HistoryWindowPolicy(FakeSettingsRepository(), flags, store)
+            store.saveImportProgress(HealthDataType.STEPS, now.minus(Duration.ofDays(90)), now, 0, 1, null)
 
-            assertEquals(Duration.ofDays(365), policy.rangeFor(HealthDataType.STEPS))
-            assertTrue(HealthDataType.STEPS in flags.types)
+            assertEquals(Duration.ofDays(90), policy(db, depths).rangeFor(HealthDataType.STEPS))
+            assertEquals(HistoryDepth.THREE_MONTHS, depths.get(HealthDataType.STEPS).requested)
+            assertEquals(HistoryDepth.THREE_MONTHS, depths.get(HealthDataType.STEPS).loaded)
             db.close()
         }
 
     @Test
-    fun `given a stored window of exactly thirty days then the type is not flagged`() =
+    fun `given a stored window of exactly thirty days then the depth stays thirty days`() =
         runTest {
             val db = database()
-            val flags = FakeFullHistoryStore()
+            val depths = FakeHistoryDepthStore()
             val store = SyncStateStore(access(db))
-            store.saveToken(HealthDataType.STEPS, "token", now, emptySet())
-            store.saveImportProgress(
-                HealthDataType.STEPS,
-                now.minus(DomainConstants.INITIAL_IMPORT_RANGE),
-                now,
-                5,
-                5,
-                now,
-            )
-            store.markInitialCompleted(HealthDataType.STEPS, now)
-            val policy = HistoryWindowPolicy(FakeSettingsRepository(), flags, store)
+            store.saveImportProgress(HealthDataType.STEPS, now.minus(Duration.ofDays(30)), now, 0, 1, null)
 
-            assertEquals(DomainConstants.INITIAL_IMPORT_RANGE, policy.rangeFor(HealthDataType.STEPS))
-            assertTrue(flags.types.isEmpty())
+            assertEquals(DomainConstants.INITIAL_IMPORT_RANGE, policy(db, depths).rangeFor(HealthDataType.STEPS))
+            assertEquals(HistoryDepth.THIRTY_DAYS, depths.get(HealthDataType.STEPS).loaded)
             db.close()
         }
 }

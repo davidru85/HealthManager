@@ -5,9 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.RequestFullHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
-import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
@@ -25,7 +23,6 @@ class HeartRateListViewModel
     constructor(
         observeList: ObserveHeartRateListUseCase,
         private val requestSync: RequestSyncUseCase,
-        private val requestFullHistory: RequestFullHistoryUseCase,
         formatters: Formatters,
         dates: DateFormatters,
         labels: HeartRateListLabels,
@@ -63,11 +60,6 @@ class HeartRateListViewModel
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = null,
                 )
-
-        /** Called by the route when the list is shown; a repeat call is a no-op in the data layer. */
-        fun onOpened() {
-            requestFullHistory(HealthDataType.HEART_RATE)
-        }
 
         fun refresh() {
             requestManualSync(requestSync)
