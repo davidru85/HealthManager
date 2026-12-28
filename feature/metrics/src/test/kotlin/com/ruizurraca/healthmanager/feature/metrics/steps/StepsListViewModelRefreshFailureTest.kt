@@ -5,12 +5,10 @@ import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.RequestFullHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.testing.FakeClock
 import com.ruizurraca.healthmanager.core.testing.MainDispatcherRule
 import com.ruizurraca.healthmanager.core.testing.TestDates
-import com.ruizurraca.healthmanager.core.testing.fakes.FakeHistoryRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeStepsRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,17 +36,33 @@ class StepsListViewModelRefreshFailureTest {
 
                     override fun region(): String = "US"
                 }
+            val history =
+                com.ruizurraca.healthmanager.core.testing.fakes
+                    .FakeHistoryRepository()
             val viewModel =
                 StepsListViewModel(
+                    loadOlderHistory =
+                        com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase(
+                            history,
+                        ),
+                    historyAccessResult =
+                        com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase(
+                            history,
+                        ),
+                    observeLoadOlder =
+                        com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase(
+                            history,
+                        ),
                     observeList =
                         ObserveStepsListUseCase(
                             ObserveTodayUseCase(FakeClock(TestDates.NOW)) { ZoneOffset.UTC },
                             sync,
                             FakeStepsRepository(),
+                            com.ruizurraca.healthmanager.core.testing.fakes
+                                .FakeHistoryDepthStore(),
                         ),
                     observeSyncStatus = ObserveSyncStatusUseCase(sync),
                     requestSync = RequestSyncUseCase(sync),
-                    requestFullHistory = RequestFullHistoryUseCase(FakeHistoryRepository()),
                     formatters = Formatters(locale) { ZoneOffset.UTC },
                     mapperToday = { LocalDate.of(2026, 12, 15) },
                 )

@@ -99,7 +99,7 @@ class DataWiperHourlyTest {
                     noReminder,
                     noRetention,
                     com.ruizurraca.healthmanager.core.testing.fakes
-                        .FakeFullHistoryStore(),
+                        .FakeHistoryDepthStore(),
                     com.ruizurraca.healthmanager.core.testing.fakes
                         .FakeRecentReadStore(),
                 )

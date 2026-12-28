@@ -31,7 +31,6 @@ fun AppSettingsRoute(
         onSyncNow = viewModel::syncNow,
         onDismissError = viewModel::dismissError,
         onFrequency = viewModel::setFrequency,
-        onHistory = viewModel::setHistory,
         onUnits = viewModel::setUnits,
         onMoveSource = viewModel::moveSource,
         sources = sources,

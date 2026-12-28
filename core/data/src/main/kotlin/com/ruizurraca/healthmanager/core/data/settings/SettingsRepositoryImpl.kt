@@ -35,14 +35,6 @@ class SettingsRepositoryImpl
             dataStore.edit { it[SYNC_INTERVAL] = minutes }
         }
 
-        override suspend fun setHistoryRange(range: Duration) {
-            val days = range.toDays()
-            require(days >= SettingsKeys.MIN_HISTORY_RANGE_DAYS) {
-                "historyRange must be at least ${SettingsKeys.MIN_HISTORY_RANGE_DAYS} days, was $days"
-            }
-            dataStore.edit { it[HISTORY_RANGE] = days }
-        }
-
         override suspend fun setOnboardingCompleted(completed: Boolean) {
             dataStore.edit { it[ONBOARDING_COMPLETED] = completed }
         }
@@ -127,12 +119,8 @@ class SettingsRepositoryImpl
             val intervalMinutes =
                 this[SYNC_INTERVAL]?.takeIf { it >= SettingsKeys.MIN_SYNC_INTERVAL_MINUTES }
                     ?: SettingsKeys.DEFAULT_SYNC_INTERVAL_MINUTES
-            val historyDays =
-                this[HISTORY_RANGE]?.takeIf { it >= SettingsKeys.MIN_HISTORY_RANGE_DAYS }
-                    ?: SettingsKeys.DEFAULT_HISTORY_RANGE_DAYS
             return AppSettings(
                 syncInterval = Duration.ofMinutes(intervalMinutes),
-                historyRange = Duration.ofDays(historyDays),
                 onboardingCompleted = this[ONBOARDING_COMPLETED] ?: false,
                 pendingRevocationPrompts =
                     this[PENDING_PROMPTS]
@@ -146,7 +134,6 @@ class SettingsRepositoryImpl
 
         private companion object {
             val SYNC_INTERVAL = longPreferencesKey(SettingsKeys.SYNC_INTERVAL_MINUTES)
-            val HISTORY_RANGE = longPreferencesKey(SettingsKeys.HISTORY_RANGE_DAYS)
             val ONBOARDING_COMPLETED = booleanPreferencesKey(SettingsKeys.ONBOARDING_COMPLETED)
             val PENDING_PROMPTS = stringSetPreferencesKey(SettingsKeys.PENDING_REVOCATION_PROMPTS)
             val LAST_REMINDER = longPreferencesKey(SettingsKeys.LAST_REMINDER_AT_EPOCH_MS)

@@ -20,10 +20,6 @@ class FakeSettingsRepository : SettingsRepository {
         state.value = state.value.copy(syncInterval = interval)
     }
 
-    override suspend fun setHistoryRange(range: Duration) {
-        state.value = state.value.copy(historyRange = range)
-    }
-
     override suspend fun setOnboardingCompleted(completed: Boolean) {
         state.value = state.value.copy(onboardingCompleted = completed)
     }

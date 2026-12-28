@@ -65,6 +65,7 @@ object SyncCoordinatorModule {
         engine: SyncEngine,
         passes: SyncPasses,
         backfill: HourlyBackfill,
+        settle: com.ruizurraca.healthmanager.core.data.repository.HistorySettle,
     ): SyncRunner =
         SyncRunner { trigger, status ->
             // The engine's own report is the coordinator's answer; the pending set comes from its order.
@@ -74,6 +75,8 @@ object SyncCoordinatorModule {
             // every change it would have seen.
             passes.today()
             val report = engine.syncAll(trigger.name)
+            // ADR-032: a depth is loaded only once its import finished; anything else leaves `loaded`.
+            HealthDataType.entries.forEach { type -> settle.settle(type) }
             // ADR-031: after the per-type sync, the previous 30 days once per local day and type.
             passes.recent()
             backfill.runIfNeeded()

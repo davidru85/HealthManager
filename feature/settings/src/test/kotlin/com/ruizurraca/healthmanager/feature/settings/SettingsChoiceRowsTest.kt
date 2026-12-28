@@ -38,10 +38,8 @@ class SettingsChoiceRowsTest {
     private val values =
         SettingsValues(
             frequency = FrequencyChoice.ONE_HOUR,
-            history = HistoryChoice.YEAR,
             units = null,
             syncChoicesEnabled = true,
-            historyChoicesEnabled = true,
         )
 
     private fun render(onFrequency: (FrequencyChoice) -> Unit = {}) {
@@ -50,7 +48,6 @@ class SettingsChoiceRowsTest {
                 SettingsValuesSection(
                     values = values,
                     onFrequency = onFrequency,
-                    onHistory = {},
                     onUnits = {},
                 )
             }
@@ -95,7 +92,6 @@ class SettingsChoiceRowsTest {
                 SettingsValuesSection(
                     values = values.copy(syncChoicesEnabled = false),
                     onFrequency = {},
-                    onHistory = {},
                     onUnits = {},
                 )
             }

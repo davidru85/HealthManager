@@ -3,13 +3,21 @@ package com.ruizurraca.healthmanager.core.data.settings
 /** Preference keys of the `settings` DataStore (D-06). */
 object SettingsKeys {
     const val SYNC_INTERVAL_MINUTES = "sync_interval_minutes"
-    const val HISTORY_RANGE_DAYS = "history_range_days"
     const val ONBOARDING_COMPLETED = "onboarding_completed"
     const val PENDING_REVOCATION_PROMPTS = "pending_revocation_prompts"
     const val LAST_REMINDER_AT_EPOCH_MS = "last_reminder_at_epoch_ms"
     const val UNITS_OVERRIDE = "units_override"
     const val LAST_GRANTED_TYPES = "last_granted_types"
+
+    /** Read only to migrate an ADR-030 install into its depth; never written by new code. */
     const val FULL_HISTORY_TYPES = "full_history_types"
+
+    /** Prefixes of the per-type `history_requested_<TYPE>` and `history_loaded_<TYPE>` keys (ADR-032). */
+    const val HISTORY_DEPTH_REQUESTED = "history_requested_"
+    const val HISTORY_DEPTH_LOADED = "history_loaded_"
+
+    /** Set once the user denied history access from "Load more" (ADR-032). */
+    const val HISTORY_ACCESS_DECLINED = "history_access_declined"
 
     /** Prefix of the per-type `recent_read_on_<TYPE>` key (ADR-031); the value is an ISO date. */
     const val RECENT_READ_ON = "recent_read_on_"
@@ -26,7 +34,5 @@ object SettingsKeys {
     const val HOURLY_BACKFILL_DONE = "hourly_backfill_done"
 
     const val DEFAULT_SYNC_INTERVAL_MINUTES = 240L
-    const val DEFAULT_HISTORY_RANGE_DAYS = 365L
     const val MIN_SYNC_INTERVAL_MINUTES = 15L
-    const val MIN_HISTORY_RANGE_DAYS = 1L
 }

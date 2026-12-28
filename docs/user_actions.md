@@ -320,3 +320,13 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
    particular: the calories list moves from 30 to 365 days, and while a year is loading "Sync now" waits
    for it.
 2. **Device check (P14-10, V-15)** after the sub-phase merges: the six steps are in `docs/tasks/P14.md`.
+
+---
+
+## 13. Phase 15 — today first, history on demand (added 2026-12-28)
+
+1. **Device check (P15-10, V-16)** after sub-phase 15.3 merges. The ten steps are in
+   `docs/tasks/P15.md`; record the result in `docs/VERIFICATION_LOG.md`. Step 10 depends on Android's
+   battery management, so note the real delay rather than assuming eight hours was enough.
+2. Nothing else in phase 15 needs you: 15.1 and 15.2 are merged, and 15.3's code is only the lists'
+   depth and footer.

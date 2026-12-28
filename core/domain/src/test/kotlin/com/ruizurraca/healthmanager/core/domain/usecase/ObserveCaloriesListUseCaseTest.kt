@@ -18,8 +18,11 @@ class ObserveCaloriesListUseCaseTest {
     private val clock = FakeClock(Instant.parse("2026-12-15T12:00:00Z"))
     private val zone = ZoneId.of("UTC")
     private val sync = FakeSyncRepository()
+    private val depths =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeHistoryDepthStore()
     private val repository = FakeCaloriesRepository()
-    private val useCase = ObserveCaloriesListUseCase(ObserveTodayUseCase(clock) { zone }, sync, repository)
+    private val useCase = ObserveCaloriesListUseCase(ObserveTodayUseCase(clock) { zone }, sync, repository, depths)
 
     private fun hour(
         date: String,
@@ -81,10 +84,26 @@ class ObserveCaloriesListUseCaseTest {
         }
 
     @Test
-    fun `given the calories list then it reads 365 days`() =
+    fun `given the calories list then it reads the default depth`() =
         runTest {
             useCase().test {
-                assertEquals(TestDates.day(15).minusDays(364), repository.observedHourly?.start)
+                assertEquals(TestDates.day(15).minusDays(30), repository.observedHourly?.start)
+                assertEquals(TestDates.day(15), repository.observedHourly?.endInclusive)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given loaded three months when observed then the request starts eighty nine days before today`() =
+        runTest {
+            depths.setLoaded(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.CALORIES,
+                com.ruizurraca.healthmanager.core.model.HistoryDepth.THREE_MONTHS,
+            )
+            repository.observedHourly = null
+
+            useCase().test {
+                assertEquals(TestDates.day(15).minusDays(90), repository.observedHourly?.start)
                 assertEquals(TestDates.day(15), repository.observedHourly?.endInclusive)
                 cancelAndIgnoreRemainingEvents()
             }

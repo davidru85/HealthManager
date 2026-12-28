@@ -45,6 +45,9 @@ fun StepsListScreen(
     progress: Boolean = false,
     freshness: com.ruizurraca.healthmanager.feature.metrics.ui.MetricsFreshness? = null,
     historyProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
+    loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
+        com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+    onLoadOlder: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = stringResource(R.string.metrics_eyebrow),
@@ -56,6 +59,14 @@ fun StepsListScreen(
         freshness = freshness,
         pill = { AiPill() },
         historyProgress = historyProgress,
+        // Only a list with rows to grow offers more; a spinner, a failure or a missing grant does not.
+        loadOlder =
+            if (state is MetricsUiState.Content || state is MetricsUiState.NoData) {
+                loadOlder
+            } else {
+                com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN
+            },
+        onLoadOlder = onLoadOlder,
     ) {
         when (state) {
             MetricsUiState.Loading -> {

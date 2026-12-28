@@ -47,7 +47,9 @@ sealed interface SyncStatus {
 // ObserveSyncOverviewUseCase, ObserveRevocationPromptUseCase, ObserveTodayUseCase and RequestSyncUseCase.
 // Repository ports (`:core:domain`, package `...core.domain.repository`): StepsRepository,
 // CaloriesRepository, ExerciseRepository, SleepRepository, WeightRepository, HeartRateRepository,
-// SourcePriorityRepository, SettingsRepository, HealthAccessRepository, DataLifecycleRepository.
+// SourcePriorityRepository, SettingsRepository, HealthAccessRepository, DataLifecycleRepository,
+// HistoryDepthStore (ADR-032: the per-type requested/loaded depth the lists read and the import follows),
+// RecentReadStore (ADR-031: the last local day the previous-30-days pass ran per type).
 // `SyncEngine.readWindow(window, include)` calls `TypeSyncer.readWindow` on every permitted type in the
 // canonical order, under the same lock as `syncAll`, and returns the types that succeeded. `SyncPasses`
 // (`:core:data/sync/SyncPasses.kt`) is the only caller: `today()` reads the local day so far at the start

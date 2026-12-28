@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.domain.metrics
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import com.ruizurraca.healthmanager.core.model.HistoryDepth
 import org.junit.Test
 import java.time.LocalDate
 import kotlin.test.assertFailsWith
@@ -9,15 +10,6 @@ import kotlin.test.assertFailsWith
 /** `[Q7]` and the hourly backfill share these numbers, so the boundary is pinned on both sides. */
 class ListWindowsTest {
     private val today = LocalDate.of(2026, 12, 15)
-
-    @Test
-    fun `given 365 days when windowing then it starts 364 days before today`() {
-        val window = ListWindows.window(today, ListWindows.STEPS_DAYS)
-
-        assertThat(window.start).isEqualTo(LocalDate.of(2025, 12, 16))
-        assertThat(window.endInclusive).isEqualTo(today)
-        assertThat(window.start.plusDays(364)).isEqualTo(today)
-    }
 
     @Test
     fun `given thirty days when windowing then it starts 29 days before today`() {
@@ -38,10 +30,15 @@ class ListWindowsTest {
     }
 
     @Test
-    fun `given the calories window when comparing with steps then the two are equal`() {
-        assertThat(ListWindows.CALORIES_DAYS).isEqualTo(ListWindows.STEPS_DAYS)
-        assertThat(ListWindows.SLEEP_DAYS).isEqualTo(ListWindows.STEPS_DAYS)
-        assertThat(ListWindows.WEIGHT_DAYS).isEqualTo(ListWindows.STEPS_DAYS)
-        assertThat(ListWindows.EXERCISE_DAYS).isEqualTo(ListWindows.STEPS_DAYS)
+    fun `given each depth when computing list days then today is counted too`() {
+        assertThat(ListWindows.listDays(HistoryDepth.THIRTY_DAYS)).isEqualTo(31)
+        assertThat(ListWindows.listDays(HistoryDepth.THREE_MONTHS)).isEqualTo(91)
+        assertThat(ListWindows.listDays(HistoryDepth.ONE_YEAR)).isEqualTo(366)
+    }
+
+    @Test
+    fun `given the weight window when comparing with the default depth then it is unchanged`() {
+        // The weight detail's trend still reads its own long window (D7); only the lists follow the depth.
+        assertThat(ListWindows.WEIGHT_DAYS).isEqualTo(365)
     }
 }

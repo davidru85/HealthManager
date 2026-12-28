@@ -23,21 +23,19 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 
 /**
- * DESIGN §6.2 splits the choices by section: the frequency belongs to Sync, the history range and the
- * units to Data. The three blocks are separate so the screen can place each in its own card, and
- * [SettingsValuesSection] is the three of them together, which is what the tests and previews use.
+ * DESIGN §6.2 splits the choices by section: the frequency belongs to Sync, the units to Data. The
+ * blocks are separate so the screen can place each in its own card, and [SettingsValuesSection] is
+ * both together, which is what the tests and previews use.
  */
 @Composable
 fun SettingsValuesSection(
     values: SettingsValues,
     onFrequency: (FrequencyChoice) -> Unit,
-    onHistory: (HistoryChoice) -> Unit,
     onUnits: (UnitSystem?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         SettingsFrequencyBlock(values = values, onFrequency = onFrequency)
-        SettingsHistoryBlock(values = values, onHistory = onHistory)
         SettingsUnitsBlock(values = values, onUnits = onUnits)
     }
 }
@@ -66,39 +64,6 @@ fun SettingsFrequencyBlock(
                 onSelect = { onFrequency(choice) },
             )
         }
-    }
-}
-
-@Composable
-fun SettingsHistoryBlock(
-    values: SettingsValues,
-    onHistory: (HistoryChoice) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Text(text = stringResource(R.string.settings_history), style = HmType.cardLabel)
-        // The desired value stays visible even when history access caps it in practice.
-        if (!values.historyChoicesEnabled) {
-            Text(
-                text = stringResource(R.string.settings_history_needs_access),
-                style = HmType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        HistoryChoice.entries.forEach { choice ->
-            ChoiceRow(
-                label = stringResource(choice.labelRes()),
-                selected = values.history == choice,
-                enabled = values.historyChoicesEnabled,
-                tag = "settings.history.${choice.name}",
-                onSelect = { onHistory(choice) },
-            )
-        }
-        Text(
-            text = stringResource(R.string.settings_history_applies_next),
-            style = HmType.caption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -178,14 +143,6 @@ private fun FrequencyChoice.labelRes(): Int =
         FrequencyChoice.FOUR_HOURS -> R.string.settings_frequency_4h
     }
 
-private fun HistoryChoice.labelRes(): Int =
-    when (this) {
-        HistoryChoice.THIRTY -> R.string.settings_history_30
-        HistoryChoice.NINETY -> R.string.settings_history_90
-        HistoryChoice.ONE_EIGHTY -> R.string.settings_history_180
-        HistoryChoice.YEAR -> R.string.settings_history_365
-    }
-
 @Preview(name = "Values light", showBackground = true)
 @Composable
 private fun SettingsValuesSectionPreview() {
@@ -194,13 +151,10 @@ private fun SettingsValuesSectionPreview() {
             values =
                 SettingsValues(
                     frequency = FrequencyChoice.FOUR_HOURS,
-                    history = HistoryChoice.YEAR,
                     units = null,
                     syncChoicesEnabled = true,
-                    historyChoicesEnabled = false,
                 ),
             onFrequency = {},
-            onHistory = {},
             onUnits = {},
         )
     }
@@ -214,13 +168,10 @@ private fun SettingsValuesSectionDarkPreview() {
             values =
                 SettingsValues(
                     frequency = FrequencyChoice.FIFTEEN,
-                    history = HistoryChoice.THIRTY,
                     units = UnitSystem.METRIC,
                     syncChoicesEnabled = false,
-                    historyChoicesEnabled = true,
                 ),
             onFrequency = {},
-            onHistory = {},
             onUnits = {},
         )
     }

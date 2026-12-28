@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.RequestFullHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
 import com.ruizurraca.healthmanager.core.model.ExerciseSession
@@ -27,9 +26,11 @@ import javax.inject.Inject
 class ExerciseListViewModel
     @Inject
     constructor(
+        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
+        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
+        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
         observeList: ObserveExerciseListUseCase,
         private val requestSync: RequestSyncUseCase,
-        private val requestFullHistory: RequestFullHistoryUseCase,
         private val dates: DateFormatters,
         private val labels: ExerciseTypeLabels,
     ) : ViewModel() {
@@ -54,9 +55,21 @@ class ExerciseListViewModel
                     initialValue = null,
                 )
 
-        /** Called by the route when the list is shown; a repeat call is a no-op in the data layer. */
-        fun onOpened() {
-            requestFullHistory(HealthDataType.EXERCISE)
+        /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
+        val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
+            observeLoadOlder(HealthDataType.EXERCISE)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+                )
+
+        fun onLoadOlder() {
+            loadOlderHistory(HealthDataType.EXERCISE)
+        }
+
+        fun onAccessResult() {
+            historyAccessResult(HealthDataType.EXERCISE)
         }
 
         fun refresh() {

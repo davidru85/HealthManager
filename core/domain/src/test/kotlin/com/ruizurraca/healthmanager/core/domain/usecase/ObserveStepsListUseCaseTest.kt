@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.core.domain.usecase
 
 import app.cash.turbine.test
-import com.ruizurraca.healthmanager.core.domain.metrics.ListWindows
 import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
 import com.ruizurraca.healthmanager.core.model.DailySteps
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -50,11 +49,16 @@ class ObserveStepsListUseCaseTest {
 
     private val steps = RecordingSteps()
 
+    private val depths =
+        com.ruizurraca.healthmanager.core.testing.fakes
+            .FakeHistoryDepthStore()
+
     private fun useCase() =
         ObserveStepsListUseCase(
             ObserveTodayUseCase(clock) { ZoneId.of("UTC") },
             sync,
             steps,
+            depths,
         )
 
     private fun day(
@@ -63,15 +67,48 @@ class ObserveStepsListUseCaseTest {
     ) = DailySteps(TestDates.TODAY.minusDays(offset.toLong()), total = total, computedAt = TestDates.NOW)
 
     @Test
-    fun `given a day inside the window when reading then the request starts 364 days before today`() =
+    fun `given the default depth when reading then the request starts twenty nine days before today`() =
         runTest {
             useCase().invoke().test {
                 awaitItem()
 
-                assertEquals(
-                    TestDates.TODAY.minusDays((ListWindows.STEPS_DAYS - 1).toLong())..TestDates.TODAY,
-                    steps.requested,
-                )
+                assertEquals(TestDates.TODAY.minusDays(30)..TestDates.TODAY, steps.requested)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given loaded thirty days when observed then day thirty one is absent`() =
+        runTest {
+            steps.data.value = listOf(day(30), day(31))
+
+            useCase().invoke().test {
+                // The request is the assertable side: the fake filters by it exactly as the DAO does.
+                assertEquals(TestDates.TODAY.minusDays(30)..TestDates.TODAY, steps.requested)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given requested ninety and loaded thirty then thirty are shown`() =
+        runTest {
+            depths.setRequested(HealthDataType.STEPS, com.ruizurraca.healthmanager.core.model.HistoryDepth.THREE_MONTHS)
+
+            useCase().invoke().test {
+                assertEquals(TestDates.TODAY.minusDays(30)..TestDates.TODAY, steps.requested)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given loaded three months when observed then the request starts eighty nine days before today`() =
+        runTest {
+            depths.setLoaded(HealthDataType.STEPS, com.ruizurraca.healthmanager.core.model.HistoryDepth.THREE_MONTHS)
+
+            useCase().invoke().test {
+                awaitItem()
+
+                assertEquals(TestDates.TODAY.minusDays(90)..TestDates.TODAY, steps.requested)
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -79,7 +116,7 @@ class ObserveStepsListUseCaseTest {
     @Test
     fun `given the oldest day of the window when reading then it is included`() =
         runTest {
-            val oldest = day(ListWindows.STEPS_DAYS - 1)
+            val oldest = day(30)
             steps.data.value = listOf(oldest)
 
             useCase().invoke().test {
@@ -91,7 +128,7 @@ class ObserveStepsListUseCaseTest {
     @Test
     fun `given one day outside the window when reading then it is absent`() =
         runTest {
-            val tooOld = day(ListWindows.STEPS_DAYS)
+            val tooOld = day(31)
             steps.data.value = listOf(tooOld, day(0))
 
             useCase().invoke().test {

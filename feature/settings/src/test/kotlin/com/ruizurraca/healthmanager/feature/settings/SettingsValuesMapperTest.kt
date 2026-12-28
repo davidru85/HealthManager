@@ -12,14 +12,11 @@ class SettingsValuesMapperTest {
 
     private fun map(
         interval: Duration = Duration.ofHours(1),
-        history: Duration = Duration.ofDays(365),
         units: UnitSystem? = null,
         syncEnabled: Boolean = true,
-        historyEnabled: Boolean = true,
     ) = mapper.map(
-        AppSettings(syncInterval = interval, historyRange = history, unitsOverride = units),
+        AppSettings(syncInterval = interval, unitsOverride = units),
         syncChoicesEnabled = syncEnabled,
-        historyChoicesEnabled = historyEnabled,
     )
 
     @Test
@@ -27,30 +24,24 @@ class SettingsValuesMapperTest {
         FrequencyChoice.entries.forEach { choice ->
             assertEquals(choice, map(interval = Duration.ofMinutes(choice.minutes)).frequency)
         }
-        HistoryChoice.entries.forEach { choice ->
-            assertEquals(choice, map(history = Duration.ofDays(choice.days)).history)
-        }
     }
 
     @Test
     fun `given a value between choices then the lower choice is shown`() {
         // Showing 2 h for a stored 90 min would claim the user chose 2 h.
         assertEquals(FrequencyChoice.ONE_HOUR, map(interval = Duration.ofMinutes(90)).frequency)
-        assertEquals(HistoryChoice.THIRTY, map(history = Duration.ofDays(45)).history)
     }
 
     @Test
     fun `given a value below the first choice then the first choice is shown`() {
         assertEquals(FrequencyChoice.FIFTEEN, map(interval = Duration.ofMinutes(15)).frequency)
-        assertEquals(HistoryChoice.THIRTY, map(history = Duration.ofDays(1)).history)
     }
 
     @Test
-    fun `given disabled sections then the flags follow`() {
-        val values = map(syncEnabled = false, historyEnabled = false)
+    fun `given disabled sections then the flag follows`() {
+        val values = map(syncEnabled = false)
 
         assertEquals(false, values.syncChoicesEnabled)
-        assertEquals(false, values.historyChoicesEnabled)
     }
 
     @Test

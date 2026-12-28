@@ -70,15 +70,14 @@ class SettingsViewModel
         private val inFlight = MutableStateFlow(false)
 
         /**
-         * The stored values, mapped on every emission. The two "enabled" flags are screen policy and
-         * stay true here; the route decides them from the permission and background state.
+         * The stored values, mapped on every emission. The "enabled" flag is screen policy and stays
+         * true here; the route decides it from the permission and background state.
          */
         private val valuesMapper = SettingsValuesMapper()
 
         /**
-         * A frequency choice needs background access to have any effect, and a history choice above
-         * 30 days needs the history grant. Both were always enabled, so picking 365 days promised an
-         * import the app could not perform.
+         * A frequency choice needs background access to have any effect, and it was always enabled,
+         * so picking 4 h promised a background run the app could not perform.
          */
         private val valuesFlow: Flow<SettingsValues> =
             combine(
@@ -88,8 +87,6 @@ class SettingsViewModel
                 valuesMapper.map(
                     settings = settings,
                     syncChoicesEnabled = permission.backgroundGranted && permission.backgroundFeatureAvailable,
-                    // The 30-day choice is always valid; the longer ones need the grant.
-                    historyChoicesEnabled = permission.historyGranted,
                 )
             }
 
@@ -302,14 +299,6 @@ class SettingsViewModel
                 // The new value arrives through `valuesFlow`; nothing is copied by hand.
                 reportingFailuresAs(SettingsError.SYNC_FAILED) {
                     settingsRepository.setSyncInterval(java.time.Duration.ofMinutes(choice.minutes))
-                }
-            }
-        }
-
-        fun setHistory(choice: HistoryChoice) {
-            viewModelScope.launch {
-                reportingFailuresAs(SettingsError.SYNC_FAILED) {
-                    settingsRepository.setHistoryRange(java.time.Duration.ofDays(choice.days))
                 }
             }
         }

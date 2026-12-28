@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.RequestFullHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncStatus
@@ -27,10 +26,12 @@ import javax.inject.Inject
 class StepsListViewModel
     @Inject
     constructor(
+        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
+        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
+        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
         observeList: ObserveStepsListUseCase,
         observeSyncStatus: ObserveSyncStatusUseCase,
         private val requestSync: RequestSyncUseCase,
-        private val requestFullHistory: RequestFullHistoryUseCase,
         formatters: Formatters,
         private val mapperToday: @JvmSuppressWildcards () -> LocalDate,
     ) : ViewModel() {
@@ -66,9 +67,21 @@ class StepsListViewModel
                     initialValue = null,
                 )
 
-        /** Called by the route when the list is shown; a repeat call is a no-op in the data layer. */
-        fun onOpened() {
-            requestFullHistory(HealthDataType.STEPS)
+        /** ADR-032: whether the footer shows a button, the access prompt, a spinner or nothing. */
+        val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
+            observeLoadOlder(HealthDataType.STEPS)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+                )
+
+        fun onLoadOlder() {
+            loadOlderHistory(HealthDataType.STEPS)
+        }
+
+        fun onAccessResult() {
+            historyAccessResult(HealthDataType.STEPS)
         }
 
         /** One trigger per accepted click; the coordinator joins a run already in flight. */

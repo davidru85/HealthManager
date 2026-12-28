@@ -38,6 +38,9 @@ class StepsListScreenTest {
         onOpenDay: (LocalDate) -> Unit = {},
         onRefresh: () -> Unit = {},
         onGrant: () -> Unit = {},
+        loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
+            com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+        onLoadOlder: () -> Unit = {},
     ) {
         composeRule.setContent {
             HmTheme {
@@ -47,9 +50,25 @@ class StepsListScreenTest {
                     onRefresh = onRefresh,
                     onGrant = onGrant,
                     onOpenDay = onOpenDay,
+                    loadOlder = loadOlder,
+                    onLoadOlder = onLoadOlder,
                 )
             }
         }
+    }
+
+    @Test
+    fun `given an empty list and available then the button is shown`() {
+        render(MetricsUiState.NoData, loadOlder = com.ruizurraca.healthmanager.core.model.LoadOlderState.AVAILABLE)
+
+        composeRule.onNodeWithTag("metrics.older.button").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a loading list then the footer is hidden`() {
+        render(MetricsUiState.Loading, loadOlder = com.ruizurraca.healthmanager.core.model.LoadOlderState.AVAILABLE)
+
+        assertEquals(0, composeRule.onAllNodesWithTag("metrics.older.button").fetchSemanticsNodes().size)
     }
 
     @Test

@@ -256,18 +256,6 @@ class SettingsViewModelTest {
         }
 
     @Test
-    fun `given a history choice then the desired range is written, not a re-import`() =
-        runTest {
-            val viewModel = viewModel()
-
-            viewModel.setHistory(HistoryChoice.NINETY)
-            advanceUntilIdle()
-
-            // The stored desired range changes; the import itself waits for the next full sync.
-            assertEquals(java.time.Duration.ofDays(90), settings.state.value.historyRange)
-        }
-
-    @Test
     fun `given a unit choice then the override is written`() =
         runTest {
             val viewModel = viewModel()
@@ -373,29 +361,6 @@ class SettingsViewModelTest {
             viewModel.state.test {
                 val state = awaitWhere { !it.values.syncChoicesEnabled }
                 assertFalse(state.values.syncChoicesEnabled)
-                // History access is a separate grant, so its longer choices stay disabled too.
-                assertFalse(state.values.historyChoicesEnabled)
-                cancelAndIgnoreRemainingEvents()
-            }
-        }
-
-    @Test
-    fun `given background and history granted then both choice groups are enabled`() =
-        runTest {
-            access.setPermissionState(
-                com.ruizurraca.healthmanager.core.model.PermissionState(
-                    grantedTypes = setOf(HealthDataType.STEPS),
-                    backgroundGranted = true,
-                    historyGranted = true,
-                    backgroundFeatureAvailable = true,
-                    historyFeatureAvailable = true,
-                ),
-            )
-            val viewModel = viewModel()
-
-            viewModel.state.test {
-                val state = awaitWhere { it.values.syncChoicesEnabled && it.values.historyChoicesEnabled }
-                assertTrue(state.values.historyChoicesEnabled)
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -404,16 +369,13 @@ class SettingsViewModelTest {
     fun `given a stored choice then the state shows it`() =
         runTest {
             settings.state.value =
-                settings.state.value.copy(
-                    syncInterval = java.time.Duration.ofHours(4),
-                    historyRange = java.time.Duration.ofDays(90),
-                )
+                settings.state.value.copy(syncInterval = java.time.Duration.ofMinutes(15))
             val viewModel = viewModel()
 
             viewModel.state.test {
-                // The default is FOUR_HOURS too, so the stored history is what proves the real value arrived.
-                val state = awaitWhere { it.values.history == HistoryChoice.NINETY }
-                assertEquals(FrequencyChoice.FOUR_HOURS, state.values.frequency)
+                // The default is FOUR_HOURS, so a stored 15 min proves the real value arrived.
+                val state = awaitWhere { it.values.frequency == FrequencyChoice.FIFTEEN }
+                assertEquals(FrequencyChoice.FIFTEEN, state.values.frequency)
                 cancelAndIgnoreRemainingEvents()
             }
         }

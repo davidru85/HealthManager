@@ -66,7 +66,6 @@ class SettingsRepositoryImplTest {
             val settings = repository.settings.first()
 
             assertEquals(Duration.ofHours(4), settings.syncInterval)
-            assertEquals(Duration.ofDays(365), settings.historyRange)
             assertEquals(false, settings.onboardingCompleted)
             assertEquals(emptySet(), settings.pendingRevocationPrompts)
             assertNull(settings.unitsOverride)
@@ -80,7 +79,6 @@ class SettingsRepositoryImplTest {
             val repository = repository(scope, folder.newFile("roundtrip.preferences_pb"))
 
             repository.setSyncInterval(Duration.ofHours(2))
-            repository.setHistoryRange(Duration.ofDays(30))
             repository.setOnboardingCompleted(true)
             repository.addPendingRevocationPrompt(HealthDataType.SLEEP)
             repository.setUnitsOverride(UnitSystem.IMPERIAL)
@@ -88,7 +86,6 @@ class SettingsRepositoryImplTest {
 
             val settings = repository.settings.first()
             assertEquals(Duration.ofHours(2), settings.syncInterval)
-            assertEquals(Duration.ofDays(30), settings.historyRange)
             assertTrue(settings.onboardingCompleted)
             assertEquals(setOf(HealthDataType.SLEEP), settings.pendingRevocationPrompts)
             assertEquals(UnitSystem.IMPERIAL, settings.unitsOverride)
@@ -146,11 +143,11 @@ class SettingsRepositoryImplTest {
             val repository = repository(scope, folder.newFile("collectors.preferences_pb"))
 
             val first = repository.settings.first()
-            repository.setHistoryRange(Duration.ofDays(30))
+            repository.setSyncInterval(Duration.ofHours(2))
             val second = repository.settings.first()
 
-            assertEquals(Duration.ofDays(365), first.historyRange)
-            assertEquals(Duration.ofDays(30), second.historyRange)
+            assertEquals(Duration.ofHours(4), first.syncInterval)
+            assertEquals(Duration.ofHours(2), second.syncInterval)
             scope.cancel()
         }
 }

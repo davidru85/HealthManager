@@ -47,6 +47,10 @@ class PermissionViewModel
                 HealthPermissionRequest(types = emptySet(), includeBackground = true),
             )
 
+        /** History access alone, asked for by the "Load more" button of a list (ADR-032). */
+        fun historyPermissions(): Set<String> =
+            healthAccess.permissionsToRequest(HealthPermissionRequest(types = emptySet(), includeHistory = true))
+
         /**
          * After the system dialog, or after the user came back from Health Connect's settings (where
          * the dialog sends them once it stops asking). The sync is what actually fills the cards.

@@ -37,6 +37,25 @@ class CaloriesListScreenTest {
         )
 
     @Test
+    fun `given an empty list and available then the footer button is shown`() {
+        composeRule.setContent {
+            HmTheme {
+                CaloriesListScreen(
+                    state = MetricsUiState.NoData,
+                    onBack = {},
+                    onRefresh = {},
+                    onGrant = {},
+                    loadOlder = com.ruizurraca.healthmanager.core.model.LoadOlderState.AVAILABLE,
+                    onLoadOlder = {},
+                )
+            }
+        }
+
+        // The footer reaching the screen is the wiring this asserts; it was silently dropped once.
+        composeRule.onNodeWithTag("metrics.older.button").assertIsDisplayed()
+    }
+
+    @Test
     fun `given content then both hours are drawn with their captions`() {
         composeRule.setContent {
             HmTheme {

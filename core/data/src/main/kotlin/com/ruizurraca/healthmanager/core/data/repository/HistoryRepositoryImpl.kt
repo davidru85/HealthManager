@@ -1,79 +1,102 @@
 package com.ruizurraca.healthmanager.core.data.repository
 
 import com.ruizurraca.healthmanager.core.data.di.ApplicationScope
-import com.ruizurraca.healthmanager.core.data.sync.HistoryWindowPolicy
 import com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator
 import com.ruizurraca.healthmanager.core.data.sync.SyncLogger
-import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
-import com.ruizurraca.healthmanager.core.data.sync.coveredRange
 import com.ruizurraca.healthmanager.core.data.sync.guardedSuspend
-import com.ruizurraca.healthmanager.core.domain.DomainConstants
-import com.ruizurraca.healthmanager.core.domain.repository.FullHistoryStore
+import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
+import com.ruizurraca.healthmanager.core.domain.repository.HistoryDepthStore
 import com.ruizurraca.healthmanager.core.domain.repository.HistoryRepository
-import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
-import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.HistoryDepth
+import com.ruizurraca.healthmanager.core.model.LoadOlderState
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Opening a list asks for that type's full history (ADR-030). The flag is persisted first, so a run
- * that is interrupted still leaves the type deep; then the existing import path widens the window,
- * because `reopenImportIfWindowWidened` sees a target range longer than the stored one.
+ * "Load more" from the end of a list (ADR-032).
  *
- * The work runs in the application scope, not the ViewModel's: leaving the list must not cancel a
- * year of import. `SyncTrigger.MANUAL` on purpose: opening a list is a user action and is not
- * throttled.
+ * [loadOlder] raises the requested depth for one type and asks the coordinator for a run; the run's
+ * existing import path widens the window, because `reopenImportIfWindowWidened` sees a target range
+ * longer than the stored one. The work runs in the application scope, never the ViewModel's: leaving
+ * the list must not cancel a year of import.
+ *
+ * `loaded` moves only in [HistorySettle], which the runner calls after `syncAll`, so a failed attempt
+ * keeps the rows the list already had and the button returns.
  */
 @Singleton
 class HistoryRepositoryImpl
     @Inject
     constructor(
-        private val fullHistory: FullHistoryStore,
-        private val windows: HistoryWindowPolicy,
-        private val store: SyncStateStore,
+        private val depths: HistoryDepthStore,
+        private val settle: HistorySettle,
         private val coordinator: SyncCoordinator,
-        private val dataSource: HealthConnectDataSource,
+        private val healthAccess: HealthAccessRepository,
         @param:ApplicationScope private val scope: CoroutineScope,
         private val logger: SyncLogger,
     ) : HistoryRepository {
-        override fun requestFullHistory(type: HealthDataType) {
-            request(type)
-        }
+        private val loading = MutableStateFlow<Set<HealthDataType>>(emptySet())
 
-        /** The job is returned only so a test can wait for it. */
-        internal fun request(type: HealthDataType): Job =
-            scope.launch {
-                guardedSuspend(logger, "history") {
-                    fullHistory.addFullHistoryType(type)
-                    // Three attempts: the first may only join a run that had already passed this type,
-                    // the second may only finish an interrupted 30-day import (a window is widened
-                    // only after its import completes), and the third widens it.
-                    repeat(ATTEMPTS) {
-                        if (!isPending(type)) return@guardedSuspend
-                        coordinator.sync(SyncTrigger.MANUAL)
-                    }
+        override fun observeLoadOlder(type: HealthDataType): Flow<LoadOlderState> =
+            combine(
+                depths.observe(type),
+                depths.observeAccessDeclined(),
+                healthAccess.observePermissionState(),
+                loading,
+            ) { state, declined, permission, inFlight ->
+                when {
+                    !permission.historyFeatureAvailable -> LoadOlderState.HIDDEN
+                    type in inFlight -> LoadOlderState.LOADING
+                    state.loaded == HistoryDepth.ONE_YEAR -> LoadOlderState.HIDDEN
+                    !permission.historyGranted && declined -> LoadOlderState.HIDDEN
+                    !permission.historyGranted -> LoadOlderState.NEEDS_ACCESS
+                    else -> LoadOlderState.AVAILABLE
                 }
             }
 
-        private suspend fun isPending(type: HealthDataType): Boolean {
-            val granted = dataSource.grantedPermissions()
-            val readable = granted.containsAll(HealthPermissions.required(type))
-            val state = store.get(type)
-            val covered = state?.coveredRange()
-            val target = windows.rangeFor(type)
-            val effective =
-                if (HealthPermissions.HISTORY in granted) target else minOf(target, DomainConstants.NO_HISTORY_WINDOW)
-            return when {
-                !readable -> false
-                // Never imported: the run this request joins still owes it every block.
-                state?.initialSyncCompletedAtEpochMs == null -> true
-                covered == null -> false
-                else -> covered < effective
+        override fun loadOlder(type: HealthDataType) {
+            if (type in loading.value) return
+            loading.value = loading.value + type
+            scope.launch {
+                guardedSuspend(logger, "history") { load(type) }
+                loading.value = loading.value - type
+            }
+        }
+
+        override fun onAccessResult(type: HealthDataType) {
+            scope.launch {
+                guardedSuspend(logger, "history") {
+                    healthAccess.refreshPermissionState()
+                    if (healthAccess.observePermissionState().first().historyGranted) {
+                        load(type)
+                    } else {
+                        depths.setAccessDeclined()
+                    }
+                }
+            }
+        }
+
+        private suspend fun load(type: HealthDataType) {
+            val state = depths.get(type)
+            val target =
+                if (state.requested == state.loaded) state.loaded.next() else state.requested
+            // Null only when the year is already loaded, and the footer hides itself in that case.
+            if (target != null) {
+                depths.setRequested(type, target)
+                // Three attempts: the first may only join a run that had already passed this type, the
+                // second may only finish an interrupted import, and the third widens the window.
+                repeat(ATTEMPTS) {
+                    if (!settle.settle(type)) {
+                        coordinator.sync(SyncTrigger.MANUAL)
+                    }
+                }
             }
         }
 

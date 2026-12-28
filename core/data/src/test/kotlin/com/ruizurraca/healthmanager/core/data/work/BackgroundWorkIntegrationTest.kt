@@ -92,8 +92,6 @@ class BackgroundWorkIntegrationTest {
 
         override suspend fun setSyncInterval(interval: Duration) = Unit
 
-        override suspend fun setHistoryRange(range: Duration) = Unit
-
         override suspend fun setOnboardingCompleted(completed: Boolean) = Unit
 
         override suspend fun addPendingRevocationPrompt(type: HealthDataType) = Unit

@@ -2,7 +2,6 @@ package com.ruizurraca.healthmanager.navigation
 
 import java.io.File
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 /**
@@ -18,9 +17,12 @@ class DetailRoutesGrantTest {
     }
 
     @Test
-    fun `given the six list routes then each one reports that it was opened`() {
+    fun `given the six list routes then opening one imports nothing`() {
+        // ADR-032: a list shows what Room holds; only the footer's button asks for more. A route that
+        // requested history while composing would import a year on every tap of the list.
         val source = File("src/main/kotlin/com/ruizurraca/healthmanager/navigation/DetailRoutes.kt").readText()
 
-        assertEquals(6, source.split("LaunchedEffect(viewModel) { viewModel.onOpened() }").size - 1)
+        assertFalse(source.contains("onOpened"))
+        assertFalse(source.contains("requestFullHistory"))
     }
 }

@@ -99,7 +99,7 @@ class DataWiperTest {
 
     private fun fullHistory() =
         com.ruizurraca.healthmanager.core.testing.fakes
-            .FakeFullHistoryStore()
+            .FakeHistoryDepthStore()
 
     private fun memoryStore(initial: Preferences = emptyPreferences()): DataStore<Preferences> =
         object : DataStore<Preferences> {
@@ -333,7 +333,7 @@ class DataWiperTest {
         }
 
     @Test
-    fun `given a flagged type when its data is deleted then the flag is removed and others stay`() =
+    fun `given a depth asked for when its data is deleted then the depth is cleared and others stay`() =
         runTest {
             val db = database()
             val flags = fullHistory()
@@ -349,14 +349,25 @@ class DataWiperTest {
                     recentReads(),
                 )
 
-            flags.addFullHistoryType(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)
-            flags.addFullHistoryType(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT)
+            flags.setRequested(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS,
+                com.ruizurraca.healthmanager.core.model.HistoryDepth.THREE_MONTHS,
+            )
+            flags.setRequested(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT,
+                com.ruizurraca.healthmanager.core.model.HistoryDepth.ONE_YEAR,
+            )
 
             wiper.deleteLocalData(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)
 
+            // A wiped type starts again at the default; the other type keeps the depth it asked for.
             assertEquals(
-                setOf(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT),
-                flags.types,
+                com.ruizurraca.healthmanager.core.model.HistoryDepth.THIRTY_DAYS,
+                flags.get(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS).requested,
+            )
+            assertEquals(
+                com.ruizurraca.healthmanager.core.model.HistoryDepth.ONE_YEAR,
+                flags.get(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT).requested,
             )
         }
 

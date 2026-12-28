@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.feature.metrics.calories
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveCaloriesListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.RequestFullHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypePhase
@@ -21,9 +20,11 @@ import javax.inject.Inject
 class CaloriesListViewModel
     @Inject
     constructor(
+        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
+        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
+        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
         observeList: ObserveCaloriesListUseCase,
         private val requestSync: RequestSyncUseCase,
-        private val requestFullHistory: RequestFullHistoryUseCase,
         private val mapper: CaloriesListMapper,
     ) : ViewModel() {
         val state: StateFlow<MetricsUiState<List<CaloriesHourRow>>> =
@@ -58,9 +59,21 @@ class CaloriesListViewModel
                     initialValue = null,
                 )
 
-        /** Called by the route when the list is shown; a repeat call is a no-op in the data layer. */
-        fun onOpened() {
-            requestFullHistory(HealthDataType.CALORIES)
+        /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
+        val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
+            observeLoadOlder(HealthDataType.CALORIES)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+                )
+
+        fun onLoadOlder() {
+            loadOlderHistory(HealthDataType.CALORIES)
+        }
+
+        fun onAccessResult() {
+            historyAccessResult(HealthDataType.CALORIES)
         }
 
         fun refresh() {

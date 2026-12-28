@@ -82,4 +82,7 @@
     <string name="exercise_origin">Origin</string>
     <string name="steps_chart_description">Steps by hour, total %1$s, peak %2$s at %3$s</string>
     <string name="steps_distribution">Distribution by hour</string>
+    <string name="metrics_load_older">Load more</string>
+    <string name="metrics_load_older_access">Allow history access to load more</string>
+    <string name="metrics_load_older_loading">Loading older data</string>
 </resources>

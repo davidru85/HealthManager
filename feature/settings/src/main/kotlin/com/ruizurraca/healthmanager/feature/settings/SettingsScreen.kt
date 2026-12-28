@@ -52,7 +52,6 @@ fun SettingsScreen(
     onDismissError: () -> Unit,
     modifier: Modifier = Modifier,
     onFrequency: (FrequencyChoice) -> Unit = {},
-    onHistory: (HistoryChoice) -> Unit = {},
     onUnits: (com.ruizurraca.healthmanager.core.model.UnitSystem?) -> Unit = {},
     onMoveSource: (com.ruizurraca.healthmanager.core.model.HealthDataType, Int, Int) -> Unit = { _, _, _ -> },
     sources: Map<com.ruizurraca.healthmanager.core.model.HealthDataType, List<SourceRow>> = emptyMap(),
@@ -94,7 +93,6 @@ fun SettingsScreen(
                         SettingsCallbacks(
                             onSyncNow = onSyncNow,
                             onFrequency = onFrequency,
-                            onHistory = onHistory,
                             onUnits = onUnits,
                             onMoveSource = onMoveSource,
                             onOpenPrivacy = onOpenPrivacy,
@@ -142,7 +140,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.sections(
     }
     // Only the types with a real per-source choice; steps and calories are aggregated.
     section(tag = "settings.heading.data", titleRes = R.string.settings_data_section) {
-        SettingsHistoryBlock(values = state.values, onHistory = callbacks.onHistory)
         SettingsUnitsBlock(values = state.values, onUnits = callbacks.onUnits)
         PRIORITY_TYPES.forEach { type ->
             SourcePrioritySection(
@@ -189,7 +186,6 @@ private val PRIORITY_TYPES =
 internal data class SettingsCallbacks(
     val onSyncNow: () -> Unit,
     val onFrequency: (FrequencyChoice) -> Unit,
-    val onHistory: (HistoryChoice) -> Unit,
     val onUnits: (com.ruizurraca.healthmanager.core.model.UnitSystem?) -> Unit,
     val onMoveSource: (com.ruizurraca.healthmanager.core.model.HealthDataType, Int, Int) -> Unit,
     val onOpenPrivacy: (String) -> Unit,

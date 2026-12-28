@@ -6,7 +6,6 @@ import java.time.Instant
 /** User settings; defaults are literals because `:core:model` cannot see `DomainConstants`. */
 data class AppSettings(
     val syncInterval: Duration = DEFAULT_SYNC_INTERVAL,
-    val historyRange: Duration = DEFAULT_HISTORY_RANGE,
     val onboardingCompleted: Boolean = false,
     val pendingRevocationPrompts: Set<HealthDataType> = emptySet(),
     val lastReminderAt: Instant? = null,
@@ -24,8 +23,5 @@ data class AppSettings(
 
         /** Mirrors `DomainConstants.DEFAULT_SYNC_INTERVAL` (ADR-031). */
         val DEFAULT_SYNC_INTERVAL: Duration = Duration.ofHours(4)
-
-        /** Mirrors `DomainConstants.DEFAULT_HISTORY_RANGE` (ADR-009). */
-        val DEFAULT_HISTORY_RANGE: Duration = Duration.ofDays(365)
     }
 }

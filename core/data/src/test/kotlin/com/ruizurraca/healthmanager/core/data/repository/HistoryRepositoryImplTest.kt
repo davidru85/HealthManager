@@ -1,216 +1,275 @@
 package com.ruizurraca.healthmanager.core.data.repository
 
+import app.cash.turbine.test
 import com.ruizurraca.healthmanager.core.data.sync.EngineTestRig
-import com.ruizurraca.healthmanager.core.data.sync.HistoryWindowPolicy
-import com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator
-import com.ruizurraca.healthmanager.core.data.sync.SyncRunner
+import com.ruizurraca.healthmanager.core.data.sync.SyncLogger
 import com.ruizurraca.healthmanager.core.data.sync.SyncStateStore
-import com.ruizurraca.healthmanager.core.domain.DomainConstants
-import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissions
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.SyncReport
-import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.core.model.HistoryDepth
+import com.ruizurraca.healthmanager.core.model.LoadOlderState
+import com.ruizurraca.healthmanager.core.testing.FakeClock
 import com.ruizurraca.healthmanager.core.testing.TestDates
-import com.ruizurraca.healthmanager.core.testing.fakes.FakeFullHistoryStore
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeHealthAccessRepository
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeHistoryDepthStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import java.time.Duration
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
- * ADR-030's request: flag the type, then sync until the stored window covers the target range. Opening
- * a list is a user action, so the trigger is MANUAL and is never throttled; the run lives in the
- * application scope, so leaving the list does not cancel it.
+ * ADR-032 from the list's footer: one state per type from the decision table, and a press that widens
+ * only that type's import.
  */
-@RunWith(RobolectricTestRunner::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class HistoryRepositoryImplTest {
-    private val now = TestDates.NOW
-    private val month = DomainConstants.INITIAL_IMPORT_RANGE
+    private fun rig(): EngineTestRig = EngineTestRig(clock = FakeClock(TestDates.NOW))
 
-    private class CountingRunner(
-        private val action: suspend () -> Unit = {},
-    ) : SyncRunner {
-        var calls = 0
-
-        override suspend fun run(
-            trigger: SyncTrigger,
-            status: (Set<HealthDataType>) -> Unit,
-        ): SyncReport {
-            calls += 1
-            action()
-            return SyncReport(trigger, TestDates.NOW, TestDates.NOW, emptyMap())
-        }
-    }
-
-    private suspend fun seedCompletedImport(
-        store: SyncStateStore,
-        range: Duration,
-    ) {
-        store.saveToken(HealthDataType.STEPS, "token", now, emptySet())
-        store.saveImportProgress(HealthDataType.STEPS, now.minus(range), now, 1, 1, now)
-        store.markInitialCompleted(HealthDataType.STEPS, now)
-    }
-
-    private fun TestScope.repository(
+    private fun repository(
         rig: EngineTestRig,
-        runner: CountingRunner,
-        flags: FakeFullHistoryStore,
-        grants: Set<String>,
-        mayRun: suspend () -> Boolean = { true },
-    ): HistoryRepositoryImpl {
-        rig.fake.grants = grants
-        val store = SyncStateStore(rig.databaseAccess)
-        return HistoryRepositoryImpl(
-            fullHistory = flags,
-            windows = HistoryWindowPolicy(rig.settings, flags, store),
-            store = store,
-            coordinator = SyncCoordinator(runner, rig.clock, Duration.ofMinutes(5), { null }, mayRun = mayRun),
-            dataSource = rig.dataSource,
-            scope = this,
-            logger =
-                com.ruizurraca.healthmanager.core.data.sync
-                    .SyncLogger { },
+        depths: FakeHistoryDepthStore,
+        access: FakeHealthAccessRepository,
+        scope: CoroutineScope,
+    ) = HistoryRepositoryImpl(
+        depths = depths,
+        settle = HistorySettle(depths, SyncStateStore(rig.databaseAccess)),
+        coordinator = coordinator(rig),
+        healthAccess = access,
+        scope = scope,
+        logger = SyncLogger { },
+    )
+
+    /** A real coordinator over a runner that records its runs and imports whatever the depth asks. */
+    private fun coordinator(rig: EngineTestRig): com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator =
+        com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator(
+            runner = { trigger, _ ->
+                runs += 1
+                com.ruizurraca.healthmanager.core.model.SyncReport(
+                    trigger = trigger,
+                    startedAt = rig.clock.instant(),
+                    finishedAt = rig.clock.instant(),
+                    results = emptyMap(),
+                )
+            },
+            clock = rig.clock,
+            throttleWindow = java.time.Duration.ofMinutes(5),
+            lastRunAtEpochMs = { null },
         )
-    }
 
-    private fun grantsWithHistory() = HealthPermissions.required(HealthDataType.STEPS) + HealthPermissions.HISTORY
+    private var runs = 0
 
-    @Test
-    fun `given a type imported for thirty days when requested then it is flagged and synced until covered`() =
-        runTest {
-            EngineTestRig().use { rig ->
-                val flags = FakeFullHistoryStore()
-                val store = SyncStateStore(rig.databaseAccess)
-                seedCompletedImport(store, month)
-                val runner =
-                    CountingRunner {
-                        store.saveImportProgress(
-                            HealthDataType.STEPS,
-                            now.minus(DomainConstants.DEFAULT_HISTORY_RANGE),
-                            now,
-                            52,
-                            52,
-                            now,
-                        )
-                        store.markInitialCompleted(HealthDataType.STEPS, now)
-                    }
-                val repository = repository(rig, runner, flags, grantsWithHistory())
-
-                repository.request(HealthDataType.STEPS).join()
-
-                assertEquals(1, runner.calls)
-                assertTrue(HealthDataType.STEPS in flags.types)
-            }
-        }
+    private fun granted(history: Boolean = true) =
+        com.ruizurraca.healthmanager.core.model.PermissionState(
+            grantedTypes = setOf(HealthDataType.STEPS),
+            backgroundGranted = false,
+            historyGranted = history,
+            backgroundFeatureAvailable = true,
+            historyFeatureAvailable = true,
+        )
 
     @Test
-    fun `given a type already covering the range when requested then nothing is synced`() =
+    fun `given the history feature unavailable then the footer is hidden`() =
         runTest {
-            EngineTestRig().use { rig ->
-                val flags = FakeFullHistoryStore()
-                val store = SyncStateStore(rig.databaseAccess)
-                seedCompletedImport(store, DomainConstants.DEFAULT_HISTORY_RANGE)
-                val runner = CountingRunner()
-                val repository = repository(rig, runner, flags, grantsWithHistory())
-
-                repository.request(HealthDataType.STEPS).join()
-
-                assertEquals(0, runner.calls)
-            }
-        }
-
-    @Test
-    fun `given the permission is missing when requested then the type is flagged and nothing is synced`() =
-        runTest {
-            EngineTestRig().use { rig ->
-                val flags = FakeFullHistoryStore()
-                val runner = CountingRunner()
-                val runnerGrants = emptySet<String>()
-                val repository = repository(rig, runner, flags, runnerGrants)
-
-                repository.request(HealthDataType.STEPS).join()
-
-                assertEquals(0, runner.calls)
-                assertTrue(HealthDataType.STEPS in flags.types)
-            }
-        }
-
-    @Test
-    fun `given the first run did not reach the type when requested then a second run is made`() =
-        runTest {
-            EngineTestRig().use { rig ->
-                val flags = FakeFullHistoryStore()
-                val store = SyncStateStore(rig.databaseAccess)
-                seedCompletedImport(store, month)
-                val runner = CountingRunner()
-                val repository = repository(rig, runner, flags, grantsWithHistory())
-
-                repository.request(HealthDataType.STEPS).join()
-
-                assertEquals(3, runner.calls)
-            }
-        }
-
-    @Test
-    fun `given no history permission and thirty days stored when requested then nothing is synced`() =
-        runTest {
-            EngineTestRig().use { rig ->
-                val flags = FakeFullHistoryStore()
-                val store = SyncStateStore(rig.databaseAccess)
-                seedCompletedImport(store, month)
-                val runner = CountingRunner()
-                val repository =
-                    repository(rig, runner, flags, HealthPermissions.required(HealthDataType.STEPS))
-
-                repository.request(HealthDataType.STEPS).join()
-
-                assertEquals(0, runner.calls)
-            }
-        }
-
-    @Test
-    fun `given a sync that fails when requested then nothing escapes`() =
-        runTest {
-            EngineTestRig().use { rig ->
-                val flags = FakeFullHistoryStore()
-                val store = SyncStateStore(rig.databaseAccess)
-                seedCompletedImport(store, month)
-                val runner = CountingRunner { throw java.io.IOException("x") }
-                val repository = repository(rig, runner, flags, grantsWithHistory())
-
-                repository.request(HealthDataType.STEPS).join()
-            }
-        }
-
-    @Test
-    fun `given a wipe ended onboarding while a history request waits then nothing is read again`() =
-        runTest {
-            // QA-004 on a real database: the wipe empties sync_state and clears onboarding while the
-            // repository still has attempts queued; without the guard each attempt re-imports.
-            EngineTestRig().use { rig ->
-                val flags = FakeFullHistoryStore()
-                val store = SyncStateStore(rig.databaseAccess)
-                seedCompletedImport(store, month)
-                var onboarding = true
-                val runner =
-                    CountingRunner {
-                        if (!onboarding) {
-                            seedCompletedImport(store, month)
-                        }
+            rig().use { rig ->
+                val access =
+                    FakeHealthAccessRepository().apply {
+                        setPermissionState(granted().copy(historyFeatureAvailable = false))
                     }
                 val repository =
-                    repository(rig, runner, flags, grantsWithHistory(), mayRun = { onboarding })
+                    repository(rig, FakeHistoryDepthStore(), access, TestScope(StandardTestDispatcher(testScheduler)))
 
-                onboarding = false
-                rig.databaseAccess.write { it.clearAllTables() }
-                repository.request(HealthDataType.STEPS).join()
+                repository.observeLoadOlder(HealthDataType.STEPS).test {
+                    assertEquals(LoadOlderState.HIDDEN, awaitItem())
+                    cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
 
-                assertEquals(0, runner.calls)
-                assertEquals(null, store.get(HealthDataType.STEPS))
+    @Test
+    fun `given a year loaded then the footer is hidden`() =
+        runTest {
+            rig().use { rig ->
+                val depths = FakeHistoryDepthStore()
+                depths.setLoaded(HealthDataType.STEPS, HistoryDepth.ONE_YEAR)
+                val repository =
+                    repository(
+                        rig,
+                        depths,
+                        FakeHealthAccessRepository().apply {
+                            setPermissionState(granted())
+                        },
+                        TestScope(StandardTestDispatcher(testScheduler)),
+                    )
+
+                repository.observeLoadOlder(HealthDataType.STEPS).test {
+                    assertEquals(LoadOlderState.HIDDEN, awaitItem())
+                    cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
+    @Test
+    fun `given history not granted and not declined then the footer asks for access`() =
+        runTest {
+            rig().use { rig ->
+                val repository =
+                    repository(
+                        rig,
+                        FakeHistoryDepthStore(),
+                        FakeHealthAccessRepository().apply {
+                            setPermissionState(granted(history = false))
+                        },
+                        TestScope(StandardTestDispatcher(testScheduler)),
+                    )
+
+                repository.observeLoadOlder(HealthDataType.STEPS).test {
+                    assertEquals(LoadOlderState.NEEDS_ACCESS, awaitItem())
+                    cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
+    @Test
+    fun `given history not granted and declined then the footer is hidden`() =
+        runTest {
+            rig().use { rig ->
+                val depths = FakeHistoryDepthStore().apply { setAccessDeclined() }
+                val repository =
+                    repository(
+                        rig,
+                        depths,
+                        FakeHealthAccessRepository().apply {
+                            setPermissionState(granted(history = false))
+                        },
+                        TestScope(StandardTestDispatcher(testScheduler)),
+                    )
+
+                repository.observeLoadOlder(HealthDataType.STEPS).test {
+                    assertEquals(LoadOlderState.HIDDEN, awaitItem())
+                    cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
+    @Test
+    fun `given a load running then the footer spins`() =
+        runTest {
+            rig().use { rig ->
+                val repository =
+                    repository(
+                        rig,
+                        FakeHistoryDepthStore(),
+                        FakeHealthAccessRepository().apply {
+                            setPermissionState(granted())
+                        },
+                        CoroutineScope(StandardTestDispatcher(testScheduler)),
+                    )
+
+                repository.observeLoadOlder(HealthDataType.STEPS).test {
+                    assertEquals(LoadOlderState.AVAILABLE, awaitItem())
+                    repository.loadOlder(HealthDataType.STEPS)
+                    // The state while the load runs is all this test owns; the work itself continues
+                    // in the application scope and the next test covers its outcome.
+                    assertEquals(LoadOlderState.LOADING, awaitItem())
+                    cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
+    @Test
+    fun `given access and a next depth then the footer offers it`() =
+        runTest {
+            rig().use { rig ->
+                val repository =
+                    repository(
+                        rig,
+                        FakeHistoryDepthStore(),
+                        FakeHealthAccessRepository().apply {
+                            setPermissionState(granted())
+                        },
+                        TestScope(StandardTestDispatcher(testScheduler)),
+                    )
+
+                repository.observeLoadOlder(HealthDataType.STEPS).test {
+                    assertEquals(LoadOlderState.AVAILABLE, awaitItem())
+                    cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
+    @Test
+    fun `given thirty days when load older then that type asks for three months and no other type is widened`() =
+        runTest {
+            rig().use { rig ->
+                val depths = FakeHistoryDepthStore()
+                val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
+                val repository =
+                    repository(rig, depths, FakeHealthAccessRepository().apply { setPermissionState(granted()) }, scope)
+
+                repository.loadOlder(HealthDataType.STEPS)
+                advanceUntilIdle()
+
+                assertEquals(HistoryDepth.THREE_MONTHS, depths.get(HealthDataType.STEPS).requested)
+                assertEquals(HistoryDepth.THIRTY_DAYS, depths.get(HealthDataType.SLEEP).requested)
+                scope.cancel()
+            }
+        }
+
+    @Test
+    fun `given access granted after the dialog then three months are requested`() =
+        runTest {
+            rig().use { rig ->
+                val depths = FakeHistoryDepthStore()
+                val access = FakeHealthAccessRepository().apply { setPermissionState(granted(history = false)) }
+                val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
+                val repository = repository(rig, depths, access, scope)
+
+                access.setPermissionState(granted(history = true))
+                repository.onAccessResult(HealthDataType.STEPS)
+                advanceUntilIdle()
+
+                assertEquals(HistoryDepth.THREE_MONTHS, depths.get(HealthDataType.STEPS).requested)
+                scope.cancel()
+            }
+        }
+
+    @Test
+    fun `given access denied then the flag is set and nothing is requested`() =
+        runTest {
+            rig().use { rig ->
+                val depths = FakeHistoryDepthStore()
+                val access = FakeHealthAccessRepository().apply { setPermissionState(granted(history = false)) }
+                val scope = CoroutineScope(StandardTestDispatcher(testScheduler))
+                val repository = repository(rig, depths, access, scope)
+
+                repository.onAccessResult(HealthDataType.STEPS)
+                advanceUntilIdle()
+
+                assertEquals(true, depths.declined.value)
+                assertEquals(HistoryDepth.THIRTY_DAYS, depths.get(HealthDataType.STEPS).requested)
+                scope.cancel()
+            }
+        }
+
+    @Test
+    fun `given access denied before and granted later then the footer returns`() =
+        runTest {
+            rig().use { rig ->
+                val depths = FakeHistoryDepthStore().apply { setAccessDeclined() }
+                val access = FakeHealthAccessRepository().apply { setPermissionState(granted(history = false)) }
+                val repository = repository(rig, depths, access, TestScope(StandardTestDispatcher(testScheduler)))
+
+                access.setPermissionState(granted(history = true))
+
+                repository.observeLoadOlder(HealthDataType.STEPS).test {
+                    // A grant made later in Settings brings the button back, the flag notwithstanding.
+                    assertEquals(LoadOlderState.AVAILABLE, awaitItem())
+                    cancelAndIgnoreRemainingEvents()
+                }
             }
         }
 }
