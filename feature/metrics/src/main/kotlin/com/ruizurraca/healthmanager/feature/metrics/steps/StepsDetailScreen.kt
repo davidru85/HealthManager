@@ -14,8 +14,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
@@ -116,10 +114,7 @@ private fun SummaryCard(content: StepsDayContent) {
                 text = content.total ?: stringResource(R.string.no_records),
                 style = HmType.heroValue,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier =
-                    Modifier
-                        .testTag("steps.detail.total")
-                        .clearAndSetSemantics { contentDescription = content.total.orEmpty() },
+                modifier = Modifier.testTag("steps.detail.total"),
             )
             Text(
                 text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
