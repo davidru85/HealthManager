@@ -11,13 +11,19 @@ import com.ruizurraca.healthmanager.core.testing.FakeClock
 import com.ruizurraca.healthmanager.core.testing.TestDates
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeHealthAccessRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeHistoryDepthStore
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.Test
 import kotlin.test.assertEquals
 
@@ -27,6 +33,11 @@ import kotlin.test.assertEquals
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryRepositoryImplTest {
+    private companion object {
+        val LOAD_TIMEOUT = kotlin.time.Duration.parse("5s")
+        val POLL = kotlin.time.Duration.parse("10ms")
+    }
+
     private fun rig(): EngineTestRig = EngineTestRig(clock = FakeClock(TestDates.NOW))
 
     private fun repository(
@@ -156,26 +167,45 @@ class HistoryRepositoryImplTest {
         }
 
     @Test
-    fun `given a load running then the footer spins`() =
-        runTest {
+    fun `given a load running then the footer spins until it finishes`() =
+        // Real dispatchers and real time: the load reads Room on its own threads, so virtual time
+        // cannot drive or drain it. `runTest` was the wrong tool here (its `withTimeout` is virtual),
+        // and letting the load outlive `use` closed the database underneath it on CI. The load is held
+        // at a gate so `LOADING` is a state, not a transient sampled across threads: without the gate
+        // the flag could clear before the first read and the test failed one run in five.
+        runBlocking(Dispatchers.Default) {
             rig().use { rig ->
+                val gate = CompletableDeferred<Unit>()
+                val depths =
+                    object : FakeHistoryDepthStore() {
+                        override suspend fun setRequested(
+                            type: HealthDataType,
+                            depth: HistoryDepth,
+                        ) {
+                            super.setRequested(type, depth)
+                            gate.await()
+                            // Only now is the request loaded, so `settle` answers and the load ends.
+                            setLoaded(type, depth)
+                        }
+                    }
                 val repository =
                     repository(
                         rig,
-                        FakeHistoryDepthStore(),
-                        FakeHealthAccessRepository().apply {
-                            setPermissionState(granted())
-                        },
-                        CoroutineScope(StandardTestDispatcher(testScheduler)),
+                        depths,
+                        FakeHealthAccessRepository().apply { setPermissionState(granted()) },
+                        CoroutineScope(Dispatchers.Default),
                     )
 
-                repository.observeLoadOlder(HealthDataType.STEPS).test {
-                    assertEquals(LoadOlderState.AVAILABLE, awaitItem())
-                    repository.loadOlder(HealthDataType.STEPS)
-                    // The state while the load runs is all this test owns; the work itself continues
-                    // in the application scope and the next test covers its outcome.
-                    assertEquals(LoadOlderState.LOADING, awaitItem())
-                    cancelAndIgnoreRemainingEvents()
+                assertEquals(LoadOlderState.AVAILABLE, repository.observeLoadOlder(HealthDataType.STEPS).first())
+                repository.loadOlder(HealthDataType.STEPS)
+                // Held at the gate: the spinner replaces the button and stays.
+                assertEquals(LoadOlderState.LOADING, repository.observeLoadOlder(HealthDataType.STEPS).first())
+                gate.complete(Unit)
+                // And it clears when the load is over, instead of a spinner that never ends.
+                withTimeout(LOAD_TIMEOUT) {
+                    while (repository.observeLoadOlder(HealthDataType.STEPS).first() != LoadOlderState.AVAILABLE) {
+                        delay(POLL)
+                    }
                 }
             }
         }

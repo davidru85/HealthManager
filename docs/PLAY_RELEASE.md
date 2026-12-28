@@ -156,6 +156,73 @@ definition of collection covers data transmitted by *libraries and SDKs* as well
 safety, answer per the table, read the store-listing preview, submit. Then record the console's own status
 text and submission date in this section; an empty console status means the item is `[~]`, never `[x]`.
 
+### Closed testing artifact (P16-03): local checklist
+
+Prepared 2026-12-28. Every row is either observed locally or waiting for you; no row is ticked from a
+console state the agent has not read.
+
+| Check | Command / source | Result (2026-12-28) |
+| --- | --- | --- |
+| Signing values resolve and a keystore exists | `./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true` | **Blocked.** `Release signing is not configured. Missing keys: RELEASE_KEYSTORE_PATH, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD.` All four slots in `local.properties` are blank and no `healthmanager-upload.jks` exists. |
+| `versionCode` `1`, `versionName` `1.0.0`, `applicationId` `com.ruizurraca.healthmanager` | `app/build.gradle.kts:17-19` and the artifact inspection below | Observed in the debug artifact: `1`, `1.0.0`, `com.ruizurraca.healthmanager.debug`. The release values are the same minus the `.debug` suffix. |
+| Release gate on the artifact path | `./gradlew clean check :app:bundleRelease -Phm.release=true -Phm.migrations=true` | **Not runnable** until the keystore exists: `bundleRelease` stops in `doFirst` before any artifact is produced. |
+| Artifact inspection script | `ruby tools/inspect-release-aab.rb` | Written and proven on a real artifact; see below. It has **not** inspected a signed release AAB, because none can be built. |
+| AAB SHA-256 and filename recorded | `sha256sum app/build/outputs/bundle/release/app-release.aab` | Waiting for the signed build. |
+| Backup exclusions in both sections read from the AAB | `tools/inspect-release-aab.rb` reads `android:dataExtractionRules` from the artifact's manifest | Attribute observed (`@ref/0x7f110000` in the debug artifact). The three exclusions inside the rules file still need `bundletool`/`aapt2` extraction over the signed AAB; `bundletool` is **not installed** here and `apkanalyzer` cannot read a compiled XML resource out of an AAB. |
+| Baseline profile packaged | `find app/src/main/baselineProfiles -name '*.prof'` and the AAB inspection | Waiting for the signed build; the file is committed by P10-01. |
+| Schema baseline is `1.json`, nothing later | `ls core/database/schemas/…` | Observed: only `1.json`. **Not frozen**: SC-18 freezes the schema on the actual upload date, and nothing has been uploaded. |
+| English release notes | this document, below | Drafted from delivered behaviour, no medical or AI claims. |
+| Upload, tester contacts, track status | Play Console | **Your action.** Not performed and not inferred. |
+
+### The artifact inspection script
+
+`tools/inspect-release-aab.rb` reads the artifact's own manifest through `apkanalyzer` (positional
+arguments, XML output; the interface was verified against cmdline-tools 37.0.0, and `apkanalyzer` is not
+on `PATH` here, so the script looks in the SDK first and honours `APKANALYZER`). It fails on a missing
+artifact, a wrong `applicationId`, `versionCode` or `versionName`, any `INTERNET`, any `health.WRITE_*`,
+a health-permission count other than ten, a set difference in either direction, `allowBackup` not
+`"true"`, a `fullBackupContent`, or a missing `dataExtractionRules`.
+
+Observed on the debug APK, which is the only artifact that can be built without a keystore (so the
+release-only differences to confirm later are the `.debug` applicationId suffix and nothing else the
+script checks):
+
+```text
+$ ruby tools/inspect-release-aab.rb --artifact app/build/outputs/apk/debug/app-debug.apk
+artifact: app/build/outputs/apk/debug/app-debug.apk
+sha256: adf9070d97d3813c2f9d42f3340b02b27f1feb91e3451a2137d01215aa0e049a
+bytes: 57177807
+applicationId: com.ruizurraca.healthmanager.debug
+versionCode: 1
+versionName: 1.0.0
+INTERNET absent
+write health permissions: none
+health permissions: 10
+health permission differences: none
+allowBackup: true
+dataExtractionRules: @ref/0x7f110000
+artifact inspection: PASS
+```
+
+```text
+$ ruby tools/inspect-release-aab.rb
+missing app/build/outputs/bundle/release/app-release.aab: run ./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true
+exit=1
+```
+
+`--self-test` checks the comparison logic itself on a synthetic manifest (`self-test: PASS`).
+
+### English release notes (draft, for the closed track)
+
+> HealthManager reads your steps, exercise, sleep, weight, heart rate and calories from Health Connect
+> and keeps them on this device. The Dashboard shows today with the time it was last refreshed, each
+> list shows the last 30 days without importing anything when you open it, and "Load more" extends one
+> list to 90 days and then a year when you allow history access. Background sync refreshes today first.
+> There is no account, no cloud and no network access. Data is stored in an encrypted local database
+> and can be deleted entirely from Settings.
+
+---
+
 ## Before any LLM feature ships (post-MVP)
 
 - [ ] Explicit in-app consent if any provider processes data off-device.

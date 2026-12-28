@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 /** One `MutableStateFlow` per type, so a test can watch exactly what the screen would see. */
-class FakeHistoryDepthStore : HistoryDepthStore {
+open class FakeHistoryDepthStore : HistoryDepthStore {
     private val states = mutableMapOf<HealthDataType, MutableStateFlow<HistoryDepthState>>()
     val declined = MutableStateFlow(false)
 
