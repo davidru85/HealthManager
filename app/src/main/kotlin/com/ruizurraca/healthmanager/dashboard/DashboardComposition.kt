@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -161,7 +162,7 @@ class DashboardCardsViewModel
         private val steps: Flow<StepsCardUiState> =
             combine(observeSteps(), observeToday()) { card, day ->
                 StepsCardMapper(formatters, day).map(card)
-            }
+            }.onStart { emit(StepsCardUiState.Loading) }
 
         /**
          * Weight is the one card that needs the unit system and the day, so it is mapped from a
@@ -177,21 +178,29 @@ class DashboardCardsViewModel
                     region = localeProvider.region(),
                     today = day,
                 ).map(card)
-            }
+            }.onStart { emit(WeightCardUiState.Loading) }
 
         /** The first three, combined; the second group is combined below and the two are joined. */
         private val firstHalf =
             combine(
                 steps,
                 weightStates,
-                observeHeartRate().map { HeartRateCardMapper(formatters).map(it) },
+                observeHeartRate()
+                    .map { HeartRateCardMapper(formatters).map(it) }
+                    .onStart { emit(HeartRateCardUiState.Loading) },
             ) { steps, weight, heartRate -> Triple(steps, weight, heartRate) }
 
         private val secondHalf =
             combine(
-                observeCalories().map { CaloriesCardMapper(formatters).map(it) },
-                observeSleep().map { SleepCardMapper(formatters).map(it) },
-                observeExercise().map { ExerciseCardMapper(formatters).map(it) },
+                observeCalories()
+                    .map { CaloriesCardMapper(formatters).map(it) }
+                    .onStart { emit(CaloriesCardUiState.Loading) },
+                observeSleep()
+                    .map { SleepCardMapper(formatters).map(it) }
+                    .onStart { emit(SleepCardUiState.Loading) },
+                observeExercise()
+                    .map { ExerciseCardMapper(formatters).map(it) }
+                    .onStart { emit(ExerciseCardUiState.Loading) },
             ) { calories, sleep, exercise -> Triple(calories, sleep, exercise) }
 
         val state: StateFlow<DashboardCardsState> =
