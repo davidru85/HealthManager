@@ -45,6 +45,7 @@ jobs:
             :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest \
             :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest \
             :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest \
+            :baselineprofile:compileBenchmarkReleaseKotlin \
             detekt \
             --stacktrace
       - name: Keep the resolved cache for the dependent jobs
@@ -131,7 +132,12 @@ jobs:
             # SQLCipher proof is one of those two files, and the last one that should rot unnoticed.
             # It rides on this existing job on purpose: a new job name is not a required status check,
             # so it could fail without blocking a merge.
-            tasks: ":app:testDebugUnitTest :core:database:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin"
+            #
+            # `:baselineprofile` is a `com.android.test` module, so its sources live in `src/main` and
+            # compile under `compileBenchmarkReleaseKotlin`. It was never built by CI at all until
+            # QA-012: its two files sat in `src/androidTest`, where `com.android.test` never looks, and
+            # every build stayed green while the profile generator could not have run.
+            tasks: ":app:testDebugUnitTest :core:database:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin :baselineprofile:compileBenchmarkReleaseKotlin"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/prepare

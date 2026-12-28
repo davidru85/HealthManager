@@ -111,8 +111,11 @@ benchmarks on a real device, and those benchmarks must run on a build signed wit
 
 **What to do.** Reply with four answers: approve the module (yes/no), approve local signing (yes/no), confirm
 the four values are in `local.properties` (yes/no — do not paste them), and confirm the phone to use. Then the
-agent builds and runs `./gradlew :baselineprofile:connectedBenchmarkAndroidTest` and reports the measured
-startup time against the 500 ms target.
+agent builds and runs `./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest` and reports the
+measured startup time against the 500 ms target. (That task is the one the module actually has; the older
+`connectedBenchmarkAndroidTest` in this file never existed, which QA-012 hid, because the module's sources
+were in a source set `com.android.test` never compiles.) To regenerate the profile itself, run
+`./gradlew :baselineprofile:collectNonMinifiedReleaseBaselineProfile`.
 
 **What it unblocks.** P10-01. P10-05 also lists P10-01 among its dependencies, so this item comes before the
 upgrade test in item 4; P10-05 additionally needs P9-06 from item 1.

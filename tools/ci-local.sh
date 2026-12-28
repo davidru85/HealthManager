@@ -12,7 +12,7 @@ KEEP_GOING=0
 
 # name|gradle command — mirrors .github/workflows/ci.yml. `test (…)` is the matrix.
 JOBS=(
-  "warm caches|:app:assembleDebug :app:testDebugUnitTest :core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest :core:data:testDebugUnitTest :core:model:test :core:domain:test :core:testing:test :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest detekt"
+  "warm caches|:app:assembleDebug :app:testDebugUnitTest :core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest :core:data:testDebugUnitTest :core:model:test :core:domain:test :core:testing:test :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest :baselineprofile:compileBenchmarkReleaseKotlin detekt"
   "rules|verifyProjectRules"
   "format|spotlessCheck"
   "detekt|detekt"
@@ -24,7 +24,7 @@ JOBS=(
   # The instrumentation sources never run here (no device), so they are compiled in this same job:
   # a test that stops compiling would otherwise stay invisible until someone attaches a phone. It
   # rides on an existing job because a new job name is not a required status check on main.
-  "test (app)|:app:testDebugUnitTest :core:database:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin"
+  "test (app)|:app:testDebugUnitTest :core:database:compileDebugAndroidTestKotlin :app:compileDebugAndroidTestKotlin :baselineprofile:compileBenchmarkReleaseKotlin"
   # Rerun the tests, not just the verify: koverVerify reads a per-module binary that survives
   # both `clean` and a test run whose inputs look unchanged, and then reports a percentage that
   # has nothing to do with the current tree (74.7 % for code that measures 92.3 %).

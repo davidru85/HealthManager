@@ -70,3 +70,11 @@ of filenames, and every test named in the table is checked against the tree on e
 `EngineTestRig` (in `:core:data` tests) provides the real Room, the neutral data-source fake, the
 gate, the counters and the snapshot helper; it contains no scenario assertion. A scenario test must
 assert on Room's final state, never on internal calls.
+
+## Source sets that a build never compiles (QA-012)
+
+A `com.android.test` module (`:baselineprofile`) compiles from `src/main`. Kotlin placed in its
+`src/androidTest` is never compiled and never run, and — unlike a library's or an application's
+`androidTest`, which CI compiles for `:app` and `:core:database` — nothing reports the omission, because
+the variant has no `compileDebugAndroidTestKotlin`. `verifyProjectRules` now fails such a module and the
+`test (app)` job compiles `:baselineprofile:compileBenchmarkReleaseKotlin` on every pull request.
