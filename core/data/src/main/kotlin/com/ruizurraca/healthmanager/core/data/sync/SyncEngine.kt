@@ -28,6 +28,8 @@ class SyncEngine(
     private val onPermissionSkipped: suspend (HealthDataType) -> Unit = {},
     /** Clears the flag once the permission is present again, before the syncer runs. */
     private val onPermissionPresent: suspend (HealthDataType) -> Unit = {},
+    /** A class-only log line for a read-only pass failure; null means silent. */
+    private val logger: ((String) -> Unit)? = null,
 ) {
     val registeredTypes: Set<HealthDataType> get() = syncers.map { it.type }.toSet()
 
@@ -91,6 +93,37 @@ class SyncEngine(
      */
     private fun String.toTrigger(): SyncTrigger =
         SyncTrigger.entries.firstOrNull { it.name.equals(this, ignoreCase = true) } ?: SyncTrigger.MANUAL
+
+    /**
+     * Calls [TypeSyncer.readWindow] on every permitted syncer accepted by [include] and returns the
+     * types that succeeded. Same lock, availability and permission gating as [syncAll], in the same
+     * order. A type without its permission is skipped **silently**: `syncAll` in the same run records
+     * the permission state, and a read-only pass is not a sync.
+     *
+     * Never marks success or failure: the caller (the runner) does neither either.
+     */
+    suspend fun readWindow(
+        window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow,
+        include: suspend (HealthDataType) -> Boolean,
+    ): Set<HealthDataType> =
+        mutex.withLock {
+            if (!availability()) return@withLock emptySet()
+            val granted = permissions()
+            val succeeded = linkedSetOf<HealthDataType>()
+            order.mapNotNull { type -> syncers.firstOrNull { it.type == type } }.forEach { syncer ->
+                if (!granted.containsAll(syncer.requiredPermissions)) return@forEach
+                if (!include(syncer.type)) return@forEach
+                runCatching { syncer.readWindow(window) }
+                    .onSuccess { succeeded += syncer.type }
+                    .onFailure { error ->
+                        // Cancellation is structural, not a failure of the type.
+                        if (error is kotlinx.coroutines.CancellationException) throw error
+                        // ADR-031: the pass never fails a type; the reason is the class only.
+                        logger?.invoke("${syncer.type}: ${error::class.simpleName}")
+                    }
+            }
+            succeeded
+        }
 
     /** Recomputes one type's local days only; exactly one syncer must own it. */
     suspend fun recompute(type: HealthDataType) =

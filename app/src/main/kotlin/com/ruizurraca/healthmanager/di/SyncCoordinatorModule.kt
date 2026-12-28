@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.data.sync.HourlyDayWriter
 import com.ruizurraca.healthmanager.core.data.sync.SyncCoordinator
 import com.ruizurraca.healthmanager.core.data.sync.SyncEngine
 import com.ruizurraca.healthmanager.core.data.sync.SyncLogger
+import com.ruizurraca.healthmanager.core.data.sync.SyncPasses
 import com.ruizurraca.healthmanager.core.data.sync.SyncRunner
 import com.ruizurraca.healthmanager.core.database.HealthDatabase
 import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
@@ -62,15 +63,43 @@ object SyncCoordinatorModule {
     @Singleton
     fun syncRunner(
         engine: SyncEngine,
+        passes: SyncPasses,
         backfill: HourlyBackfill,
     ): SyncRunner =
         SyncRunner { trigger, status ->
             // The engine's own report is the coordinator's answer; the pending set comes from its order.
             status(engine.registeredTypes)
+            // ADR-031: today for every permitted type **before** any import block, then the per-type
+            // sync. The pass never moves a token or a cursor, so the import that follows still sees
+            // every change it would have seen.
+            passes.today()
             val report = engine.syncAll(trigger.name)
+            // ADR-031: after the per-type sync, the previous 30 days once per local day and type.
+            passes.recent()
             backfill.runIfNeeded()
             report
         }
+
+    @Provides
+    @Singleton
+    fun syncPasses(
+        engine: SyncEngine,
+        clock: Clock,
+        deviceZone: @kotlin.jvm.JvmSuppressWildcards () -> java.time.ZoneId,
+        recentReads: com.ruizurraca.healthmanager.core.domain.repository.RecentReadStore,
+        stateStore: com.ruizurraca.healthmanager.core.data.sync.SyncStateStore,
+        dataSource: com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource,
+    ): SyncPasses =
+        SyncPasses(
+            engine = engine,
+            clock = clock,
+            zone = deviceZone,
+            recentReads = recentReads,
+            syncState = stateStore,
+            historyGranted = {
+                HealthPermissions.HISTORY in dataSource.grantedPermissions()
+            },
+        )
 
     @Provides
     @Singleton

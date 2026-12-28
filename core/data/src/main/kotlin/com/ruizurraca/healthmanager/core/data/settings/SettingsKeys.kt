@@ -11,6 +11,9 @@ object SettingsKeys {
     const val LAST_GRANTED_TYPES = "last_granted_types"
     const val FULL_HISTORY_TYPES = "full_history_types"
 
+    /** Prefix of the per-type `recent_read_on_<TYPE>` key (ADR-031); the value is an ISO date. */
+    const val RECENT_READ_ON = "recent_read_on_"
+
     /**
      * Suffixed `_v2` on purpose: the previous key was set by a cleanup that deleted the wrong data,
      * so installs of those builds must run the real cleanup once.

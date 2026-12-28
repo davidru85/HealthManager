@@ -64,6 +64,41 @@ class ExerciseSyncer(
             counts.toResult()
         }
 
+    /**
+     * ADR-031: read a window as upserts only. Token stored only when the type has none; no cursor,
+     * no reconciliation, no deletion. The days it dirtied are resolved.
+     */
+    override suspend fun readWindow(window: TimeWindow) {
+        val classes = setOf(HcRecordClass.EXERCISE)
+        val token =
+            store.get(type)?.changesToken ?: dataSource.changesToken(type, classes).also {
+                store.saveToken(type, it, clock.instant(), classes)
+            }
+        val now = clock.instant()
+        val dirty = mutableSetOf<java.time.LocalDate>()
+        dataSource.readAll(type, window, classes) { page ->
+            val applied =
+                applyPage(
+                    toPage(page.records, now, classes).copy(nextToken = null),
+                    null,
+                )
+            dirty += applied.dirtyDays
+        }
+        resolveAndClear(dirty)
+    }
+
+    private fun toPage(
+        records: List<com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord>,
+        now: Instant,
+        classes: Set<HcRecordClass>,
+    ) = ExerciseChangePage(
+        upserts = records.filterIsInstance<HcExerciseRecord>().map { it.toEntity() },
+        deletedIds = emptyList(),
+        nextToken = null,
+        tokenObtainedAtEpochMs = now.toEpochMilli(),
+        tokenRecordClasses = classes.map { it.name }.toSet(),
+    )
+
     private fun assigner() = DayAssigner(zone)
 
     private suspend fun initialImport(): Counts {

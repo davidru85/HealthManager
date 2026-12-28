@@ -21,6 +21,8 @@ class SyncEngineIsolationTest {
     ) : TypeSyncer {
         override val requiredPermissions: Set<String> = emptySet()
 
+        override suspend fun readWindow(window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow) = Unit
+
         override suspend fun sync(trigger: String): com.ruizurraca.healthmanager.core.model.TypeSyncResult {
             onStart()
             gate?.await()
@@ -72,6 +74,10 @@ class SyncEngineIsolationTest {
                 object : TypeSyncer {
                     override val type: HealthDataType = HealthDataType.STEPS
                     override val requiredPermissions: Set<String> = emptySet()
+
+                    override suspend fun readWindow(
+                        window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow,
+                    ) = Unit
 
                     override suspend fun sync(trigger: String) = throw kotlinx.coroutines.CancellationException("stop")
                 }

@@ -18,4 +18,11 @@ interface TypeSyncer {
      * [trigger] is a label only: `manual`, `periodic`, `initial`.
      */
     suspend fun sync(trigger: String): TypeSyncResult
+
+    /**
+     * Reads [window] and applies what is there. Never moves the changes token past what it covers and
+     * never writes an import cursor. Stores a token first if the type has none. Recomputes the days it
+     * dirtied.
+     */
+    suspend fun readWindow(window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow)
 }

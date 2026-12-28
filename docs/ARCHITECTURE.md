@@ -48,10 +48,11 @@ sealed interface SyncStatus {
 // Repository ports (`:core:domain`, package `...core.domain.repository`): StepsRepository,
 // CaloriesRepository, ExerciseRepository, SleepRepository, WeightRepository, HeartRateRepository,
 // SourcePriorityRepository, SettingsRepository, HealthAccessRepository, DataLifecycleRepository.
-// `FullHistoryStore` is the per-type full-history flag of ADR-030: a type flagged by opening its list
-// imports its configured range instead of 30 days; the wipe and a single-type delete clear it.
-// `HistoryRepository` (ADR-030) is what a list calls when it opens: it flags the type and runs the
-// import in the application scope, so leaving the screen does not cancel it.
+// `SyncEngine.readWindow(window, include)` calls `TypeSyncer.readWindow` on every permitted type in the
+// canonical order, under the same lock as `syncAll`, and returns the types that succeeded. `SyncPasses`
+// (`:core:data/sync/SyncPasses.kt`) is the only caller: `today()` reads the local day so far at the start
+// of every run. It moves neither a token nor a cursor, and a failing type is logged by class and skipped,
+// never marked failed.
 // Fakes for all of them live in `:core:testing/.../fakes`.
 interface SyncRepository {
     val status: StateFlow<SyncStatus>
@@ -183,7 +184,7 @@ Written from the steps vertical slice in P5-13. Every new type repeats this list
 2. **Entity and DAO** — `:core:database/entity/<Type>Entity.kt` with `hc_id` as the primary key, `origin_package`, `last_modified_epoch_ms` and an indexed `local_date`; the DAO exposes upsert, version lookup, delete-by-id, dates-by-id and an interval query for reconciliation. Chunk every `IN (:ids)` at 500.
 3. **Migration and its test** — bump the version, add the migration, export the schema and write its own migration test. A schema change without all four is not a change.
 4. **`Hc` mapper** — `:core:healthconnect/mapping/<Type>Mapper.kt` turns SDK records into the entity; the SDK type never leaves that module.
-5. **Syncer** — `:core:data/sync/<type>/<Type>Syncer.kt` implementing `TypeSyncer`: token before any read, fixed blocks newest first, its own expired-token resync (one per type, because the reconciliation differs), and the applier's `reconciliationWindow`/`seenIds` for what a resync may delete.
+5. **Syncer** — `:core:data/sync/<type>/<Type>Syncer.kt` implementing `TypeSyncer`: token before any read, fixed blocks newest first, its own expired-token resync (one per type, because the reconciliation differs), and the applier's `reconciliationWindow`/`seenIds` for what a resync may delete. It also implements `readWindow(window)`, the read the today and recent passes use (ADR-031): it applies each page with `nextToken = null` and `cursor = null`, stores a token only when the type has none, recomputes the days it dirtied, and never deletes or reconciles.
 6. **Repository** — interface in `:core:domain`, implementation in `:core:data`, reading only Room, emitting flows that omit days without data instead of zero.
 7. **Card use case** — `:core:domain/usecase/Observe<Type>CardUseCase.kt` on top of `typeCardFlow`, so the dashboard card and the engine share one state shape.
 8. **Feature module** — `:feature:<type>` with the card composable, depending only on `:core:model`, `:core:domain` and `:core:designsystem`.

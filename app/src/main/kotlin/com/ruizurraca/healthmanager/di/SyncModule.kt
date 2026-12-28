@@ -186,6 +186,7 @@ object SyncModule {
         dataSource: HealthConnectDataSource,
         clock: java.time.Clock,
         stateStore: SyncStateStore,
+        logger: com.ruizurraca.healthmanager.core.data.sync.SyncLogger,
     ): SyncEngine =
         SyncEngine(
             syncers = syncers.toList(),
@@ -196,6 +197,7 @@ object SyncModule {
             // permission. Hardcoding an empty set made every type look unauthorized on device.
             permissions = { dataSource.grantedPermissions() },
             availability = { dataSource.availability() == HcAvailability.AVAILABLE },
+            logger = { line -> logger.logFailure("read-only pass: $line") },
         )
 }
 

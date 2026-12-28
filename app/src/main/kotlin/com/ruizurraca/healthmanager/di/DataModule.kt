@@ -56,6 +56,11 @@ abstract class DataModule {
     ): com.ruizurraca.healthmanager.core.domain.repository.FullHistoryStore
 
     @Binds
+    abstract fun recentReadStore(
+        impl: com.ruizurraca.healthmanager.core.data.settings.RecentReadPreferences,
+    ): com.ruizurraca.healthmanager.core.domain.repository.RecentReadStore
+
+    @Binds
     abstract fun healthAccessRepository(impl: HealthAccessRepositoryImpl): HealthAccessRepository
 
     @Binds

@@ -167,6 +167,25 @@ class HeartRateSyncer(
     }
 
     /**
+     * ADR-031: read a window as upserts only. Token stored only when the type has none; no cursor,
+     * no reconciliation, no deletion. The days it dirtied are resolved.
+     */
+    override suspend fun readWindow(window: com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow) {
+        val classes = classesToRead()
+        val token =
+            store.get(type)?.changesToken ?: dataSource.changesToken(type, classes).also {
+                store.saveToken(type, it, clock.instant(), classes)
+            }
+        val now = clock.instant()
+        val dirty = mutableSetOf<java.time.LocalDate>()
+        dataSource.readAll(type, window, classes) { page ->
+            val applied = applySamples(page)
+            dirty += applied.dirtyDays
+        }
+        resolveAndClear(dirty)
+    }
+
+    /**
      * The expired-token path. One extra step the other types do not need: heart rate stores series
      * whose ids only the re-read can prove still exist, so after every page is read, the ids inside
      * the window that were **not** seen are deleted as orphans.
