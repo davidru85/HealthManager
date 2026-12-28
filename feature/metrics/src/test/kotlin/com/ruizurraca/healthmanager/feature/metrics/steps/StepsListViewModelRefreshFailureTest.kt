@@ -36,8 +36,23 @@ class StepsListViewModelRefreshFailureTest {
 
                     override fun region(): String = "US"
                 }
+            val history =
+                com.ruizurraca.healthmanager.core.testing.fakes
+                    .FakeHistoryRepository()
             val viewModel =
                 StepsListViewModel(
+                    loadOlderHistory =
+                        com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase(
+                            history,
+                        ),
+                    historyAccessResult =
+                        com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase(
+                            history,
+                        ),
+                    observeLoadOlder =
+                        com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase(
+                            history,
+                        ),
                     observeList =
                         ObserveStepsListUseCase(
                             ObserveTodayUseCase(FakeClock(TestDates.NOW)) { ZoneOffset.UTC },

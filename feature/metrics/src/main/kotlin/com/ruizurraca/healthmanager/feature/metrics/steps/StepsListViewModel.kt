@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
@@ -25,6 +26,9 @@ import javax.inject.Inject
 class StepsListViewModel
     @Inject
     constructor(
+        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
+        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
+        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
         observeList: ObserveStepsListUseCase,
         observeSyncStatus: ObserveSyncStatusUseCase,
         private val requestSync: RequestSyncUseCase,
@@ -62,6 +66,23 @@ class StepsListViewModel
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = null,
                 )
+
+        /** ADR-032: whether the footer shows a button, the access prompt, a spinner or nothing. */
+        val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
+            observeLoadOlder(HealthDataType.STEPS)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+                )
+
+        fun onLoadOlder() {
+            loadOlderHistory(HealthDataType.STEPS)
+        }
+
+        fun onAccessResult() {
+            historyAccessResult(HealthDataType.STEPS)
+        }
 
         /** One trigger per accepted click; the coordinator joins a run already in flight. */
         fun refresh() {

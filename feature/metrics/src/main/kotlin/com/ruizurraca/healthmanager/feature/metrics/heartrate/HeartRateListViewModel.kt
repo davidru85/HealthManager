@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
@@ -21,6 +22,9 @@ import javax.inject.Inject
 class HeartRateListViewModel
     @Inject
     constructor(
+        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
+        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
+        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
         observeList: ObserveHeartRateListUseCase,
         private val requestSync: RequestSyncUseCase,
         formatters: Formatters,
@@ -60,6 +64,23 @@ class HeartRateListViewModel
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = null,
                 )
+
+        /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
+        val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
+            observeLoadOlder(HealthDataType.HEART_RATE)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+                )
+
+        fun onLoadOlder() {
+            loadOlderHistory(HealthDataType.HEART_RATE)
+        }
+
+        fun onAccessResult() {
+            historyAccessResult(HealthDataType.HEART_RATE)
+        }
 
         fun refresh() {
             requestManualSync(requestSync)

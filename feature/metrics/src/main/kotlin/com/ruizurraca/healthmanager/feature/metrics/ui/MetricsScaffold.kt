@@ -51,6 +51,9 @@ fun MetricsScreen(
     progress: Boolean = false,
     freshness: MetricsFreshness? = null,
     historyProgress: ImportProgress? = null,
+    loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
+        com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+    onLoadOlder: () -> Unit = {},
     pill: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
@@ -101,6 +104,7 @@ fun MetricsScreen(
                         item(key = "history") { MetricsHistoryCaption(value) }
                     }
                     content()
+                    loadOlderItem(loadOlder, onLoadOlder)
                 }
                 pill?.let {
                     Box(
@@ -218,5 +222,18 @@ private fun MetricsScreenPreview(dark: Boolean) {
                 }
             }
         }
+    }
+}
+
+/**
+ * The footer, appended after the screen's own items: new rows are inserted before it, so Compose keeps
+ * the visible row in place and the user stays at the bottom while the older rows appear there (P15-08).
+ */
+private fun LazyListScope.loadOlderItem(
+    state: com.ruizurraca.healthmanager.core.model.LoadOlderState,
+    onClick: () -> Unit,
+) {
+    if (state != com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN) {
+        item(key = "load_older") { MetricsLoadOlder(state = state, onClick = onClick) }
     }
 }

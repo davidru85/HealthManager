@@ -7,6 +7,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveExerciseListUseCa
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
 import com.ruizurraca.healthmanager.core.model.ExerciseSession
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
@@ -25,6 +26,9 @@ import javax.inject.Inject
 class ExerciseListViewModel
     @Inject
     constructor(
+        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
+        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
+        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
         observeList: ObserveExerciseListUseCase,
         private val requestSync: RequestSyncUseCase,
         private val dates: DateFormatters,
@@ -50,6 +54,23 @@ class ExerciseListViewModel
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = null,
                 )
+
+        /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
+        val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
+            observeLoadOlder(HealthDataType.EXERCISE)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+                )
+
+        fun onLoadOlder() {
+            loadOlderHistory(HealthDataType.EXERCISE)
+        }
+
+        fun onAccessResult() {
+            historyAccessResult(HealthDataType.EXERCISE)
+        }
 
         fun refresh() {
             requestManualSync(requestSync)

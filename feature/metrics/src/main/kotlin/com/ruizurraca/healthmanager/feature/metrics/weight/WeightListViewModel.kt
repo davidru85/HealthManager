@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
@@ -24,6 +25,7 @@ import javax.inject.Inject
 class WeightListViewModel
     @Inject
     constructor(
+        private val loadOlderDeps: com.ruizurraca.healthmanager.feature.metrics.ui.LoadOlderDeps,
         observeList: ObserveWeightListUseCase,
         private val requestSync: RequestSyncUseCase,
         private val formatters: Formatters,
@@ -66,6 +68,24 @@ class WeightListViewModel
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = null,
                 )
+
+        /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
+        val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
+            loadOlderDeps
+                .observe(HealthDataType.WEIGHT)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
+                )
+
+        fun onLoadOlder() {
+            loadOlderDeps.load(HealthDataType.WEIGHT)
+        }
+
+        fun onAccessResult() {
+            loadOlderDeps.accessResult(HealthDataType.WEIGHT)
+        }
 
         fun refresh() {
             requestManualSync(requestSync)

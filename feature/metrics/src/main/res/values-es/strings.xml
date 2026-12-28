@@ -83,4 +83,7 @@
     <string name="exercise_origin">Origen</string>
     <string name="steps_chart_description">Pasos por hora, total %1$s, pico %2$s a las %3$s</string>
     <string name="steps_distribution">Distribución por hora</string>
+    <string name="metrics_load_older">Cargar más</string>
+    <string name="metrics_load_older_access">Permitir el historial para cargar más</string>
+    <string name="metrics_load_older_loading">Cargando datos anteriores</string>
 </resources>
