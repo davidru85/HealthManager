@@ -330,3 +330,26 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
    battery management, so note the real delay rather than assuming eight hours was enough.
 2. Nothing else in phase 15 needs you: 15.1 and 15.2 are merged, and 15.3's code is only the lists'
    depth and footer.
+
+---
+
+## 14. Phase 16 — the closed-testing artifact (added 2026-12-28)
+
+1. **Create the upload keystore and fill the four slots.** The recipe is already commented in
+   `local.properties` (`keytool -genkeypair -v -keystore ~/keystores/healthmanager-upload.jks -alias upload
+   -keyalg RSA -keysize 4096 -validity 10000`), then set `RELEASE_KEYSTORE_PATH`,
+   `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Back the keystore up: losing
+   it means a new signing identity, and Play will not accept an update signed with a different key.
+2. **Build the signed artifact**:
+   `./gradlew clean check :app:bundleRelease -Phm.release=true -Phm.migrations=true`, then
+   `ruby tools/inspect-release-aab.rb`. Send me its output; the hash is what you must upload.
+3. **Install `bundletool`** (`brew install bundletool`, or the jar from GitHub). It is the only way to read
+   the three backup exclusions out of the AAB's compiled `data_extraction_rules.xml`, which the checklist
+   requires and `apkanalyzer` cannot do.
+4. **Upload that exact AAB** to the closed track, add your testers, resolve console warnings, and tell me
+   the dates and the console's own status text. Nothing in `PLAY_RELEASE.md` marks an external action done
+   until you report it.
+5. **P16-04** then needs the same installed build on a device: the declaration status read back, the
+   installed artifact's identity and permissions, the policy reachable from Settings, the P10 manual matrix
+   and a migration from the distributed version. Schedule that after the track is live.
+
