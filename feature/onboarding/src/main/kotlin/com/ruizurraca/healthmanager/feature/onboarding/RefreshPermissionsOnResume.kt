@@ -1,8 +1,7 @@
-package com.ruizurraca.healthmanager.navigation
+package com.ruizurraca.healthmanager.feature.onboarding
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.ruizurraca.healthmanager.feature.onboarding.OnboardingStep
 
 /**
  * P7-02: a grant made in Health Connect's settings has no launcher result, so the permission rows are

@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.navigation
+package com.ruizurraca.healthmanager.feature.onboarding
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -7,7 +7,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
-import com.ruizurraca.healthmanager.feature.onboarding.OnboardingStep
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
