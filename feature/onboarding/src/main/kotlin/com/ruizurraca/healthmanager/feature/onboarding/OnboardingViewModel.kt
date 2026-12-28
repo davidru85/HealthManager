@@ -174,10 +174,11 @@ class OnboardingViewModel
         fun permissionsToRequest(): Set<String> =
             healthAccess.permissionsToRequest(
                 com.ruizurraca.healthmanager.core.model.HealthPermissionRequest(
+                    // Only what is still missing; background has its own step and request (P7).
                     types =
                         com.ruizurraca.healthmanager.core.model.DATA_TYPE_ORDER
-                            .toSet(),
-                    includeBackground = true,
+                            .toSet() - _permissionState.value?.grantedTypes.orEmpty(),
+                    includeBackground = false,
                     includeOptional = true,
                 ),
             )
