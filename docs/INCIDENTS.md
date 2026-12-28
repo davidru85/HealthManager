@@ -50,3 +50,23 @@ A running record of process failures that reached `main`, what they cost, and th
   - Every PR still needs all twelve checks green (`strict`), resolved conversations, no force-push and no branch deletion, enforced for admins.
   - The human review is recorded in the session and in the PR body; it is not representable as a GitHub approval, and pretending otherwise creates a gate that only blocks.
 - **Lesson:** a guard that the only contributor can never satisfy is not a guard, it is an outage. Before raising a protection rule, prove that the account doing the work can satisfy it. **An agent must never approve a PR** — the owner does, in their own name.
+
+## INC-004 — A benchmark module nobody compiled, and a green build that proved nothing
+
+- **What happened:** `:baselineprofile` (P10-01) is a `com.android.test` module. Such a module compiles
+  from `src/main`; its generator and benchmark were written into `src/androidTest`, a source set it never
+  reads. `./gradlew :baselineprofile:compileBenchmarkReleaseKotlin --rerun-tasks` reported `NO-SOURCE`,
+  CI never invoked the module at all, and `docs/user_actions.md` told the owner to run
+  `connectedBenchmarkAndroidTest`, a task that has never existed there. The whole module was inert.
+- **Why nothing caught it:** CI compiled `androidTest` for `:app` and `:core:database` only — a decision
+  made when the SQLCipher proof was the file most at risk of rotting. No rule said "every module's sources
+  are compiled by something", and a `com.android.test` module has no `compileDebugAndroidTestKotlin`, so
+  the omission was invisible by name.
+- **Cost:** P10-01's acceptance number was never produced, and the instruction the owner was given could
+  not work. Nobody noticed because the module is only exercised on a device.
+- **Guard now in place:** `verifyProjectRules` fails when any `com.android.test` module holds Kotlin under
+  `src/androidTest` (`baselineprofile/src/androidTest holds Kotlin that com.android.test never compiles`),
+  proven by moving a file back; and the `test (app)` CI job and `tools/ci-local.sh` both run
+  `:baselineprofile:compileBenchmarkReleaseKotlin`, so the files compile on every pull request.
+- **Lesson:** a module that no task compiles is not a module. "The build is green" says only that what was
+  built works; the set of things built has to be asserted separately, by a rule that names it.

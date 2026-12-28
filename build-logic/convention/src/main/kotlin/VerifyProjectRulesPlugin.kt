@@ -340,6 +340,33 @@ private fun checkTestingDocNames(root: java.io.File): List<String> {
     }
 }
 
+/**
+ * QA-012: a `com.android.test` module compiles from `src/main`, so sources under its
+ * `src/androidTest` are never compiled and never run. The baseline-profile module carried its
+ * generator and benchmark there for weeks while `compileBenchmarkReleaseKotlin` reported
+ * `NO-SOURCE` and every build stayed green.
+ */
+private fun checkAndroidTestModulesHaveNoInstrumentationSources(root: java.io.File): List<String> {
+    val offenders = mutableListOf<String>()
+    root.listFiles { file -> file.isDirectory }?.forEach { top ->
+        val modules =
+            if (java.io.File(top, "src").isDirectory) listOf(top) else top.listFiles { it.isDirectory }?.toList().orEmpty()
+        modules.filter { java.io.File(it, "build.gradle.kts").isFile }.forEach { module ->
+            val build = java.io.File(module, "build.gradle.kts").readText()
+            // Only `com.android.test`: a library or application module's androidTest is compiled by
+            // its own `compileDebugAndroidTestKotlin`, which CI runs for :app and :core:database.
+            if (!build.contains("\"com.android.test\"")) return@forEach
+            val instrumentation = java.io.File(module, "src/androidTest")
+            if (instrumentation.isDirectory && instrumentation.walkTopDown().any { it.isFile && it.name.endsWith(".kt") }) {
+                offenders +=
+                    module.relativeTo(root).invariantSeparatorsPath +
+                    "/src/androidTest holds Kotlin that com.android.test never compiles; move it to src/main"
+            }
+        }
+    }
+    return offenders
+}
+
 private fun isAllowed(allow: Map<String, Set<String>>, from: String, to: String, isTest: Boolean): Boolean {
     if (to == ":core:testing") return isTest
     if (from == ":core:data" && isTest && to == ":core:healthconnect") return true
@@ -381,6 +408,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
         failures += dependencyViolations.get().lines().filter { it.isNotBlank() }
         failures += checkSpecCoverage(java.io.File(sourceRoot.get()))
         failures += checkTestingDocNames(java.io.File(sourceRoot.get()))
+        failures += checkAndroidTestModulesHaveNoInstrumentationSources(java.io.File(sourceRoot.get()))
         failures += checkVersionTable(java.io.File(sourceRoot.get()))
         failures += checkDocumentation(java.io.File(sourceRoot.get()))
         failures += checkSyncersAskTheWindowPolicy(java.io.File(sourceRoot.get()))
