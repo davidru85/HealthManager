@@ -35,6 +35,8 @@ fun ExerciseDetailScreen(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     heartRate: HeartRateChartCardUi? = null,
+    onGrant: () -> Unit = {},
+    onRetry: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = eyebrowOf(state) ?: stringResource(R.string.exercise_detail_title),
@@ -55,12 +57,14 @@ fun ExerciseDetailScreen(
                         .MetricsNotSynced()
                 }
             is MetricsUiState.PermissionMissing ->
-                item(key = "empty") {
-                    Text(stringResource(CoreStrings.string.no_records))
+                item(key = "permission") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsPermission(onGrant = onGrant)
                 }
             is MetricsUiState.Failed ->
-                item(key = "empty") {
-                    Text(stringResource(CoreStrings.string.no_records))
+                item(key = "banner") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsFailed(state = state, onRetry = onRetry)
                 }
             is MetricsUiState.Content -> {
                 val ui = state.value

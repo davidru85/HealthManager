@@ -34,6 +34,8 @@ fun WeightDetailScreen(
     state: MetricsUiState<WeightDetailUi>,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onGrant: () -> Unit = {},
+    onRetry: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = state.eyebrowOrEmpty(),
@@ -51,8 +53,16 @@ fun WeightDetailScreen(
                         .MetricsNotSynced()
                 }
             }
-            is MetricsUiState.PermissionMissing -> item(key = "empty") { MetricsNoRecords() }
-            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.PermissionMissing ->
+                item(key = "permission") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsPermission(onGrant = onGrant)
+                }
+            is MetricsUiState.Failed ->
+                item(key = "banner") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsFailed(state = state, onRetry = onRetry)
+                }
             is MetricsUiState.Content -> {
                 val ui = state.value
                 item(key = "weight_hero") { WeightHero(ui) }

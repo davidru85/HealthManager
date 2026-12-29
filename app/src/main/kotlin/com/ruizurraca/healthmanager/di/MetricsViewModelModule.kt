@@ -43,6 +43,13 @@ object MetricsViewModelModule {
             .FreshnessOfListUseCase(syncRepository, clock, ticks)
 
     @Provides
+    fun observeTypeState(
+        syncRepository: SyncRepository,
+    ): com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase =
+        com.ruizurraca.healthmanager.core.domain.usecase
+            .ObserveTypeStateUseCase(syncRepository)
+
+    @Provides
     fun observeSyncStatus(syncRepository: SyncRepository): ObserveSyncStatusUseCase =
         ObserveSyncStatusUseCase(syncRepository)
 

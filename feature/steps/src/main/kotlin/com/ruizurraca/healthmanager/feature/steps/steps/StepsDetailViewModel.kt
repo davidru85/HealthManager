@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsDayUseCase
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +34,8 @@ class StepsDetailViewModel
         private val clock: Clock,
         private val deviceZone: @JvmSuppressWildcards () -> ZoneId,
         private val labels: StepsDayLabels,
+        private val observeTypeState: com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase,
+        private val requestSync: com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase,
     ) : ViewModel() {
         private val date: LocalDate? =
             savedState.get<String>(DATE_ARG)?.let {
@@ -41,24 +45,35 @@ class StepsDetailViewModel
         val state: StateFlow<MetricsUiState<StepsDayContent>> =
             (
                 date?.let { day ->
-                    observeDay(day)
-                        .map { detail ->
-                            val now = clock.instant().atZone(deviceZone())
-                            StepsDayMapper(
-                                formatters,
-                                today = now.toLocalDate(),
-                                hourOfNow = now.hour,
-                                labels = labels,
-                            ).map(detail)
-                        }
-                        // A detail does not carry the phase, so an identical re-emission is the same screen.
-                        .distinctUntilChanged()
+                    // P16-26: the detail's content and the type's state become one honest state, so
+                    // "no records" is never shown for a type that never synced or that failed.
+                    com.ruizurraca.healthmanager.core.ui
+                        .detailStateFlow(
+                            content =
+                                observeDay(day).map { detail ->
+                                    val now = clock.instant().atZone(deviceZone())
+                                    val mapped =
+                                        StepsDayMapper(
+                                            formatters,
+                                            today = now.toLocalDate(),
+                                            hourOfNow = now.hour,
+                                            labels = labels,
+                                        ).map(detail)
+                                    com.ruizurraca.healthmanager.core.ui
+                                        .contentOrNull(mapped)
+                                },
+                            typeState = observeTypeState(HealthDataType.STEPS),
+                        ).distinctUntilChanged()
                 } ?: flowOf(MetricsUiState.NoData)
             ).stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                 initialValue = MetricsUiState.Loading,
             )
+
+        fun refresh() {
+            requestManualSync(requestSync)
+        }
 
         private companion object {
             const val DATE_ARG = "date"

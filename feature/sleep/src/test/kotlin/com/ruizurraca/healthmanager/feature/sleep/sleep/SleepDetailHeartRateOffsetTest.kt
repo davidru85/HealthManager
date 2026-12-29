@@ -94,6 +94,9 @@ class SleepDetailHeartRateOffsetTest {
                             DateFormatters(UkLocale, deviceZone = { zone }),
                         ),
                     observeHeartRateRange = ObserveHeartRateRangeUseCase(ranges),
+                    observeTypeState =
+                        com.ruizurraca.healthmanager.core.domain.usecase
+                            .ObserveTypeStateUseCase(FakeSyncRepository()),
                     heartRateMapper =
                         HeartRateChartCardMapper(
                             DateFormatters(UkLocale, deviceZone = { zone }),

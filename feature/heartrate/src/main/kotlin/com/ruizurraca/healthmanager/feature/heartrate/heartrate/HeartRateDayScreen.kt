@@ -34,6 +34,8 @@ fun HeartRateDayScreen(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     heartRate: HeartRateChartCardUi? = null,
+    onGrant: () -> Unit = {},
+    onRetry: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = state.longDateOrEmpty(),
@@ -52,8 +54,16 @@ fun HeartRateDayScreen(
                         .MetricsNotSynced()
                 }
             }
-            is MetricsUiState.PermissionMissing -> item(key = "empty") { MetricsNoRecords() }
-            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.PermissionMissing ->
+                item(key = "permission") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsPermission(onGrant = onGrant)
+                }
+            is MetricsUiState.Failed ->
+                item(key = "banner") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsFailed(state = state, onRetry = onRetry)
+                }
             is MetricsUiState.Content -> {
                 val ui = state.value
                 item(key = "hr_hero") { HeartRateHero(ui) }

@@ -76,7 +76,12 @@ private fun NavGraphBuilder.stepsRoutes(
     ) {
         val viewModel: StepsDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        StepsDetailScreen(state = state, onBack = onBack, onGrant = rememberGrantRequest())
+        StepsDetailScreen(
+            state = state,
+            onBack = onBack,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
 }
 
@@ -101,7 +106,14 @@ private fun NavGraphBuilder.heartRateRoutes(
         val viewModel: HeartRateDayViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        HeartRateDayScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
+        HeartRateDayScreen(
+            state = state,
+            onBack = onBack,
+            onRefresh = viewModel::refresh,
+            heartRate = heartRate,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
 }
 
@@ -126,7 +138,14 @@ private fun NavGraphBuilder.sleepRoutes(
         val viewModel: SleepDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        SleepDetailScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
+        SleepDetailScreen(
+            state = state,
+            onBack = onBack,
+            onRefresh = viewModel::refresh,
+            heartRate = heartRate,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
 }
 
@@ -150,7 +169,12 @@ private fun NavGraphBuilder.weightAndCaloriesRoutes(
     ) {
         val viewModel: WeightDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        WeightDetailScreen(state = state, onBack = onBack)
+        WeightDetailScreen(
+            state = state,
+            onBack = onBack,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
     composable(Routes.CALORIES) {
         val viewModel: CaloriesListViewModel = hiltViewModel()
@@ -184,7 +208,14 @@ private fun NavGraphBuilder.exerciseRoutes(
         val viewModel: ExerciseDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        ExerciseDetailScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
+        ExerciseDetailScreen(
+            state = state,
+            onBack = onBack,
+            onRefresh = viewModel::refresh,
+            heartRate = heartRate,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
 }
 

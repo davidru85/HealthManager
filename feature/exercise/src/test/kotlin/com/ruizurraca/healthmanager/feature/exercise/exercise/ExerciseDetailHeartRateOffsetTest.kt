@@ -116,6 +116,9 @@ class ExerciseDetailHeartRateOffsetTest {
                                 ): String = ""
                             },
                         ),
+                    observeTypeState =
+                        com.ruizurraca.healthmanager.core.domain.usecase
+                            .ObserveTypeStateUseCase(FakeSyncRepository()),
                     savedState = SavedStateHandle(mapOf("sessionId" to "e1")),
                 )
 
