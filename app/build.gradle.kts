@@ -29,7 +29,6 @@ dependencies {
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:dashboard"))
     implementation(project(":core:ui"))
-    implementation(project(":feature:metrics"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:steps"))
     implementation(project(":feature:heartrate"))

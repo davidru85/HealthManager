@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.calories
+package com.ruizurraca.healthmanager.feature.calories.calories
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo

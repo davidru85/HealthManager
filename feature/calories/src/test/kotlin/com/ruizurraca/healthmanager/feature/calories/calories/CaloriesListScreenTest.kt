@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.calories
+package com.ruizurraca.healthmanager.feature.calories.calories
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.calories.R
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

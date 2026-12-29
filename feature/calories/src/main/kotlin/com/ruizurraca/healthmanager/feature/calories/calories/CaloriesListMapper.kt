@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.calories
+package com.ruizurraca.healthmanager.feature.calories.calories
 
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters

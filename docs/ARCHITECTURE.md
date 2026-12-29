@@ -20,8 +20,8 @@ Runtime data flow: Health Connect → SyncEngine → Room → Flow → ViewModel
 | `:core:designsystem` | Android lib | Material 3 theme, components and layout primitives; no domain/model dependency; no chart dependency (ADR-029: every chart is `Canvas`) | none |
 | `:core:testing` | Kotlin JVM | Fakes, `MainDispatcherRule`, `FakeClock`, `TestDates`, builders | `:core:domain` |
 | `:core:ui` | Android lib | The list and detail components several features share: charts, scaffold, states, tones, the heart-rate chart card and its mapper (ADR-034) | `:core:model`, `:core:domain`, `:core:designsystem` |
-| `:feature:onboarding`, `:feature:dashboard`, `:feature:settings`, `:feature:metrics` | Android libs | Screens + ViewModels. `:feature:dashboard` is the layout with slots and owns `PermissionViewModel` (the grant request every screen shares); `:feature:metrics` holds the list and detail screens (ADR-025), not post-MVP work | `:core:model`, `:core:domain`, `:core:designsystem` |
-| `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libs | One per data type (ADR-020): the type's dashboard card (composable + ViewModel) | `:core:model`, `:core:domain`, `:core:designsystem` |
+| `:feature:onboarding`, `:feature:dashboard`, `:feature:settings` | Android libs | Screens + ViewModels. `:feature:dashboard` is the layout with slots and owns `PermissionViewModel` (the grant request every screen shares) | `:core:model`, `:core:domain`, `:core:designsystem`, `:core:ui` |
+| `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libs | One per data type (ADR-020, ADR-034): the type's dashboard card, list and detail (composable + ViewModel) | `:core:model`, `:core:domain`, `:core:designsystem`, `:core:ui` |
 
 ## Rules
 
@@ -132,10 +132,11 @@ above 1 has no `Migration(from, to)` or no `Migration<from>To<to>Test`.
 
 ADR-025 decides where they live and ADR-024 what they read.
 
-- **Module.** Every list and detail screen is in `:feature:metrics`, one package per screen (`steps/`,
-  `sleep/`, `exercise/`, `weight/`, `calories/`, `heartrate/`) plus `ui/` for the chrome (scaffold, states, card,
-  charts, skeleton, the AI pill). It depends only on `:core:model`, `:core:domain` and `:core:designsystem`;
-  it never imports `:core:data`, `:core:healthconnect` or another feature, and no other feature imports it.
+- **Module.** Each list and detail screen lives in its type's module (ADR-034): the steps screens in
+  `:feature:steps`, and so on, one package per screen. The chrome they share (scaffold, states, card, charts,
+  skeleton, the AI pill, the heart-rate chart card) lives in `:core:ui`, which depends on `:core:model`,
+  `:core:domain` and `:core:designsystem`. A feature never imports `:core:data`, `:core:healthconnect` or another
+  feature.
 - **Composition.** The card modules keep their cards and gain one parameter, `onOpen: (() -> Unit)? = null`.
   `:app` owns `Routes` (every route string and its builder), `DetailRoutes.kt` (the `composable` entries with
   their `navArgument`s) and `AppDashboardRoute` (which passes each card's `onOpen`). A feature never knows a

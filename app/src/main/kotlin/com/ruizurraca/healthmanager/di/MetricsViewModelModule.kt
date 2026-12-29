@@ -6,8 +6,8 @@ import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper
-import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesLabels
-import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListMapper
+import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesLabels
+import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListMapper
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailMapper
 import dagger.Module
 import dagger.Provides
@@ -17,7 +17,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Bindings the `:feature:metrics` ViewModels need beyond the use cases. */
+/** Bindings the list and detail ViewModels need beyond the use cases. */
 @Module
 @InstallIn(SingletonComponent::class)
 object MetricsViewModelModule {

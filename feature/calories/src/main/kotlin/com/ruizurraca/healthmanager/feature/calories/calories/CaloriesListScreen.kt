@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.calories
+package com.ruizurraca.healthmanager.feature.calories.calories
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -11,7 +11,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.calories.R
 import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /**

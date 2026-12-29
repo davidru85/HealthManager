@@ -26,7 +26,7 @@ include(":app")
 include(":baselineprofile")
 include(":core:model", ":core:domain", ":core:database", ":core:healthconnect", ":core:data")
 include(":core:designsystem", ":core:testing", ":core:ui")
-include(":feature:onboarding", ":feature:dashboard", ":feature:metrics", ":feature:settings")
+include(":feature:onboarding", ":feature:dashboard", ":feature:settings")
 include(
     ":feature:steps",
     ":feature:heartrate",

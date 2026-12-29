@@ -13,11 +13,11 @@ import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsSkeletonCard
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailScreen
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListScreen
 import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListScreen
-import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListScreen
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailScreen

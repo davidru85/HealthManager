@@ -10,4 +10,7 @@
     <string name="calories_no_value">--</string>
     <string name="calories_importing_narrow">Importing…</string>
     <string name="calories_grant">Grant access</string>
+    <string name="calories_label">Calories</string>
+    <string name="calories_total_hour">Total</string>
+    <string name="calories_active_hour">Active</string>
 </resources>

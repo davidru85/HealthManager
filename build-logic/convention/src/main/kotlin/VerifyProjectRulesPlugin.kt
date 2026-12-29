@@ -101,7 +101,6 @@ private val ALLOWED_PROJECT_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     ":core:ui" to setOf(":core:model", ":core:domain", ":core:designsystem"),
     ":feature:dashboard" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:onboarding" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
-    ":feature:metrics" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:settings" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:steps" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:heartrate" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),

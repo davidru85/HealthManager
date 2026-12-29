@@ -11,6 +11,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
+import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListScreen
+import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListViewModel
 import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailScreen
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailViewModel
@@ -20,8 +22,6 @@ import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayScre
 import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListScreen
 import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListViewModel
-import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
-import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListViewModel
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailViewModel
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListScreen

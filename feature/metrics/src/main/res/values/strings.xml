@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="calories_label">Calories</string>
-    <string name="calories_total_hour">Total</string>
-    <string name="calories_active_hour">Active</string>
-</resources>

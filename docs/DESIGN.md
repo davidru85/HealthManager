@@ -362,7 +362,7 @@ Confirmation dialogs use plain language and name the consequence (`Your data in 
 
 ### 6.3 Lists and detail screens
 
-Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), all in `:feature:metrics` (ADR-025). There is **no** range selector: every list covers **30 days** (today plus the 30 previous local days) or the depth that type already holds, and opening a list imports nothing (ADR-032). The depth grows from the list footer. While that type imports, the frame shows the caption `metrics_history_importing` (`Loading history: 3 of 53 weeks` / `Cargando el historial: 3 de 53 semanas`) under the header, and nothing when the type is not importing. Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P13.md`, which win over P11 where they differ.
+Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), each in its type's module (ADR-034; supersedes ADR-025), with the shared chrome in `:core:ui`. There is **no** range selector: every list covers **30 days** (today plus the 30 previous local days) or the depth that type already holds, and opening a list imports nothing (ADR-032). The depth grows from the list footer. While that type imports, the frame shows the caption `metrics_history_importing` (`Loading history: 3 of 53 weeks` / `Cargando el historial: 3 de 53 semanas`) under the header, and nothing when the type is not importing. Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P13.md`, which win over P11 where they differ.
 
 **Frame.** `HmScreenHeader`: round back button; on lists a round refresh button. Lists: eyebrow `Telemetry and metrics`. Details: eyebrow = the long date of the item. The header scrolls with the content. Lists carry the disabled AI pill at the bottom end (`surface` fill, `outline` border, `onSurfaceVariant` content, no alpha); details do not.
 
@@ -411,7 +411,7 @@ The footer stays at the bottom: new rows are inserted above it and Compose keeps
 | `steps_caption` | Steps today | Pasos hoy |
 | `steps_unit` | steps | pasos |
 
-`steps_unit` is owned by `:core:designsystem` (one declaration, read by `:feature:steps` and `:feature:metrics`); every other string lives in the module whose screen shows it.
+`steps_unit` is owned by `:core:designsystem` (one declaration, read by `:feature:steps` and the shared cards); every other string lives in the module whose screen shows it, and a string two or more type modules use lives in `:core:ui`.
 | `heart_label` | Heart rate | Frecuencia cardíaca |
 | `heart_caption` | Average today | Promedio hoy |
 | `sleep_label` | Sleep | Sueño |
@@ -526,7 +526,7 @@ Architecture decision ADR-020: **one UI module per data section** (one per Healt
 | Weight | `:feature:weight` | card |
 | Calories | `:feature:calories` | card |
 | Exercise | `:feature:exercise` | card |
-| (all types, phase 11) | `:feature:metrics` | the six lists and five detail screens, with routes wired in `:app` |
+| (each type) | the type's own module | its list and detail screen, with routes wired in `:app` (ADR-034) |
 | Dashboard | `:feature:dashboard` | top bar, freshness line, banners, pull to refresh, grid layout **with slots** |
 
 Composition rule: feature modules never depend on each other. `:feature:dashboard` exposes `DashboardScreen(hero: @Composable () -> Unit, cards: List<@Composable () -> Unit>)`; `:app` passes `StepsCard()` as the hero and the other five cards, in the order of section 5.1. The grid layout (two columns, last odd card spanning both) is the Dashboard's responsibility, so a card never knows its position.
