@@ -8,4 +8,18 @@
     <string name="weight_no_data">Aún no hay registros</string>
     <string name="weight_need_access">Falta acceso</string>
     <string name="weight_grant">Conceder acceso</string>
+    <string name="weight_change">Cambio</string>
+    <string name="weight_chart_description">Peso del %1$s al %2$s, entre %3$s y %4$s</string>
+    <string name="weight_chart_title">Tendencia (último año)</string>
+    <string name="weight_current">Actual</string>
+    <string name="weight_detail_title">Registro de peso</string>
+    <string name="weight_entry">Registro de peso</string>
+    <string name="weight_label">Peso</string>
+    <string name="weight_max">Máx</string>
+    <string name="weight_min">Mín</string>
+    <string name="weight_row_change">Cambio</string>
+    <string name="weight_row_date">Fecha</string>
+    <string name="weight_row_source">Origen</string>
+    <string name="weight_value">Peso</string>
+    <string name="weight_no_previous">Sin registro anterior</string>
 </resources>

@@ -14,7 +14,6 @@ import com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListScreen
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityUiState
 import com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen
@@ -24,6 +23,7 @@ import com.ruizurraca.healthmanager.feature.settings.SettingsScreen
 import com.ruizurraca.healthmanager.feature.settings.SettingsUiState
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListScreen
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsListScreen
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightListScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

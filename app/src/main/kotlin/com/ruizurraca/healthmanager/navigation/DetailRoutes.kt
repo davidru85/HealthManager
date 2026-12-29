@@ -22,10 +22,6 @@ import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListViewModel
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailViewModel
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListViewModel
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailViewModel
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListScreen
@@ -34,6 +30,10 @@ import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailScreen
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailViewModel
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsListScreen
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsListViewModel
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightDetailScreen
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightDetailViewModel
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightListScreen
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightListViewModel
 import java.time.LocalDate
 
 /**

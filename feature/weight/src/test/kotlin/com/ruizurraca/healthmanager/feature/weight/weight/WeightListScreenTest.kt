@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.weight
+package com.ruizurraca.healthmanager.feature.weight.weight
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performClick
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.ui.LinePoint
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.weight.R
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

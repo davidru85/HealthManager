@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.weight
+package com.ruizurraca.healthmanager.feature.weight.weight
 
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters

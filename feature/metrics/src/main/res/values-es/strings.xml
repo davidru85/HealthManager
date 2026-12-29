@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="weight_label">Peso</string>
-    <string name="weight_chart_title">Tendencia (último año)</string>
-    <string name="weight_entry">Registro de peso</string>
-    <string name="weight_current">Actual</string>
-    <string name="weight_min">Mín</string>
-    <string name="weight_max">Máx</string>
-    <string name="weight_change">Cambio</string>
     <string name="calories_label">Calorías</string>
     <string name="calories_total_hour">Total</string>
     <string name="calories_active_hour">Activa</string>
@@ -14,11 +7,4 @@
     <string name="hr_resting">Reposo %1$s</string>
     <string name="hr_samples">%1$s lecturas</string>
     <string name="hr_no_samples">Sin lecturas este día</string>
-    <string name="weight_detail_title">Registro de peso</string>
-    <string name="weight_row_date">Fecha</string>
-    <string name="weight_row_change">Cambio</string>
-    <string name="weight_row_source">Origen</string>
-    <string name="weight_value">Peso</string>
-    <string name="weight_no_previous">Sin registro anterior</string>
-    <string name="weight_chart_description">Peso del %1$s al %2$s, entre %3$s y %4$s</string>
 </resources>

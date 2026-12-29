@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.weight
+package com.ruizurraca.healthmanager.feature.weight.weight
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -24,7 +24,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.core.ui.MetricsTrendChart
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.weight.R
 import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /** `weight`: the trend with its three Y labels, the four statistics and one row per entry. */

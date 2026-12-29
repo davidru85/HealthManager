@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.weight
+package com.ruizurraca.healthmanager.feature.weight.weight
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo

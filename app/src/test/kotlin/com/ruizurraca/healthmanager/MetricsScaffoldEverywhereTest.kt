@@ -18,12 +18,12 @@ import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListScreen
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListScreen
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailScreen
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsListScreen
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightDetailScreen
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightListScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

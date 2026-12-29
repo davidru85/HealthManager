@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.weight
+package com.ruizurraca.healthmanager.feature.weight.weight
 
 /**
  * The four statistics' captions as resource ids, bound in `:app`. The mapper stays pure and the

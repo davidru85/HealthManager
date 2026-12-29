@@ -1,8 +1,8 @@
 package com.ruizurraca.healthmanager.di
 
 import android.content.Context
-import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailLabels
+import com.ruizurraca.healthmanager.feature.weight.R
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightDetailLabels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -463,7 +463,7 @@ order listed. A sub-phase starts only when the previous one is merged.
 - [x] **P16-13** (D15) Move the steps list and detail to `:feature:steps`. **Done when:** their tests run in that module.
 - [x] **P16-14** (D15) Move the sleep list and detail to `:feature:sleep`. **Done when:** their tests run in that module.
 - [x] **P16-15** (D15) Move the exercise list and detail to `:feature:exercise`. **Done when:** their tests run in that module.
-- [ ] **P16-16** (D15) Move the weight list and detail to `:feature:weight`. **Done when:** their tests run in that module.
+- [x] **P16-16** (D15) Move the weight list and detail to `:feature:weight`. **Done when:** their tests run in that module.
 - [ ] **P16-17** (D15) Move the heart-rate list and day detail to `:feature:heartrate`. **Done when:** their tests run in that module.
 - [ ] **P16-18** (D15) Move the calories list to `:feature:calories` and delete `:feature:metrics`. **Done when:** no file or build script names `:feature:metrics` outside history documents.
 - [ ] **P16-19** (D15) One dashboard card ViewModel per type module; remove the single one in `:app`. **Done when:** `DashboardCardsViewModel` no longer exists and the dashboard tests pass.
