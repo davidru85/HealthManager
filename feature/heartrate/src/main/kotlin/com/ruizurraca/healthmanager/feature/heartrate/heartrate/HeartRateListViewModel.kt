@@ -22,11 +22,8 @@ import javax.inject.Inject
 class HeartRateListViewModel
     @Inject
     constructor(
-        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
-        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
-        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
+        private val loadOlderDeps: com.ruizurraca.healthmanager.core.ui.LoadOlderDeps,
         observeList: ObserveHeartRateListUseCase,
-        observeSyncStatus: com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase,
         private val requestSync: RequestSyncUseCase,
         formatters: Formatters,
         dates: DateFormatters,
@@ -58,12 +55,22 @@ class HeartRateListViewModel
 
         /** True while a sync is running, which is what the header's progress line reads. */
         val running: StateFlow<Boolean> =
-            observeSyncStatus()
-                .map { it is com.ruizurraca.healthmanager.core.model.SyncStatus.Running }
+            loadOlderDeps
+                .running()
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = false,
+                )
+
+        /** P16-24: this type's own age, with the dashboard's words and 24-hour warning. */
+        val freshness: StateFlow<com.ruizurraca.healthmanager.core.domain.Freshness?> =
+            loadOlderDeps
+                .freshness(com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
                 )
 
         /** ADR-030: how far this type's full-history import has got, so the list can say so. */
@@ -78,7 +85,8 @@ class HeartRateListViewModel
 
         /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
         val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
-            observeLoadOlder(HealthDataType.HEART_RATE)
+            loadOlderDeps
+                .observe(HealthDataType.HEART_RATE)
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -86,11 +94,11 @@ class HeartRateListViewModel
                 )
 
         fun onLoadOlder() {
-            loadOlderHistory(HealthDataType.HEART_RATE)
+            loadOlderDeps.load(HealthDataType.HEART_RATE)
         }
 
         fun onAccessResult() {
-            historyAccessResult(HealthDataType.HEART_RATE)
+            loadOlderDeps.accessResult(HealthDataType.HEART_RATE)
         }
 
         fun refresh() {

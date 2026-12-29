@@ -46,9 +46,18 @@ class StepsListViewModelLoadOlderTest {
 
     private fun viewModel(history: FakeHistoryRepository) =
         StepsListViewModel(
-            loadOlderHistory = LoadOlderHistoryUseCase(history),
-            historyAccessResult = HistoryAccessResultUseCase(history),
-            observeLoadOlder = ObserveLoadOlderUseCase(history),
+            loadOlderDeps =
+                com.ruizurraca.healthmanager.core.ui.LoadOlderDeps(
+                    ObserveLoadOlderUseCase(history),
+                    LoadOlderHistoryUseCase(history),
+                    HistoryAccessResultUseCase(history),
+                    ObserveSyncStatusUseCase(FakeSyncRepository()),
+                    com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
+                        FakeSyncRepository(),
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
+                ),
             observeList =
                 ObserveStepsListUseCase(
                     ObserveTodayUseCase(FakeClock(TestDates.NOW)) { ZoneOffset.UTC },
@@ -56,7 +65,6 @@ class StepsListViewModelLoadOlderTest {
                     FakeStepsRepository(),
                     FakeHistoryDepthStore(),
                 ),
-            observeSyncStatus = ObserveSyncStatusUseCase(FakeSyncRepository()),
             requestSync = RequestSyncUseCase(FakeSyncRepository()),
             formatters = Formatters(locale) { ZoneOffset.UTC },
             mapperToday = { LocalDate.of(2026, 12, 15) },

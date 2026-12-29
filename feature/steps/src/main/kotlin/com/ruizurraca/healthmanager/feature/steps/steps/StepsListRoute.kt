@@ -22,6 +22,7 @@ fun StepsListRoute(
     val running by viewModel.running.collectAsStateWithLifecycle()
     val history by viewModel.importProgress.collectAsStateWithLifecycle()
     val loadOlder by viewModel.loadOlder.collectAsStateWithLifecycle()
+    val freshness by viewModel.freshness.collectAsStateWithLifecycle()
 
     StepsListScreen(
         state = state,
@@ -30,6 +31,14 @@ fun StepsListRoute(
         onGrant = onGrant,
         onOpenDay = onOpenDay,
         progress = running,
+        freshness =
+            freshness?.let { age ->
+                com.ruizurraca.healthmanager.core.ui.MetricsFreshness(
+                    com.ruizurraca.healthmanager.core.ui
+                        .ageText(age),
+                    age is com.ruizurraca.healthmanager.core.domain.Freshness.Stale,
+                )
+            },
         historyProgress = history,
         loadOlder = loadOlder,
         onLoadOlder = {

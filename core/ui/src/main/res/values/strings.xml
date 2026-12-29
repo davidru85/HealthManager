@@ -24,4 +24,10 @@
         <item quantity="other">Minimum %1$d beats per minute, average %2$d, maximum %3$d</item>
     </plurals>
     <string name="importing_week_progress">Importing week %1$d of %2$d</string>
+    <string name="not_synced">Not synced yet</string>
+    <string name="updating">Updating…</string>
+    <string name="updated_just_now">Updated just now</string>
+    <string name="updated_minutes">Updated %1$d min ago</string>
+    <string name="updated_hours">Updated %1$d h ago</string>
+    <string name="updated_days">Updated %1$d d ago</string>
 </resources>

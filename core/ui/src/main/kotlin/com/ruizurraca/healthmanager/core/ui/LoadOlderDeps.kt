@@ -22,7 +22,12 @@ class LoadOlderDeps
         private val historyAccessResult: HistoryAccessResultUseCase,
         /** The sync's running flag every list header reads (P16-23). */
         private val observeSyncStatus: com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase,
+        /** This type's age line, from the same tick the dashboard uses (P16-24). */
+        private val freshnessOfList: com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase,
     ) {
+        fun freshness(type: HealthDataType): Flow<com.ruizurraca.healthmanager.core.domain.Freshness?> =
+            freshnessOfList(type)
+
         fun running(): Flow<Boolean> =
             observeSyncStatus().map { it is com.ruizurraca.healthmanager.core.model.SyncStatus.Running }
 

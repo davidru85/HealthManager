@@ -69,6 +69,16 @@ class WeightListViewModel
                     initialValue = false,
                 )
 
+        /** P16-24: this type's own age, with the dashboard's words and 24-hour warning. */
+        val freshness: StateFlow<com.ruizurraca.healthmanager.core.domain.Freshness?> =
+            loadOlderDeps
+                .freshness(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
+                )
+
         /** ADR-030: how far this type's full-history import has got, so the list can say so. */
         val importProgress: StateFlow<com.ruizurraca.healthmanager.core.model.ImportProgress?> =
             observeList()

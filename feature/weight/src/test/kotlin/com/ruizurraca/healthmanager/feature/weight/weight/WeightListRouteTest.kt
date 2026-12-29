@@ -63,6 +63,11 @@ class WeightListRouteTest {
                     LoadOlderHistoryUseCase(history),
                     HistoryAccessResultUseCase(history),
                     ObserveSyncStatusUseCase(sync),
+                    com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
+                        sync,
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
                 ),
             observeList = ObserveWeightListUseCase(observeToday, sync, FakeWeightRepository(), FakeHistoryDepthStore()),
             requestSync = RequestSyncUseCase(sync),

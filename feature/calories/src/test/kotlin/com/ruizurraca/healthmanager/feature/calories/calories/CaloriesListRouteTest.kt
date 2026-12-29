@@ -44,9 +44,18 @@ class CaloriesListRouteTest {
         val observeToday = ObserveTodayUseCase(FakeClock(TestDates.NOW), zone)
         val history = FakeHistoryRepository()
         return CaloriesListViewModel(
-            loadOlderHistory = LoadOlderHistoryUseCase(history),
-            historyAccessResult = HistoryAccessResultUseCase(history),
-            observeLoadOlder = ObserveLoadOlderUseCase(history),
+            loadOlderDeps =
+                com.ruizurraca.healthmanager.core.ui.LoadOlderDeps(
+                    ObserveLoadOlderUseCase(history),
+                    LoadOlderHistoryUseCase(history),
+                    HistoryAccessResultUseCase(history),
+                    ObserveSyncStatusUseCase(sync),
+                    com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
+                        sync,
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
+                ),
             observeList =
                 ObserveCaloriesListUseCase(
                     observeToday,
@@ -54,7 +63,6 @@ class CaloriesListRouteTest {
                     FakeCaloriesRepository(),
                     FakeHistoryDepthStore(),
                 ),
-            observeSyncStatus = ObserveSyncStatusUseCase(sync),
             requestSync = RequestSyncUseCase(sync),
             mapper =
                 CaloriesListMapper(

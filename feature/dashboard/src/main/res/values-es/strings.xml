@@ -12,12 +12,6 @@
     <string name="banner_action_turn_on_background">Activar</string>
     <string name="dashboard_eyebrow">Mi salud hoy</string>
     <string name="dashboard_title">Health Manager</string>
-    <string name="not_synced">Aún sin sincronizar</string>
-    <string name="updating">Actualizando…</string>
-    <string name="updated_just_now">Actualizado ahora mismo</string>
-    <string name="updated_minutes">Actualizado hace %1$d min</string>
-    <string name="updated_hours">Actualizado hace %1$d h</string>
-    <string name="updated_days">Actualizado hace %1$d d</string>
     <string name="dashboard_settings">Ajustes</string>
     <string name="dashboard_refresh">Actualizar</string>
     <string name="dashboard_cards">Tus datos</string>

@@ -26,4 +26,10 @@
         <item quantity="other">Mínimo %1$d pulsaciones por minuto, media %2$d, máximo %3$d</item>
     </plurals>
     <string name="importing_week_progress">Importando semana %1$d de %2$d</string>
+    <string name="not_synced">Aún sin sincronizar</string>
+    <string name="updating">Actualizando…</string>
+    <string name="updated_just_now">Actualizado ahora mismo</string>
+    <string name="updated_minutes">Actualizado hace %1$d min</string>
+    <string name="updated_hours">Actualizado hace %1$d h</string>
+    <string name="updated_days">Actualizado hace %1$d d</string>
 </resources>

@@ -43,9 +43,18 @@ class ExerciseListRouteTest {
         val observeToday = ObserveTodayUseCase(FakeClock(TestDates.NOW), zone)
         val history = FakeHistoryRepository()
         return ExerciseListViewModel(
-            loadOlderHistory = LoadOlderHistoryUseCase(history),
-            historyAccessResult = HistoryAccessResultUseCase(history),
-            observeLoadOlder = ObserveLoadOlderUseCase(history),
+            loadOlderDeps =
+                com.ruizurraca.healthmanager.core.ui.LoadOlderDeps(
+                    ObserveLoadOlderUseCase(history),
+                    LoadOlderHistoryUseCase(history),
+                    HistoryAccessResultUseCase(history),
+                    ObserveSyncStatusUseCase(sync),
+                    com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
+                        sync,
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
+                ),
             observeList =
                 ObserveExerciseListUseCase(
                     observeToday,
@@ -53,7 +62,6 @@ class ExerciseListRouteTest {
                     FakeExerciseRepository(),
                     FakeHistoryDepthStore(),
                 ),
-            observeSyncStatus = ObserveSyncStatusUseCase(sync),
             requestSync = RequestSyncUseCase(sync),
             dates = DateFormatters(UsLocale, deviceZone = zone),
             labels = { "" },

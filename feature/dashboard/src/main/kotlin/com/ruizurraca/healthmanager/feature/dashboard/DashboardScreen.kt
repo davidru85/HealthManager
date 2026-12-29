@@ -45,7 +45,6 @@ import com.ruizurraca.healthmanager.core.designsystem.HmScreenHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
-import com.ruizurraca.healthmanager.core.domain.AgeBucket
 import com.ruizurraca.healthmanager.core.domain.Freshness
 import com.ruizurraca.healthmanager.core.domain.toAgeBucket
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
@@ -259,36 +258,23 @@ private fun RefreshButton(
 /** A running sync says "updating" and keeps the previous age in parentheses when there is one. */
 @Composable
 private fun freshnessText(state: DashboardUiState): String {
-    if (!state.isRefreshing) return ageText(state.freshness)
+    if (!state.isRefreshing) {
+        return com.ruizurraca.healthmanager.core.ui
+            .ageText(state.freshness)
+    }
     val previous =
         (state.freshness as? Freshness.Fresh)?.age?.toAgeBucket()
             ?: (state.freshness as? Freshness.Stale)?.age?.toAgeBucket()
-    val updating = stringResource(R.string.updating)
-    return if (previous == null) updating else "$updating (${ageTextFor(previous)})"
-}
-
-@Composable
-private fun ageText(freshness: Freshness): String {
-    val bucket =
-        when (freshness) {
-            Freshness.Never -> null
-            is Freshness.Fresh -> freshness.age.toAgeBucket()
-            is Freshness.Stale -> freshness.age.toAgeBucket()
-        }
-    return when {
-        bucket == null -> stringResource(R.string.not_synced)
-        else -> ageTextFor(bucket)
+    val updating = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.updating)
+    return if (previous == null) {
+        updating
+    } else {
+        val age =
+            com.ruizurraca.healthmanager.core.ui
+                .ageTextFor(previous)
+        "$updating ($age)"
     }
 }
-
-@Composable
-private fun ageTextFor(bucket: AgeBucket): String =
-    when (bucket) {
-        AgeBucket.JustNow -> stringResource(R.string.updated_just_now)
-        is AgeBucket.Minutes -> stringResource(R.string.updated_minutes, bucket.n)
-        is AgeBucket.Hours -> stringResource(R.string.updated_hours, bucket.n)
-        is AgeBucket.Days -> stringResource(R.string.updated_days, bucket.n)
-    }
 
 /**
  * DESIGN §5.5: the one animation the design allows is the refresh icon turning, and it respects the

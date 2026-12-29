@@ -46,9 +46,18 @@ class StepsListRouteTest {
         val observeToday = ObserveTodayUseCase(FakeClock(TestDates.NOW), zone)
         val history = FakeHistoryRepository()
         return StepsListViewModel(
-            loadOlderHistory = LoadOlderHistoryUseCase(history),
-            historyAccessResult = HistoryAccessResultUseCase(history),
-            observeLoadOlder = ObserveLoadOlderUseCase(history),
+            loadOlderDeps =
+                com.ruizurraca.healthmanager.core.ui.LoadOlderDeps(
+                    ObserveLoadOlderUseCase(history),
+                    LoadOlderHistoryUseCase(history),
+                    HistoryAccessResultUseCase(history),
+                    ObserveSyncStatusUseCase(sync),
+                    com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
+                        sync,
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
+                ),
             observeList =
                 ObserveStepsListUseCase(
                     observeToday,
@@ -56,7 +65,6 @@ class StepsListRouteTest {
                     FakeStepsRepository(),
                     FakeHistoryDepthStore(),
                 ),
-            observeSyncStatus = ObserveSyncStatusUseCase(sync),
             requestSync = RequestSyncUseCase(sync),
             formatters = Formatters(UsLocale, deviceZone = zone),
             mapperToday = { TestDates.TODAY },
@@ -101,5 +109,66 @@ class StepsListRouteTest {
         }
 
         composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given a success 3 hours ago then the line says so without warning`() {
+        val sync = FakeSyncRepository()
+        sync.typeStates.value =
+            mapOf(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS to
+                    com.ruizurraca.healthmanager.core.model.TypeSyncState(
+                        com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS,
+                        com.ruizurraca.healthmanager.core.model.TypePhase.UP_TO_DATE,
+                        lastSuccessAt = TestDates.NOW.minusSeconds(3 * 3_600),
+                        lastError = null,
+                        importProgress = null,
+                    ),
+            )
+
+        composeRule.setContent {
+            HmTheme {
+                StepsListRoute(
+                    viewModel = viewModel(sync),
+                    onBack = {},
+                    onOpenDay = {},
+                    onGrant = {},
+                    onRequestHistory = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("metrics.freshness").assertExists()
+        composeRule.onNodeWithTag("metrics.freshness.warning").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given 25 hours ago then the line warns`() {
+        val sync = FakeSyncRepository()
+        sync.typeStates.value =
+            mapOf(
+                com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS to
+                    com.ruizurraca.healthmanager.core.model.TypeSyncState(
+                        com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS,
+                        com.ruizurraca.healthmanager.core.model.TypePhase.UP_TO_DATE,
+                        lastSuccessAt = TestDates.NOW.minusSeconds(25 * 3_600),
+                        lastError = null,
+                        importProgress = null,
+                    ),
+            )
+
+        composeRule.setContent {
+            HmTheme {
+                StepsListRoute(
+                    viewModel = viewModel(sync),
+                    onBack = {},
+                    onOpenDay = {},
+                    onGrant = {},
+                    onRequestHistory = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("metrics.freshness.warning").assertExists()
     }
 }

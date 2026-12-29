@@ -55,12 +55,20 @@ class HeartRateListRouteTest {
         val observeToday = ObserveTodayUseCase(FakeClock(TestDates.NOW), zone)
         val history = FakeHistoryRepository()
         return HeartRateListViewModel(
-            loadOlderHistory = LoadOlderHistoryUseCase(history),
-            historyAccessResult = HistoryAccessResultUseCase(history),
-            observeLoadOlder = ObserveLoadOlderUseCase(history),
+            loadOlderDeps =
+                com.ruizurraca.healthmanager.core.ui.LoadOlderDeps(
+                    ObserveLoadOlderUseCase(history),
+                    LoadOlderHistoryUseCase(history),
+                    HistoryAccessResultUseCase(history),
+                    ObserveSyncStatusUseCase(sync),
+                    com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
+                        sync,
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
+                ),
             observeList =
                 ObserveHeartRateListUseCase(observeToday, sync, FakeHeartRateRepository(), FakeHistoryDepthStore()),
-            observeSyncStatus = ObserveSyncStatusUseCase(sync),
             requestSync = RequestSyncUseCase(sync),
             formatters = Formatters(UsLocale, deviceZone = zone),
             dates = DateFormatters(UsLocale, deviceZone = zone),

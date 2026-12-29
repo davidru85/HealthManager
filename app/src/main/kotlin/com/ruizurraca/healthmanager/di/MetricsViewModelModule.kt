@@ -34,6 +34,15 @@ object MetricsViewModelModule {
     ): @JvmSuppressWildcards () -> LocalDate = { clock.instant().atZone(deviceZone()).toLocalDate() }
 
     @Provides
+    fun freshnessOfList(
+        syncRepository: SyncRepository,
+        clock: Clock,
+        ticks: kotlinx.coroutines.flow.Flow<Unit>,
+    ): com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase =
+        com.ruizurraca.healthmanager.core.domain.usecase
+            .FreshnessOfListUseCase(syncRepository, clock, ticks)
+
+    @Provides
     fun observeSyncStatus(syncRepository: SyncRepository): ObserveSyncStatusUseCase =
         ObserveSyncStatusUseCase(syncRepository)
 
