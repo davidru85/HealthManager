@@ -452,7 +452,7 @@ order listed. A sub-phase starts only when the previous one is merged.
 - [x] **P16-05** (D07) Make the history `loading` set atomic. **Done when:** the concurrency test passes and fails on the old code.
 - [x] **P16-06** (D06) The periodic worker does not sync without the background read permission. **Done when:** the worker returns success and no sync is run when the grant or the feature is missing.
 - [x] **P16-07** (D08) A failed v1 cleanup no longer blocks the periodic sync once the v1 work is cancelled and the v1 database is gone. **Done when:** the four cleanup outcomes are tested.
-- [ ] **P16-08** (D04) The dashboard age is the oldest successful sync among permitted types. **Done when:** a type 48 hours behind shows the stale warning and a type without permission does not count.
+- [x] **P16-08** (D04) The dashboard age is the oldest successful sync among permitted types. **Done when:** a type 48 hours behind shows the stale warning and a type without permission does not count.
 - [ ] **P16-09** (D03) Heart-rate retention finds the last whole day in the device zone. **Done when:** the `America/Los_Angeles` test keeps 60/90/120.
 - [ ] **P16-10** (D01) Apply a heart-rate page in transactions of at most 50 series, without losing late samples. **Done when:** the chunking tests pass and applying a page twice leaves the same database.
 - [ ] **P16-11** (D02) A deletion or edit that touches a condensed day re-reads that day and replaces its buckets. **Done when:** a deleted series stops counting, and without the history permission the summary is kept.

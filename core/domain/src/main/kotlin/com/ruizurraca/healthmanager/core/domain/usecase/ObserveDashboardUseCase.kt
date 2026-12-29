@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.domain.usecase
 
 import com.ruizurraca.healthmanager.core.domain.repository.HealthAccessRepository
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
+import com.ruizurraca.healthmanager.core.model.TypePhase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -21,7 +22,13 @@ class ObserveDashboardUseCase(
                 today = today,
                 // The persisted per-type rows are the only success that survives process death: the
                 // in-memory status is born null, which showed "not synced yet" after every restart.
-                lastSuccessAt = types.values.mapNotNull { it.lastSuccessAt }.maxOrNull() ?: status.lastSuccessAt,
+                // The page is as fresh as its least recently synced permitted type: the newest one
+                // hid a type that had not synced for days (sleep 48 h behind under steps synced now).
+                lastSuccessAt =
+                    types.values
+                        .filter { it.phase != TypePhase.PERMISSION_MISSING }
+                        .mapNotNull { it.lastSuccessAt }
+                        .minOrNull() ?: status.lastSuccessAt,
                 syncStatus = status,
                 degradedMode = degradedMode(permission.backgroundGranted, permission.backgroundFeatureAvailable),
             )

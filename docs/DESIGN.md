@@ -298,7 +298,7 @@ Numbers use the device locale's grouping (`8,432` / `8.432`).
 | Zero (real) | card | Value `0`, normal caption |
 | Importing (first run) | hero + affected cards | A card with saved data shows it unchanged while the import runs behind it. Only a card with nothing saved yet shows the line `Importing week 2 of 5` and a determinate linear progress bar in the accent colour |
 | Syncing | top area | Refresh icon rotates; freshness line reads `Updating…` and keeps the previous age after it. Lists and details show only a small circular indicator under the header. Content untouched and navigation never blocked |
-| Fresh | freshness line | `Updated 3 h ago` (`onSurfaceVariant`) |
+| Fresh | freshness line | `Updated 3 h ago` (`onSurfaceVariant`). The age is that of the permitted type whose last successful sync is oldest. |
 | Stale (> 24 h) | freshness line + banner | Line in `warning` colour with `warning` icon; banner `Data is more than a day old. Open Health Connect or refresh.` |
 | Never synced | freshness line | `Not synced yet` |
 | Permission missing for a type | card | Card keeps its accent but shows lock icon, caption `Permission needed` and a text button `Grant access`. If cached data exists, show it and a small `Permission revoked` chip |
