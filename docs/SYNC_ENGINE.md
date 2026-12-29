@@ -177,7 +177,7 @@ progress line and the Settings "Sync now" button do not stay disabled until the 
 | In-app unlink | The platform keeps reporting the grants until the process dies, so `HealthAccessRepositoryImpl` reports no grants for the rest of the process and clears `lastGrantedTypes`: no retention question is raised, and the cached cards read `PermissionMissing` (P9). `isUnlinked` is the same flag seen from the sync path (QA-003): the coordinator's `mayRun` refuses every run until the app asks for access again, so a refresh after an unlink reads nothing and the dialog's promise ("the app will stop reading your data") holds for the rest of the process. The repository is a singleton (QA-006), so every consumer sees the one flag |
 | Backgrounded read without permission (`SecurityException`) | Treat as interruption; maps to `PermissionMissing`. Verified V-04a on the AVD: the emulator grants background reads implicitly, so the exception itself was not observed; the type is the documented SDK contract |
 | Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. The library surfaces the platform `ERROR_RATE_LIMIT_EXCEEDED` as an `IllegalStateException` wrapping the `HealthConnectException`, so the mapper reads that cause's `errorCode`; any other `IllegalStateException` is still `Unexpected`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the code path has not been observed on a device; class names are still never matched |
-| `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |
+| `RemoteException` / `IOException` | `Transient`: WorkManager retries the periodic run, up to `SYNC_MAX_RETRIES` |
 | Token expired | Resync |
 | Room error (`SQLiteFullException`...) | Abort, report in UI |
 | Any failure outside a syncer (`SQLiteException` from `dirty_day` or the permission probe, an `IllegalArgumentException` from pagination, a failing throttle read) | Classified by the coordinator exactly like a syncer's: `sync` raises only `SyncRunFailure` and the status becomes `Failed`, never a raw exception with the status left `Running`. `SQLiteException` maps to `Unexpected("SQLiteException")`; `SQLiteFullException` keeps mapping to `StorageError` (QA-016) |
@@ -252,9 +252,8 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   (`TokenExpiredAllTypesTest`, `TokenExpiredSyncerRecoveryTest`) asserts on Room state, and a safety
   net in `SyncEngine` makes a syncer that forgets it a failed type instead of an aborted run.
 - **Retry (P5-11).** `SyncWorker` reads the report: a `TypeSyncResult.Failed(Transient)` returns
-  `Result.retry()` until `DomainConstants.SYNC_MAX_RETRIES` attempts, then success. The in-run
-  `RetryPolicy`/`AttemptCounter` helpers are unused by any runner (`TypeSyncRunner` that used them was
-  dead code and is gone); the retry that matters is WorkManager's, driven by the attempt count.
+  `Result.retry()` until `DomainConstants.SYNC_MAX_RETRIES` attempts, then success. The retry that
+  matters is WorkManager's, driven by the attempt count.
 - **Status (P6-01).** `SyncCoordinator` owns one status flow that every trigger updates, and a type
   that failed inside the report ends the run as `Failed`, not `Idle`.
 - **`runExclusive`.** A wipe and a source-priority recompute take a second mutex held for a whole
