@@ -529,7 +529,7 @@ Architecture decision ADR-020: **one UI module per data section** (one per Healt
 | (each type) | the type's own module | its list and detail screen, with routes wired in `:app` (ADR-034) |
 | Dashboard | `:feature:dashboard` | top bar, freshness line, banners, pull to refresh, grid layout **with slots** |
 
-Composition rule: feature modules never depend on each other. `:feature:dashboard` exposes `DashboardScreen(hero: @Composable () -> Unit, cards: List<@Composable () -> Unit>)`; `:app` passes `StepsCard()` as the hero and the other five cards, in the order of section 5.1. The grid layout (two columns, last odd card spanning both) is the Dashboard's responsibility, so a card never knows its position.
+Composition rule: feature modules never depend on each other. `:feature:dashboard` exposes `DashboardScreen(hero: @Composable () -> Unit, cards: List<@Composable () -> Unit>)`; `:app` passes `StepsCard()` as the hero and the other five cards, in the order of section 5.1. Each card's state comes from its own ViewModel in its type module (ADR-034), obtained with `hiltViewModel()`; `:app` only collects the six and fills the slots. The grid layout (two columns, last odd card spanning both) is the Dashboard's responsibility, so a card never knows its position.
 
 Shared look-and-feel lives in `:core:designsystem` (tokens, theme, `HmCard`, `HmIconBadge`, `HmEyebrow`, `SyncStatusLine`, `HmBanner`, `HmProgress`). The accent of each type is a design-system token (`HmAccent`) keyed by a design-system enum (`:core:designsystem` depends on nothing); each type module chooses its own accent.
 

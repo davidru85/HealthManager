@@ -9,14 +9,20 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
 import com.ruizurraca.healthmanager.feature.calories.CaloriesCard
+import com.ruizurraca.healthmanager.feature.calories.CaloriesCardViewModel
 import com.ruizurraca.healthmanager.feature.dashboard.BannerAction
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
 import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
 import com.ruizurraca.healthmanager.feature.exercise.ExerciseCard
+import com.ruizurraca.healthmanager.feature.exercise.ExerciseCardViewModel
 import com.ruizurraca.healthmanager.feature.heartrate.HeartRateCard
+import com.ruizurraca.healthmanager.feature.heartrate.HeartRateCardViewModel
 import com.ruizurraca.healthmanager.feature.sleep.SleepCard
+import com.ruizurraca.healthmanager.feature.sleep.SleepCardViewModel
 import com.ruizurraca.healthmanager.feature.steps.StepsCard
+import com.ruizurraca.healthmanager.feature.steps.StepsCardViewModel
 import com.ruizurraca.healthmanager.feature.weight.WeightCard
+import com.ruizurraca.healthmanager.feature.weight.WeightCardViewModel
 import com.ruizurraca.healthmanager.startup.ReportFullyDrawnEffect
 
 /**
@@ -39,10 +45,21 @@ fun AppDashboardRoute(
     onOpenHeartRate: () -> Unit = {},
 ) {
     val header: com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel = hiltViewModel()
-    val cards: DashboardCardsViewModel = hiltViewModel()
+    // One ViewModel per card, each owned by its type module (ADR-034). `:app` only fills the slots.
+    val steps: StepsCardViewModel = hiltViewModel()
+    val heartRate: HeartRateCardViewModel = hiltViewModel()
+    val weight: WeightCardViewModel = hiltViewModel()
+    val calories: CaloriesCardViewModel = hiltViewModel()
+    val sleep: SleepCardViewModel = hiltViewModel()
+    val exercise: ExerciseCardViewModel = hiltViewModel()
     val permissions: PermissionViewModel = hiltViewModel()
     val headerState by header.uiState.collectAsStateWithLifecycle()
-    val cardsState by cards.state.collectAsStateWithLifecycle()
+    val stepsState by steps.state.collectAsStateWithLifecycle()
+    val heartRateState by heartRate.state.collectAsStateWithLifecycle()
+    val weightState by weight.state.collectAsStateWithLifecycle()
+    val caloriesState by calories.state.collectAsStateWithLifecycle()
+    val sleepState by sleep.state.collectAsStateWithLifecycle()
+    val exerciseState by exercise.state.collectAsStateWithLifecycle()
     val snackbar by header.snackbar.collectAsStateWithLifecycle()
 
     val contractProvider = remember { HealthPermissionContractProvider() }
@@ -58,7 +75,14 @@ fun AppDashboardRoute(
     // shows cached rows. Android has no other signal for "the screen is really drawn", so the
     // cards' own cached-content state drives reportFullyDrawn once.
     val view = LocalView.current
-    ReportFullyDrawnEffect(hasCachedContent = cardsState.hasCachedContent) {
+    val hasCachedContent =
+        steps.hasCachedContent ||
+            heartRate.hasCachedContent ||
+            weight.hasCachedContent ||
+            calories.hasCachedContent ||
+            sleep.hasCachedContent ||
+            exercise.hasCachedContent
+    ReportFullyDrawnEffect(hasCachedContent = hasCachedContent) {
         (view.context as? android.app.Activity)?.reportFullyDrawn()
     }
 
@@ -75,14 +99,14 @@ fun AppDashboardRoute(
                 BannerAction.TURN_ON_BACKGROUND -> launcher.launch(permissions.backgroundPermissions())
             }
         },
-        hero = { StepsCard(cardsState.steps, onGrant = requestPermissions, onOpen = onOpenSteps) },
+        hero = { StepsCard(stepsState, onGrant = requestPermissions, onOpen = onOpenSteps) },
         cards =
             listOf(
-                { HeartRateCard(cardsState.heartRate, onGrant = requestPermissions, onOpen = onOpenHeartRate) },
-                { WeightCard(cardsState.weight, onGrant = requestPermissions, onOpen = onOpenWeight) },
-                { CaloriesCard(cardsState.calories, onGrant = requestPermissions, onOpen = onOpenCalories) },
-                { SleepCard(cardsState.sleep, onGrant = requestPermissions, onOpen = onOpenSleep) },
-                { ExerciseCard(cardsState.exercise, onGrant = requestPermissions, onOpen = onOpenExercise) },
+                { HeartRateCard(heartRateState, onGrant = requestPermissions, onOpen = onOpenHeartRate) },
+                { WeightCard(weightState, onGrant = requestPermissions, onOpen = onOpenWeight) },
+                { CaloriesCard(caloriesState, onGrant = requestPermissions, onOpen = onOpenCalories) },
+                { SleepCard(sleepState, onGrant = requestPermissions, onOpen = onOpenSleep) },
+                { ExerciseCard(exerciseState, onGrant = requestPermissions, onOpen = onOpenExercise) },
             ),
     )
 }

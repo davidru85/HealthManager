@@ -101,7 +101,7 @@ flowchart TB
   subgraph pres["Presentation · Compose and ViewModels (MVVM)"]
     onb[":feature:onboarding<br/>Permissions, status"]
     dash[":feature:dashboard<br/>Layout with slots"]
-    types[":feature:steps, heartrate, sleep,<br/>weight, calories, exercise<br/>One card per data type"]
+    types[":feature:steps, heartrate, sleep,<br/>weight, calories, exercise<br/>Card, list, detail and card ViewModel"]
     met[":core:ui<br/>Shared list and detail components"]
     sett[":feature:settings<br/>Settings and wipe"]
   end
