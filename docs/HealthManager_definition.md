@@ -88,7 +88,7 @@ The Changes API covers the backfilled-data requirement, but it imposes three rul
 ### Library versions
 
 - `connect-client`: stable is 1.1.0 (October 2025); the project compiles against `compileSdk = 37` (ADR-023) with AGP 8.9.1 or newer. The latest alpha is 1.2.0-alpha06 (August 2026) and adds `getChanges` with a page size. [Release notes](https://developer.android.com/jetpack/androidx/releases/health-connect), [Get started](https://developer.android.com/health-and-fitness/health-connect/get-started)
-- `connect-testing`: 1.0.0-alpha04, with `FakeHealthConnectClient` and `FakePermissionController`, which simulate changes tokens, paging and permissions. [Unit tests](https://developer.android.com/health-and-fitness/health-connect/test/unit-tests)
+- `connect-testing`: 1.0.0-alpha03 (ADR-023: alpha04 pulls `connect-client` 1.2.0-alpha05, which ADR-005 forbids), with `FakeHealthConnectClient` and `FakePermissionController`, which simulate changes tokens, paging and permissions. [Unit tests](https://developer.android.com/health-and-fitness/health-connect/test/unit-tests)
 - Room: Room 2.8.5 (`androidx.room`) and Room 3.0.3 (`androidx.room3`, without SupportSQLite APIs and KMP-oriented) are both current. [AndroidX versions](https://developer.android.com/jetpack/androidx/versions), [Room 3](https://developer.android.com/jetpack/androidx/releases/room3)
 
 ## Architecture
@@ -368,7 +368,7 @@ Buckets that Health Connect does not return are days without data and are stored
 | --- | --- | --- |
 | App comes to the foreground | `ProcessLifecycleOwner` at `ON_START` towards `SyncCoordinator` | If more than 5 minutes have passed since the last success |
 | Pull to refresh or button | ViewModel to use case | Always |
-| Periodic | Unique `PeriodicWorkRequest` (KEEP policy), hourly as in the official sample, adjustable | Background permission granted, feature available and battery not low |
+| Periodic | Unique `PeriodicWorkRequest` (UPDATE policy), every 4 hours by default (ADR-031), adjustable in Settings (15 minutes, 1, 2 or 4 hours) | Background permission granted, feature available and battery not low |
 | Permissions just granted | Onboarding | Immediately |
 | Expiry reminder | `WorkManager` with a local notification | No background permission and 25 days without syncing |
 
@@ -770,10 +770,10 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Replacing the old app (13 December 2026):** the old HealthManager's applicationId is reused so the new app replaces it as an update. The steps are in the development plan, section "Replacing the previous HealthManager".
 - **Lesson from the previous design (13 December 2026):** its biggest problem was reading and syncing from Health Connect into Room. The sync engine is the critical piece and is validated first.
 - **minSdk, No. 3 (13 December 2026):** 34 (Android 14). Health Connect ships with the system and the install and update flows disappear.
-- **Frequency, No. 6 (13 December 2026):** hourly by default, adjustable in Settings (WorkManager's minimum for periodic work is 15 minutes).
+- **Frequency, No. 6 (13 December 2026):** hourly by default, adjustable in Settings (WorkManager's minimum for periodic work is 15 minutes). Since ADR-031 (27 December 2026) the default is 4 hours.
 - **Background permission denied, No. 7 (13 December 2026):** degraded mode with a persistent notice and a local reminder after 25 days.
 - **Deduplication, No. 8 (13 December 2026):** configurable source priority plus overlap detection; rules in the sync engine, section 8.
-- **History, No. 9 (13 December 2026):** optional history permission, 1 year by default.
+- **History, No. 9 (13 December 2026):** optional history permission, 1 year by default. Since ADR-032 the depth is loaded on demand from each list; the 1-year default no longer applies.
 - **Units, No. 16 (13 December 2026):** per regional settings, metric by default.
 - **Room, No. 4 (13 December 2026):** Room 3.0.x (`androidx.room3`), with KSP and a `SQLiteDriver`. Room 2.x is in maintenance mode, Room 3 is coroutines-first and leaves the project ready for KMP. SQLCipher supports Room 3 through its own driver. Phase 1 checks that the migration testing utilities are available.
 - **connect-client, No. 5 (13 December 2026):** start on stable 1.1.0 and move to 1.2.0 once it reaches beta or stable. The SDK is isolated in `HealthConnectDataSource`, so the upgrade touches a single module. If change pages turn out too large in phase 4, moving to the alpha early for the `getChanges` page size will be evaluated.
@@ -793,6 +793,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Two-tier history sync, ADR-030 (2026-12-26):** the automatic import covers 30 days; opening a list imports that type's configured range (1 year by default) in the background; the calories list reads 365 days; every list is newest first. No. 9 (history permission optional, 1 year by default) is unchanged. Superseded by ADR-032 on 2026-12-27.
 - **Today first, ADR-031 (2026-12-27, accepted):** every run reads today for all permitted types before the per-type sync, and re-reads the previous 30 days at most once per local day and per type, without moving changes tokens or import cursors; a run already in flight is never preempted. The default background interval is 4 hours and a stored user choice is kept. Supersedes No. 6 (ADR-006) in part.
 - **History on demand, ADR-032 (2026-12-27, accepted):** lists show 30 days and load 3 months and then a year from a button at their end, for that type only, remembering the depth; the history permission is asked for by that button and a denial hides it; the history-range setting is removed; charts and detail screens never request older data. Supersedes ADR-030 and amends No. 9 (ADR-009).
+- **Phase 16 owner decisions (29 December 2026):** the owner answered the open questions of analysis run `20261228T161529Z`. ADR-033 (heart-rate chunked transactions and the token after the page) relaxes the atomicity principle for heart rate only, and ADR-034 (lists, details and cards per type module, shared UI in `:core:ui`) supersedes ADR-025. The record of every decision and the step-by-step instructions are in `docs/tasks/P16.md`; the items are `BACKLOG.md` phase 16.
 
 ## References
 

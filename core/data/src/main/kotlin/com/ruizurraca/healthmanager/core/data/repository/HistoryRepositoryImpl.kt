@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -62,11 +64,11 @@ class HistoryRepositoryImpl
             }
 
         override fun loadOlder(type: HealthDataType) {
-            if (type in loading.value) return
-            loading.value = loading.value + type
+            val before = loading.getAndUpdate { it + type }
+            if (type in before) return
             scope.launch {
                 guardedSuspend(logger, "history") { load(type) }
-                loading.value = loading.value - type
+                loading.update { it - type }
             }
         }
 

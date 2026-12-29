@@ -446,16 +446,16 @@ order listed. A sub-phase starts only when the previous one is merged.
 ### 16.1 Delivery, documents, sync engine and data
 
 - [x] **P16-01** (D14) *(delivered by pull request #188, 2026-12-29)* Open one pull request for the 16 fix commits of run `20261228T161529Z`, keeping them separate. **Done when:** the pull request is merged by the owner and `main` holds the 16 commits.
-- [ ] **P16-02** (D01, D10, D15) Write ADR-033 (heart-rate chunked transactions, token after the page) and ADR-034 (lists and details per type module, shared `:core:ui`). **Done when:** both exist, the ADR index, the definition's decision log and `AGENTS.md` principle 3 agree, and the owner accepts them by merging sub-phase 16.1.
+- [x] **P16-02** (D01, D10, D15) Write ADR-033 (heart-rate chunked transactions, token after the page) and ADR-034 (lists and details per type module, shared `:core:ui`). **Done when:** both exist, the ADR index, the definition's decision log and `AGENTS.md` principle 3 agree, and the owner accepts them by merging sub-phase 16.1.
 - [ ] **P16-03** (D11, D16, D17) Fix the documentation contradictions: 4-hour default, history on demand, `UPDATE` policy, `connect-testing` alpha03. **Done when:** the greps in the spec return nothing.
 - [ ] **P16-04** (D18a) Delete the unused retry abstractions and their tests. **Done when:** neither `RetryPolicy`, `AttemptCounter` nor `isRetryable` exists in any module.
-- [ ] **P16-05** (D07) Make the history `loading` set atomic. **Done when:** the concurrency test passes and fails on the old code.
-- [ ] **P16-06** (D06) The periodic worker does not sync without the background read permission. **Done when:** the worker returns success and no sync is run when the grant or the feature is missing.
-- [ ] **P16-07** (D08) A failed v1 cleanup no longer blocks the periodic sync once the v1 work is cancelled and the v1 database is gone. **Done when:** the four cleanup outcomes are tested.
-- [ ] **P16-08** (D04) The dashboard age is the oldest successful sync among permitted types. **Done when:** a type 48 hours behind shows the stale warning and a type without permission does not count.
-- [ ] **P16-09** (D03) Heart-rate retention finds the last whole day in the device zone. **Done when:** the `America/Los_Angeles` test keeps 60/90/120.
-- [ ] **P16-10** (D01) Apply a heart-rate page in transactions of at most 50 series, without losing late samples. **Done when:** the chunking tests pass and applying a page twice leaves the same database.
-- [ ] **P16-11** (D02) A deletion or edit that touches a condensed day re-reads that day and replaces its buckets. **Done when:** a deleted series stops counting, and without the history permission the summary is kept.
+- [x] **P16-05** (D07) Make the history `loading` set atomic. **Done when:** the concurrency test passes and fails on the old code.
+- [x] **P16-06** (D06) The periodic worker does not sync without the background read permission. **Done when:** the worker returns success and no sync is run when the grant or the feature is missing.
+- [x] **P16-07** (D08) A failed v1 cleanup no longer blocks the periodic sync once the v1 work is cancelled and the v1 database is gone. **Done when:** the four cleanup outcomes are tested.
+- [x] **P16-08** (D04) The dashboard age is the oldest successful sync among permitted types. **Done when:** a type 48 hours behind shows the stale warning and a type without permission does not count.
+- [x] **P16-09** (D03) Heart-rate retention finds the last whole day in the device zone. **Done when:** the `America/Los_Angeles` test keeps 60/90/120.
+- [x] **P16-10** (D01) Apply a heart-rate page in transactions of at most 50 series, without losing late samples. **Done when:** the chunking tests pass and applying a page twice leaves the same database.
+- [x] **P16-11** (D02) A deletion or edit that touches a condensed day re-reads that day and replaces its buckets. **Done when:** a deleted series stops counting, and without the history permission the summary is kept.
 
 ### 16.2 Module layout
 

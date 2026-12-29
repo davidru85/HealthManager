@@ -70,8 +70,16 @@ class HeartRateRetentionTest {
         )
     }
 
-    private fun retention(db: HealthDatabase) =
-        HeartRateRetention(db.heartRateRetentionDao(), RoomTransactionRunner(db), Clock.fixed(now, ZoneOffset.UTC))
+    private fun retention(
+        db: HealthDatabase,
+        at: Instant = now,
+        zone: java.time.ZoneId = ZoneOffset.UTC,
+    ) = HeartRateRetention(
+        heartRateDao = db.heartRateRetentionDao(),
+        transactionRunner = RoomTransactionRunner(db),
+        clock = Clock.fixed(at, ZoneOffset.UTC),
+        zone = { zone },
+    )
 
     @Test
     fun `given old non-duplicate samples then they become one bucket and the detail is gone`() =
@@ -239,6 +247,49 @@ class HeartRateRetentionTest {
 
             assertThat(db.heartRateDao().countSamples()).isEqualTo(1)
             assertThat(db.heartRateDao().dailySnapshot(listOf(freshDate)).size).isEqualTo(1)
+            db.close()
+        }
+
+    @Test
+    fun `given America Los_Angeles when the cutoff falls mid-day then that day is not condensed`() =
+        runTest {
+            // 2026-12-15T02:00Z is 18:00 on 2026-12-14 in Los Angeles, so the cutoff splits that local
+            // day; condensing it in UTC left the day at 120/120/120 until the next retention pass.
+            val db = db()
+            series(db)
+            val day = LocalDate.of(2026, 11, 14)
+            val base = Instant.parse("2026-11-14T19:00:00Z")
+            listOf(60, 90, 120).forEachIndexed { index, bpm ->
+                db.heartRateDao().upsertSamples(
+                    listOf(
+                        HeartRateSampleEntity(
+                            seriesHcId = "s1",
+                            timeEpochMs = base.plusSeconds(index * 60L).toEpochMilli(),
+                            localDate = day,
+                            bpm = bpm,
+                            isDuplicate = false,
+                        ),
+                    ),
+                )
+            }
+
+            retention(db, at = Instant.parse("2026-12-15T02:00:00Z"), zone = java.time.ZoneId.of("America/Los_Angeles"))
+                .run()
+
+            assertThat(db.heartRateRetentionDao().bucketsOn(day).size).isEqualTo(0)
+            assertThat(db.heartRateDao().countSamples()).isEqualTo(3)
+
+            retention(db, at = Instant.parse("2026-12-16T02:00:00Z"), zone = java.time.ZoneId.of("America/Los_Angeles"))
+                .run()
+
+            assertThat(db.heartRateRetentionDao().bucketsOn(day).size).isEqualTo(1)
+            assertThat(
+                db
+                    .heartRateRetentionDao()
+                    .bucketsOn(day)
+                    .single()
+                    .samplesCount,
+            ).isEqualTo(3)
             db.close()
         }
 }

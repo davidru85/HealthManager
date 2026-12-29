@@ -50,6 +50,8 @@ class HeartRateRetentionWorkerTest {
 
         override suspend fun countBuckets(): Int = 0
 
+        override suspend fun countSeries(): Int = 0
+
         override suspend fun bucket(
             origin: String,
             start: Long,
@@ -83,6 +85,7 @@ class HeartRateRetentionWorkerTest {
                     override suspend fun <T> run(block: suspend () -> T): T = block()
                 },
             clock = java.time.Clock.fixed(java.time.Instant.parse("2026-12-16T12:00:00Z"), java.time.ZoneOffset.UTC),
+            zone = { java.time.ZoneOffset.UTC },
         )
 
     private fun worker(

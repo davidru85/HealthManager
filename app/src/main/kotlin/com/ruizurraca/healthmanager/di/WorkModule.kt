@@ -71,11 +71,13 @@ object WorkModule {
         database: com.ruizurraca.healthmanager.core.database.HealthDatabase,
         transactionRunner: com.ruizurraca.healthmanager.core.database.TransactionRunner,
         clock: java.time.Clock,
+        deviceZone: @kotlin.jvm.JvmSuppressWildcards () -> java.time.ZoneId,
     ): com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateRetention =
         com.ruizurraca.healthmanager.core.data.sync.heartrate.HeartRateRetention(
             heartRateDao = database.heartRateRetentionDao(),
             transactionRunner = transactionRunner,
             clock = clock,
+            zone = deviceZone,
         )
 
     @Provides

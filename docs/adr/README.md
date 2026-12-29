@@ -36,6 +36,8 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 | [030](030-two-tier-history-sync.md) | Two-tier history sync: 30 days first, the full range when a list is opened | Superseded by ADR-032 (2026-12-27) |
 | [031](031-today-first-and-daily-recent-read.md) | Today first, previous 30 days once a day, 4-hour default | Accepted 2026-12-27 — P15-01 |
 | [032](032-history-on-demand.md) | History is loaded on demand from the end of each list | Accepted 2026-12-27 — P15-01 |
+| [033](033-heart-rate-chunked-transactions.md) | Heart rate applies a page in chunks and saves the token after the page | Accepted on merge of P16 16.1 — P16-02 |
+| [034](034-lists-and-details-per-type-module.md) | Lists and details live in their type module, shared UI in `:core:ui` | Accepted on merge of P16 16.1 — P16-02 |
 
 ADR-001..ADR-020 were reviewed decision by decision against `docs/HealthManager_definition.md` (P0-01, 2026-12-14); each Decision section matches its row in the definition's Decisions table. ADR-021 (non-functional requirements) is added by P0-04 and ADR-022 (charts) by P8-02.
 

@@ -18,6 +18,9 @@ object DomainConstants {
     val DEFAULT_SYNC_INTERVAL: Duration = Duration.ofHours(4)
     val MIN_SYNC_INTERVAL: Duration = Duration.ofMinutes(15)
     const val IN_CLAUSE_CHUNK: Int = 500
+
+    /** Series per Room transaction when a heart-rate page is applied (ADR-033). */
+    const val HR_APPLY_CHUNK: Int = 50
     val HR_DETAIL_RETENTION: Duration = Duration.ofDays(30)
     val HR_BUCKET: Duration = Duration.ofMinutes(5)
     const val SLEEP_OVERLAP_THRESHOLD: Double = 0.5

@@ -36,6 +36,10 @@ interface HeartRateRetentionDao {
     @Query("SELECT COUNT(*) FROM heart_rate_bucket")
     suspend fun countBuckets(): Int
 
+    /** Series count, used to prove where the chunk boundary of ADR-033 fell. */
+    @Query("SELECT COUNT(*) FROM heart_rate_series")
+    suspend fun countSeries(): Int
+
     /** Whether a day was already condensed; re-merging an old sample would double count it. */
     @Query("SELECT COUNT(*) FROM heart_rate_bucket WHERE local_date = :date")
     suspend fun countBucketsOn(date: LocalDate): Int

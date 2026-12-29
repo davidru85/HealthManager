@@ -51,48 +51,148 @@ class HeartRateApplier(
     suspend fun apply(page: com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage): ApplyResult =
         apply(page.upserts, page.deletedIds)
 
+    /**
+     * One page in several transactions (ADR-033): deletions in chunks, then every record that touches
+     * a condensed day in one transaction, then the remaining series in chunks. Each transaction
+     * enqueues its own dirty days, so a crash loses at most the chunk in flight, and a repeated page
+     * writes the same rows again.
+     */
     private suspend fun apply(
         records: List<HcRecord>,
         deletedIds: List<String>,
-    ): ApplyResult =
+    ): ApplyResult {
+        val dirty = linkedSetOf<LocalDate>()
+        var written = 0
+        var skipped = 0
+
+        deletedIds.chunked(DomainConstants.HR_APPLY_CHUNK).forEach { chunk ->
+            val days = databaseAccess.write { db -> db.withWriteTransaction { applyDeletions(chunk, db) } }
+            dirty.addAll(days)
+        }
+
+        if (records.isNotEmpty()) {
+            val deviceZone = zone()
+            val incoming = records.filterIsInstance<HcHeartRateRecord>()
+            val split =
+                databaseAccess.read { db ->
+                    splitForCondensedDays(incoming, deviceZone, db.heartRateDao(), db.heartRateRetentionDao())
+                }
+            skipped = split.skippedStale
+            // Records for an already condensed day share one transaction: two series in the same
+            // 5-minute slot must see each other's bucket or the second drops the first.
+            if (split.late.isNotEmpty()) {
+                val lateResult = writeChunk(split.late)
+                dirty += lateResult.dirtyDays
+                written += lateResult.written
+            }
+            split.normal.chunked(DomainConstants.HR_APPLY_CHUNK).forEach { chunk ->
+                val result = writeChunk(chunk)
+                dirty += result.dirtyDays
+                written += result.written
+            }
+            if (records.any { it is HcRestingHeartRateRecord }) {
+                val restingResult = writeResting(records)
+                dirty += restingResult.dirtyDays
+                written += restingResult.written
+            }
+        }
+
+        return ApplyResult(
+            written = written,
+            skippedStale = skipped,
+            deleted = deletedIds.size,
+            dirtyDays = dirty,
+        )
+    }
+
+    /** Ids carry no class, so both tables are asked; the days are read before the rows go. */
+    private suspend fun applyDeletions(
+        ids: List<String>,
+        db: com.ruizurraca.healthmanager.core.database.HealthDatabase,
+    ): Set<LocalDate> {
+        val dao = db.heartRateDao()
+        val restingDao = db.restingHeartRateDao()
+        val days =
+            ids.chunked(DomainConstants.IN_CLAUSE_CHUNK).flatMap { chunk ->
+                chunk.flatMap { id -> dao.seriesDates(id) } + restingDao.dates(chunk)
+            }
+        ids.chunked(DomainConstants.IN_CLAUSE_CHUNK).forEach {
+            dao.deleteSeries(it)
+            restingDao.delete(it)
+        }
+        if (days.isNotEmpty()) {
+            db.dirtyDayDao().enqueue(days.map { DirtyDayEntity(HealthDataType.HEART_RATE, it, nowEpochMs()) })
+        }
+        return days.toSet()
+    }
+
+    /** The read half of a page: which series are stale, and which touch a condensed day. */
+    private class Split(
+        val normal: List<HcHeartRateRecord>,
+        val late: List<HcHeartRateRecord>,
+        val skippedStale: Int,
+    )
+
+    private suspend fun splitForCondensedDays(
+        incoming: List<HcHeartRateRecord>,
+        deviceZone: ZoneId,
+        dao: HeartRateDao,
+        retention: HeartRateRetentionDao,
+    ): Split {
+        val stored = storedVersions(incoming, dao)
+        val fresh = incoming.filterNot { record -> isStale(record, stored[record.id]) }
+        val cutoff = retentionCutoffEpochMs()
+        // One query per candidate date, and only for samples old enough to be bucketed.
+        val candidates =
+            buildSet {
+                if (cutoff == null) return@buildSet
+                fresh.forEach { record ->
+                    record.samples.forEach { sample ->
+                        if (sample.time.toEpochMilli() < cutoff) {
+                            add(localDateOf(sample.time, record.startOffsetSeconds, deviceZone))
+                        }
+                    }
+                }
+            }
+        val condensed = candidates.associateWith { retention.countBucketsOn(it) > 0 }
+        val late = mutableListOf<HcHeartRateRecord>()
+        val normal = mutableListOf<HcHeartRateRecord>()
+        fresh.forEach { record ->
+            val touchesCondensed =
+                cutoff != null &&
+                    record.samples.any { sample ->
+                        sample.time.toEpochMilli() < cutoff &&
+                            condensed[
+                                localDateOf(sample.time, record.startOffsetSeconds, deviceZone),
+                            ] == true
+                    }
+            if (touchesCondensed) late += record else normal += record
+        }
+        return Split(normal = normal, late = late, skippedStale = incoming.size - fresh.size)
+    }
+
+    /** One transaction for a set of series; its dirty days commit with it. */
+    private suspend fun writeChunk(chunk: List<HcHeartRateRecord>): ApplyResult =
         databaseAccess.write { db ->
             db.withWriteTransaction {
+                // The device zone is read per transaction: a page can straddle a zone change, and a
+                // chunk committed with the previous zone must not be re-derived with the new one.
                 val deviceZone = zone()
                 val dao = db.heartRateDao()
                 val dirty = linkedSetOf<LocalDate>()
 
-                // Deletions first: their old days must be recomputed, and the ids can be many. An id
-                // carries no class, so both tables are asked: a resting reading's day is as dirty as
-                // a series'.
-                val restingDao = db.restingHeartRateDao()
-                val deletedDays =
-                    deletedIds.chunked(DomainConstants.IN_CLAUSE_CHUNK).flatMap { chunk ->
-                        chunk.flatMap { id -> dao.seriesDates(id) } + restingDao.dates(chunk)
-                    }
-                deletedIds.chunked(DomainConstants.IN_CLAUSE_CHUNK).forEach {
-                    dao.deleteSeries(it)
-                    restingDao.delete(it)
-                }
-                dirty += deletedDays
+                val stored = storedVersions(chunk, dao)
+                dirty += storedDays(chunk, stored)
 
-                val incoming = records.filterIsInstance<HcHeartRateRecord>()
-                val stored = storedVersions(incoming, dao)
-                val fresh = incoming.filterNot { record -> isStale(record, stored[record.id]) }
-                val skipped = incoming.size - fresh.size
-                // A replaced series may have occupied other days; those are dirty as well.
-                dirty += storedDays(fresh, stored)
-
-                val rows = fresh.map { record -> record.toSeries(deviceZone) }
-                val routed = routeSamples(db.heartRateRetentionDao(), fresh, deviceZone)
+                val rows = chunk.map { record -> record.toSeries(deviceZone) }
+                val routed = routeSamples(db.heartRateRetentionDao(), chunk, deviceZone)
                 val samples = routed.detail
                 dirty += routed.bucketedDays
                 dao.upsertSeries(rows)
                 // Replaced as a block: the series is the parent, so its samples are whatever the
                 // incoming record says, never a merge with what was there before.
-                fresh.forEach { dao.deleteSamples(it.id) }
+                chunk.forEach { dao.deleteSamples(it.id) }
                 dao.upsertSamples(samples)
-
-                dirty += applyResting(records, db.restingHeartRateDao(), deviceZone)
 
                 dirty += rows.flatMap { listOf(it.localDateStart, it.localDateEnd) }
                 dirty += samples.map { it.localDate }
@@ -100,10 +200,22 @@ class HeartRateApplier(
 
                 ApplyResult(
                     written = rows.size,
-                    skippedStale = skipped,
-                    deleted = deletedIds.size,
+                    skippedStale = 0,
+                    deleted = 0,
                     dirtyDays = dirty,
                 )
+            }
+        }
+
+    /** Resting readings in their own transaction: they have no samples and no block to replace. */
+    private suspend fun writeResting(records: List<HcRecord>): ApplyResult =
+        databaseAccess.write { db ->
+            db.withWriteTransaction {
+                val days = applyResting(records, db.restingHeartRateDao(), zone())
+                if (days.isNotEmpty()) {
+                    db.dirtyDayDao().enqueue(days.map { DirtyDayEntity(HealthDataType.HEART_RATE, it, nowEpochMs()) })
+                }
+                ApplyResult(written = 0, skippedStale = 0, deleted = 0, dirtyDays = days)
             }
         }
 

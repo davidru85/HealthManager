@@ -116,6 +116,7 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 | `NO_HISTORY_WINDOW` | 30 days | definition |
 | `DEFAULT_HISTORY_RANGE` | 365 days (1 year) | ADR-009 |
 | `IN_CLAUSE_CHUNK` | 500 | definition |
+| `HR_APPLY_CHUNK` | 50 | ADR-033 |
 | `HR_DETAIL_RETENTION` | 30 days | ADR-011 |
 | `HR_BUCKET` | 5 minutes | ADR-011 |
 | `SLEEP_OVERLAP_THRESHOLD` | 0.5 (of the shorter session) | ADR-008 |
@@ -173,7 +174,7 @@ Rows SC-26 onwards record contradictions found during refinement passes and the 
 | --- | --- | --- | --- | --- |
 | D-01 | applicationId | `com.ruizurraca.healthmanager` (release), `com.ruizurraca.healthmanager.debug` (debug, `applicationIdSuffix = ".debug"`); same as the old app so v2 replaces it as an update | P1-01 | Decided 2026-12-13 |
 | D-02 | Old app signing key / upload key location, and the **last `versionCode` published on Play** | **No build was ever uploaded to Play** (only local beta builds): v2 starts at `versionCode = 1`, `versionName = "1.0.0"`; no `versionCode` ceiling from v1. Signing/upload-key location still comes from the developer's own `local.properties` and is never committed | P0-05, P10-05, P11 | Decided 2026-12-13 (signing location still user-owned) |
-| D-03 | Versions of AGP, Gradle, Kotlin, KSP, Hilt, Room 3, Compose BOM, WorkManager, Turbine, AssertK, Robolectric, detekt, Spotless, Kover (definition requires AGP >= 8.9.1, `compileSdk 36`, `connect-client 1.1.0`, `connect-testing 1.0.0-alpha04`, Room `androidx.room3` 3.0.x). v1 used AGP 9.x; the definition says 8.9.1+ | agent proposes a table with source URLs (official release notes), user approves | P1-01 | Delegated 2026-12-13 (agent proposes; table in `docs/VERSIONS.md`) |
+| D-03 | Versions of AGP, Gradle, Kotlin, KSP, Hilt, Room 3, Compose BOM, WorkManager, Turbine, AssertK, Robolectric, detekt, Spotless, Kover (definition requires AGP >= 8.9.1, `compileSdk 36`, `connect-client 1.1.0`, `connect-testing 1.0.0-alpha03 (ADR-023)`, Room `androidx.room3` 3.0.x). v1 used AGP 9.x; the definition says 8.9.1+ | agent proposes a table with source URLs (official release notes), user approves | P1-01 | Delegated 2026-12-13 (agent proposes; table in `docs/VERSIONS.md`) |
 | D-04 | Test stack | JUnit 4 + `kotlin.test` + AssertK + Turbine + Robolectric. JUnit 5 is **not** used anywhere (Robolectric, Compose UI Test, `MigrationTestHelper`, `work-testing` need JUnit 4) | P1-08 | Decided 2026-12-13 |
 | D-05 | Formatter/linter | detekt + **Spotless with ktlint** (the plain ktlint Gradle plugin did not cover main sources on AGP 9 in v1) | P1-07 | Decided 2026-12-13 |
 | D-06 | Where settings live (sync interval, history range, onboarding flags, pending revocation prompts, last reminder) | Preferences DataStore (`androidx.datastore:datastore-preferences`) behind `SettingsRepository` | P2-05, P3-09 | Decided 2026-12-13 |

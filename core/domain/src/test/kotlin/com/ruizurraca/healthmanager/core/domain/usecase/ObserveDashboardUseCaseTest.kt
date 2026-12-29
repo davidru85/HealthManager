@@ -83,9 +83,9 @@ class ObserveDashboardUseCaseTest {
         }
 
     @Test
-    fun `given type states with successes and status Idle null then lastSuccessAt is the newest type success`() =
+    fun `given type states with successes and status Idle null then lastSuccessAt is the oldest permitted success`() =
         runTest {
-            val older = Instant.parse("2026-12-15T08:00:00Z")
+            val older = Instant.parse("2026-12-13T12:00:00Z")
             val newest = Instant.parse("2026-12-15T11:00:00Z")
             sync.typeStates.value =
                 mapOf(
@@ -97,15 +97,79 @@ class ObserveDashboardUseCaseTest {
             sync.status.value = SyncStatus.Idle(lastSuccessAt = null)
 
             useCase().test {
-                // A fresh process has no in-memory success; the persisted rows are the truth.
+                // A fresh process has no in-memory success; the persisted rows are the truth, and
+                // the page is only as fresh as its least recently synced type.
+                assertEquals(older, awaitItem().lastSuccessAt)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given steps synced now and sleep 48 hours ago then lastSuccessAt is 48 hours ago`() =
+        runTest {
+            val now = Instant.parse("2026-12-15T12:00:00Z")
+            sync.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to typeState(HealthDataType.STEPS, now),
+                    HealthDataType.SLEEP to typeState(HealthDataType.SLEEP, now.minusSeconds(48 * 3600)),
+                )
+
+            useCase().test {
+                assertEquals(now.minusSeconds(48 * 3600), awaitItem().lastSuccessAt)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given a type in PERMISSION_MISSING with an older success then it does not count`() =
+        runTest {
+            val older = Instant.parse("2026-12-13T12:00:00Z")
+            val newest = Instant.parse("2026-12-15T11:00:00Z")
+            sync.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to typeState(HealthDataType.STEPS, newest),
+                    HealthDataType.SLEEP to
+                        typeState(HealthDataType.SLEEP, older).copy(phase = TypePhase.PERMISSION_MISSING),
+                )
+
+            useCase().test {
+                // A type the user cannot sync any more must not make the page look stale.
                 assertEquals(newest, awaitItem().lastSuccessAt)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given a permitted type that never succeeded then it is ignored`() =
+        runTest {
+            val success = Instant.parse("2026-12-15T11:00:00Z")
+            sync.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to typeState(HealthDataType.STEPS, success),
+                    HealthDataType.SLEEP to typeState(HealthDataType.SLEEP, null),
+                )
+
+            useCase().test {
+                assertEquals(success, awaitItem().lastSuccessAt)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given no stored success then the status value is used`() =
+        runTest {
+            val statusSuccess = Instant.parse("2026-12-15T09:00:00Z")
+            sync.status.value = SyncStatus.Idle(lastSuccessAt = statusSuccess)
+
+            useCase().test {
+                assertEquals(statusSuccess, awaitItem().lastSuccessAt)
                 cancelAndIgnoreRemainingEvents()
             }
         }
 
     private fun typeState(
         type: HealthDataType,
-        at: Instant,
+        at: Instant?,
     ) = TypeSyncState(
         type = type,
         phase = TypePhase.UP_TO_DATE,

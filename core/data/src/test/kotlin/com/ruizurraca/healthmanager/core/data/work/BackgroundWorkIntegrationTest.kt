@@ -295,7 +295,8 @@ class BackgroundWorkIntegrationTest {
                     appContext: android.content.Context,
                     workerClassName: String,
                     workerParameters: WorkerParameters,
-                ): ListenableWorker = SyncWorker(appContext, workerParameters, coordinator, SyncLogger { })
+                ): ListenableWorker =
+                    SyncWorker(appContext, workerParameters, coordinator, FakeAccess(granted), SyncLogger { })
             }
         return TestListenableWorkerBuilder
             .from(ApplicationProvider.getApplicationContext(), SyncWorker::class.java)

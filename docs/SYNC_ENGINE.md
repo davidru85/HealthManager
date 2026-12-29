@@ -72,7 +72,7 @@ Rules that hold across the passes:
 
 ## 2. Incremental
 
-Loop `changes(token)`; if `tokenExpired` → resync. Per page, in one transaction: apply upserts (mark old + new day dirty), apply deletions (read dates before deleting), enqueue dirty days, save the next token. After the last page: `aggregator.drain(type)` then `markSuccess`. If aggregation fails the days stay in `dirty_day`.
+Loop `changes(token)`; if `tokenExpired` → resync. Per page, in one transaction: apply upserts (mark old + new day dirty), apply deletions (read dates before deleting), enqueue dirty days, save the next token. After the last page: `aggregator.drain(type)` then `markSuccess`. If aggregation fails the days stay in `dirty_day`. Heart rate is the exception (ADR-033): the token is saved in its own write after the page was applied, which is safe because applying a page is idempotent. A heart-rate page is applied in transactions of at most 50 series (ADR-033); records that touch a condensed day share one transaction.
 
 A token only delivers the record classes it was issued for. Calories reissues it whenever the granted class set changes; heart rate reissues it when `RESTING_HEART_RATE` was covered and the grant is gone. A resumed initial import reuses the stored token only when its class signature still matches, and otherwise requests a new one and re-reads the blocks.
 
@@ -134,7 +134,7 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 2. Moved record → old and new day dirty.
 3. Children replaced as a block.
 4. `IN` chunked at 500.
-5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever. A sample that arrives after its day was condensed is written straight into a new per-origin bucket; if that origin already has a bucket for the slot, the sample is taken as counted and dropped. A source-priority change recomputes days that exist only as buckets: `HeartRateDao.distinctDates` unions `heart_rate_sample` with `heart_rate_bucket`, so a fully condensed day is not skipped. The day resolver loads every sample of the days it is given, so the syncer hands it one day per call.
+5. Heart rate retention: samples > 30 days condensed into per-origin 5-minute buckets (min/exact integer bpm sum/mean/max/count), then deleted; buckets and daily summaries kept forever. A sample that arrives after its day was condensed is written straight into a new per-origin bucket; if that origin already has a bucket for the slot, the sample is taken as counted and dropped. A source-priority change recomputes days that exist only as buckets: `HeartRateDao.distinctDates` unions `heart_rate_sample` with `heart_rate_bucket`, so a fully condensed day is not skipped. The day resolver loads every sample of the days it is given, so the syncer hands it one day per call. Only days that ended before the cutoff in the device zone are condensed. When a deletion or an edit touches a condensed day, the syncer reads that day again **before** it applies the page and replaces the day's buckets and samples in one transaction; it does so only with the history permission, and a read that throws leaves the summary and the token untouched so the next run retries.
 
 ## 7. Triggers
 
@@ -142,7 +142,7 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 | --- | --- |
 | Foreground (`ON_START`) | onboarding completed, and either > 5 min since last success or the stored type states disagree with the grants |
 | Pull to refresh / button | always |
-| Periodic (unique, KEEP, 4 h default) | background permission + feature + battery not low |
+| Periodic (unique, UPDATE, 4 h default) | background permission + feature + battery not low |
 | Permissions just granted | `onboardingCompleted` flips to true, or a foreground entry finds a granted type cached as `PermissionMissing` (or never read), or a type cached as readable is no longer granted |
 | Expiry reminder | no background permission and 25 days without sync |
 | Load more pressed | the user asked for the next depth of that type from its list; not throttled; application scope (ADR-032) |
@@ -150,6 +150,10 @@ metric is skipped, and a day with no bucket has **no** hourly row (never zero); 
 No trigger reads Health Connect while onboarding is incomplete: the guard is in
 `ForegroundSyncRegistration`, and `BackgroundSyncController` already gated on the same flag. After a
 wipe, nothing is imported until the user finishes onboarding again.
+
+The periodic worker does nothing, and touches no `sync_state` row, when the background read
+permission or feature is missing: it returns success without calling the coordinator, so a device
+without the grant is not reported as a failed run every four hours.
 
 `PERMISSIONS_GRANTED` is **not throttled**, exactly like `MANUAL`: a grant or revocation that the
 stored state does not show yet must reach the screen without waiting for the five-minute window.
@@ -177,7 +181,7 @@ progress line and the Settings "Sync now" button do not stay disabled until the 
 | In-app unlink | The platform keeps reporting the grants until the process dies, so `HealthAccessRepositoryImpl` reports no grants for the rest of the process and clears `lastGrantedTypes`: no retention question is raised, and the cached cards read `PermissionMissing` (P9). `isUnlinked` is the same flag seen from the sync path (QA-003): the coordinator's `mayRun` refuses every run until the app asks for access again, so a refresh after an unlink reads nothing and the dialog's promise ("the app will stop reading your data") holds for the rest of the process. The repository is a singleton (QA-006), so every consumer sees the one flag |
 | Backgrounded read without permission (`SecurityException`) | Treat as interruption; maps to `PermissionMissing`. Verified V-04a on the AVD: the emulator grants background reads implicitly, so the exception itself was not observed; the type is the documented SDK contract |
 | Quota exhausted | Map to `QuotaExceeded` and keep `dirty_day`. The library surfaces the platform `ERROR_RATE_LIMIT_EXCEEDED` as an `IllegalStateException` wrapping the `HealthConnectException`, so the mapper reads that cause's `errorCode`; any other `IllegalStateException` is still `Unexpected`. V-04b: 5 000 sequential aggregate calls produced **no** exception, so the code path has not been observed on a device; class names are still never matched |
-| `RemoteException` / `IOException` | `Transient`: up to 3 retries with 1 s / 2 s / 4 s backoff (`RetryPolicy`) |
+| `RemoteException` / `IOException` | `Transient`: WorkManager retries the periodic run, up to `SYNC_MAX_RETRIES` |
 | Token expired | Resync |
 | Room error (`SQLiteFullException`...) | Abort, report in UI |
 | Any failure outside a syncer (`SQLiteException` from `dirty_day` or the permission probe, an `IllegalArgumentException` from pagination, a failing throttle read) | Classified by the coordinator exactly like a syncer's: `sync` raises only `SyncRunFailure` and the status becomes `Failed`, never a raw exception with the status left `Running`. `SQLiteException` maps to `Unexpected("SQLiteException")`; `SQLiteFullException` keeps mapping to `StorageError` (QA-016) |
@@ -252,9 +256,8 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   (`TokenExpiredAllTypesTest`, `TokenExpiredSyncerRecoveryTest`) asserts on Room state, and a safety
   net in `SyncEngine` makes a syncer that forgets it a failed type instead of an aborted run.
 - **Retry (P5-11).** `SyncWorker` reads the report: a `TypeSyncResult.Failed(Transient)` returns
-  `Result.retry()` until `DomainConstants.SYNC_MAX_RETRIES` attempts, then success. The in-run
-  `RetryPolicy`/`AttemptCounter` helpers are unused by any runner (`TypeSyncRunner` that used them was
-  dead code and is gone); the retry that matters is WorkManager's, driven by the attempt count.
+  `Result.retry()` until `DomainConstants.SYNC_MAX_RETRIES` attempts, then success. The retry that
+  matters is WorkManager's, driven by the attempt count.
 - **Status (P6-01).** `SyncCoordinator` owns one status flow that every trigger updates, and a type
   that failed inside the report ends the run as `Failed`, not `Idle`.
 - **`runExclusive`.** A wipe and a source-priority recompute take a second mutex held for a whole
