@@ -446,7 +446,7 @@ order listed. A sub-phase starts only when the previous one is merged.
 ### 16.1 Delivery, documents, sync engine and data
 
 - [x] **P16-01** (D14) *(delivered by pull request #188, 2026-12-29)* Open one pull request for the 16 fix commits of run `20261228T161529Z`, keeping them separate. **Done when:** the pull request is merged by the owner and `main` holds the 16 commits.
-- [ ] **P16-02** (D01, D10, D15) Write ADR-033 (heart-rate chunked transactions, token after the page) and ADR-034 (lists and details per type module, shared `:core:ui`). **Done when:** both exist, the ADR index, the definition's decision log and `AGENTS.md` principle 3 agree, and the owner accepts them by merging sub-phase 16.1.
+- [x] **P16-02** (D01, D10, D15) Write ADR-033 (heart-rate chunked transactions, token after the page) and ADR-034 (lists and details per type module, shared `:core:ui`). **Done when:** both exist, the ADR index, the definition's decision log and `AGENTS.md` principle 3 agree, and the owner accepts them by merging sub-phase 16.1.
 - [ ] **P16-03** (D11, D16, D17) Fix the documentation contradictions: 4-hour default, history on demand, `UPDATE` policy, `connect-testing` alpha03. **Done when:** the greps in the spec return nothing.
 - [ ] **P16-04** (D18a) Delete the unused retry abstractions and their tests. **Done when:** neither `RetryPolicy`, `AttemptCounter` nor `isRetryable` exists in any module.
 - [ ] **P16-05** (D07) Make the history `loading` set atomic. **Done when:** the concurrency test passes and fails on the old code.

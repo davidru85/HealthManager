@@ -1,6 +1,6 @@
 # ADR-025: Lists and detail screens live in `:feature:metrics`
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-034
 - **Date:** 2026-12-19
 - **Deciders:** project owner (P11-01)
 - **Context task:** P11-01

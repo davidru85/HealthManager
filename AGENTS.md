@@ -54,7 +54,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 
 1. **Room is the UI's single source of truth.** The UI never queries Health Connect.
 2. **Idempotent sync.** Applying the same change batch twice leaves the DB identical (upsert keyed by `hc_id`).
-3. **Atomicity.** A change page's data, its dirty days and the new token commit in one Room transaction.
+3. **Atomicity.** A change page's data, its dirty days and the new token commit in one Room transaction. Exception (ADR-033): heart rate applies a page in several transactions and saves the token after the whole page.
 4. **Isolated domain.** No `androidx.health.connect` type leaves `:core:healthconnect`. `:core:domain` and `:core:model` are pure Kotlin (no Android).
 5. **Stale-while-revalidate.** Show cached data with its age; never replace content with a spinner after the first emission.
 6. **Never sum or show repeated data.** Steps and calories: always the Health Connect aggregate, never sum records locally.

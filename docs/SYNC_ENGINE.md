@@ -72,7 +72,7 @@ Rules that hold across the passes:
 
 ## 2. Incremental
 
-Loop `changes(token)`; if `tokenExpired` → resync. Per page, in one transaction: apply upserts (mark old + new day dirty), apply deletions (read dates before deleting), enqueue dirty days, save the next token. After the last page: `aggregator.drain(type)` then `markSuccess`. If aggregation fails the days stay in `dirty_day`.
+Loop `changes(token)`; if `tokenExpired` → resync. Per page, in one transaction: apply upserts (mark old + new day dirty), apply deletions (read dates before deleting), enqueue dirty days, save the next token. After the last page: `aggregator.drain(type)` then `markSuccess`. If aggregation fails the days stay in `dirty_day`. Heart rate is the exception (ADR-033): the token is saved in its own write after the page was applied, which is safe because applying a page is idempotent.
 
 A token only delivers the record classes it was issued for. Calories reissues it whenever the granted class set changes; heart rate reissues it when `RESTING_HEART_RATE` was covered and the grant is gone. A resumed initial import reuses the stored token only when its class signature still matches, and otherwise requests a new one and re-reads the blocks.
 
