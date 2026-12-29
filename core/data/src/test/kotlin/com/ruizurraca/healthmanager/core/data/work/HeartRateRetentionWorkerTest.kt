@@ -50,6 +50,8 @@ class HeartRateRetentionWorkerTest {
 
         override suspend fun countBuckets(): Int = 0
 
+        override suspend fun countSeries(): Int = 0
+
         override suspend fun bucket(
             origin: String,
             start: Long,

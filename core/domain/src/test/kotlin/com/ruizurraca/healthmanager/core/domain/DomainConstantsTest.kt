@@ -19,6 +19,7 @@ class DomainConstantsTest {
         assertEquals(Duration.ofHours(4), DomainConstants.DEFAULT_SYNC_INTERVAL)
         assertEquals(Duration.ofMinutes(15), DomainConstants.MIN_SYNC_INTERVAL)
         assertEquals(500, DomainConstants.IN_CLAUSE_CHUNK)
+        assertEquals(50, DomainConstants.HR_APPLY_CHUNK)
         assertEquals(Duration.ofDays(30), DomainConstants.HR_DETAIL_RETENTION)
         assertEquals(Duration.ofMinutes(5), DomainConstants.HR_BUCKET)
         assertEquals(0.5, DomainConstants.SLEEP_OVERLAP_THRESHOLD)

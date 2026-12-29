@@ -116,6 +116,7 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 | `NO_HISTORY_WINDOW` | 30 days | definition |
 | `DEFAULT_HISTORY_RANGE` | 365 days (1 year) | ADR-009 |
 | `IN_CLAUSE_CHUNK` | 500 | definition |
+| `HR_APPLY_CHUNK` | 50 | ADR-033 |
 | `HR_DETAIL_RETENTION` | 30 days | ADR-011 |
 | `HR_BUCKET` | 5 minutes | ADR-011 |
 | `SLEEP_OVERLAP_THRESHOLD` | 0.5 (of the shorter session) | ADR-008 |
