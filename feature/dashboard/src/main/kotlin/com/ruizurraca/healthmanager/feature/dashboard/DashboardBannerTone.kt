@@ -7,13 +7,12 @@ package com.ruizurraca.healthmanager.feature.dashboard
  * The one distinction this pins is that **stale data is a warning, not an error**: old data is not a
  * failure, and drawing it in the error colour says something broke.
  */
-enum class BannerTone { ERROR, WARNING, INFO }
+enum class BannerTone { ERROR, WARNING }
 
 object DashboardBannerTone {
     fun of(kind: DashboardBannerKind): BannerTone =
         when (kind) {
             DashboardBannerKind.ERROR -> BannerTone.ERROR
             DashboardBannerKind.STALE -> BannerTone.WARNING
-            DashboardBannerKind.DEGRADED -> BannerTone.INFO
         }
 }

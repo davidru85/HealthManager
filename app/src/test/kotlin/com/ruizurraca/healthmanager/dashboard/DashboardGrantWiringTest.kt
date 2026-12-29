@@ -5,9 +5,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.feature.dashboard.BannerAction
-import com.ruizurraca.healthmanager.feature.dashboard.DashboardBanner
-import com.ruizurraca.healthmanager.feature.dashboard.DashboardBannerKind
-import com.ruizurraca.healthmanager.feature.dashboard.DashboardBannerMessage
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState
 import com.ruizurraca.healthmanager.feature.steps.StepsCard
@@ -48,7 +45,7 @@ class DashboardGrantWiringTest {
     }
 
     @Test
-    fun `given the degraded banner then its action reaches the requester`() {
+    fun `given the degraded line then its action reaches the requester`() {
         val grants = AtomicInteger()
 
         composeRule.setContent {
@@ -56,14 +53,9 @@ class DashboardGrantWiringTest {
                 DashboardScreen(
                     state =
                         DashboardUiState.initial.copy(
-                            banners =
-                                listOf(
-                                    DashboardBanner(
-                                        kind = DashboardBannerKind.DEGRADED,
-                                        message = DashboardBannerMessage.DEGRADED,
-                                        action = BannerAction.TURN_ON_BACKGROUND,
-                                    ),
-                                ),
+                            degradedMode =
+                                com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode
+                                    .BACKGROUND_PERMISSION_MISSING,
                         ),
                     onRefresh = {},
                     onOpenSettings = {},
@@ -77,7 +69,7 @@ class DashboardGrantWiringTest {
         }
 
         // Tapping the banner action must not be a no-op, which is what the empty lambda made it.
-        composeRule.onNodeWithTag("dashboard.banner_action").performClick()
+        composeRule.onNodeWithTag("dashboard.degraded_action").performClick()
 
         assertEquals(1, grants.get())
     }

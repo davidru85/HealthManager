@@ -88,6 +88,25 @@ fun MetricsNoRecords(modifier: Modifier = Modifier) {
     )
 }
 
+/**
+ * "Not synced yet" (P16-25): a type that has never run, which is neither "no records" nor a failure.
+ * One centred line, no retry button; the process-level trigger owns the first sync.
+ */
+@Composable
+fun MetricsNotSynced(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.metrics_not_synced),
+        style = HmType.body,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = HmSpacing.screenMargin)
+                .testTag("metrics.not_synced"),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
+}
+
 /** Lock, caption and the one button that can fix it. */
 @Composable
 fun MetricsPermission(
@@ -165,6 +184,13 @@ private fun MetricsSkeletonPreview() {
 @Composable
 private fun MetricsNoRecordsPreview() {
     HmTheme { MetricsNoRecords() }
+}
+
+@Preview(name = "Not synced, light", showBackground = true)
+@Preview(name = "Not synced, dark", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun MetricsNotSyncedPreview() {
+    HmTheme { MetricsNotSynced() }
 }
 
 @Preview(name = "Permission, light", showBackground = true)

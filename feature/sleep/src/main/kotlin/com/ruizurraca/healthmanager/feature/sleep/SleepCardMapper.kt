@@ -24,14 +24,17 @@ class SleepCardMapper(
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> SleepCardUiState.PermissionMissing(cached = content)
             // Saved data stays on screen exactly as it is while the import runs behind it.
-            TypePhase.IMPORTING ->
-                content?.let { SleepCardUiState.Content(it) }
-                    ?: SleepCardUiState.Importing(
-                        progress = card.importProgress ?: return SleepCardUiState.Loading,
-                        content = null,
-                    )
+            TypePhase.IMPORTING -> importingOf(card, content)
 
-            TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
+            TypePhase.FAILED ->
+                content?.let { SleepCardUiState.Content(it) }
+                    ?: SleepCardUiState.Failed(
+                        card.lastError ?: com.ruizurraca.healthmanager.core.model.SyncFailure
+                            .Unexpected("Unknown"),
+                    )
+            TypePhase.NEVER_SYNCED ->
+                content?.let { SleepCardUiState.Content(it) } ?: SleepCardUiState.NotSynced
+            TypePhase.UP_TO_DATE ->
                 content?.let { SleepCardUiState.Content(it) } ?: SleepCardUiState.NoData
         }
     }
@@ -63,4 +66,12 @@ class SleepCardMapper(
                 },
         )
     }
+
+    private fun importingOf(
+        card: TypeCard<SleepSummary>,
+        content: SleepContent?,
+    ): SleepCardUiState =
+        content?.let { SleepCardUiState.Content(it) }
+            ?: card.importProgress?.let { SleepCardUiState.Importing(it, null) }
+            ?: SleepCardUiState.Loading
 }

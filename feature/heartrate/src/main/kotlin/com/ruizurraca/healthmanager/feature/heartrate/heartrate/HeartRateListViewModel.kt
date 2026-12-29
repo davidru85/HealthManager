@@ -7,7 +7,6 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,9 +21,7 @@ import javax.inject.Inject
 class HeartRateListViewModel
     @Inject
     constructor(
-        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
-        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
-        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
+        private val loadOlderDeps: com.ruizurraca.healthmanager.core.ui.LoadOlderDeps,
         observeList: ObserveHeartRateListUseCase,
         private val requestSync: RequestSyncUseCase,
         formatters: Formatters,
@@ -38,21 +35,39 @@ class HeartRateListViewModel
                 .map { card ->
                     val days = card.content
                     if (days == null) {
-                        return@map when (card.phase) {
-                            TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = null)
-                            TypePhase.NEVER_SYNCED, TypePhase.IMPORTING, TypePhase.UP_TO_DATE, TypePhase.FAILED ->
-                                MetricsUiState.NoData
-                        }
+                        return@map com.ruizurraca.healthmanager.core.ui.metricsStateFor(
+                            null,
+                            card.phase,
+                            card.lastError,
+                        )
                     }
                     val rows = mapper.rows(days)
-                    when (card.phase) {
-                        TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = rows)
-                        else -> MetricsUiState.Content(rows)
-                    }
+                    com.ruizurraca.healthmanager.core.ui
+                        .metricsStateFor(rows, card.phase, card.lastError)
                 }.stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = MetricsUiState.Loading,
+                )
+
+        /** True while a sync is running, which is what the header's progress line reads. */
+        val running: StateFlow<Boolean> =
+            loadOlderDeps
+                .running()
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = false,
+                )
+
+        /** P16-24: this type's own age, with the dashboard's words and 24-hour warning. */
+        val freshness: StateFlow<com.ruizurraca.healthmanager.core.domain.Freshness?> =
+            loadOlderDeps
+                .freshness(com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
                 )
 
         /** ADR-030: how far this type's full-history import has got, so the list can say so. */
@@ -67,7 +82,8 @@ class HeartRateListViewModel
 
         /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
         val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
-            observeLoadOlder(HealthDataType.HEART_RATE)
+            loadOlderDeps
+                .observe(HealthDataType.HEART_RATE)
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -75,11 +91,11 @@ class HeartRateListViewModel
                 )
 
         fun onLoadOlder() {
-            loadOlderHistory(HealthDataType.HEART_RATE)
+            loadOlderDeps.load(HealthDataType.HEART_RATE)
         }
 
         fun onAccessResult() {
-            historyAccessResult(HealthDataType.HEART_RATE)
+            loadOlderDeps.accessResult(HealthDataType.HEART_RATE)
         }
 
         fun refresh() {

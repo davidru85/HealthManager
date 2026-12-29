@@ -9,7 +9,6 @@ import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,22 +41,40 @@ class WeightListViewModel
                 val system = unitSystem.resolve(appSettings.unitsOverride, localeProvider.region())
                 val entries = card.content
                 if (entries == null) {
-                    return@combine when (card.phase) {
-                        TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = null)
-                        TypePhase.NEVER_SYNCED, TypePhase.IMPORTING, TypePhase.UP_TO_DATE, TypePhase.FAILED ->
-                            MetricsUiState.NoData
-                    }
+                    return@combine com.ruizurraca.healthmanager.core.ui.metricsStateFor(
+                        null,
+                        card.phase,
+                        card.lastError,
+                    )
                 }
                 val ui = mapper.map(entries, system)
-                when (card.phase) {
-                    TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = ui)
-                    else -> MetricsUiState.Content(ui)
-                }
+                com.ruizurraca.healthmanager.core.ui
+                    .metricsStateFor(ui, card.phase, card.lastError)
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                 initialValue = MetricsUiState.Loading,
             )
+
+        /** True while a sync is running, which is what the header's progress line reads. */
+        val running: StateFlow<Boolean> =
+            loadOlderDeps
+                .running()
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = false,
+                )
+
+        /** P16-24: this type's own age, with the dashboard's words and 24-hour warning. */
+        val freshness: StateFlow<com.ruizurraca.healthmanager.core.domain.Freshness?> =
+            loadOlderDeps
+                .freshness(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
+                )
 
         /** ADR-030: how far this type's full-history import has got, so the list can say so. */
         val importProgress: StateFlow<com.ruizurraca.healthmanager.core.model.ImportProgress?> =

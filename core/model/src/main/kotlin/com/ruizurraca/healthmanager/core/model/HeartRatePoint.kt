@@ -20,6 +20,12 @@ data class HeartRateRange(
     val avgBpm: Int,
     val maxBpm: Int,
     val fromBuckets: Boolean,
+    /**
+     * The offsets of the record that owns the interval, when one does. They are what the writer's
+     * clock read, and the chart labels must show those hours, not the device's.
+     */
+    val startOffsetSeconds: Int? = null,
+    val endOffsetSeconds: Int? = null,
 ) {
     init {
         require(points.isNotEmpty()) { "a range with no points is null, not an empty range" }

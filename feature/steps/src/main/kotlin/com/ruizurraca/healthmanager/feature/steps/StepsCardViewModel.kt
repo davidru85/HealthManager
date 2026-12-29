@@ -48,5 +48,12 @@ private fun StepsCardUiState.hasCachedContent(): Boolean =
         is StepsCardUiState.Content -> true
         is StepsCardUiState.PermissionMissing -> cached != null
         is StepsCardUiState.Importing -> content != null
-        StepsCardUiState.Loading, StepsCardUiState.NoData -> false
+        StepsCardUiState.Loading,
+
+        StepsCardUiState.NoData,
+
+        StepsCardUiState.NotSynced,
+
+        is StepsCardUiState.Failed,
+        -> false
     }

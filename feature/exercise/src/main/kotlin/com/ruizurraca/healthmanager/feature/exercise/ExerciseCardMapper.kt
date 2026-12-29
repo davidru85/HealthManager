@@ -23,14 +23,17 @@ class ExerciseCardMapper(
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> ExerciseCardUiState.PermissionMissing(cached = content)
             // Saved data stays on screen exactly as it is while the import runs behind it.
-            TypePhase.IMPORTING ->
-                content?.let { ExerciseCardUiState.Content(it) }
-                    ?: ExerciseCardUiState.Importing(
-                        progress = card.importProgress ?: return ExerciseCardUiState.Loading,
-                        content = null,
-                    )
+            TypePhase.IMPORTING -> importingOf(card, content)
 
-            TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
+            TypePhase.FAILED ->
+                content?.let { ExerciseCardUiState.Content(it) }
+                    ?: ExerciseCardUiState.Failed(
+                        card.lastError ?: com.ruizurraca.healthmanager.core.model.SyncFailure
+                            .Unexpected("Unknown"),
+                    )
+            TypePhase.NEVER_SYNCED ->
+                content?.let { ExerciseCardUiState.Content(it) } ?: ExerciseCardUiState.NotSynced
+            TypePhase.UP_TO_DATE ->
                 content?.let { ExerciseCardUiState.Content(it) } ?: ExerciseCardUiState.NoData
         }
     }
@@ -50,4 +53,12 @@ class ExerciseCardMapper(
                 },
         )
     }
+
+    private fun importingOf(
+        card: TypeCard<ExerciseSummary>,
+        content: ExerciseContent?,
+    ): ExerciseCardUiState =
+        content?.let { ExerciseCardUiState.Content(it) }
+            ?: card.importProgress?.let { ExerciseCardUiState.Importing(it, null) }
+            ?: ExerciseCardUiState.Loading
 }

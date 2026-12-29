@@ -34,6 +34,22 @@ object MetricsViewModelModule {
     ): @JvmSuppressWildcards () -> LocalDate = { clock.instant().atZone(deviceZone()).toLocalDate() }
 
     @Provides
+    fun freshnessOfList(
+        syncRepository: SyncRepository,
+        clock: Clock,
+        ticks: kotlinx.coroutines.flow.Flow<Unit>,
+    ): com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase =
+        com.ruizurraca.healthmanager.core.domain.usecase
+            .FreshnessOfListUseCase(syncRepository, clock, ticks)
+
+    @Provides
+    fun observeTypeState(
+        syncRepository: SyncRepository,
+    ): com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase =
+        com.ruizurraca.healthmanager.core.domain.usecase
+            .ObserveTypeStateUseCase(syncRepository)
+
+    @Provides
     fun observeSyncStatus(syncRepository: SyncRepository): ObserveSyncStatusUseCase =
         ObserveSyncStatusUseCase(syncRepository)
 
@@ -45,7 +61,10 @@ object MetricsViewModelModule {
     ): CaloriesListMapper = CaloriesListMapper(formatters, dates, labels)
 
     @Provides
-    fun heartRateCardMapper(dates: DateFormatters): HeartRateChartCardMapper = HeartRateChartCardMapper(dates)
+    fun heartRateCardMapper(
+        dates: DateFormatters,
+        labels: com.ruizurraca.healthmanager.core.ui.HeartRateChartCardLabels,
+    ): HeartRateChartCardMapper = HeartRateChartCardMapper(dates, labels)
 
     @Provides
     fun sleepDetailMapper(

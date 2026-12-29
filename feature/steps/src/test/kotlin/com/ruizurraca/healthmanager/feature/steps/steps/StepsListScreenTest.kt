@@ -115,7 +115,12 @@ class StepsListScreenTest {
 
     @Test
     fun `given failed with cache then the banner and the rows are both shown`() {
-        render(MetricsUiState.Failed(cached = content(), message = "Could not refresh"))
+        render(
+            MetricsUiState.Failed(
+                cached = content(),
+                reason = com.ruizurraca.healthmanager.core.model.SyncFailure.Transient,
+            ),
+        )
 
         composeRule.onNodeWithTag("metrics.banner").assertIsDisplayed()
         composeRule.onNodeWithTag("steps.list.row.2026-12-15").assertIsDisplayed()

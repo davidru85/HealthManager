@@ -16,6 +16,8 @@ import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.ImportProgressBody
+import com.ruizurraca.healthmanager.core.ui.R as HealthManagerCoreStrings
 
 /**
  * The calories card. Total is the headline; active is a secondary line and is never added to it.
@@ -43,12 +45,20 @@ fun CaloriesCard(
             onOpenTag = if (onOpen != null) "calories.open" else null,
         )
         when (state) {
+            CaloriesCardUiState.NotSynced ->
+                HmCardCaption(text = stringResource(HealthManagerCoreStrings.string.metrics_not_synced))
+            is CaloriesCardUiState.Failed ->
+                HmCardCaption(text = stringResource(HealthManagerCoreStrings.string.metrics_error_title_no_data))
             is CaloriesCardUiState.Content -> Value(state.content, accent)
             is CaloriesCardUiState.Importing ->
                 if (state.content == null) {
-                    HmCardCaption(text = stringResource(R.string.calories_importing_narrow))
+                    ImportProgressBody(
+                        progress = state.progress,
+                        accent = AccentKey.CALORIES,
+                        tagPrefix = "calories",
+                    )
                 } else {
-                    Value(state.content, accent, state.progress)
+                    Value(state.content, accent)
                 }
             is CaloriesCardUiState.PermissionMissing -> {
                 HmCardCaption(text = stringResource(R.string.calories_need_access), style = HmType.unit)
@@ -74,7 +84,6 @@ fun CaloriesCard(
 private fun Value(
     content: CaloriesContent,
     accent: androidx.compose.ui.graphics.Color,
-    progress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
 ) {
     val total = content.total
     val unit = stringResource(R.string.calories_unit)
@@ -100,14 +109,6 @@ private fun Value(
             style = HmType.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("calories.active"),
-        )
-    }
-    progress?.let {
-        Text(
-            text = stringResource(R.string.calories_importing, it.completedBlocks, it.totalBlocks),
-            style = HmType.caption,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("calories.progress"),
         )
     }
 }

@@ -28,6 +28,7 @@ data class HeartRateChartCardUi(
  */
 class HeartRateChartCardMapper(
     private val dates: DateFormatters,
+    private val labels: HeartRateChartCardLabels,
 ) {
     fun map(range: HeartRateRange): HeartRateChartCardUi {
         val min = range.minBpm
@@ -39,9 +40,11 @@ class HeartRateChartCardMapper(
             // Five bpm of headroom on each side, as the design's Y axis asks.
             yMin = (min - AXIS_PAD).toDouble().coerceAtLeast(0.0),
             yMax = (max + AXIS_PAD).toDouble(),
-            startLabel = dates.time(range.start, null),
+            // The record's own offset wins over the device zone: a session recorded at +09:00 must
+            // show its own clock, which the header already does (P16-20).
+            startLabel = dates.time(range.start, range.startOffsetSeconds),
             // An exclusive end at midnight is the end of the day, not its start.
-            endLabel = dates.time(range.end, null).let { if (it == "00:00") "24:00" else it },
+            endLabel = dates.time(range.end, range.endOffsetSeconds).let { if (it == "00:00") "24:00" else it },
             chartPoints =
                 HeartRateChartMath.chartPoints(range.points).map { point ->
                     point?.let { LinePoint(fraction(it.time, range), it.bpm) }
@@ -52,7 +55,7 @@ class HeartRateChartCardMapper(
                     midpoint(min.coerceAtLeast(0), max).toString(),
                     (max + AXIS_PAD).toString(),
                 ),
-            description = "Min $min bpm, average ${range.avgBpm} bpm, max $max bpm",
+            description = labels.description(min, range.avgBpm, max),
         )
     }
 

@@ -5,11 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
-import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
-import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
-import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightDetailUseCase
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,10 +24,10 @@ class WeightDetailViewModel
         observeDetail: ObserveWeightDetailUseCase,
         formatters: Formatters,
         dates: DateFormatters,
-        unitSystem: UnitSystemResolver,
-        localeProvider: LocaleProvider,
-        settings: SettingsRepository,
+        private val unitsInput: WeightUnitsInput,
         labels: WeightDetailLabels,
+        private val observeTypeState: com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase,
+        private val requestSync: com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val mapper = WeightDetailMapper(formatters, dates, labels)
@@ -39,19 +37,29 @@ class WeightDetailViewModel
             if (id == null) {
                 kotlinx.coroutines.flow.flowOf(MetricsUiState.NoData)
             } else {
-                combine(observeDetail(id), settings.settings) { detail, appSettings ->
-                    if (detail == null) {
-                        MetricsUiState.NoData
-                    } else {
-                        val system = unitSystem.resolve(appSettings.unitsOverride, localeProvider.region())
-                        MetricsUiState.Content(mapper.map(detail, system))
-                    }
-                }
+                com.ruizurraca.healthmanager.core.ui.detailStateFlow(
+                    content =
+                        combine(observeDetail(id), unitsInput.settings.settings) { detail, appSettings ->
+                            detail?.let {
+                                val system =
+                                    unitsInput.units.resolve(
+                                        appSettings.unitsOverride,
+                                        unitsInput.localeProvider.region(),
+                                    )
+                                mapper.map(it, system)
+                            }
+                        },
+                    typeState = observeTypeState(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT),
+                )
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                 initialValue = MetricsUiState.Loading,
             )
+
+        fun refresh() {
+            requestManualSync(requestSync)
+        }
 
         private companion object {
             const val STOP_TIMEOUT_MS = 5_000L

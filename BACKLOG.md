@@ -470,14 +470,14 @@ order listed. A sub-phase starts only when the previous one is merged.
 
 ### 16.3 What the user sees
 
-- [ ] **P16-20** (D05) The heart-rate chart of a sleep or exercise session shows the record's clock. **Done when:** the +09:00 test shows the same hours in chart and header.
-- [ ] **P16-21** (D13) Translate the heart-rate chart description and the repeated-hour marker. **Done when:** no production string is built in English in code.
-- [ ] **P16-22** (D09) All six dashboard cards with nothing saved show "Importing week N of M" and a bar. **Done when:** one test per card passes.
-- [ ] **P16-23** (N01) The six lists show the sync indicator while a sync runs. **Done when:** a test composing each real route fails without the wiring.
-- [ ] **P16-24** (N02) Each list shows the age of its own type, with the dashboard's text and 24-hour warning. **Done when:** one test per list covers fresh and stale.
-- [ ] **P16-25** (D12) Lists and cards tell "not synced yet" and "failed" apart from "no records". **Done when:** the mapping table is tested for lists and cards.
-- [ ] **P16-26** (D12) The five detail screens show missing permission and failure. **Done when:** each detail ViewModel has both tests.
-- [ ] **P16-27** (D18b) The degraded-mode notice is a fixed line by the freshness line, not a banner. **Done when:** it stays visible with an error and a stale banner on screen.
+- [x] **P16-20** (D05) The heart-rate chart of a sleep or exercise session shows the record's clock. **Done when:** the +09:00 test shows the same hours in chart and header.
+- [x] **P16-21** (D13) Translate the heart-rate chart description and the repeated-hour marker. **Done when:** no production string is built in English in code.
+- [x] **P16-22** (D09) All six dashboard cards with nothing saved show "Importing week N of M" and a bar. **Done when:** one test per card passes.
+- [x] **P16-23** (N01) The six lists show the sync indicator while a sync runs. **Done when:** a test composing each real route fails without the wiring.
+- [x] **P16-24** (N02) Each list shows the age of its own type, with the dashboard's text and 24-hour warning. **Done when:** one test per list covers fresh and stale.
+- [x] **P16-25** (D12) Lists and cards tell "not synced yet" and "failed" apart from "no records". **Done when:** the mapping table is tested for lists and cards.
+- [x] **P16-26** (D12) The five detail screens show missing permission and failure. **Done when:** each detail ViewModel has both tests.
+- [x] **P16-27** (D18b) The degraded-mode notice is a fixed line by the freshness line, not a banner. **Done when:** it stays visible with an error and a stale banner on screen.
 - [ ] **P16-28** (**owner**) Device check of this phase and publication of the corrected privacy policy. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.
 
 **Done when:** P16-01..P16-28 are done and the owner has accepted ADR-033 and ADR-034.

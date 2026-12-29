@@ -45,5 +45,12 @@ private fun SleepCardUiState.hasCachedContent(): Boolean =
         is SleepCardUiState.Content -> true
         is SleepCardUiState.PermissionMissing -> cached != null
         is SleepCardUiState.Importing -> content != null
-        SleepCardUiState.Loading, SleepCardUiState.NoData -> false
+        SleepCardUiState.Loading,
+
+        SleepCardUiState.NoData,
+
+        SleepCardUiState.NotSynced,
+
+        is SleepCardUiState.Failed,
+        -> false
     }

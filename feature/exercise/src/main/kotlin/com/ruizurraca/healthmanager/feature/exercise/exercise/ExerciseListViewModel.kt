@@ -8,7 +8,6 @@ import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
 import com.ruizurraca.healthmanager.core.model.ExerciseSession
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,9 +25,7 @@ import javax.inject.Inject
 class ExerciseListViewModel
     @Inject
     constructor(
-        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
-        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
-        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
+        private val loadOlderDeps: com.ruizurraca.healthmanager.core.ui.LoadOlderDeps,
         observeList: ObserveExerciseListUseCase,
         private val requestSync: RequestSyncUseCase,
         private val dates: DateFormatters,
@@ -45,6 +42,26 @@ class ExerciseListViewModel
                     initialValue = MetricsUiState.Loading,
                 )
 
+        /** True while a sync is running, which is what the header's progress line reads. */
+        val running: StateFlow<Boolean> =
+            loadOlderDeps
+                .running()
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = false,
+                )
+
+        /** P16-24: this type's own age, with the dashboard's words and 24-hour warning. */
+        val freshness: StateFlow<com.ruizurraca.healthmanager.core.domain.Freshness?> =
+            loadOlderDeps
+                .freshness(com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
+                )
+
         /** ADR-030: how far this type's full-history import has got, so the list can say so. */
         val importProgress: StateFlow<com.ruizurraca.healthmanager.core.model.ImportProgress?> =
             observeList()
@@ -57,7 +74,8 @@ class ExerciseListViewModel
 
         /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
         val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
-            observeLoadOlder(HealthDataType.EXERCISE)
+            loadOlderDeps
+                .observe(HealthDataType.EXERCISE)
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -65,11 +83,11 @@ class ExerciseListViewModel
                 )
 
         fun onLoadOlder() {
-            loadOlderHistory(HealthDataType.EXERCISE)
+            loadOlderDeps.load(HealthDataType.EXERCISE)
         }
 
         fun onAccessResult() {
-            historyAccessResult(HealthDataType.EXERCISE)
+            loadOlderDeps.accessResult(HealthDataType.EXERCISE)
         }
 
         fun refresh() {
@@ -79,17 +97,12 @@ class ExerciseListViewModel
         private fun TypeCard<List<ExerciseSession>>.toState(): MetricsUiState<List<ExerciseListRow>> {
             val sessions = content
             if (sessions == null) {
-                return when (phase) {
-                    TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = null)
-                    TypePhase.NEVER_SYNCED, TypePhase.IMPORTING, TypePhase.UP_TO_DATE, TypePhase.FAILED ->
-                        MetricsUiState.NoData
-                }
+                return com.ruizurraca.healthmanager.core.ui
+                    .metricsStateFor(null, phase, lastError)
             }
             val rows = mapper.rows(sessions)
-            return when (phase) {
-                TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = rows)
-                else -> MetricsUiState.Content(rows)
-            }
+            return com.ruizurraca.healthmanager.core.ui
+                .metricsStateFor(rows, phase, lastError)
         }
 
         private companion object {

@@ -11,28 +11,28 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
-import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListScreen
+import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListRoute
 import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListViewModel
 import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailScreen
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailViewModel
-import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListScreen
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListRoute
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListViewModel
 import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayViewModel
-import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListScreen
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListRoute
 import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListViewModel
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailViewModel
-import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListScreen
+import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListRoute
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListViewModel
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailScreen
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailViewModel
-import com.ruizurraca.healthmanager.feature.steps.steps.StepsListScreen
+import com.ruizurraca.healthmanager.feature.steps.steps.StepsListRoute
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsListViewModel
 import com.ruizurraca.healthmanager.feature.weight.weight.WeightDetailScreen
 import com.ruizurraca.healthmanager.feature.weight.weight.WeightDetailViewModel
-import com.ruizurraca.healthmanager.feature.weight.weight.WeightListScreen
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightListRoute
 import com.ruizurraca.healthmanager.feature.weight.weight.WeightListViewModel
 import java.time.LocalDate
 
@@ -62,25 +62,12 @@ private fun NavGraphBuilder.stepsRoutes(
 ) {
     composable(Routes.STEPS) {
         val viewModel: StepsListViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val history by viewModel.importProgress.collectAsStateWithLifecycle()
-        val loadOlder by viewModel.loadOlder.collectAsStateWithLifecycle()
-        val requestHistory = rememberHistoryRequest(viewModel::onAccessResult)
-        StepsListScreen(
-            state = state,
+        StepsListRoute(
+            viewModel = viewModel,
             onBack = onBack,
-            onRefresh = viewModel::refresh,
-            onGrant = rememberGrantRequest(),
             onOpenDay = onOpenDay,
-            historyProgress = history,
-            loadOlder = loadOlder,
-            onLoadOlder = {
-                if (loadOlder == com.ruizurraca.healthmanager.core.model.LoadOlderState.NEEDS_ACCESS) {
-                    requestHistory()
-                } else {
-                    viewModel.onLoadOlder()
-                }
-            },
+            onGrant = rememberGrantRequest(),
+            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
         )
     }
     composable(
@@ -89,7 +76,12 @@ private fun NavGraphBuilder.stepsRoutes(
     ) {
         val viewModel: StepsDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        StepsDetailScreen(state = state, onBack = onBack, onGrant = rememberGrantRequest())
+        StepsDetailScreen(
+            state = state,
+            onBack = onBack,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
 }
 
@@ -99,25 +91,12 @@ private fun NavGraphBuilder.heartRateRoutes(
 ) {
     composable(Routes.HEART_RATE) {
         val viewModel: HeartRateListViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val history by viewModel.importProgress.collectAsStateWithLifecycle()
-        val loadOlder by viewModel.loadOlder.collectAsStateWithLifecycle()
-        val requestHistory = rememberHistoryRequest(viewModel::onAccessResult)
-        HeartRateListScreen(
-            state = state,
+        HeartRateListRoute(
+            viewModel = viewModel,
             onBack = onBack,
             onOpenDay = onOpenDay,
-            onRefresh = viewModel::refresh,
             onGrant = rememberGrantRequest(),
-            historyProgress = history,
-            loadOlder = loadOlder,
-            onLoadOlder = {
-                if (loadOlder == com.ruizurraca.healthmanager.core.model.LoadOlderState.NEEDS_ACCESS) {
-                    requestHistory()
-                } else {
-                    viewModel.onLoadOlder()
-                }
-            },
+            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
         )
     }
     composable(
@@ -127,7 +106,14 @@ private fun NavGraphBuilder.heartRateRoutes(
         val viewModel: HeartRateDayViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        HeartRateDayScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
+        HeartRateDayScreen(
+            state = state,
+            onBack = onBack,
+            onRefresh = viewModel::refresh,
+            heartRate = heartRate,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
 }
 
@@ -137,25 +123,12 @@ private fun NavGraphBuilder.sleepRoutes(
 ) {
     composable(Routes.SLEEP) {
         val viewModel: SleepListViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val history by viewModel.importProgress.collectAsStateWithLifecycle()
-        val loadOlder by viewModel.loadOlder.collectAsStateWithLifecycle()
-        val requestHistory = rememberHistoryRequest(viewModel::onAccessResult)
-        SleepListScreen(
-            state = state,
+        SleepListRoute(
+            viewModel = viewModel,
             onBack = onBack,
             onOpenSession = onOpenSession,
-            onRefresh = viewModel::refresh,
             onGrant = rememberGrantRequest(),
-            historyProgress = history,
-            loadOlder = loadOlder,
-            onLoadOlder = {
-                if (loadOlder == com.ruizurraca.healthmanager.core.model.LoadOlderState.NEEDS_ACCESS) {
-                    requestHistory()
-                } else {
-                    viewModel.onLoadOlder()
-                }
-            },
+            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
         )
     }
     composable(
@@ -165,7 +138,14 @@ private fun NavGraphBuilder.sleepRoutes(
         val viewModel: SleepDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        SleepDetailScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
+        SleepDetailScreen(
+            state = state,
+            onBack = onBack,
+            onRefresh = viewModel::refresh,
+            heartRate = heartRate,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
 }
 
@@ -175,25 +155,12 @@ private fun NavGraphBuilder.weightAndCaloriesRoutes(
 ) {
     composable(Routes.WEIGHT) {
         val viewModel: WeightListViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val history by viewModel.importProgress.collectAsStateWithLifecycle()
-        val loadOlder by viewModel.loadOlder.collectAsStateWithLifecycle()
-        val requestHistory = rememberHistoryRequest(viewModel::onAccessResult)
-        WeightListScreen(
-            state = state,
+        WeightListRoute(
+            viewModel = viewModel,
             onBack = onBack,
             onOpenEntry = onOpenWeightEntry,
-            onRefresh = viewModel::refresh,
             onGrant = rememberGrantRequest(),
-            historyProgress = history,
-            loadOlder = loadOlder,
-            onLoadOlder = {
-                if (loadOlder == com.ruizurraca.healthmanager.core.model.LoadOlderState.NEEDS_ACCESS) {
-                    requestHistory()
-                } else {
-                    viewModel.onLoadOlder()
-                }
-            },
+            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
         )
     }
     composable(
@@ -202,28 +169,20 @@ private fun NavGraphBuilder.weightAndCaloriesRoutes(
     ) {
         val viewModel: WeightDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        WeightDetailScreen(state = state, onBack = onBack)
+        WeightDetailScreen(
+            state = state,
+            onBack = onBack,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
     composable(Routes.CALORIES) {
         val viewModel: CaloriesListViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val history by viewModel.importProgress.collectAsStateWithLifecycle()
-        val loadOlder by viewModel.loadOlder.collectAsStateWithLifecycle()
-        val requestHistory = rememberHistoryRequest(viewModel::onAccessResult)
-        CaloriesListScreen(
-            state = state,
+        CaloriesListRoute(
+            viewModel = viewModel,
             onBack = onBack,
-            onRefresh = viewModel::refresh,
             onGrant = rememberGrantRequest(),
-            historyProgress = history,
-            loadOlder = loadOlder,
-            onLoadOlder = {
-                if (loadOlder == com.ruizurraca.healthmanager.core.model.LoadOlderState.NEEDS_ACCESS) {
-                    requestHistory()
-                } else {
-                    viewModel.onLoadOlder()
-                }
-            },
+            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
         )
     }
 }
@@ -234,25 +193,12 @@ private fun NavGraphBuilder.exerciseRoutes(
 ) {
     composable(Routes.EXERCISE) {
         val viewModel: ExerciseListViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val history by viewModel.importProgress.collectAsStateWithLifecycle()
-        val loadOlder by viewModel.loadOlder.collectAsStateWithLifecycle()
-        val requestHistory = rememberHistoryRequest(viewModel::onAccessResult)
-        ExerciseListScreen(
-            state = state,
+        ExerciseListRoute(
+            viewModel = viewModel,
             onBack = onBack,
             onOpenSession = onOpenExercise,
-            onRefresh = viewModel::refresh,
             onGrant = rememberGrantRequest(),
-            historyProgress = history,
-            loadOlder = loadOlder,
-            onLoadOlder = {
-                if (loadOlder == com.ruizurraca.healthmanager.core.model.LoadOlderState.NEEDS_ACCESS) {
-                    requestHistory()
-                } else {
-                    viewModel.onLoadOlder()
-                }
-            },
+            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
         )
     }
     composable(
@@ -262,7 +208,14 @@ private fun NavGraphBuilder.exerciseRoutes(
         val viewModel: ExerciseDetailViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        ExerciseDetailScreen(state = state, onBack = onBack, onRefresh = viewModel::refresh, heartRate = heartRate)
+        ExerciseDetailScreen(
+            state = state,
+            onBack = onBack,
+            onRefresh = viewModel::refresh,
+            heartRate = heartRate,
+            onGrant = rememberGrantRequest(),
+            onRetry = viewModel::refresh,
+        )
     }
 }
 

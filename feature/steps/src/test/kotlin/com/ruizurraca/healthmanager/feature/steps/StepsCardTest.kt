@@ -73,9 +73,10 @@ class StepsCardTest {
     }
 
     @Test
-    fun `given importing then the progress bar is shown`() {
+    fun `given importing with nothing saved then the week and the bar are shown`() {
         render(StepsCardUiState.Importing(ImportProgress(2, 5), null))
 
+        composeRule.onNodeWithTag("steps.importing_text").assertIsDisplayed()
         composeRule.onNodeWithTag("steps.progress").assertIsDisplayed()
     }
 

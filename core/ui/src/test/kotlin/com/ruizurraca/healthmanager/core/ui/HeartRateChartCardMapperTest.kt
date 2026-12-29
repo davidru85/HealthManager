@@ -24,7 +24,16 @@ class HeartRateChartCardMapperTest {
 
     private val zone = ZoneId.of("Europe/Madrid")
     private val dates = DateFormatters(FixedLocale(Locale.UK), deviceZone = { zone })
-    private val mapper = HeartRateChartCardMapper(dates)
+
+    private class MarkerLabels : HeartRateChartCardLabels {
+        override fun description(
+            min: Int,
+            average: Int,
+            max: Int,
+        ): String = "MARKER $min $average $max"
+    }
+
+    private val mapper = HeartRateChartCardMapper(dates, MarkerLabels())
     private val start = Instant.parse("2026-12-15T08:00:00Z")
     private val end = Instant.parse("2026-12-15T09:00:00Z")
 
@@ -35,6 +44,31 @@ class HeartRateChartCardMapperTest {
         max: Int = 140,
     ) = HeartRateRange(start, end, points, min, avg, max, fromBuckets = false)
 
+    private fun rangeWithOffsets(
+        startOffset: Int?,
+        endOffset: Int?,
+    ) = HeartRateRange(
+        start = start,
+        end = end,
+        points = listOf(HeartRatePoint(start, 60.0)),
+        minBpm = 50,
+        avgBpm = 90,
+        maxBpm = 140,
+        fromBuckets = false,
+        startOffsetSeconds = startOffset,
+        endOffsetSeconds = endOffset,
+    )
+
+    @Test
+    fun `given offset plus nine and a Madrid device then the labels are the record hours`() {
+        // 08:00Z at +09:00 is 17:00 for the writer; the device is in Madrid (one hour ahead in
+        // December), so reading the device clock showed 09:00 and 10:00 instead of the record's day.
+        val ui = mapper.map(rangeWithOffsets(startOffset = 32_400, endOffset = 32_400))
+
+        assertThat(ui.startLabel).isEqualTo("17:00")
+        assertThat(ui.endLabel).isEqualTo("18:00")
+    }
+
     @Test
     fun `given the range then the y labels are the padded floor a rounded midpoint and the ceiling`() {
         val ui = mapper.map(range(listOf(HeartRatePoint(start, 60.0)), min = 50, avg = 90, max = 140))
@@ -44,12 +78,11 @@ class HeartRateChartCardMapperTest {
     }
 
     @Test
-    fun `given the card when reading its semantics then the description carries min avg and max`() {
+    fun `given the card when reading its semantics then the description comes from the labels port`() {
         val ui = mapper.map(range(listOf(HeartRatePoint(start, 60.0))))
 
-        assertThat(ui.description).contains("Min 50 bpm")
-        assertThat(ui.description).contains("average 90 bpm")
-        assertThat(ui.description).contains("max 140 bpm")
+        // A sentence with three placeholders cannot be built in code: it is a translated string.
+        assertThat(ui.description).isEqualTo("MARKER 50 90 140")
     }
 
     @Test

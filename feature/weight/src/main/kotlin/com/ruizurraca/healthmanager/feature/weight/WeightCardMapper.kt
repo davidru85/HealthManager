@@ -30,14 +30,17 @@ class WeightCardMapper(
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> WeightCardUiState.PermissionMissing(cached = content)
             // Saved data stays on screen exactly as it is while the import runs behind it.
-            TypePhase.IMPORTING ->
-                content?.let { WeightCardUiState.Content(it) }
-                    ?: WeightCardUiState.Importing(
-                        progress = card.importProgress ?: return WeightCardUiState.Loading,
-                        content = null,
-                    )
+            TypePhase.IMPORTING -> importingOf(card, content)
 
-            TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
+            TypePhase.FAILED ->
+                content?.let { WeightCardUiState.Content(it) }
+                    ?: WeightCardUiState.Failed(
+                        card.lastError ?: com.ruizurraca.healthmanager.core.model.SyncFailure
+                            .Unexpected("Unknown"),
+                    )
+            TypePhase.NEVER_SYNCED ->
+                content?.let { WeightCardUiState.Content(it) } ?: WeightCardUiState.NotSynced
+            TypePhase.UP_TO_DATE ->
                 content?.let { WeightCardUiState.Content(it) } ?: WeightCardUiState.NoData
         }
     }
@@ -71,4 +74,12 @@ class WeightCardMapper(
                 },
         )
     }
+
+    private fun importingOf(
+        card: TypeCard<WeightSummary>,
+        content: WeightContent?,
+    ): WeightCardUiState =
+        content?.let { WeightCardUiState.Content(it) }
+            ?: card.importProgress?.let { WeightCardUiState.Importing(it, null) }
+            ?: WeightCardUiState.Loading
 }

@@ -60,5 +60,12 @@ private fun WeightCardUiState.hasCachedContent(): Boolean =
         is WeightCardUiState.Content -> true
         is WeightCardUiState.PermissionMissing -> cached != null
         is WeightCardUiState.Importing -> content != null
-        WeightCardUiState.Loading, WeightCardUiState.NoData -> false
+        WeightCardUiState.Loading,
+
+        WeightCardUiState.NoData,
+
+        WeightCardUiState.NotSynced,
+
+        is WeightCardUiState.Failed,
+        -> false
     }

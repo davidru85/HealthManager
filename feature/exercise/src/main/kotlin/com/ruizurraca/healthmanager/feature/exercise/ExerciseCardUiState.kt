@@ -23,6 +23,14 @@ sealed interface ExerciseCardUiState {
 
     data object NoData : ExerciseCardUiState
 
+    /** The type has never synced: distinct from [NoData] (P16-25). */
+    data object NotSynced : ExerciseCardUiState
+
+    /** A failed sync with nothing saved; the reason is the banner's second line. */
+    data class Failed(
+        val reason: com.ruizurraca.healthmanager.core.model.SyncFailure,
+    ) : ExerciseCardUiState
+
     data class Importing(
         val progress: ImportProgress,
         val content: ExerciseContent?,

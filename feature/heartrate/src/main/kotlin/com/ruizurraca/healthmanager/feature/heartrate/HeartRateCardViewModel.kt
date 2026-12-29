@@ -45,5 +45,12 @@ private fun HeartRateCardUiState.hasCachedContent(): Boolean =
         is HeartRateCardUiState.Content -> true
         is HeartRateCardUiState.PermissionMissing -> cached != null
         is HeartRateCardUiState.Importing -> content != null
-        HeartRateCardUiState.Loading, HeartRateCardUiState.NoData -> false
+        HeartRateCardUiState.Loading,
+
+        HeartRateCardUiState.NoData,
+
+        HeartRateCardUiState.NotSynced,
+
+        is HeartRateCardUiState.Failed,
+        -> false
     }

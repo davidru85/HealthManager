@@ -17,6 +17,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.ImportProgressBody
 
 /**
  * The sleep card. Stages and naps are separate lines, and a night without stage data says so instead of
@@ -42,10 +43,20 @@ fun SleepCard(
             onOpenTag = if (onOpen != null) "sleep.open" else null,
         )
         when (state) {
+            SleepCardUiState.NotSynced ->
+                HmCardCaption(text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_not_synced))
+            is SleepCardUiState.Failed ->
+                HmCardCaption(
+                    text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_error_title_no_data),
+                )
             is SleepCardUiState.Content -> Value(state.content, accent)
             is SleepCardUiState.Importing ->
                 if (state.content == null) {
-                    HmCardCaption(text = stringResource(R.string.sleep_loading))
+                    ImportProgressBody(
+                        progress = state.progress,
+                        accent = AccentKey.SLEEP,
+                        tagPrefix = "sleep",
+                    )
                 } else {
                     Value(state.content, accent)
                 }

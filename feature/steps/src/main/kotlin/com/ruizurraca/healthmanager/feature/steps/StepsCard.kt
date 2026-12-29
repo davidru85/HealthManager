@@ -1,10 +1,8 @@
 package com.ruizurraca.healthmanager.feature.steps
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +21,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.ImportProgressBody
 
 /**
  * The steps hero card. Stateless: every value comes from the mapper, and the only outbound action is
@@ -51,6 +50,16 @@ fun StepsCard(
             color = hmAccent(AccentKey.STEPS),
         )
         when (state) {
+            StepsCardUiState.NotSynced ->
+                Text(
+                    text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_not_synced),
+                    style = HmType.caption,
+                )
+            is StepsCardUiState.Failed ->
+                Text(
+                    text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_error_title_no_data),
+                    style = HmType.caption,
+                )
             StepsCardUiState.Loading -> LoadingBody()
             is StepsCardUiState.Content -> ContentBody(state.content)
             StepsCardUiState.NoData -> Text(text = stringResource(R.string.steps_no_data), style = HmType.body)
@@ -100,30 +109,7 @@ private fun ContentBody(content: StepsContent) {
 
 @Composable
 private fun ImportingBody(state: StepsCardUiState.Importing) {
-    // The numbers, not just the bar: a first import of a year takes minutes, and "week 2 of 5" is the
-    // only thing that tells the user it will end. The block index is clamped, so a completed run never
-    // reads "week 6 of 5".
-    val week = state.progress.completedBlocks.coerceIn(1, state.progress.totalBlocks)
-    Text(
-        text =
-            stringResource(
-                R.string.steps_importing_progress,
-                week,
-                state.progress.totalBlocks,
-            ),
-        style = HmType.caption,
-        modifier = Modifier.testTag("steps.importing_text"),
-    )
-    LinearProgressIndicator(
-        progress = {
-            state.progress.completedBlocks.toFloat() / state.progress.totalBlocks.toFloat()
-        },
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(top = HmSpacing.grid)
-                .testTag("steps.progress"),
-    )
+    ImportProgressBody(progress = state.progress, accent = AccentKey.STEPS, tagPrefix = "steps")
     state.content?.let { ContentBody(it) }
 }
 

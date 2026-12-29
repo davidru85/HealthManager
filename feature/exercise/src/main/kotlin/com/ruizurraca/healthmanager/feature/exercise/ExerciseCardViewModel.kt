@@ -45,5 +45,12 @@ private fun ExerciseCardUiState.hasCachedContent(): Boolean =
         is ExerciseCardUiState.Content -> true
         is ExerciseCardUiState.PermissionMissing -> cached != null
         is ExerciseCardUiState.Importing -> content != null
-        ExerciseCardUiState.Loading, ExerciseCardUiState.NoData -> false
+        ExerciseCardUiState.Loading,
+
+        ExerciseCardUiState.NoData,
+
+        ExerciseCardUiState.NotSynced,
+
+        is ExerciseCardUiState.Failed,
+        -> false
     }

@@ -34,14 +34,17 @@ class SleepDetailViewModel
         private val detailMapper: SleepDetailMapper,
         private val observeHeartRateRange: ObserveHeartRateRangeUseCase,
         private val heartRateMapper: HeartRateChartCardMapper,
+        private val observeTypeState: com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val sessionId: String = savedState.get<String>("sessionId").orEmpty()
 
         val state: StateFlow<MetricsUiState<SleepDetailUi?>> =
-            observeDetail(sessionId)
-                .map { detail -> detail?.let { MetricsUiState.Content(detailMapper.map(it)) } ?: MetricsUiState.NoData }
-                .stateIn(
+            com.ruizurraca.healthmanager.core.ui
+                .detailStateFlow(
+                    content = observeDetail(sessionId).map { detail -> detail?.let { detailMapper.map(it) } },
+                    typeState = observeTypeState(com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP),
+                ).stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = MetricsUiState.Loading,
@@ -54,7 +57,12 @@ class SleepDetailViewModel
                     if (detail == null) {
                         flowOf(null)
                     } else {
-                        observeHeartRateRange(detail.start, detail.end).map { range ->
+                        observeHeartRateRange(
+                            detail.start,
+                            detail.end,
+                            detail.startOffsetSeconds,
+                            detail.endOffsetSeconds,
+                        ).map { range ->
                             range?.let { heartRateMapper.map(it) }
                         }
                     }

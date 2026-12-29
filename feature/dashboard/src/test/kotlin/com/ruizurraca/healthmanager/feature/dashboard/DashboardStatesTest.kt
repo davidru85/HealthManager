@@ -53,7 +53,8 @@ class DashboardStatesTest {
     ) = DashboardUiState(
         freshness = freshness,
         isRefreshing = status is SyncStatus.Running,
-        banners = DashboardBannerMapper.map(status, degraded, freshness),
+        banners = DashboardBannerMapper.map(status, freshness),
+        degradedMode = degraded,
     )
 
     @Test
@@ -147,7 +148,8 @@ class DashboardStatesTest {
             )
         render(state)
 
-        composeRule.onNodeWithTag("dashboard.banner.degraded").assertIsDisplayed()
+        // P16-27: the degraded notice is a fixed line by the freshness line, not a banner.
+        composeRule.onNodeWithTag("dashboard.degraded").assertIsDisplayed()
         composeRule.onNodeWithText("hero-slot").assertIsDisplayed()
     }
 

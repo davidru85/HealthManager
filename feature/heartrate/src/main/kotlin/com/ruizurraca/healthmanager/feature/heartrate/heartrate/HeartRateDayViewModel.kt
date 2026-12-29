@@ -38,6 +38,7 @@ class HeartRateDayViewModel
         labels: HeartRateListLabels,
         private val heartRateMapper: com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper,
         savedState: SavedStateHandle,
+        private val observeTypeState: com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase,
     ) : ViewModel() {
         /** A malformed date is null, and the screen renders its header plus No records. */
         private val date: LocalDate? =
@@ -55,10 +56,16 @@ class HeartRateDayViewModel
             date?.let { observeDay(it) } ?: flowOf(null)
 
         val state: StateFlow<MetricsUiState<HeartRateDayUi>> =
-            day
-                .map { value ->
-                    value?.let { MetricsUiState.Content(mapper.map(it)) } ?: MetricsUiState.NoData
-                }.stateIn(
+            com.ruizurraca.healthmanager.core.ui
+                .detailStateFlow(
+                    // A day with neither a summary nor a range is empty: the phase then decides
+                    // whether the honest line is "no readings", "not synced" or "failed".
+                    content =
+                        day.map { value ->
+                            value?.takeIf { it.summary != null || it.range != null }?.let { mapper.map(it) }
+                        },
+                    typeState = observeTypeState(com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE),
+                ).stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = MetricsUiState.Loading,

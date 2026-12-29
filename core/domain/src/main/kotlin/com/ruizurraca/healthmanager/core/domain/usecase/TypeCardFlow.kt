@@ -30,6 +30,7 @@ internal fun <D, T> typeCardFlow(
                     phase = state?.phase ?: TypePhase.NEVER_SYNCED,
                     importProgress = state?.importProgress,
                     lastSuccessAt = state?.lastSuccessAt,
+                    lastError = state?.lastError,
                 )
             }
         }.distinctUntilChanged()

@@ -20,10 +20,8 @@ class StepsCardMapper(
         return when (card.phase) {
             // NEVER_SYNCED with no content is the first emission: the card owns its loading state.
             TypePhase.NEVER_SYNCED ->
-                if (content ==
-                    null
-                ) {
-                    StepsCardUiState.Loading
+                if (content == null) {
+                    StepsCardUiState.NotSynced
                 } else {
                     StepsCardUiState.Content(toContent(content))
                 }
@@ -38,8 +36,17 @@ class StepsCardMapper(
                     else -> StepsCardUiState.Importing(progress, null)
                 }
             }
-            TypePhase.UP_TO_DATE, TypePhase.FAILED ->
+            TypePhase.UP_TO_DATE ->
                 if (content == null) StepsCardUiState.NoData else StepsCardUiState.Content(toContent(content))
+            TypePhase.FAILED ->
+                if (content == null) {
+                    StepsCardUiState.Failed(
+                        card.lastError ?: com.ruizurraca.healthmanager.core.model.SyncFailure
+                            .Unexpected("Unknown"),
+                    )
+                } else {
+                    StepsCardUiState.Content(toContent(content))
+                }
         }
     }
 

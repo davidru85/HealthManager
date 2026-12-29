@@ -41,17 +41,20 @@ class StepsListViewModelRefreshFailureTest {
                     .FakeHistoryRepository()
             val viewModel =
                 StepsListViewModel(
-                    loadOlderHistory =
-                        com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase(
-                            history,
-                        ),
-                    historyAccessResult =
-                        com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase(
-                            history,
-                        ),
-                    observeLoadOlder =
-                        com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase(
-                            history,
+                    loadOlderDeps =
+                        com.ruizurraca.healthmanager.core.ui.LoadOlderDeps(
+                            com.ruizurraca.healthmanager.core.domain.usecase
+                                .ObserveLoadOlderUseCase(history),
+                            com.ruizurraca.healthmanager.core.domain.usecase
+                                .LoadOlderHistoryUseCase(history),
+                            com.ruizurraca.healthmanager.core.domain.usecase
+                                .HistoryAccessResultUseCase(history),
+                            ObserveSyncStatusUseCase(sync),
+                            com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
+                                sync,
+                                FakeClock(TestDates.NOW),
+                                kotlinx.coroutines.flow.emptyFlow(),
+                            ),
                         ),
                     observeList =
                         ObserveStepsListUseCase(
@@ -61,7 +64,6 @@ class StepsListViewModelRefreshFailureTest {
                             com.ruizurraca.healthmanager.core.testing.fakes
                                 .FakeHistoryDepthStore(),
                         ),
-                    observeSyncStatus = ObserveSyncStatusUseCase(sync),
                     requestSync = RequestSyncUseCase(sync),
                     formatters = Formatters(locale) { ZoneOffset.UTC },
                     mapperToday = { LocalDate.of(2026, 12, 15) },

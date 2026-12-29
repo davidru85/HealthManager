@@ -1,0 +1,116 @@
+package com.ruizurraca.healthmanager.feature.weight.weight
+
+import androidx.lifecycle.SavedStateHandle
+import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
+import com.ruizurraca.healthmanager.core.domain.format.Formatters
+import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
+import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
+import com.ruizurraca.healthmanager.core.domain.repository.AppLabelRepository
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightDetailUseCase
+import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.SyncFailure
+import com.ruizurraca.healthmanager.core.model.TypePhase
+import com.ruizurraca.healthmanager.core.model.TypeSyncState
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeSettingsRepository
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeWeightRepository
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import java.time.ZoneId
+import java.util.Locale
+import kotlin.test.assertTrue
+
+/** P16-26: a weight detail with no entry says why. */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+class WeightDetailHonestStatesTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val zone = ZoneId.of("UTC")
+
+    private object UkLocale : LocaleProvider {
+        override fun locale(): Locale = Locale.UK
+
+        override fun region(): String = "GB"
+    }
+
+    private object Sources : AppLabelRepository {
+        override fun labelFor(packageName: String): String = packageName
+    }
+
+    private object Labels : WeightDetailLabels {
+        override fun date(): Int = 1
+
+        override fun change(): Int = 2
+
+        override fun source(): Int = 3
+
+        override fun weight(): Int = 4
+
+        override fun noPreviousText(): String = "No previous entry"
+    }
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel(state: TypeSyncState?): WeightDetailViewModel {
+        val sync =
+            FakeSyncRepository().apply {
+                if (state !=
+                    null
+                ) {
+                    typeStates.value = mapOf(HealthDataType.WEIGHT to state)
+                }
+            }
+        val zoneFn = { zone }
+        return WeightDetailViewModel(
+            observeDetail = ObserveWeightDetailUseCase(FakeWeightRepository(), Sources),
+            formatters = Formatters(UkLocale, deviceZone = zoneFn),
+            dates = DateFormatters(UkLocale, deviceZone = zoneFn),
+            unitsInput = WeightUnitsInput(UnitSystemResolver(), UkLocale, FakeSettingsRepository()),
+            labels = Labels,
+            observeTypeState = ObserveTypeStateUseCase(sync),
+            requestSync = RequestSyncUseCase(sync),
+            savedState = SavedStateHandle(mapOf("weightId" to "w1")),
+        )
+    }
+
+    @Test
+    fun `given permission missing then the state is PermissionMissing`() =
+        runTest(dispatcher) {
+            val state =
+                withTimeout(2_000) {
+                    viewModel(TypeSyncState(HealthDataType.WEIGHT, TypePhase.PERMISSION_MISSING, null, null, null))
+                        .state
+                        .first { it !is MetricsUiState.Loading }
+                }
+
+            assertTrue(state is MetricsUiState.PermissionMissing)
+        }
+
+    @Test
+    fun `given a failed type then the state is Failed with the reason`() =
+        runTest(dispatcher) {
+            val state =
+                withTimeout(2_000) {
+                    viewModel(TypeSyncState(HealthDataType.WEIGHT, TypePhase.FAILED, null, SyncFailure.Transient, null))
+                        .state
+                        .first { it !is MetricsUiState.Loading }
+                }
+
+            assertTrue(state is MetricsUiState.Failed)
+            assertTrue((state as MetricsUiState.Failed).reason == SyncFailure.Transient)
+        }
+}

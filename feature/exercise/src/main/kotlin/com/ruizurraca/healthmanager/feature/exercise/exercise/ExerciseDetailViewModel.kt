@@ -36,6 +36,7 @@ class ExerciseDetailViewModel
         dates: DateFormatters,
         rowLabels: ExerciseDetailRowLabels,
         private val heartRateMapper: HeartRateChartCardMapper,
+        private val observeTypeState: com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val sessionId: String = savedState.get<String>("sessionId").orEmpty()
@@ -48,10 +49,15 @@ class ExerciseDetailViewModel
             detail
                 .map { d ->
                     if (d.phase == ExerciseDetailPhase.NO_DATA) {
-                        MetricsUiState.NoData
+                        null
                     } else {
-                        MetricsUiState.Content(mapper.map(d))
+                        mapper.map(d)
                     }
+                }.let { content ->
+                    com.ruizurraca.healthmanager.core.ui.detailStateFlow(
+                        content = content,
+                        typeState = observeTypeState(com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE),
+                    )
                 }.stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -66,7 +72,12 @@ class ExerciseDetailViewModel
                     if (session == null) {
                         flowOf(null)
                     } else {
-                        observeHeartRateRange(session.start, session.end).map { range ->
+                        observeHeartRateRange(
+                            session.start,
+                            session.end,
+                            session.startOffsetSeconds,
+                            session.endOffsetSeconds,
+                        ).map { range ->
                             range?.let { heartRateMapper.map(it) }
                         }
                     }

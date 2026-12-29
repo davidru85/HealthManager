@@ -116,14 +116,6 @@ private fun bannerPalette(
                 background = extended.warning,
                 icon = DsR.drawable.ic_warning,
             )
-
-        BannerTone.INFO ->
-            BannerPalette(
-                foreground = MaterialTheme.colorScheme.onSurface,
-                border = MaterialTheme.colorScheme.outline,
-                background = MaterialTheme.colorScheme.surface,
-                icon = DsR.drawable.ic_info,
-            )
     }
 
 @Preview(name = "Banners light", showBackground = true)
@@ -152,7 +144,7 @@ private fun BannerBoard(dark: Boolean) {
                 onAction = {},
             )
             DashboardBannerRow(
-                banner = DashboardBanner(DashboardBannerKind.DEGRADED, DashboardBannerMessage.DEGRADED, null),
+                banner = DashboardBanner(DashboardBannerKind.STALE, DashboardBannerMessage.STALE, null),
                 onAction = {},
             )
         }

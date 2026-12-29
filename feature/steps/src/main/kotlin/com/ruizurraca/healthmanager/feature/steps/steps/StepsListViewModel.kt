@@ -4,10 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,11 +24,8 @@ import javax.inject.Inject
 class StepsListViewModel
     @Inject
     constructor(
-        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
-        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
-        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
+        private val loadOlderDeps: com.ruizurraca.healthmanager.core.ui.LoadOlderDeps,
         observeList: ObserveStepsListUseCase,
-        observeSyncStatus: ObserveSyncStatusUseCase,
         private val requestSync: RequestSyncUseCase,
         formatters: Formatters,
         private val mapperToday: @JvmSuppressWildcards () -> LocalDate,
@@ -49,8 +44,8 @@ class StepsListViewModel
 
         /** True while a sync is running, which is what the header's progress line reads. */
         val running: StateFlow<Boolean> =
-            observeSyncStatus()
-                .map { it is SyncStatus.Running }
+            loadOlderDeps
+                .running()
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -67,9 +62,20 @@ class StepsListViewModel
                     initialValue = null,
                 )
 
+        /** P16-24: this type's own age, with the dashboard's words and 24-hour warning. */
+        val freshness: StateFlow<com.ruizurraca.healthmanager.core.domain.Freshness?> =
+            loadOlderDeps
+                .freshness(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
+                )
+
         /** ADR-032: whether the footer shows a button, the access prompt, a spinner or nothing. */
         val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
-            observeLoadOlder(HealthDataType.STEPS)
+            loadOlderDeps
+                .observe(HealthDataType.STEPS)
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -77,11 +83,11 @@ class StepsListViewModel
                 )
 
         fun onLoadOlder() {
-            loadOlderHistory(HealthDataType.STEPS)
+            loadOlderDeps.load(HealthDataType.STEPS)
         }
 
         fun onAccessResult() {
-            historyAccessResult(HealthDataType.STEPS)
+            loadOlderDeps.accessResult(HealthDataType.STEPS)
         }
 
         /** One trigger per accepted click; the coordinator joins a run already in flight. */

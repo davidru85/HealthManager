@@ -3,10 +3,8 @@ package com.ruizurraca.healthmanager.feature.sleep.sleep
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,30 +21,53 @@ import javax.inject.Inject
 class SleepListViewModel
     @Inject
     constructor(
-        private val loadOlderHistory: com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase,
-        private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
-        observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
+        private val loadOlderDeps: com.ruizurraca.healthmanager.core.ui.LoadOlderDeps,
         observeList: ObserveSleepListUseCase,
-        observeSyncStatus: ObserveSyncStatusUseCase,
         private val requestSync: RequestSyncUseCase,
         private val stateMapper: SleepListStateMapper,
     ) : ViewModel() {
         val state: StateFlow<MetricsUiState<SleepListUi>> =
             observeList()
-                .map { card -> stateMapper.map(card) }
-                .stateIn(
+                .map { card ->
+                    when (card.phase) {
+                        com.ruizurraca.healthmanager.core.model.TypePhase.PERMISSION_MISSING ->
+                            com.ruizurraca.healthmanager.core.ui.MetricsUiState
+                                .PermissionMissing(cached = null)
+                        com.ruizurraca.healthmanager.core.model.TypePhase.FAILED ->
+                            com.ruizurraca.healthmanager.core.ui.MetricsUiState.Failed(
+                                cached = null,
+                                reason =
+                                    card.lastError
+                                        ?: com.ruizurraca.healthmanager.core.model.SyncFailure
+                                            .Unexpected("Unknown"),
+                            )
+                        com.ruizurraca.healthmanager.core.model.TypePhase.NEVER_SYNCED ->
+                            com.ruizurraca.healthmanager.core.ui.MetricsUiState.NotSynced
+                        else -> stateMapper.map(card)
+                    }
+                }.stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = MetricsUiState.Loading,
                 )
 
         val running: StateFlow<Boolean> =
-            observeSyncStatus()
-                .map { it is SyncStatus.Running }
+            loadOlderDeps
+                .running()
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = false,
+                )
+
+        /** P16-24: this type's own age, with the dashboard's words and 24-hour warning. */
+        val freshness: StateFlow<com.ruizurraca.healthmanager.core.domain.Freshness?> =
+            loadOlderDeps
+                .freshness(com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = null,
                 )
 
         /** ADR-030: how far this type's full-history import has got, so the list can say so. */
@@ -61,7 +82,8 @@ class SleepListViewModel
 
         /** ADR-032: whether the footer offers the next depth, asks for access, spins, or is absent. */
         val loadOlder: StateFlow<com.ruizurraca.healthmanager.core.model.LoadOlderState> =
-            observeLoadOlder(HealthDataType.SLEEP)
+            loadOlderDeps
+                .observe(HealthDataType.SLEEP)
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -69,11 +91,11 @@ class SleepListViewModel
                 )
 
         fun onLoadOlder() {
-            loadOlderHistory(HealthDataType.SLEEP)
+            loadOlderDeps.load(HealthDataType.SLEEP)
         }
 
         fun onAccessResult() {
-            historyAccessResult(HealthDataType.SLEEP)
+            loadOlderDeps.accessResult(HealthDataType.SLEEP)
         }
 
         fun refresh() {
