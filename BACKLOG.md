@@ -455,7 +455,7 @@ order listed. A sub-phase starts only when the previous one is merged.
 - [x] **P16-08** (D04) The dashboard age is the oldest successful sync among permitted types. **Done when:** a type 48 hours behind shows the stale warning and a type without permission does not count.
 - [x] **P16-09** (D03) Heart-rate retention finds the last whole day in the device zone. **Done when:** the `America/Los_Angeles` test keeps 60/90/120.
 - [x] **P16-10** (D01) Apply a heart-rate page in transactions of at most 50 series, without losing late samples. **Done when:** the chunking tests pass and applying a page twice leaves the same database.
-- [ ] **P16-11** (D02) A deletion or edit that touches a condensed day re-reads that day and replaces its buckets. **Done when:** a deleted series stops counting, and without the history permission the summary is kept.
+- [x] **P16-11** (D02) A deletion or edit that touches a condensed day re-reads that day and replaces its buckets. **Done when:** a deleted series stops counting, and without the history permission the summary is kept.
 
 ### 16.2 Module layout
 

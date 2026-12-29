@@ -11,6 +11,7 @@ import com.ruizurraca.healthmanager.core.database.model.ApplyResult
 import com.ruizurraca.healthmanager.core.domain.sync.ImportPlanner
 import com.ruizurraca.healthmanager.core.healthconnect.HealthConnectDataSource
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcChangesPage
+import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecord
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordClass
 import com.ruizurraca.healthmanager.core.healthconnect.dto.HcRecordsPage
 import com.ruizurraca.healthmanager.core.healthconnect.dto.TimeWindow
@@ -45,6 +46,12 @@ class HeartRateSyncer(
     private val historyRange: suspend () -> Duration = { DEFAULT_HISTORY },
     private val historyGranted: suspend () -> Boolean = { false },
     private val grantedPermissions: suspend () -> Set<String> = { emptySet() },
+    /**
+     * Rebuilds the buckets of a condensed day the page touches, before the page is applied
+     * (P16-11). An empty set means the day kept its summary.
+     */
+    private val refreshCondensed: suspend (List<HcRecord>, List<String>) -> Set<java.time.LocalDate> =
+        { _, _ -> emptySet() },
 ) : TypeSyncer {
     override val type: HealthDataType = HealthDataType.HEART_RATE
 
@@ -112,7 +119,7 @@ class HeartRateSyncer(
         val counts = Counts()
         ImportPlanner.remaining(resumedStart, resumedEnd, completed, resumedTotal).forEachIndexed { offset, block ->
             dataSource.readAll(type, TimeWindow(block.start, block.end), classes) { page ->
-                counts.add(applySamples(page))
+                counts.add(applyPage(page))
                 // Progress is saved only after the block's last page, so a resume never skips records.
                 if (page.nextPageToken == null) {
                     store.saveImportProgress(
@@ -155,7 +162,7 @@ class HeartRateSyncer(
         while (more) {
             val page = dataSource.changes(type, current)
             if (page.tokenExpired) throw TokenExpiredException("$type changes token expired")
-            counts.add(applyChanges(page))
+            counts.add(applyChangePage(page))
             // The apply is idempotent, so the token may be stored after it: an interruption here
             // repeats one page, never skips one.
             store.saveToken(type, page.nextToken, clock.instant(), classes)
@@ -179,8 +186,7 @@ class HeartRateSyncer(
         val now = clock.instant()
         val dirty = mutableSetOf<java.time.LocalDate>()
         dataSource.readAll(type, window, classes) { page ->
-            val applied = applySamples(page)
-            dirty += applied.dirtyDays
+            dirty += applyPage(page).dirtyDays
         }
         resolveAndClear(dirty)
     }
@@ -207,7 +213,7 @@ class HeartRateSyncer(
         val counts = Counts()
         dataSource.readAll(type, TimeWindow(plan.start, plan.end), classes) { page ->
             seen += page.records.map { it.id }
-            counts.add(applySamples(page))
+            counts.add(applyPage(page))
         }
         val orphans =
             idsInWindow(plan.start.toEpochMilli(), plan.end.toEpochMilli())
@@ -215,11 +221,27 @@ class HeartRateSyncer(
                 .chunked(RECONCILE_CHUNK)
         orphans.forEach { chunk ->
             // The applier reports the days it used to occupy, so the summary clears them.
-            counts.add(applyChanges(HcChangesPage(emptyList(), chunk, freshToken, false, false)))
+            counts.add(applyChangePage(HcChangesPage(emptyList(), chunk, freshToken, false, false)))
         }
         store.saveToken(type, freshToken, now, classes)
         counts.daysRecomputed = resolveAndClear(counts.dirty)
         return counts
+    }
+
+    /**
+     * The refresh must precede the apply (P16-11): while the page is unapplied, the deleted series
+     * and the old version of an edited one are still stored, so a crash re-derives the same days.
+     */
+    private suspend fun applyPage(page: HcRecordsPage): ApplyResult {
+        val refreshed = refreshCondensed(page.records, emptyList())
+        val result = applySamples(page)
+        return if (refreshed.isEmpty()) result else result.copy(dirtyDays = result.dirtyDays + refreshed)
+    }
+
+    private suspend fun applyChangePage(page: HcChangesPage): ApplyResult {
+        val refreshed = refreshCondensed(page.upserts, page.deletedIds)
+        val result = applyChanges(page)
+        return if (refreshed.isEmpty()) result else result.copy(dirtyDays = result.dirtyDays + refreshed)
     }
 
     private suspend fun restartImport(): Counts {

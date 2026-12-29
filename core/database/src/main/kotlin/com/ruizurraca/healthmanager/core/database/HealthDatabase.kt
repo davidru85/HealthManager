@@ -87,6 +87,8 @@ abstract class HealthDatabase : RoomDatabase() {
 
     abstract fun heartRateRetentionDao(): HeartRateRetentionDao
 
+    abstract fun heartRateRefreshDao(): com.ruizurraca.healthmanager.core.database.dao.HeartRateRefreshDao
+
     abstract fun heartRateRangeDao(): HeartRateRangeDao
 
     abstract fun hourlyDao(): HourlyDao

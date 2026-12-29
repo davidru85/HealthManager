@@ -51,20 +51,32 @@ object HeartRateSyncModule {
         stateStore: SyncStateStore,
         resolver: HeartRateDayResolver,
         heartRateApplier: HeartRateApplier,
-        database: HealthDatabase,
+        databaseAccess: com.ruizurraca.healthmanager.core.database.access.DatabaseAccess,
         shared: SyncSharedDependencies,
-    ): TypeSyncer =
-        HeartRateSyncer(
+    ): TypeSyncer {
+        val refresher =
+            com.ruizurraca.healthmanager.core.data.sync.heartrate.CondensedDayRefresher(
+                dataSource = dataSource,
+                databaseAccess = databaseAccess,
+                historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
+                zone = shared.time.deviceZone,
+                nowEpochMs = { shared.time.clock.millis() },
+            )
+        return HeartRateSyncer(
             dataSource = dataSource,
             store = stateStore,
             applySamples = { page -> heartRateApplier.apply(page) },
             applyChanges = { page -> heartRateApplier.apply(page) },
             resolveDays = { days -> resolver.resolve(days) },
-            idsInWindow = { start, end -> database.heartRateDao().seriesIdsInWindow(start, end) },
+            idsInWindow = { start, end ->
+                databaseAccess.read { it.heartRateDao().seriesIdsInWindow(start, end) }
+            },
             mapper = shared.mapper,
             clock = shared.time.clock,
             historyRange = { shared.historyWindows.rangeFor(HealthDataType.HEART_RATE) },
             historyGranted = { shared.grantedPermissions().contains(HealthPermissions.HISTORY) },
             grantedPermissions = { shared.grantedPermissions() },
+            refreshCondensed = { records, deleted -> refresher.refresh(records, deleted) },
         )
+    }
 }

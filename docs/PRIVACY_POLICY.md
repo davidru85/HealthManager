@@ -69,7 +69,7 @@ HealthManager's use of information received from Health Connect adheres to the [
 
 - Detailed heart rate samples are kept for 30 days. Older samples are condensed into 5-minute summaries. Those summaries and daily summaries are kept until you delete them.
 
-- When a record is deleted in Health Connect, the app removes its copy the next time it synchronises that type of data. Summaries of older heart rate data may remain until you delete them in the app.
+- When a record is deleted in Health Connect, the app removes its copy the next time it synchronises that type of data. For older heart rate data that was already summarised, the app reads that day again and rebuilds the summary when a record is deleted or edited, provided you have granted access to history. Without that access, the previous summary may remain until you delete it in the app.
 
 ## 6. Your choices: revoking access and deleting data
 
