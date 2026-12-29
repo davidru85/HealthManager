@@ -14,6 +14,9 @@ class LegacyDatabaseCleaner
     constructor(
         @param:ApplicationContext private val context: Context,
     ) {
+        /** Whether the v1 database is still on disk. Asked only after a failed delete. */
+        fun exists(): Boolean = context.getDatabasePath(LEGACY_DATABASE).exists()
+
         suspend fun deleteLegacyDatabase() {
             val path: File = context.getDatabasePath(LEGACY_DATABASE)
             context.deleteDatabase(LEGACY_DATABASE)

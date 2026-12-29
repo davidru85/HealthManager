@@ -38,13 +38,14 @@ class HealthManagerApplication :
         // fire is the duplicate-sync problem the cleanup exists to prevent. A failure here is
         // guarded: an exception escaping this launch reaches the thread handler and kills the app,
         // and because the flag stays unset that would be a crash loop on every launch. The controller
-        // is not started when the cleanup failed.
+        // starts unless the cleanup left a v1 database it could not delete: with the file gone there
+        // is nothing left for v1 work to corrupt.
         scope.launch {
-            val cleanupSucceeded =
-                com.ruizurraca.healthmanager.core.data.sync.guardedSuspend(logger, "legacy cleanup") {
-                    legacyCleanup.runOnce()
-                }
-            if (cleanupSucceeded) backgroundSync.start()
+            var mayStart = false
+            com.ruizurraca.healthmanager.core.data.sync.guardedSuspend(logger, "legacy cleanup") {
+                mayStart = legacyCleanup.runOnce()
+            }
+            if (mayStart) backgroundSync.start()
         }
     }
 

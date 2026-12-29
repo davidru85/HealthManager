@@ -35,5 +35,6 @@ object LegacyCleanupModule {
             deleteLegacyData = { cleaner.deleteLegacyDatabase() },
             canceller = canceller,
             flag = flag,
+            legacyDatabaseExists = cleaner::exists,
         )
 }

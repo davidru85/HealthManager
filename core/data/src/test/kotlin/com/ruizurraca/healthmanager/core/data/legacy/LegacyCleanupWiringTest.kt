@@ -40,6 +40,7 @@ class LegacyCleanupWiringTest {
                 LegacyCleanup(
                     deleteLegacyData = { LegacyDatabaseCleaner(context).deleteLegacyDatabase() },
                     canceller = { },
+                    legacyDatabaseExists = { LegacyDatabaseCleaner(context).exists() },
                     flag =
                         object : com.ruizurraca.healthmanager.core.data.settings.LegacyCleanupFlag {
                             private var done = false
@@ -84,6 +85,7 @@ class LegacyCleanupWiringTest {
                 LegacyCleanup(
                     deleteLegacyData = { LegacyDatabaseCleaner(context).deleteLegacyDatabase() },
                     canceller = { },
+                    legacyDatabaseExists = { LegacyDatabaseCleaner(context).exists() },
                     flag =
                         object : com.ruizurraca.healthmanager.core.data.settings.LegacyCleanupFlag {
                             private var done = false
