@@ -17,6 +17,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.ImportProgressBody
 
 /**
  * The heart-rate card. The secondary line joins the parts that exist and omits the rest, so a missing
@@ -48,7 +49,11 @@ fun HeartRateCard(
             is HeartRateCardUiState.Content -> Value(state.content, accent)
             is HeartRateCardUiState.Importing ->
                 if (state.content == null) {
-                    HmCardCaption(text = stringResource(R.string.heart_loading))
+                    ImportProgressBody(
+                        progress = state.progress,
+                        accent = AccentKey.HEART_RATE,
+                        tagPrefix = "heartrate",
+                    )
                 } else {
                     Value(state.content, accent)
                 }

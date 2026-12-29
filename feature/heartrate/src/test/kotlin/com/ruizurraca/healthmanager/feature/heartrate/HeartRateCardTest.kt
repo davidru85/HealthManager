@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.model.ImportProgress
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,5 +72,13 @@ class HeartRateCardTest {
 
         // DESIGN §5.2: the badge is the type's icon, decorative but present on every grid card.
         composeRule.onNodeWithTag("heartrate.badge", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `given importing with nothing saved then the week and the bar are shown`() {
+        render(HeartRateCardUiState.Importing(progress = ImportProgress(2, 5), content = null))
+
+        composeRule.onNodeWithTag("heartrate.importing_text").assertIsDisplayed()
+        composeRule.onNodeWithTag("heartrate.progress").assertIsDisplayed()
     }
 }

@@ -63,7 +63,7 @@ class CaloriesCardTest {
     }
 
     @Test
-    fun `given importing then the progress is shown with the cache`() {
+    fun `given importing with cache then only the content is shown`() {
         render(
             CaloriesCardUiState.Importing(
                 progress = ImportProgress(completedBlocks = 2, totalBlocks = 5),
@@ -71,7 +71,8 @@ class CaloriesCardTest {
             ),
         )
 
-        composeRule.onNodeWithTag("calories.progress").assertIsDisplayed()
+        // With content, the card shows the content and no progress (P16-22).
+        composeRule.onNodeWithTag("calories.progress").assertDoesNotExist()
         composeRule.onNodeWithTag("calories.value").assertIsDisplayed()
     }
 

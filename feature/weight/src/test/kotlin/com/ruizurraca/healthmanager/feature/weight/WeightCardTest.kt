@@ -68,10 +68,11 @@ class WeightCardTest {
     }
 
     @Test
-    fun `given importing without cache then a loading line is shown, not a zero`() {
+    fun `given importing without cache then the week and the bar are shown`() {
         render(WeightCardUiState.Importing(progress = ImportProgress(1, 4), content = null))
 
-        composeRule.onNodeWithText("Loading…").assertIsDisplayed()
+        composeRule.onNodeWithTag("weight.importing_text").assertIsDisplayed()
+        composeRule.onNodeWithTag("weight.progress").assertIsDisplayed()
     }
 
     @Test

@@ -18,6 +18,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.model.ExerciseType
+import com.ruizurraca.healthmanager.core.ui.ImportProgressBody
 
 /**
  * The exercise card. The type label is resolved by an exhaustive `when`, so a new `ExerciseType` becomes
@@ -46,7 +47,11 @@ fun ExerciseCard(
             is ExerciseCardUiState.Content -> Value(state.content, accent)
             is ExerciseCardUiState.Importing ->
                 if (state.content == null) {
-                    HmCardCaption(text = stringResource(R.string.exercise_loading))
+                    ImportProgressBody(
+                        progress = state.progress,
+                        accent = AccentKey.EXERCISE,
+                        tagPrefix = "exercise",
+                    )
                 } else {
                     Value(state.content, accent)
                 }

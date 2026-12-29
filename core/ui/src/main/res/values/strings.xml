@@ -23,4 +23,5 @@
         <item quantity="one">Minimum %1$d beats per minute, average %2$d, maximum %3$d</item>
         <item quantity="other">Minimum %1$d beats per minute, average %2$d, maximum %3$d</item>
     </plurals>
+    <string name="importing_week_progress">Importing week %1$d of %2$d</string>
 </resources>

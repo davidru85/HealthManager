@@ -6,9 +6,7 @@
     <string name="calories_loading">Cargando…</string>
     <string name="calories_no_data">Aún no hay registros</string>
     <string name="calories_need_access">Falta acceso</string>
-    <string name="calories_importing">Importando %1$d de %2$d</string>
     <string name="calories_no_value">--</string>
-    <string name="calories_importing_narrow">Importando…</string>
     <string name="calories_grant">Conceder acceso</string>
     <string name="calories_label">Calorías</string>
     <string name="calories_total_hour">Total</string>

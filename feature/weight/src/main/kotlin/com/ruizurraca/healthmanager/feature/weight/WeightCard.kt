@@ -17,6 +17,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.ImportProgressBody
 
 /**
  * The weight card. The trend carries an arrow and a sign, never colour alone, and the value node's
@@ -45,7 +46,11 @@ fun WeightCard(
             is WeightCardUiState.Content -> Value(state.content, accent)
             is WeightCardUiState.Importing ->
                 if (state.content == null) {
-                    HmCardCaption(text = stringResource(R.string.weight_loading))
+                    ImportProgressBody(
+                        progress = state.progress,
+                        accent = AccentKey.WEIGHT,
+                        tagPrefix = "weight",
+                    )
                 } else {
                     Value(state.content, accent)
                 }
