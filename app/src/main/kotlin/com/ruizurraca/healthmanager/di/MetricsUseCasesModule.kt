@@ -19,7 +19,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseTypeLabels
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseTypeLabels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

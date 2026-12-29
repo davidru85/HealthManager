@@ -2,7 +2,7 @@ package com.ruizurraca.healthmanager.di
 
 import android.content.Context
 import com.ruizurraca.healthmanager.core.model.ExerciseType
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseTypeLabels
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseTypeLabels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

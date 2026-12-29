@@ -12,4 +12,8 @@
     <string name="heartrate_grant">Conceder acceso</string>
     <string name="heart_no_records_value">Sin registros</string>
     <string name="heart_value_description">%1$s bpm</string>
+    <string name="heart_detail_title">Día de frecuencia cardiaca</string>
+    <string name="hr_no_samples">Sin lecturas este día</string>
+    <string name="hr_resting">Reposo %1$s</string>
+    <string name="hr_samples">%1$s lecturas</string>
 </resources>

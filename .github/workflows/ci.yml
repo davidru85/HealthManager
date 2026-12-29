@@ -38,10 +38,11 @@ jobs:
             :core:database:testDebugUnitTest \
             :core:healthconnect:testDebugUnitTest \
             :core:designsystem:testDebugUnitTest \
+            :core:ui:testDebugUnitTest \
             :core:data:testDebugUnitTest \
             :core:model:test :core:domain:test :core:testing:test \
             :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest \
-            :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest \
+            :feature:settings:testDebugUnitTest \
             :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest \
             :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest \
             :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest \
@@ -121,11 +122,11 @@ jobs:
           - name: jvm
             tasks: ":core:model:test :core:domain:test :core:testing:test"
           - name: core-android
-            tasks: ":core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest"
+            tasks: ":core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest :core:ui:testDebugUnitTest"
           - name: data
             tasks: ":core:data:testDebugUnitTest"
           - name: features
-            tasks: ":feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:metrics:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest"
+            tasks: ":core:ui:testDebugUnitTest :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest"
           - name: app
             # The instrumentation sources never run in CI (no device), so they are compiled here: a test
             # that stops compiling would otherwise stay invisible until someone attaches a phone. The

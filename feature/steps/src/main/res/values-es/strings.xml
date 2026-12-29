@@ -10,4 +10,24 @@
     <string name="steps_week_chart_description">Pasos, últimos 7 días: %1$s</string>
     <string name="steps_week_day_none">sin datos</string>
     <string name="steps_week_day_with_steps">%1$s %2$s</string>
+    <string name="today">Hoy</string>
+    <string name="yesterday">Ayer</string>
+    <string name="steps_list_count">Días con datos: %1$d</string>
+    <string name="steps_detail_title">Detalle de pasos</string>
+    <string name="steps_hourly_title">Distribución por hora (24 h)</string>
+    <string name="steps_legend_hourly">Pasos por hora</string>
+    <string name="steps_legend_cumulative">Acumulado</string>
+    <string name="steps_legend_total">Total (%1$s)</string>
+    <string name="steps_peak_hour">Hora pico</string>
+    <string name="steps_peak_value">Pico de pasos</string>
+    <string-array name="steps_axis_labels">
+        <item>0h</item>
+        <item>6h</item>
+        <item>12h</item>
+        <item>18h</item>
+        <item>24h</item>
+    </string-array>
+    <string name="steps_chart_description">Pasos por hora, total %1$s, pico %2$s a las %3$s</string>
+    <string name="steps_distribution">Distribución por hora</string>
+    <string name="steps_label">Pasos</string>
 </resources>

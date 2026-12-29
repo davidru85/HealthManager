@@ -14,4 +14,20 @@
     </plurals>
     <string name="sleep_grant">Conceder acceso</string>
     <string name="sleep_no_records_value">Sin registros</string>
+    <string name="sleep_label">Sueño</string>
+    <string name="sleep_session">Sesión de sueño</string>
+    <string name="sleep_nap">Siesta</string>
+    <string name="sleep_week_title">Últimas 7 noches</string>
+    <string name="sleep_group_awake">Despierto</string>
+    <string name="sleep_group_rem">REM</string>
+    <string name="sleep_group_light">Ligero</string>
+    <string name="sleep_group_deep">Profundo</string>
+    <string name="sleep_detail_no_stages">Sin datos de fases</string>
+    <string name="sleep_average_label">Promedio</string>
+    <string name="sleep_best_label">Mejor</string>
+    <string name="sleep_chart_description">Sueño, últimas 7 noches: %1$s</string>
+    <string name="sleep_detail_title">Fases del sueño</string>
+    <string name="sleep_proportion">Proporción de fases</string>
+    <string name="sleep_progression">Progresión nocturna</string>
+    <string name="sleep_breakdown">Desglose</string>
 </resources>

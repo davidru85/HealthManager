@@ -1,7 +1,7 @@
 package com.ruizurraca.healthmanager.di
 
-import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.weight.WeightStatLabels
+import com.ruizurraca.healthmanager.feature.weight.R
+import com.ruizurraca.healthmanager.feature.weight.weight.WeightStatLabels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

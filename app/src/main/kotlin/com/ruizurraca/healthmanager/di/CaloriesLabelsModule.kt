@@ -1,8 +1,8 @@
 package com.ruizurraca.healthmanager.di
 
 import android.content.Context
-import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesLabels
+import com.ruizurraca.healthmanager.feature.calories.R
+import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesLabels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

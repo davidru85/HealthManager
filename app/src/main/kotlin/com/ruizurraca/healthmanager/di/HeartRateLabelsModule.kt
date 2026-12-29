@@ -1,8 +1,8 @@
 package com.ruizurraca.healthmanager.di
 
 import android.content.Context
-import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListLabels
+import com.ruizurraca.healthmanager.feature.heartrate.R
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListLabels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

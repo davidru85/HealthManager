@@ -14,4 +14,13 @@
     <string name="exercise_no_data">No records yet</string>
     <string name="exercise_need_access">Access needed</string>
     <string name="exercise_grant">Grant access</string>
+    <string name="exercise_detail_title">Exercise details</string>
+    <string name="exercise_label">Exercise</string>
+    <string name="exercise_origin">Origin</string>
+    <string name="exercise_recorded">Recorded activity</string>
+    <string name="exercise_row_duration">Duration</string>
+    <string name="exercise_row_end">End</string>
+    <string name="exercise_row_start">Start</string>
+    <string name="exercise_row_type">Type</string>
+    <string name="exercise_summary">Summary</string>
 </resources>

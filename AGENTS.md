@@ -77,8 +77,8 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 ```
 :app  :build-logic
 :core:model  :core:domain  :core:database  :core:healthconnect  :core:data
-:core:designsystem  :core:testing
-:feature:onboarding  :feature:dashboard  :feature:metrics  :feature:settings
+:core:designsystem  :core:testing  :core:ui
+:feature:onboarding  :feature:dashboard  :feature:settings
 :feature:steps  :feature:heartrate  :feature:sleep  :feature:weight  :feature:calories  :feature:exercise   (one per data type, ADR-020)
 :baselineprofile   (com.android.test, depends on :app only; P10-01)
 ```
@@ -86,6 +86,9 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 - `:core:model`, `:core:domain` and `:core:testing` are Kotlin JVM with no Android dependency.
 - Features depend on `:core:model`, `:core:domain` and `:core:designsystem` only. **Never on `:core:data`**, and **never on another feature module**; Hilt binds implementations in `:app`, which also composes the dashboard by filling the slots of `:feature:dashboard` with each data type's card (ADR-020).
 - `:core:data` depends on `:core:domain`, `:core:database`, `:core:healthconnect`.
+- `:core:ui` holds the list and detail components that several features share (the charts, the scaffold, the
+  states, the heart-rate chart card); it depends on `:core:model`, `:core:domain` and `:core:designsystem`, and
+  every feature may depend on it (ADR-034).
 - `Clock`, `ZoneId` and dispatchers are **always injected**, never read statically (`Clock.systemUTC()`, `ZoneId.systemDefault()`, `Dispatchers.IO` in code are bugs). The only exceptions are the Hilt providers in `:app/di` (`TimeModule.kt`, `CoroutinesModule.kt`) and `LocaleProviderImpl`, which construct the real values once; every other file must use the injected ones.
 - Details: `docs/ARCHITECTURE.md`.
 

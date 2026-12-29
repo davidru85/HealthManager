@@ -1,7 +1,7 @@
 package com.ruizurraca.healthmanager.di
 
-import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailRowLabels
+import com.ruizurraca.healthmanager.feature.exercise.R
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailRowLabels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
