@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stale_banner">Tus datos tienen más de un día.</string>
-    <string name="degraded_banner">La sincronización en segundo plano está desactivada, así que los datos solo se actualizan al abrir la app.</string>
+    <string name="degraded_line">La sincronización en segundo plano está desactivada, así que los datos solo se actualizan al abrir la app.</string>
     <string name="banner_action_retry">Reintentar</string>
     <string name="banner_action_turn_on_background">Activar</string>
     <string name="dashboard_eyebrow">Mi salud hoy</string>

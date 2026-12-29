@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.feature.dashboard
 
 import com.ruizurraca.healthmanager.core.domain.Freshness
-import com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode
 import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import org.junit.Test
@@ -36,7 +35,7 @@ class DashboardBannerMapperTest {
             )
 
         cases.forEach { (failure, expected) ->
-            val banners = DashboardBannerMapper.map(failed(failure), DegradedMode.NONE, fresh)
+            val banners = DashboardBannerMapper.map(failed(failure), fresh)
 
             assertEquals(1, banners.size, "one banner for $failure")
             assertEquals(expected.first, banners.single().message)
@@ -46,7 +45,7 @@ class DashboardBannerMapperTest {
 
     @Test
     fun `given a permission failure then retry is not offered`() {
-        val banners = DashboardBannerMapper.map(failed(SyncFailure.PermissionMissing), DegradedMode.NONE, fresh)
+        val banners = DashboardBannerMapper.map(failed(SyncFailure.PermissionMissing), fresh)
 
         // Retrying cannot grant a permission; the dialog is the only useful action.
         assertNull(banners.single().action)
@@ -57,7 +56,6 @@ class DashboardBannerMapperTest {
         val banners =
             DashboardBannerMapper.map(
                 failed(SyncFailure.Unexpected("IllegalStateException")),
-                DegradedMode.NONE,
                 fresh,
             )
 
@@ -67,12 +65,12 @@ class DashboardBannerMapperTest {
 
     @Test
     fun `given no failure and fresh data then no banner`() {
-        assertTrue(DashboardBannerMapper.map(SyncStatus.Idle(Instant.EPOCH), DegradedMode.NONE, fresh).isEmpty())
+        assertTrue(DashboardBannerMapper.map(SyncStatus.Idle(Instant.EPOCH), fresh).isEmpty())
     }
 
     @Test
     fun `given stale data then the stale banner offers retry`() {
-        val banners = DashboardBannerMapper.map(SyncStatus.Idle(Instant.EPOCH), DegradedMode.NONE, stale)
+        val banners = DashboardBannerMapper.map(SyncStatus.Idle(Instant.EPOCH), stale)
 
         assertEquals(listOf(DashboardBannerKind.STALE), banners.map { it.kind })
         assertEquals(BannerAction.RETRY, banners.single().action)
@@ -81,27 +79,23 @@ class DashboardBannerMapperTest {
     @Test
     fun `given never synced then no stale banner`() {
         // Never is not stale: "not synced yet" is the freshness line, not a warning.
-        assertTrue(DashboardBannerMapper.map(SyncStatus.Idle(null), DegradedMode.NONE, never).isEmpty())
+        assertTrue(DashboardBannerMapper.map(SyncStatus.Idle(null), never).isEmpty())
     }
 
     @Test
-    fun `given each degraded mode then the degraded banner offers background`() {
-        listOf(DegradedMode.BACKGROUND_PERMISSION_MISSING, DegradedMode.BACKGROUND_UNAVAILABLE).forEach { mode ->
-            val banners = DashboardBannerMapper.map(SyncStatus.Idle(Instant.EPOCH), mode, fresh)
-
-            assertEquals(DashboardBannerMessage.DEGRADED, banners.single().message)
-            val expected =
-                BannerAction.TURN_ON_BACKGROUND.takeIf { mode == DegradedMode.BACKGROUND_PERMISSION_MISSING }
-            assertEquals(expected, banners.single().action)
-        }
+    fun `given degraded mode and no failure then there is no banner`() {
+        // P16-27: the degraded notice is a fixed line, never a banner.
+        assertEquals(
+            emptyList(),
+            DashboardBannerMapper.map(SyncStatus.Idle(Instant.EPOCH), fresh),
+        )
     }
 
     @Test
-    fun `given failure stale and degraded then the error comes first and at most two are shown`() {
+    fun `given failure and stale then the error comes first and at most two are shown`() {
         val banners =
             DashboardBannerMapper.map(
                 failed(SyncFailure.Transient),
-                DegradedMode.BACKGROUND_PERMISSION_MISSING,
                 stale,
             )
 
@@ -112,14 +106,14 @@ class DashboardBannerMapperTest {
 
     @Test
     fun `given a permission failure and stale data then the error and the stale banner appear`() {
-        val banners = DashboardBannerMapper.map(failed(SyncFailure.PermissionMissing), DegradedMode.NONE, stale)
+        val banners = DashboardBannerMapper.map(failed(SyncFailure.PermissionMissing), stale)
 
         assertEquals(listOf(DashboardBannerKind.ERROR, DashboardBannerKind.STALE), banners.map { it.kind })
     }
 
     @Test
     fun `given running status then no error banner appears`() {
-        val banners = DashboardBannerMapper.map(SyncStatus.Running(null, emptySet()), DegradedMode.NONE, fresh)
+        val banners = DashboardBannerMapper.map(SyncStatus.Running(null, emptySet()), fresh)
 
         assertTrue(banners.isEmpty())
     }
@@ -127,7 +121,7 @@ class DashboardBannerMapperTest {
     @Test
     fun `given an error then freshness is not rewritten by it`() {
         // The freshness value is an input; the mapper must not turn failure into a freshness change.
-        val banners = DashboardBannerMapper.map(failed(SyncFailure.Transient), DegradedMode.NONE, fresh)
+        val banners = DashboardBannerMapper.map(failed(SyncFailure.Transient), fresh)
 
         assertEquals(DashboardBannerKind.ERROR, banners.single().kind)
     }

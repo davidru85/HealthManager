@@ -87,7 +87,8 @@ class DashboardViewModel
                 DashboardUiState(
                     freshness = freshness,
                     isRefreshing = state.syncStatus is SyncStatus.Running,
-                    banners = DashboardBannerMapper.map(state.syncStatus, state.degradedMode, freshness),
+                    banners = DashboardBannerMapper.map(state.syncStatus, freshness),
+                    degradedMode = state.degradedMode,
                 )
             val failure = (state.syncStatus as? SyncStatus.Failed)?.reason
             if (failure != null && failure != lastFailure) {

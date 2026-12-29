@@ -1,14 +1,13 @@
 package com.ruizurraca.healthmanager.feature.dashboard
 
 import com.ruizurraca.healthmanager.core.domain.Freshness
-import com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode
 import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 
 /**
- * Turns the three inputs into at most two banners, in priority order: the error first, then the stale
- * warning, then the degraded notice. The cap is deliberate — a screen with four banners is a screen
- * nobody reads, and the design allows two.
+ * Turns the two inputs into at most two banners, in priority order: the error first, then the stale
+ * warning. The cap is deliberate — a screen with four banners is a screen nobody reads. The degraded
+ * notice is not a banner: P16-27 makes it a fixed line by the freshness line.
  */
 object DashboardBannerMapper {
     private const val MAX_BANNERS = 2
@@ -25,7 +24,6 @@ object DashboardBannerMapper {
 
     fun map(
         syncStatus: SyncStatus,
-        degradedMode: DegradedMode,
         freshness: Freshness,
     ): List<DashboardBanner> {
         val banners = mutableListOf<DashboardBanner>()
@@ -42,17 +40,6 @@ object DashboardBannerMapper {
         // the failure and freshness keeps telling the truth about the data on screen.
         if (freshness is Freshness.Stale) {
             banners += DashboardBanner(DashboardBannerKind.STALE, DashboardBannerMessage.STALE, BannerAction.RETRY)
-        }
-        if (degradedMode != DegradedMode.NONE) {
-            banners +=
-                DashboardBanner(
-                    kind = DashboardBannerKind.DEGRADED,
-                    message = DashboardBannerMessage.DEGRADED,
-                    action =
-                        BannerAction.TURN_ON_BACKGROUND.takeIf {
-                            degradedMode == DegradedMode.BACKGROUND_PERMISSION_MISSING
-                        },
-                )
         }
         return banners.take(MAX_BANNERS)
     }

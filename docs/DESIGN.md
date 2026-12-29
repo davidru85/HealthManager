@@ -305,11 +305,11 @@ Numbers use the device locale's grouping (`8,432` / `8.432`).
 | Failed, nothing saved | card, list, detail | Card caption `Couldn't update.`; list and detail `metrics_error_title_no_data` plus the reason and `Retry` (hidden for a missing grant) |
 | Failed, cached data on screen | card, list, detail | The cached content, plus `Couldn't update. Showing saved data.` and the reason, with `Retry` |
 | Permission missing for a type | card | Card keeps its accent but shows lock icon, caption `Permission needed` and a text button `Grant access`. If cached data exists, show it and a small `Permission revoked` chip |
-| Background permission missing / unavailable (degraded mode, ADR-007) | persistent banner | `Background sync is off. Data updates when you open the app.` + button `Turn on` (hidden if the feature is unavailable on the device) |
+| Background permission missing / unavailable (degraded mode, ADR-007) | fixed line under the freshness line (tag `dashboard.degraded`) | `Background sync is off. Data updates when you open the app.` (`degraded_line`) + button `Turn on` (tag `dashboard.degraded_action`, shown only when the permission is missing). Never a banner: it stays visible with an error and a stale banner on screen |
 | Sync error | snackbar then banner | Short reason (no technical text): `Couldn't reach Health Connect. Showing saved data.` + `Retry` |
 | Health Connect unavailable | banner | `Health Connect isn't available on this device. Showing saved data.` |
 
-Banners stack in this priority (max two visible): error > stale > degraded mode.
+Banners stack in this priority (max two visible): error > stale. The degraded notice is not in this list: it is the fixed line above.
 
 A banner is a card with a leading icon, the message and an optional text button: error uses `error` / `onError` with `ic_error`, stale uses `warning` / `onWarning` with `ic_warning`, degraded mode uses `surface` with an `outline` border and `ic_info`. Lists and details use the same component.
 

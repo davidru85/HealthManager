@@ -477,7 +477,7 @@ order listed. A sub-phase starts only when the previous one is merged.
 - [x] **P16-24** (N02) Each list shows the age of its own type, with the dashboard's text and 24-hour warning. **Done when:** one test per list covers fresh and stale.
 - [x] **P16-25** (D12) Lists and cards tell "not synced yet" and "failed" apart from "no records". **Done when:** the mapping table is tested for lists and cards.
 - [x] **P16-26** (D12) The five detail screens show missing permission and failure. **Done when:** each detail ViewModel has both tests.
-- [ ] **P16-27** (D18b) The degraded-mode notice is a fixed line by the freshness line, not a banner. **Done when:** it stays visible with an error and a stale banner on screen.
+- [x] **P16-27** (D18b) The degraded-mode notice is a fixed line by the freshness line, not a banner. **Done when:** it stays visible with an error and a stale banner on screen.
 - [ ] **P16-28** (**owner**) Device check of this phase and publication of the corrected privacy policy. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.
 
 **Done when:** P16-01..P16-28 are done and the owner has accepted ADR-033 and ADR-034.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="stale_banner">Your data is more than a day old.</string>
-    <string name="degraded_banner">Background sync is off, so data only updates when you open the app.</string>
+    <string name="degraded_line">Background sync is off, so data only updates when you open the app.</string>
     <string name="banner_action_retry">Retry</string>
     <string name="banner_action_turn_on_background">Turn on</string>
     <string name="dashboard_eyebrow">My health today</string>

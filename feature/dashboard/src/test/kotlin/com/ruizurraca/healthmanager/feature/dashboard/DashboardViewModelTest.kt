@@ -364,10 +364,15 @@ class DashboardViewModelTest {
                 )
             settled()
 
+            // P16-27: only the stale banner; the degraded notice is now a fixed line.
             assertEquals(
-                listOf(DashboardBannerKind.STALE, DashboardBannerKind.DEGRADED),
+                listOf(DashboardBannerKind.STALE),
                 vm.uiState.value.banners
                     .map { it.kind },
+            )
+            assertEquals(
+                com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode.BACKGROUND_PERMISSION_MISSING,
+                vm.uiState.value.degradedMode,
             )
         }
 }

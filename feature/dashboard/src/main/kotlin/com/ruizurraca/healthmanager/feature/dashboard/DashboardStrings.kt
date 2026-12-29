@@ -15,7 +15,6 @@ internal fun DashboardBannerMessage.stringRes(): Int =
         DashboardBannerMessage.STORAGE_ERROR -> CoreStrings.string.sync_error_storage
         DashboardBannerMessage.UNEXPECTED -> CoreStrings.string.sync_error_unexpected
         DashboardBannerMessage.STALE -> R.string.stale_banner
-        DashboardBannerMessage.DEGRADED -> R.string.degraded_banner
     }
 
 internal fun BannerAction.stringRes(): Int =

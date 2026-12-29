@@ -47,6 +47,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.domain.Freshness
 import com.ruizurraca.healthmanager.core.domain.toAgeBucket
+import com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
@@ -112,6 +113,7 @@ fun DashboardScreen(
                                 color = freshnessColor(state),
                                 modifier = Modifier.testTag("dashboard.freshness"),
                             )
+                            DegradedLine(state = state, onBannerAction = onBannerAction)
                             state.banners.forEach { banner ->
                                 DashboardBannerRow(banner = banner, onAction = { banner.action?.let(onBannerAction) })
                             }
@@ -124,6 +126,39 @@ fun DashboardScreen(
                         cards = cards,
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * P16-27: degraded mode is a fixed line by the freshness line, not a banner. It stays visible with an
+ * error and a stale banner on screen, and only the missing background permission offers an action.
+ */
+@Composable
+private fun DegradedLine(
+    state: DashboardUiState,
+    onBannerAction: (BannerAction) -> Unit,
+) {
+    if (state.degradedMode == DegradedMode.NONE) return
+    androidx.compose.foundation.layout.FlowRow(
+        modifier = Modifier.fillMaxWidth().testTag("dashboard.degraded"),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+        horizontalArrangement =
+            androidx.compose.foundation.layout.Arrangement
+                .spacedBy(HmSpacing.grid),
+    ) {
+        Text(
+            text = stringResource(R.string.degraded_line),
+            style = HmType.caption,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (state.degradedMode == DegradedMode.BACKGROUND_PERMISSION_MISSING) {
+            androidx.compose.material3.TextButton(
+                onClick = { onBannerAction(BannerAction.TURN_ON_BACKGROUND) },
+                modifier = Modifier.testTag("dashboard.degraded_action"),
+            ) {
+                Text(stringResource(R.string.banner_action_turn_on_background))
             }
         }
     }

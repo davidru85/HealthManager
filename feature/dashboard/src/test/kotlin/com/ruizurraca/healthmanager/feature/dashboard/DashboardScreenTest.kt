@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.width
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.domain.Freshness
+import com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,7 +103,6 @@ class DashboardScreenTest {
                     DashboardBannerMapper.map(
                         com.ruizurraca.healthmanager.core.model.SyncStatus
                             .Idle(null),
-                        com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode.NONE,
                         Freshness.Stale(Duration.ofDays(2)),
                     ),
             ),
@@ -276,5 +276,49 @@ class DashboardScreenTest {
             settings.bottom <= title.top && refresh.bottom <= title.top,
             "the actions belong above the title, got title.top=${title.top} settings=${settings.bottom}",
         )
+    }
+
+    @Test
+    fun `given an error stale data and degraded mode then both banners and the line are shown`() {
+        render(
+            DashboardUiState(
+                freshness = Freshness.Stale(java.time.Duration.ofHours(30)),
+                banners =
+                    listOf(
+                        DashboardBanner(
+                            DashboardBannerKind.ERROR,
+                            DashboardBannerMessage.TRANSIENT,
+                            BannerAction.RETRY,
+                        ),
+                        DashboardBanner(
+                            DashboardBannerKind.STALE,
+                            DashboardBannerMessage.STALE,
+                            BannerAction.RETRY,
+                        ),
+                    ),
+                degradedMode = DegradedMode.BACKGROUND_PERMISSION_MISSING,
+            ),
+        )
+
+        // P16-27: the fixed line coexists with the two banners, it does not replace or hide them.
+        composeRule.onNodeWithTag("dashboard.degraded").assertExists()
+        // Two tags, one per kind.
+        composeRule.onNodeWithTag("dashboard.banner.error").assertExists()
+        composeRule.onNodeWithTag("dashboard.banner.stale").assertExists()
+    }
+
+    @Test
+    fun `given background unavailable then the line has no button`() {
+        render(DashboardUiState(degradedMode = DegradedMode.BACKGROUND_UNAVAILABLE))
+
+        composeRule.onNodeWithTag("dashboard.degraded").assertExists()
+        composeRule.onNodeWithTag("dashboard.degraded_action").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given no degraded mode then there is no line`() {
+        render(DashboardUiState(degradedMode = DegradedMode.NONE))
+
+        composeRule.onNodeWithTag("dashboard.degraded").assertDoesNotExist()
     }
 }

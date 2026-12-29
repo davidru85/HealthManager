@@ -4,7 +4,7 @@ import com.ruizurraca.healthmanager.core.domain.Freshness
 import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
 
 /** The six failure reasons the header can show; `Unexpected` never exposes its class or message. */
-enum class DashboardBannerKind { ERROR, STALE, DEGRADED }
+enum class DashboardBannerKind { ERROR, STALE }
 
 enum class DashboardBannerMessage {
     PERMISSION_MISSING,
@@ -14,7 +14,6 @@ enum class DashboardBannerMessage {
     STORAGE_ERROR,
     UNEXPECTED,
     STALE,
-    DEGRADED,
 }
 
 enum class BannerAction { RETRY, TURN_ON_BACKGROUND }
@@ -43,6 +42,9 @@ data class DashboardUiState(
     val freshness: Freshness = Freshness.Never,
     val isRefreshing: Boolean = false,
     val banners: List<DashboardBanner> = emptyList(),
+    /** P16-27: the degraded notice is a fixed line by the freshness line, never a banner. */
+    val degradedMode: com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode =
+        com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode.NONE,
 ) {
     companion object {
         val initial = DashboardUiState()
