@@ -16,13 +16,13 @@ import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
-import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailScreen
-import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityUiState
 import com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen
 import com.ruizurraca.healthmanager.feature.settings.SettingsScreen
 import com.ruizurraca.healthmanager.feature.settings.SettingsUiState
+import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailScreen
+import com.ruizurraca.healthmanager.feature.steps.steps.StepsListScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

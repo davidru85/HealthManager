@@ -28,6 +28,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /**
  * `sleep`: the seven-day chart with its average and best, then one card per recorded session
@@ -48,7 +49,7 @@ fun SleepListScreen(
     onLoadOlder: () -> Unit = {},
 ) {
     MetricsScreen(
-        eyebrow = stringResource(R.string.metrics_eyebrow),
+        eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
         title = stringResource(R.string.sleep_label),
         onBack = onBack,
         refresh = onRefresh,

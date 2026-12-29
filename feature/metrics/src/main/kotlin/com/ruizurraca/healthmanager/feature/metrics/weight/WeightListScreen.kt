@@ -25,6 +25,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.core.ui.MetricsTrendChart
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /** `weight`: the trend with its three Y labels, the four statistics and one row per entry. */
 @Composable
@@ -41,7 +42,7 @@ fun WeightListScreen(
     onLoadOlder: () -> Unit = {},
 ) {
     MetricsScreen(
-        eyebrow = stringResource(R.string.metrics_eyebrow),
+        eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
         title = stringResource(R.string.weight_label),
         onBack = onBack,
         modifier = modifier,

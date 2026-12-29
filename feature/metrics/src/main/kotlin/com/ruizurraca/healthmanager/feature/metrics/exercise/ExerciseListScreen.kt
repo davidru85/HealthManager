@@ -13,6 +13,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /** `exercise`: one clickable card per deduplicated session, newest first (`[Q7]`). */
 @Composable
@@ -30,7 +31,7 @@ fun ExerciseListScreen(
     onLoadOlder: () -> Unit = {},
 ) {
     MetricsScreen(
-        eyebrow = stringResource(R.string.metrics_eyebrow),
+        eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
         title = stringResource(R.string.exercise_label),
         onBack = onBack,
         modifier = modifier,

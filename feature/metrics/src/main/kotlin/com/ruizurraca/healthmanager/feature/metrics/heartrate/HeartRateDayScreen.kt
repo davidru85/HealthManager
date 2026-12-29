@@ -21,6 +21,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /**
  * `heartrate/{date}`: the day's hero and the shared range card for the whole local day. When the
@@ -76,7 +77,7 @@ private fun HeartRateHero(ui: HeartRateDayUi) {
     HmHeroCard(accent = AccentKey.HEART_RATE) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.heart_label),
+                text = stringResource(CoreStrings.string.heart_label),
                 style = HmType.cardLabel,
                 color = hmAccent(AccentKey.HEART_RATE),
             )

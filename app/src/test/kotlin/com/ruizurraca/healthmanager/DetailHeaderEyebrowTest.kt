@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics
+package com.ruizurraca.healthmanager
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -17,11 +17,11 @@ import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepBreakdownRow
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailUi
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepProgressionRow
-import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDayContent
-import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailRow
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailUi
+import com.ruizurraca.healthmanager.feature.steps.steps.StepsDayContent
+import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

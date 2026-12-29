@@ -39,6 +39,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /**
  * `sleep/{sessionId}`: the proportion bar, the night progression and the breakdown. A night with no
@@ -53,7 +54,7 @@ fun SleepDetailScreen(
     heartRate: HeartRateChartCardUi? = null,
 ) {
     MetricsScreen(
-        eyebrow = eyebrowOf(state) ?: stringResource(R.string.metrics_eyebrow),
+        eyebrow = eyebrowOf(state) ?: stringResource(CoreStrings.string.metrics_eyebrow),
         title = stringResource(R.string.sleep_detail_title),
         onBack = onBack,
         modifier = modifier,
@@ -63,22 +64,22 @@ fun SleepDetailScreen(
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData ->
                 item(key = "empty") {
-                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                    Text(stringResource(CoreStrings.string.no_records))
                 }
             is MetricsUiState.PermissionMissing ->
                 item(key = "empty") {
-                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                    Text(stringResource(CoreStrings.string.no_records))
                 }
             is MetricsUiState.Failed ->
                 item(key = "empty") {
-                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                    Text(stringResource(CoreStrings.string.no_records))
                 }
             is MetricsUiState.Content -> {
                 val detail = state.value
                 if (detail == null) {
                     item(
                         key = "empty",
-                    ) { Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records)) }
+                    ) { Text(stringResource(CoreStrings.string.no_records)) }
                 } else {
                     item(key = "sleep_header") { SleepDetailHeader(detail) }
                     if (detail.hasStages) {

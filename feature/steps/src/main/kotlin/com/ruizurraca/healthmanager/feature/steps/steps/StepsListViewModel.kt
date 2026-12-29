@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.steps
+package com.ruizurraca.healthmanager.feature.steps.steps
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

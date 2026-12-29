@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.steps
+package com.ruizurraca.healthmanager.feature.steps.steps
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -20,7 +20,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsSkeletonCard
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.steps.R
 import java.time.LocalDate
 
 /** A fixed day for the previews: a preview that followed the clock would drift every capture. */
@@ -50,7 +50,7 @@ fun StepsListScreen(
     onLoadOlder: () -> Unit = {},
 ) {
     MetricsScreen(
-        eyebrow = stringResource(R.string.metrics_eyebrow),
+        eyebrow = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_eyebrow),
         title = stringResource(R.string.steps_label),
         onBack = onBack,
         modifier = modifier,

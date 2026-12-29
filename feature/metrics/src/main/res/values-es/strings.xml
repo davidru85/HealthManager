@@ -1,17 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="metrics_eyebrow">Telemetría y métricas</string>
-    <string name="steps_label">Pasos</string>
-    <string name="today">Hoy</string>
-    <string name="steps_list_count">Días con datos: %1$d</string>
-    <string name="yesterday">Ayer</string>
-    <string name="steps_detail_title">Detalle de pasos</string>
-    <string name="steps_hourly_title">Distribución por hora (24 h)</string>
-    <string name="steps_legend_hourly">Pasos por hora</string>
-    <string name="steps_legend_cumulative">Acumulado</string>
-    <string name="steps_legend_total">Total (%1$s)</string>
-    <string name="steps_peak_hour">Hora pico</string>
-    <string name="steps_peak_value">Pico de pasos</string>
     <string name="sleep_label">Sueño</string>
     <string name="sleep_session">Sesión de sueño</string>
     <string name="sleep_nap">Siesta</string>
@@ -47,13 +35,6 @@
     <string name="weight_row_source">Origen</string>
     <string name="weight_value">Peso</string>
     <string name="weight_no_previous">Sin registro anterior</string>
-    <string-array name="steps_axis_labels">
-        <item>0h</item>
-        <item>6h</item>
-        <item>12h</item>
-        <item>18h</item>
-        <item>24h</item>
-    </string-array>
     <string name="sleep_average_label">Promedio</string>
     <string name="sleep_best_label">Mejor</string>
     <string name="exercise_recorded">Actividad registrada</string>
@@ -65,6 +46,4 @@
     <string name="sleep_breakdown">Desglose</string>
     <string name="exercise_summary">Resumen</string>
     <string name="exercise_origin">Origen</string>
-    <string name="steps_chart_description">Pasos por hora, total %1$s, pico %2$s a las %3$s</string>
-    <string name="steps_distribution">Distribución por hora</string>
 </resources>

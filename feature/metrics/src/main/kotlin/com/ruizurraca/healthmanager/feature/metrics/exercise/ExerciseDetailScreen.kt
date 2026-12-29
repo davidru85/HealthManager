@@ -22,6 +22,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /**
  * `exercise/{sessionId}`: date, type and time block, the summary rows, the shared heart-rate card
@@ -46,22 +47,22 @@ fun ExerciseDetailScreen(
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData ->
                 item(key = "empty") {
-                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                    Text(stringResource(CoreStrings.string.no_records))
                 }
             is MetricsUiState.PermissionMissing ->
                 item(key = "empty") {
-                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                    Text(stringResource(CoreStrings.string.no_records))
                 }
             is MetricsUiState.Failed ->
                 item(key = "empty") {
-                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                    Text(stringResource(CoreStrings.string.no_records))
                 }
             is MetricsUiState.Content -> {
                 val ui = state.value
                 if (ui == null || ui.phase == ExerciseDetailPhase.NO_DATA) {
                     item(
                         key = "empty",
-                    ) { Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records)) }
+                    ) { Text(stringResource(CoreStrings.string.no_records)) }
                 } else {
                     item(key = "exercise_header") { ExerciseDetailHeader(ui) }
                     item(key = "exercise_summary") { ExerciseSummaryCard(ui) }

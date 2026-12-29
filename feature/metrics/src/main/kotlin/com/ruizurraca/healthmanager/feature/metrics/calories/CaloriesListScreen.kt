@@ -12,6 +12,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /**
  * `calories`: one non-clickable card per local clock hour, newest first, with no chevron and no
@@ -30,7 +31,7 @@ fun CaloriesListScreen(
     onLoadOlder: () -> Unit = {},
 ) {
     MetricsScreen(
-        eyebrow = stringResource(R.string.metrics_eyebrow),
+        eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
         title = stringResource(R.string.calories_label),
         onBack = onBack,
         modifier = modifier,

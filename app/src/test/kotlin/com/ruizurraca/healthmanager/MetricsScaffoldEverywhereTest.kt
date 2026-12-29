@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics
+package com.ruizurraca.healthmanager
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,10 +20,10 @@ import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepListScreen
-import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailScreen
-import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
+import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailScreen
+import com.ruizurraca.healthmanager.feature.steps.steps.StepsListScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

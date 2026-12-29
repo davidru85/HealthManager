@@ -14,6 +14,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /** `heartrate`: one card per day with a stored summary, newest first, opening that day. */
 @Composable
@@ -30,8 +31,8 @@ fun HeartRateListScreen(
     onLoadOlder: () -> Unit = {},
 ) {
     MetricsScreen(
-        eyebrow = stringResource(R.string.metrics_eyebrow),
-        title = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.heart_label),
+        eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
+        title = stringResource(CoreStrings.string.heart_label),
         onBack = onBack,
         modifier = modifier,
         pill = { AiPill() },

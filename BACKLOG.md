@@ -460,7 +460,7 @@ order listed. A sub-phase starts only when the previous one is merged.
 ### 16.2 Module layout
 
 - [x] **P16-12** (D15) Create `:core:ui` and move the shared list and detail components into it. **Done when:** `./gradlew check` passes with the module in the allow-list, CI and `tools/ci-local.sh`.
-- [ ] **P16-13** (D15) Move the steps list and detail to `:feature:steps`. **Done when:** their tests run in that module.
+- [x] **P16-13** (D15) Move the steps list and detail to `:feature:steps`. **Done when:** their tests run in that module.
 - [ ] **P16-14** (D15) Move the sleep list and detail to `:feature:sleep`. **Done when:** their tests run in that module.
 - [ ] **P16-15** (D15) Move the exercise list and detail to `:feature:exercise`. **Done when:** their tests run in that module.
 - [ ] **P16-16** (D15) Move the weight list and detail to `:feature:weight`. **Done when:** their tests run in that module.

@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics
+package com.ruizurraca.healthmanager
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.steps
+package com.ruizurraca.healthmanager.feature.steps.steps
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,7 +27,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsSkeletonCard
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.steps.R
 
 /**
  * One day's steps: the total, the hourly distribution with its cumulative line, and the peak hour.
@@ -45,7 +45,7 @@ fun StepsDetailScreen(
     // P13-06: the eyebrow is the item's long date, and the eyebrow is all the header shows above the
     // title. The loading and empty states have no date yet, so they keep the section eyebrow.
     MetricsScreen(
-        eyebrow = eyebrowOf(state) ?: stringResource(R.string.metrics_eyebrow),
+        eyebrow = eyebrowOf(state) ?: stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_eyebrow),
         title = stringResource(R.string.steps_detail_title),
         onBack = onBack,
         modifier = modifier,
