@@ -2,12 +2,12 @@
 
 Derived from the development plan in `docs/HealthManager_definition.md`. Work in phase order. Phases 2-8 are walked first for **steps only** (vertical slice) to validate the sync engine early, then repeated per type.
 
-**Phase numbers follow the order of the sections.** On 2026-12-27 the owner asked for the phases to be renumbered so that they are sequential again: former phases 13, 14 and 15 are now 12, 13 and 14, the new phase is 15, and the Play release moved from 12 to 16. Item IDs moved with their phase (SC-78 in `docs/tasks/README.md` holds the mapping, needed to read older commits and pull requests). The one exception to the order is the steps-only first pass through phases 2-8, described above.
+**Phase numbers follow the order of the sections.** On 2026-12-27 the owner asked for the phases to be renumbered so that they are sequential again: former phases 13, 14 and 15 are now 12, 13 and 14, the new phase is 15, and the Play release moved from 12 to 16. On 2026-12-29 a new phase 16 (the owner's decisions on the analysis run `20261228T161529Z`) was added and the Play release moved from 16 to 17 (SC-80). Item IDs moved with their phase (SC-78 in `docs/tasks/README.md` holds the mapping, needed to read older commits and pull requests). The one exception to the order is the steps-only first pass through phases 2-8, described above.
 
 **Status legend:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
 **Priority:** P0 critical path · P1 required for MVP · P2 post-MVP. Phase 11 was `P2` when it was written and is `P1` since 2026-12-19, because its screens ship in the build handed to contacts.
 
-Item IDs are stable (`P3-02`); reference them in commits and PRs. They change only when the owner asks for a renumbering, which is recorded as an `SC` row (SC-77, SC-78). The 2026-12-15 restructuring regrouped items by deliverable and never renumbered them.
+Item IDs are stable (`P3-02`); reference them in commits and PRs. They change only when the owner asks for a renumbering, which is recorded as an `SC` row (SC-77, SC-78, SC-80). The 2026-12-15 restructuring regrouped items by deliverable and never renumbered them.
 
 **Every phase has at most three sub-phases**, so a phase closes in at most three review cycles. A sub-phase is a unit of delivery, not a schedule: items inside it may still depend on items in earlier sub-phases.
 
@@ -24,7 +24,7 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. They change on
 | M2 All six types | 2-8 (remaining types) | 14 engine scenarios pass for all six types |
 | M3 MVP complete | 9-10 | 500 ms start goal met; manual matrix passes; SQLCipher on |
 | M4 Screens complete | 11 | Six lists and five details (P11-09..P11-20) merged and verified on the Pixel; hourly tables survive the migration and a DST day |
-| M5 Contacts release | 16 | Google approves health apps declaration |
+| M5 Contacts release | 17 | Google approves health apps declaration |
 | M6 Post-MVP | After MVP | Product questions (phase X-02), LLM analysis (X-03), production (X-04) |
 
 ---
@@ -311,7 +311,7 @@ Goal: the dashboard opens a list per data type, and five types open a detail scr
 
 ### 11.1 Decisions, shared pieces and schema
 
-- [x] **P11-01** Owner decisions Q1-Q13, ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`), ADR-026 (sleep list of recorded sessions), and the document sync they force: definition, DESIGN §6.3, ARCHITECTURE, SYNC_ENGINE, V-13/V-14, X-01 scope note. *(added 2026-12-19)* Documentation only: no Kotlin, Gradle or resource file changes. **Done when:** all thirteen answers are recorded verbatim with their date, the three ADRs are `Accepted` and indexed, every superseded ADR is marked and its decision text untouched, P11-19/P11-20 exist, and the five documents agree with `docs/tasks/P11.md`. **State:** closed 2026-12-20. The thirteen answers are recorded in `docs/tasks/mockup-screens-decisions.md`; the owner accepted ADR-024, ADR-025 and ADR-026; the definition, DESIGN, ARCHITECTURE, SYNC_ENGINE, the verification log (V-13, V-14) and X-01 agree with the spec. A garbled sentence in ADR-025 and a stale `phase 16` reference in the definition were fixed before acceptance rather than after.
+- [x] **P11-01** Owner decisions Q1-Q13, ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`), ADR-026 (sleep list of recorded sessions), and the document sync they force: definition, DESIGN §6.3, ARCHITECTURE, SYNC_ENGINE, V-13/V-14, X-01 scope note. *(added 2026-12-19)* Documentation only: no Kotlin, Gradle or resource file changes. **Done when:** all thirteen answers are recorded verbatim with their date, the three ADRs are `Accepted` and indexed, every superseded ADR is marked and its decision text untouched, P11-19/P11-20 exist, and the five documents agree with `docs/tasks/P11.md`. **State:** closed 2026-12-20. The thirteen answers are recorded in `docs/tasks/mockup-screens-decisions.md`; the owner accepted ADR-024, ADR-025 and ADR-026; the definition, DESIGN, ARCHITECTURE, SYNC_ENGINE, the verification log (V-13, V-14) and X-01 agree with the spec. A garbled sentence in ADR-025 and a stale `phase 17` reference in the definition were fixed before acceptance rather than after.
 - [x] **P11-02** Formatters for the new copy: `shortDateTime` (`19/12/2026 09:42`), `longDate`, `time`, hour label, hour range (`23:00–24:00`), hourly duration (`8.6h`), percent, signed weight, list day label. *(added 2026-12-19)* The record's own offset wins over the injected device zone; the eight existing `Formatters(...)` construction sites move to the new constructor in the same commit. **Done when:** each function has its boundary test (00:00, 23:59, rounding, negative sign, es-ES/en-US) and no formatter exists outside `:core:domain`. **State:** closed 2026-12-20. Nine functions and 18 new tests (30 in `FormattersTest`, green); the zone parameter is required, not defaulted; patterns come from CLDR because the literal short-date pattern printed a month name where the design has a numeric date; `formatHourLabel` was dropped for having no consumer.
 - [x] **P11-03** Shared screen chrome and states in `:feature:metrics`: header (back, eyebrow, serif title, refresh on lists only), indeterminate progress only while syncing, freshness line with the >24 h warning, loading skeleton without a spinner, `No records`, permission state, non-blocking banner, `MetricsCard` (one merged semantics node, 48 dp), `MetricsBarChart`, `MetricsLineChart`. *(added 2026-12-19)* "Zero" and "no data" are different inputs to both charts. **Done when:** every composable has light and dark previews, the 200 % font scale test passes, and the icons land with the screen that uses them. **State:** closed 2026-12-20. Scaffold, states, card, two chart primitives and the inert AI pill, with 19 tests; five Material Symbols vectors and the Apache 2.0 `NOTICE` in `:core:designsystem`.
 - [x] **P11-04** Schema version 2: `hourly_steps` and `hourly_calories` (primary key `local_date` + `hour`), `Migration(1, 2)`, its test, the exported `2.json`, and the DAO. *(added 2026-12-19)* No data copy, no destructive fallback, `1.json` untouched. **Done when:** the migration test proves the upgrade from a seeded version-1 file, both tables and indices match the entities, and `verifyProjectRules -Phm.migrations=true` passes. **State:** closed 2026-12-20. `hourly_steps` and `hourly_calories`, `Migration(1, 2)` with `2.json`, nine new tests; the migration is mutation-checked and the Gradle rule was proven to fail on a schema gap.
@@ -355,7 +355,7 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ## Phase 12. Material 3 alignment (P1)
 
-*(added 2026-12-24)* Specs: `docs/tasks/P12.md`; the design is `docs/DESIGN.md` §11 and the sections it cites. This section sits before phase 16 on purpose: the UI pass lands before the build is handed to contacts. No item changes business logic, navigation routes, ViewModels or state contracts.
+*(added 2026-12-24)* Specs: `docs/tasks/P12.md`; the design is `docs/DESIGN.md` §11 and the sections it cites. This section sits before phase 17 on purpose: the UI pass lands before the build is handed to contacts. No item changes business logic, navigation routes, ViewModels or state contracts.
 
 ### 12.1 Material 3 pass
 
@@ -372,7 +372,7 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ## Phase 13. Warm visual language (P1)
 
-*(added 2026-12-24)* Specs: `docs/tasks/P13.md`; the design is `docs/DESIGN.md` §3, §5, §6, §12 and §13; the decision is ADR-029. Like phase 12 it sits before phase 16 so the build handed to contacts carries it. No item changes navigation routes, use cases, repositories or the schema.
+*(added 2026-12-24)* Specs: `docs/tasks/P13.md`; the design is `docs/DESIGN.md` §3, §5, §6, §12 and §13; the decision is ADR-029. Like phase 12 it sits before phase 17 so the build handed to contacts carries it. No item changes navigation routes, use cases, repositories or the schema.
 
 ### 13.0 Design
 
@@ -435,21 +435,70 @@ From the owner's manual review of 2026-12-26 (ADR-030). Full specs: `docs/tasks/
 
 ---
 
-## Phase 16. Google Play release (P1)
+## Phase 16. Owner decisions of 2026-12-29: correctness, module layout and honest states (P1)
+
+*(added 2026-12-29)* The owner answered the open decisions D01-D18, N01 and N02 left by the analysis run
+`20261228T161529Z`. The full record, the evidence and the step-by-step instructions are in
+`docs/tasks/P16.md`; read its sections 0 and 1 before any item. It runs before the Play release so the build
+handed to contacts carries it. One branch and one pull request per sub-phase, one commit per item, in the
+order listed. A sub-phase starts only when the previous one is merged.
+
+### 16.1 Delivery, documents, sync engine and data
+
+- [x] **P16-01** (D14) *(delivered by pull request #188, 2026-12-29)* Open one pull request for the 16 fix commits of run `20261228T161529Z`, keeping them separate. **Done when:** the pull request is merged by the owner and `main` holds the 16 commits.
+- [ ] **P16-02** (D01, D10, D15) Write ADR-033 (heart-rate chunked transactions, token after the page) and ADR-034 (lists and details per type module, shared `:core:ui`). **Done when:** both exist, the ADR index, the definition's decision log and `AGENTS.md` principle 3 agree, and the owner accepts them by merging sub-phase 16.1.
+- [ ] **P16-03** (D11, D16, D17) Fix the documentation contradictions: 4-hour default, history on demand, `UPDATE` policy, `connect-testing` alpha03. **Done when:** the greps in the spec return nothing.
+- [ ] **P16-04** (D18a) Delete the unused retry abstractions and their tests. **Done when:** neither `RetryPolicy`, `AttemptCounter` nor `isRetryable` exists in any module.
+- [ ] **P16-05** (D07) Make the history `loading` set atomic. **Done when:** the concurrency test passes and fails on the old code.
+- [ ] **P16-06** (D06) The periodic worker does not sync without the background read permission. **Done when:** the worker returns success and no sync is run when the grant or the feature is missing.
+- [ ] **P16-07** (D08) A failed v1 cleanup no longer blocks the periodic sync once the v1 work is cancelled and the v1 database is gone. **Done when:** the four cleanup outcomes are tested.
+- [ ] **P16-08** (D04) The dashboard age is the oldest successful sync among permitted types. **Done when:** a type 48 hours behind shows the stale warning and a type without permission does not count.
+- [ ] **P16-09** (D03) Heart-rate retention finds the last whole day in the device zone. **Done when:** the `America/Los_Angeles` test keeps 60/90/120.
+- [ ] **P16-10** (D01) Apply a heart-rate page in transactions of at most 50 series, without losing late samples. **Done when:** the chunking tests pass and applying a page twice leaves the same database.
+- [ ] **P16-11** (D02) A deletion or edit that touches a condensed day re-reads that day and replaces its buckets. **Done when:** a deleted series stops counting, and without the history permission the summary is kept.
+
+### 16.2 Module layout
+
+- [ ] **P16-12** (D15) Create `:core:ui` and move the shared list and detail components into it. **Done when:** `./gradlew check` passes with the module in the allow-list, CI and `tools/ci-local.sh`.
+- [ ] **P16-13** (D15) Move the steps list and detail to `:feature:steps`. **Done when:** their tests run in that module.
+- [ ] **P16-14** (D15) Move the sleep list and detail to `:feature:sleep`. **Done when:** their tests run in that module.
+- [ ] **P16-15** (D15) Move the exercise list and detail to `:feature:exercise`. **Done when:** their tests run in that module.
+- [ ] **P16-16** (D15) Move the weight list and detail to `:feature:weight`. **Done when:** their tests run in that module.
+- [ ] **P16-17** (D15) Move the heart-rate list and day detail to `:feature:heartrate`. **Done when:** their tests run in that module.
+- [ ] **P16-18** (D15) Move the calories list to `:feature:calories` and delete `:feature:metrics`. **Done when:** no file or build script names `:feature:metrics` outside history documents.
+- [ ] **P16-19** (D15) One dashboard card ViewModel per type module; remove the single one in `:app`. **Done when:** `DashboardCardsViewModel` no longer exists and the dashboard tests pass.
+
+### 16.3 What the user sees
+
+- [ ] **P16-20** (D05) The heart-rate chart of a sleep or exercise session shows the record's clock. **Done when:** the +09:00 test shows the same hours in chart and header.
+- [ ] **P16-21** (D13) Translate the heart-rate chart description and the repeated-hour marker. **Done when:** no production string is built in English in code.
+- [ ] **P16-22** (D09) All six dashboard cards with nothing saved show "Importing week N of M" and a bar. **Done when:** one test per card passes.
+- [ ] **P16-23** (N01) The six lists show the sync indicator while a sync runs. **Done when:** a test composing each real route fails without the wiring.
+- [ ] **P16-24** (N02) Each list shows the age of its own type, with the dashboard's text and 24-hour warning. **Done when:** one test per list covers fresh and stale.
+- [ ] **P16-25** (D12) Lists and cards tell "not synced yet" and "failed" apart from "no records". **Done when:** the mapping table is tested for lists and cards.
+- [ ] **P16-26** (D12) The five detail screens show missing permission and failure. **Done when:** each detail ViewModel has both tests.
+- [ ] **P16-27** (D18b) The degraded-mode notice is a fixed line by the freshness line, not a banner. **Done when:** it stays visible with an error and a stale banner on screen.
+- [ ] **P16-28** (**owner**) Device check of this phase and publication of the corrected privacy policy. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.
+
+**Done when:** P16-01..P16-28 are done and the owner has accepted ADR-033 and ADR-034.
+
+---
+
+## Phase 17. Google Play release (P1)
 
 **Why this phase comes last:** the owner put the screens (phase 11) ahead of the Play handoff on 2026-12-19, so the first build that reaches contacts carries them, and the later phases (12-15) were placed before the release for the same reason.
 
-### 16.1 Play declarations
+### 17.1 Play declarations
 
-- [~] **P16-01** Health apps declaration in Play Console, consistent with the manifest permissions. **Drafted and verified locally; the console submission is the owner's.** `tools/check-health-permissions.rb` parses the actual merged release manifest with REXML and prints `health permissions: 10; table differences: none`; it exits 2 when the manifest is missing, proven by moving the file aside. Ten justifications measured at 101–140 chars, all under 500. **A finding the spec did not predict:** the merged manifest carries five non-health permissions, not one — `FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `ACCESS_NETWORK_STATE` arrive from `androidx.work:work-runtime:2.12.0`. `INTERNET` is absent and there is no network client in the source, but `ACCESS_NETWORK_STATE` is a network permission and must be declared honestly in the Data safety form. Recorded in `PLAY_RELEASE.md` for the owner's review; not decided here.
-- [~] **P16-05** Submit the Health apps declaration in Play Console. *(split out of P16-01, which is drafted and verified locally)* The ten-permission table matches the merged manifest (`health permissions: 10; table differences: none`) and every justification is measured at 101–140 chars, under the 500 limit. **Not yet confirmed as submitted:** the owner reported the Data safety form (P16-06) and not this declaration, so it stays `[~]` rather than being closed on an assumption. **Done when:** the console shows the declaration submitted, with its date and status text recorded in `PLAY_RELEASE.md`.
-- [x] **P16-02** Data safety form and published privacy policy. **Closed 2026-12-23:** the policy is live and verified, the answer table and its evidence are in `docs/PLAY_RELEASE.md`, the local checks in `docs/VERIFICATION_LOG.md`, and the form was submitted by the owner (P16-06). The `ACCESS_NETWORK_STATE` discrepancy was resolved by describing the permission in the policy rather than stripping it, and `docs/PRIVACY_POLICY.md` was re-verified line by line against the published page.
-- [x] **P16-06** Submit Data safety, after settling `ACCESS_NETWORK_STATE`. *(split out of P16-02)* **Submitted 2026-12-23; recorded as submitted by the owner, Google review pending.** The mismatch was settled by option B (the policy names the permission) and Play's own guidance made the collection answer `No`: "Collect" means transmitting data off the device, and a permission without collection is not declared (`answer/10787469`). Evidence for every answer: `INTERNET` absent from the merged release manifest, zero network clients in `app`/`core`/`feature`, a release runtime classpath with no analytics, crash or ads SDK, `health permissions: 10; table differences: none`, and a policy re-verified line by line against the live HTML. Eight-row answer table in `docs/PLAY_RELEASE.md`; local checks in `docs/VERIFICATION_LOG.md` ("P11 data safety").
-- [~] **P16-03** Closed testing track with contacts. *(started 2026-12-28: local artifact preparation only)* **Blocked on the upload keystore and on your console actions.** `./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true` stops with `Release signing is not configured. Missing keys: RELEASE_KEYSTORE_PATH, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD`; all four `local.properties` slots are blank and no `healthmanager-upload.jks` exists. The release gate cannot run before it, so no signed AAB, hash or baseline-profile inspection exists. **Ready for you:** `tools/inspect-release-aab.rb` reads an artifact's own manifest through `apkanalyzer` and fails on a missing artifact, wrong ids, `INTERNET`, `health.WRITE_*`, a health-permission set difference, or a broken backup attribute, with `--self-test` for the logic; it is proven end to end on the debug APK (`health permissions: 10; health permission differences: none; INTERNET absent`). The checklist, the script's observed output and the English release-note draft are in `docs/PLAY_RELEASE.md` ("Closed testing artifact"). `bundletool` is not installed, so reading the three exclusions out of the AAB's compiled `data_extraction_rules.xml` still needs it. **Done when:** you create the keystore and fill the four slots, the signed gate passes, the script reports PASS on that AAB, and you confirm the upload, submission and track status with dates. It stays `[~]` until then, never `[x]`.
+- [~] **P17-01** Health apps declaration in Play Console, consistent with the manifest permissions. **Drafted and verified locally; the console submission is the owner's.** `tools/check-health-permissions.rb` parses the actual merged release manifest with REXML and prints `health permissions: 10; table differences: none`; it exits 2 when the manifest is missing, proven by moving the file aside. Ten justifications measured at 101–140 chars, all under 500. **A finding the spec did not predict:** the merged manifest carries five non-health permissions, not one — `FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `ACCESS_NETWORK_STATE` arrive from `androidx.work:work-runtime:2.12.0`. `INTERNET` is absent and there is no network client in the source, but `ACCESS_NETWORK_STATE` is a network permission and must be declared honestly in the Data safety form. Recorded in `PLAY_RELEASE.md` for the owner's review; not decided here.
+- [~] **P17-05** Submit the Health apps declaration in Play Console. *(split out of P17-01, which is drafted and verified locally)* The ten-permission table matches the merged manifest (`health permissions: 10; table differences: none`) and every justification is measured at 101–140 chars, under the 500 limit. **Not yet confirmed as submitted:** the owner reported the Data safety form (P17-06) and not this declaration, so it stays `[~]` rather than being closed on an assumption. **Done when:** the console shows the declaration submitted, with its date and status text recorded in `PLAY_RELEASE.md`.
+- [x] **P17-02** Data safety form and published privacy policy. **Closed 2026-12-23:** the policy is live and verified, the answer table and its evidence are in `docs/PLAY_RELEASE.md`, the local checks in `docs/VERIFICATION_LOG.md`, and the form was submitted by the owner (P17-06). The `ACCESS_NETWORK_STATE` discrepancy was resolved by describing the permission in the policy rather than stripping it, and `docs/PRIVACY_POLICY.md` was re-verified line by line against the published page.
+- [x] **P17-06** Submit Data safety, after settling `ACCESS_NETWORK_STATE`. *(split out of P17-02)* **Submitted 2026-12-23; recorded as submitted by the owner, Google review pending.** The mismatch was settled by option B (the policy names the permission) and Play's own guidance made the collection answer `No`: "Collect" means transmitting data off the device, and a permission without collection is not declared (`answer/10787469`). Evidence for every answer: `INTERNET` absent from the merged release manifest, zero network clients in `app`/`core`/`feature`, a release runtime classpath with no analytics, crash or ads SDK, `health permissions: 10; table differences: none`, and a policy re-verified line by line against the live HTML. Eight-row answer table in `docs/PLAY_RELEASE.md`; local checks in `docs/VERIFICATION_LOG.md` ("P11 data safety").
+- [~] **P17-03** Closed testing track with contacts. *(started 2026-12-28: local artifact preparation only)* **Blocked on the upload keystore and on your console actions.** `./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true` stops with `Release signing is not configured. Missing keys: RELEASE_KEYSTORE_PATH, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD`; all four `local.properties` slots are blank and no `healthmanager-upload.jks` exists. The release gate cannot run before it, so no signed AAB, hash or baseline-profile inspection exists. **Ready for you:** `tools/inspect-release-aab.rb` reads an artifact's own manifest through `apkanalyzer` and fails on a missing artifact, wrong ids, `INTERNET`, `health.WRITE_*`, a health-permission set difference, or a broken backup attribute, with `--self-test` for the logic; it is proven end to end on the debug APK (`health permissions: 10; health permission differences: none; INTERNET absent`). The checklist, the script's observed output and the English release-note draft are in `docs/PLAY_RELEASE.md` ("Closed testing artifact"). `bundletool` is not installed, so reading the three exclusions out of the AAB's compiled `data_extraction_rules.xml` still needs it. **Done when:** you create the keystore and fill the four slots, the signed gate passes, the script reports PASS on that AAB, and you confirm the upload, submission and track status with dates. It stays `[~]` until then, never `[x]`.
 
-### 16.3 Release checks
+### 17.3 Release checks
 
-- [ ] **P16-04** Verify the release checklist end to end on the Play track before production promotion. *(added 2026-12-15: the release phase needs a close-out check of its own; the post-MVP X items are not release work)*
+- [ ] **P17-04** Verify the release checklist end to end on the Play track before production promotion. *(added 2026-12-15: the release phase needs a close-out check of its own; the post-MVP X items are not release work)*
 
 **Done when:** The Play declarations are approved and the release is verified.
 
