@@ -6,10 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepDetailUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardMapper
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,7 +33,7 @@ class SleepDetailViewModel
         private val requestSync: RequestSyncUseCase,
         private val detailMapper: SleepDetailMapper,
         private val observeHeartRateRange: ObserveHeartRateRangeUseCase,
-        private val heartRateMapper: HeartRateCardMapper,
+        private val heartRateMapper: HeartRateChartCardMapper,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val sessionId: String = savedState.get<String>("sessionId").orEmpty()
@@ -48,7 +48,7 @@ class SleepDetailViewModel
                 )
 
         /** The night's own interval; the card is absent when nothing was recorded inside it. */
-        val heartRate: StateFlow<HeartRateCardUi?> =
+        val heartRate: StateFlow<HeartRateChartCardUi?> =
             observeDetail(sessionId)
                 .flatMapLatest { detail ->
                     if (detail == null) {

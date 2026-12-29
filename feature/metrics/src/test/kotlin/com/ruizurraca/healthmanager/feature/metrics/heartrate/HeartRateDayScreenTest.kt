@@ -5,7 +5,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,7 +41,7 @@ class HeartRateDayScreenTest {
         )
 
     private fun card() =
-        HeartRateCardUi(
+        HeartRateChartCardUi(
             min = "60",
             avg = "72",
             max = "110",

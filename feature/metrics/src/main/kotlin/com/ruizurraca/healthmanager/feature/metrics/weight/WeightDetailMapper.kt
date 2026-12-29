@@ -6,7 +6,7 @@ import com.ruizurraca.healthmanager.core.domain.metrics.WeightChartMath
 import com.ruizurraca.healthmanager.core.domain.usecase.WeightDetail
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 import com.ruizurraca.healthmanager.core.model.WeightEntry
-import com.ruizurraca.healthmanager.feature.metrics.ui.ChartGeometry
+import com.ruizurraca.healthmanager.core.ui.ChartGeometry
 
 /** One label/value row of the detail's second card. */
 data class WeightDetailRow(
@@ -27,7 +27,7 @@ data class WeightDetailUi(
 
 /** The chart input: normalised points and this entry's own value as a fraction of the axis. */
 data class WeightDetailChart(
-    val points: List<com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint>,
+    val points: List<com.ruizurraca.healthmanager.core.ui.LinePoint>,
     val yMin: Double,
     val yMax: Double,
     /** The trend chart's three gridline labels and its two date labels (DESIGN §12). */
@@ -60,7 +60,7 @@ class WeightDetailMapper(
                 WeightDetailChart(
                     points =
                         detail.trend.map { e ->
-                            com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint(
+                            com.ruizurraca.healthmanager.core.ui.LinePoint(
                                 fraction(e, detail.trend),
                                 e.kg,
                             )

@@ -15,10 +15,12 @@ import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
+import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /**
  * `heartrate/{date}`: the day's hero and the shared range card for the whole local day. When the
@@ -30,7 +32,7 @@ fun HeartRateDayScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
-    heartRate: HeartRateCardUi? = null,
+    heartRate: HeartRateChartCardUi? = null,
 ) {
     MetricsScreen(
         eyebrow = state.longDateOrEmpty(),
@@ -50,7 +52,7 @@ fun HeartRateDayScreen(
                 when {
                     heartRate != null ->
                         item(key = "hr_card") {
-                            HeartRateCardBox(ui = heartRate, modifier = Modifier.testTag("heartrate.detail.chart"))
+                            HeartRateChartCard(ui = heartRate, modifier = Modifier.testTag("heartrate.detail.chart"))
                         }
                     // A resting-only day has content but no series to chart: the hero already carries the
                     // value, so the line that denies the day would be wrong here.
@@ -74,7 +76,7 @@ private fun HeartRateHero(ui: HeartRateDayUi) {
     HmHeroCard(accent = AccentKey.HEART_RATE) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = stringResource(R.string.heart_label),
+                text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.heart_label),
                 style = HmType.cardLabel,
                 color = hmAccent(AccentKey.HEART_RATE),
             )

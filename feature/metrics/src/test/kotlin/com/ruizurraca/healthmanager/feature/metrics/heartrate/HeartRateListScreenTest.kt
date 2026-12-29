@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

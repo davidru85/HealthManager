@@ -5,7 +5,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
 import com.ruizurraca.healthmanager.core.model.DailySteps
 import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.core.model.TypePhase
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import java.time.Instant
 import java.time.LocalDate
 

@@ -19,6 +19,7 @@ Runtime data flow: Health Connect → SyncEngine → Room → Flow → ViewModel
 | `:core:data` | Android lib | Repositories, `SyncEngine`, per-type syncers, `SyncCoordinator`, workers, settings, legacy cleanup | `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | Android lib | Material 3 theme, components and layout primitives; no domain/model dependency; no chart dependency (ADR-029: every chart is `Canvas`) | none |
 | `:core:testing` | Kotlin JVM | Fakes, `MainDispatcherRule`, `FakeClock`, `TestDates`, builders | `:core:domain` |
+| `:core:ui` | Android lib | The list and detail components several features share: charts, scaffold, states, tones, the heart-rate chart card and its mapper (ADR-034) | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:onboarding`, `:feature:dashboard`, `:feature:settings`, `:feature:metrics` | Android libs | Screens + ViewModels. `:feature:dashboard` is the layout with slots and owns `PermissionViewModel` (the grant request every screen shares); `:feature:metrics` holds the list and detail screens (ADR-025), not post-MVP work | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libs | One per data type (ADR-020): the type's dashboard card (composable + ViewModel) | `:core:model`, `:core:domain`, `:core:designsystem` |
 

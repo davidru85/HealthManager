@@ -33,12 +33,12 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardBox
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /**
  * `sleep/{sessionId}`: the proportion bar, the night progression and the breakdown. A night with no
@@ -50,7 +50,7 @@ fun SleepDetailScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
-    heartRate: HeartRateCardUi? = null,
+    heartRate: HeartRateChartCardUi? = null,
 ) {
     MetricsScreen(
         eyebrow = eyebrowOf(state) ?: stringResource(R.string.metrics_eyebrow),
@@ -61,13 +61,24 @@ fun SleepDetailScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { Text(stringResource(R.string.no_records)) }
-            is MetricsUiState.PermissionMissing -> item(key = "empty") { Text(stringResource(R.string.no_records)) }
-            is MetricsUiState.Failed -> item(key = "empty") { Text(stringResource(R.string.no_records)) }
+            MetricsUiState.NoData ->
+                item(key = "empty") {
+                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                }
+            is MetricsUiState.PermissionMissing ->
+                item(key = "empty") {
+                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                }
+            is MetricsUiState.Failed ->
+                item(key = "empty") {
+                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                }
             is MetricsUiState.Content -> {
                 val detail = state.value
                 if (detail == null) {
-                    item(key = "empty") { Text(stringResource(R.string.no_records)) }
+                    item(
+                        key = "empty",
+                    ) { Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records)) }
                 } else {
                     item(key = "sleep_header") { SleepDetailHeader(detail) }
                     if (detail.hasStages) {
@@ -78,7 +89,7 @@ fun SleepDetailScreen(
                     }
                     // The same card the exercise detail uses; absent when the night has no reading.
                     if (heartRate != null) {
-                        item(key = "heart_rate") { HeartRateCardBox(ui = heartRate) }
+                        item(key = "heart_rate") { HeartRateChartCard(ui = heartRate) }
                     }
                 }
             }

@@ -5,9 +5,9 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.repository.SyncRepository
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesLabels
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListMapper
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardMapper
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailMapper
 import dagger.Module
 import dagger.Provides
@@ -45,7 +45,7 @@ object MetricsViewModelModule {
     ): CaloriesListMapper = CaloriesListMapper(formatters, dates, labels)
 
     @Provides
-    fun heartRateCardMapper(dates: DateFormatters): HeartRateCardMapper = HeartRateCardMapper(dates)
+    fun heartRateCardMapper(dates: DateFormatters): HeartRateChartCardMapper = HeartRateChartCardMapper(dates)
 
     @Provides
     fun sleepDetailMapper(

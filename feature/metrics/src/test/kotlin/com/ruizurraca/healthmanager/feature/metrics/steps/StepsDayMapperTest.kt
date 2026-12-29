@@ -10,7 +10,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.StepsDayDetail
 import com.ruizurraca.healthmanager.core.model.DailySteps
 import com.ruizurraca.healthmanager.core.model.HourlySteps
 import com.ruizurraca.healthmanager.core.testing.TestDates
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId

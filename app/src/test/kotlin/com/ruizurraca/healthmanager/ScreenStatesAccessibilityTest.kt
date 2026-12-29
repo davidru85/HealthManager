@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.model.HealthAvailability
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
@@ -15,7 +16,6 @@ import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepListScreen
 import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityUiState

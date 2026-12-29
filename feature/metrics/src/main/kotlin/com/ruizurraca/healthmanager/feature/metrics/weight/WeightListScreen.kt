@@ -15,16 +15,16 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmStat
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.LinePoint
+import com.ruizurraca.healthmanager.core.ui.MetricsListRow
+import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.core.ui.MetricsPermission
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.core.ui.MetricsTrendChart
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
-import com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsTrendChart
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /** `weight`: the trend with its three Y labels, the four statistics and one row per entry. */
 @Composable

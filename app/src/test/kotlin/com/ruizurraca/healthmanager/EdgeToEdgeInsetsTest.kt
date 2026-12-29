@@ -12,12 +12,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdge
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.model.HealthAvailability
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityUiState
 import com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen

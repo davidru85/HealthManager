@@ -6,6 +6,13 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.MetricsBanner
+import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.core.ui.MetricsPermission
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsSkeletonCard
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListScreen
@@ -15,13 +22,6 @@ import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepListScreen
 import com.ruizurraca.healthmanager.feature.metrics.steps.StepsDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.steps.StepsListScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsBanner
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsSkeletonCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightListScreen
 import org.junit.Rule
@@ -127,7 +127,7 @@ class MetricsScaffoldEverywhereTest {
                 title = "Steps",
                 onBack = {},
                 freshness =
-                    com.ruizurraca.healthmanager.feature.metrics.ui.MetricsFreshness(
+                    com.ruizurraca.healthmanager.core.ui.MetricsFreshness(
                         text = "Updated 2 d ago",
                         isStale = true,
                     ),
@@ -164,7 +164,7 @@ class MetricsScaffoldEverywhereTest {
                 title = "Steps",
                 onBack = {},
                 freshness =
-                    com.ruizurraca.healthmanager.feature.metrics.ui.MetricsFreshness(
+                    com.ruizurraca.healthmanager.core.ui.MetricsFreshness(
                         text = "Updated 5 min ago",
                         isStale = false,
                     ),

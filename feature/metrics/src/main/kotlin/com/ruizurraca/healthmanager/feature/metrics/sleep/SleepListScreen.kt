@@ -17,17 +17,17 @@ import com.ruizurraca.healthmanager.core.designsystem.HmStat
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.LabeledBar
+import com.ruizurraca.healthmanager.core.ui.MetricsFreshness
+import com.ruizurraca.healthmanager.core.ui.MetricsLabeledBarChart
+import com.ruizurraca.healthmanager.core.ui.MetricsListRow
+import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.core.ui.MetricsPermission
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
-import com.ruizurraca.healthmanager.feature.metrics.ui.LabeledBar
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsFreshness
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsLabeledBarChart
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /**
  * `sleep`: the seven-day chart with its average and best, then one card per recorded session

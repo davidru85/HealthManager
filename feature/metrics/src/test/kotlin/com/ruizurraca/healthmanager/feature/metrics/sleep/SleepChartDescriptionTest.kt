@@ -4,7 +4,7 @@ import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

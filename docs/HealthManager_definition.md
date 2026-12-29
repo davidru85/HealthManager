@@ -102,7 +102,7 @@ flowchart TB
     onb[":feature:onboarding<br/>Permissions, status"]
     dash[":feature:dashboard<br/>Layout with slots"]
     types[":feature:steps, heartrate, sleep,<br/>weight, calories, exercise<br/>One card per data type"]
-    met[":feature:metrics<br/>Lists and details"]
+    met[":core:ui<br/>Shared list and detail components"]
     sett[":feature:settings<br/>Settings and wipe"]
   end
   subgraph dom["Domain · pure Kotlin, no Android or Health Connect"]
@@ -139,7 +139,8 @@ Arrows are compile-time dependencies. At runtime data flows from Health Connect 
 | `:core:data` | Android library | Repositories, `SyncEngine`, one syncer per type, `SyncCoordinator`, workers, settings, legacy cleanup | `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | Android library | Material 3 theme, components and layout primitives; it depends on nothing (no domain, no model) | Nothing |
 | `:core:testing` | Kotlin JVM | Repository fakes, `MainDispatcherRule`, `FakeClock`, test data builders | `:core:domain` |
-| `:feature:onboarding`, `:feature:dashboard`, `:feature:metrics`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots; `:feature:metrics` holds the list and detail screens of phase 17) | `:core:model`, `:core:domain`, `:core:designsystem` |
+| `:feature:onboarding`, `:feature:dashboard`, `:feature:settings` | Android libraries | Compose screens and ViewModels (`:feature:dashboard` is the layout with slots) | `:core:model`, `:core:domain`, `:core:designsystem`, `:core:ui` |
+| `:core:ui` | Android library | The list and detail components several features share, with the heart-rate chart card (ADR-034) | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libraries | One per data type (ADR-020): the dashboard card, composable and ViewModel | `:core:model`, `:core:domain`, `:core:designsystem` |
 
 Dependency rules:

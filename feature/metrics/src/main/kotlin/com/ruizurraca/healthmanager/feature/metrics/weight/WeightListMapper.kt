@@ -5,8 +5,8 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.metrics.WeightChartMath
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 import com.ruizurraca.healthmanager.core.model.WeightEntry
-import com.ruizurraca.healthmanager.feature.metrics.ui.ChartGeometry
-import com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint
+import com.ruizurraca.healthmanager.core.ui.ChartGeometry
+import com.ruizurraca.healthmanager.core.ui.LinePoint
 
 /** One statistics slot: a resource id and its already-formatted value. */
 data class WeightStat(

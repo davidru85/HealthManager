@@ -13,14 +13,14 @@ import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.model.TypePhase
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.MetricsListRow
+import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.core.ui.MetricsPermission
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsSkeletonCard
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsSkeletonCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 import java.time.LocalDate
 
 /** A fixed day for the previews: a preview that followed the clock would drift every capture. */
@@ -43,7 +43,7 @@ fun StepsListScreen(
     onOpenDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     progress: Boolean = false,
-    freshness: com.ruizurraca.healthmanager.feature.metrics.ui.MetricsFreshness? = null,
+    freshness: com.ruizurraca.healthmanager.core.ui.MetricsFreshness? = null,
     historyProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
     loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
         com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
@@ -89,7 +89,7 @@ fun StepsListScreen(
 
             is MetricsUiState.Failed -> {
                 item(key = "banner") {
-                    com.ruizurraca.healthmanager.feature.metrics.ui
+                    com.ruizurraca.healthmanager.core.ui
                         .MetricsBanner(text = state.message)
                 }
                 state.cached?.let { content ->

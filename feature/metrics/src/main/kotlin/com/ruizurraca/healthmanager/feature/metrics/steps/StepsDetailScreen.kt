@@ -20,14 +20,14 @@ import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.ui.MetricsCard
+import com.ruizurraca.healthmanager.core.ui.MetricsHourlyChart
+import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.core.ui.MetricsPermission
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsSkeletonCard
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsHourlyChart
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsSkeletonCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /**
  * One day's steps: the total, the hourly distribution with its cumulative line, and the peak hour.
@@ -66,7 +66,7 @@ fun StepsDetailScreen(
 
             is MetricsUiState.Failed -> {
                 item(key = "banner") {
-                    com.ruizurraca.healthmanager.feature.metrics.ui
+                    com.ruizurraca.healthmanager.core.ui
                         .MetricsBanner(text = state.message)
                 }
                 state.cached?.let { content -> stepsItems(content) }
@@ -111,7 +111,7 @@ private fun SummaryCard(content: StepsDayContent) {
             horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
         ) {
             Text(
-                text = content.total ?: stringResource(R.string.no_records),
+                text = content.total ?: stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records),
                 style = HmType.heroValue,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag("steps.detail.total"),

@@ -25,7 +25,7 @@ include(":app")
 // P10-01, approved by the owner on 2026-12-27: a com.android.test module depending only on :app.
 include(":baselineprofile")
 include(":core:model", ":core:domain", ":core:database", ":core:healthconnect", ":core:data")
-include(":core:designsystem", ":core:testing")
+include(":core:designsystem", ":core:testing", ":core:ui")
 include(":feature:onboarding", ":feature:dashboard", ":feature:metrics", ":feature:settings")
 include(
     ":feature:steps",

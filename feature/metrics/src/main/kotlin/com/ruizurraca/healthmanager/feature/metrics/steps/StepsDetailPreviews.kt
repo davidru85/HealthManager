@@ -3,9 +3,9 @@ package com.ruizurraca.healthmanager.feature.metrics.steps
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
-import com.ruizurraca.healthmanager.feature.metrics.ui.BarValue
-import com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.BarValue
+import com.ruizurraca.healthmanager.core.ui.LinePoint
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 
 @Preview(name = "Steps detail, light", showBackground = true)
 @Composable

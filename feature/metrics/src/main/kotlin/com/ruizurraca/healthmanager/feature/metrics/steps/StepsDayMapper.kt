@@ -4,9 +4,9 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.metrics.StepsChartMath
 import com.ruizurraca.healthmanager.core.domain.usecase.StepsDayDetail
 import com.ruizurraca.healthmanager.core.model.HourlySteps
-import com.ruizurraca.healthmanager.feature.metrics.ui.BarValue
-import com.ruizurraca.healthmanager.feature.metrics.ui.LinePoint
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.BarValue
+import com.ruizurraca.healthmanager.core.ui.LinePoint
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import java.time.LocalDate
 
 /** The chart as the composable needs it: bars, the cumulative line and every string already formatted. */

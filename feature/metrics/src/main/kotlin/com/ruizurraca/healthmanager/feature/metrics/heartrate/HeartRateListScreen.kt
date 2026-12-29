@@ -7,13 +7,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.MetricsListRow
+import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
+import com.ruizurraca.healthmanager.core.ui.MetricsPermission
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.ui.AiPill
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsListRow
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsNoRecords
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsPermission
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /** `heartrate`: one card per day with a stored summary, newest first, opening that day. */
 @Composable
@@ -31,7 +31,7 @@ fun HeartRateListScreen(
 ) {
     MetricsScreen(
         eyebrow = stringResource(R.string.metrics_eyebrow),
-        title = stringResource(R.string.heart_label),
+        title = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.heart_label),
         onBack = onBack,
         modifier = modifier,
         pill = { AiPill() },

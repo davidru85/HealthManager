@@ -16,12 +16,12 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.domain.usecase.ExerciseDetailPhase
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
+import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.metrics.R
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardBox
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardUi
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsScreen
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsStaticCard
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
 
 /**
  * `exercise/{sessionId}`: date, type and time block, the summary rows, the shared heart-rate card
@@ -33,7 +33,7 @@ fun ExerciseDetailScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
-    heartRate: HeartRateCardUi? = null,
+    heartRate: HeartRateChartCardUi? = null,
 ) {
     MetricsScreen(
         eyebrow = eyebrowOf(state) ?: stringResource(R.string.exercise_detail_title),
@@ -44,18 +44,29 @@ fun ExerciseDetailScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { Text(stringResource(R.string.no_records)) }
-            is MetricsUiState.PermissionMissing -> item(key = "empty") { Text(stringResource(R.string.no_records)) }
-            is MetricsUiState.Failed -> item(key = "empty") { Text(stringResource(R.string.no_records)) }
+            MetricsUiState.NoData ->
+                item(key = "empty") {
+                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                }
+            is MetricsUiState.PermissionMissing ->
+                item(key = "empty") {
+                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                }
+            is MetricsUiState.Failed ->
+                item(key = "empty") {
+                    Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records))
+                }
             is MetricsUiState.Content -> {
                 val ui = state.value
                 if (ui == null || ui.phase == ExerciseDetailPhase.NO_DATA) {
-                    item(key = "empty") { Text(stringResource(R.string.no_records)) }
+                    item(
+                        key = "empty",
+                    ) { Text(stringResource(com.ruizurraca.healthmanager.core.ui.R.string.no_records)) }
                 } else {
                     item(key = "exercise_header") { ExerciseDetailHeader(ui) }
                     item(key = "exercise_summary") { ExerciseSummaryCard(ui) }
                     if (heartRate != null) {
-                        item(key = "exercise_hr") { HeartRateCardBox(ui = heartRate) }
+                        item(key = "exercise_hr") { HeartRateChartCard(ui = heartRate) }
                     }
                     ui.origin?.let { origin ->
                         item(key = "exercise_origin") { ExerciseOrigin(origin) }

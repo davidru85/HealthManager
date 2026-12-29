@@ -8,8 +8,10 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateDayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateRangeUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
-import com.ruizurraca.healthmanager.feature.metrics.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.ui.requestManualSync
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper
+import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
+import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,7 +36,7 @@ class HeartRateDayViewModel
         formatters: Formatters,
         dates: DateFormatters,
         labels: HeartRateListLabels,
-        private val heartRateMapper: com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateCardMapper,
+        private val heartRateMapper: com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         /** A malformed date is null, and the screen renders its header plus No records. */
@@ -62,7 +64,7 @@ class HeartRateDayViewModel
                     initialValue = MetricsUiState.Loading,
                 )
 
-        val heartRate: StateFlow<HeartRateCardUi?> =
+        val heartRate: StateFlow<HeartRateChartCardUi?> =
             day
                 .flatMapLatest { value ->
                     val range = value?.range

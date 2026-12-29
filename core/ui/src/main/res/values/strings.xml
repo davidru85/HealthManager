@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="refresh">Refresh</string>
+    <string name="back">Back</string>
+    <string name="no_records">No records</string>
+    <string name="permission_needed">Permission needed</string>
+    <string name="grant_access">Grant access</string>
+    <string name="ai_analysis">AI analysis</string>
+    <plurals name="metrics_history_importing">
+        <item quantity="one">Loading history: %1$d of %2$d weeks</item>
+        <item quantity="other">Loading history: %1$d of %2$d weeks</item>
+    </plurals>
+    <string name="metrics_load_older">Load more</string>
+    <string name="metrics_load_older_access">Allow history access to load more</string>
+    <string name="metrics_load_older_loading">Loading older data</string>
+    <string name="heart_label">Heart rate</string>
+    <string name="hr_min">Min</string>
+    <string name="hr_avg">Average</string>
+    <string name="hr_max">Max</string>
+    <string name="bpm_unit">bpm</string>
+</resources>
