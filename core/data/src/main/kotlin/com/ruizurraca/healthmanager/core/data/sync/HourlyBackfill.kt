@@ -37,7 +37,8 @@ class HourlyBackfill(
     private val writer: HourlyWriter,
     private val settings: SettingsRepository,
     private val clock: Clock,
-    private val deviceZone: ZoneId = clock.zone,
+    /** Read per run, so a time-zone change is honoured without restarting the process. */
+    private val deviceZone: () -> ZoneId = { clock.zone },
     private val grantedClasses: suspend () -> Set<HcRecordClass>,
     private val logger: SyncLogger = SyncLogger { },
     private val stepsDays: Int = STEPS_DAYS,
@@ -120,7 +121,7 @@ class HourlyBackfill(
             stop(error)
         }
 
-    private fun today(): LocalDate = clock.instant().atZone(deviceZone).toLocalDate()
+    private fun today(): LocalDate = clock.instant().atZone(deviceZone()).toLocalDate()
 
     /** 30 days for both hourly types (ADR-030); newest date first. */
     private fun windowOf(

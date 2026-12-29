@@ -21,11 +21,13 @@ class HeartRateCardMapper(
         val content = card.content?.let { toContent(it) }
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> HeartRateCardUiState.PermissionMissing(cached = content)
+            // Saved data stays on screen exactly as it is while the import runs behind it.
             TypePhase.IMPORTING ->
-                HeartRateCardUiState.Importing(
-                    progress = card.importProgress ?: return HeartRateCardUiState.Loading,
-                    content = content,
-                )
+                content?.let { HeartRateCardUiState.Content(it) }
+                    ?: HeartRateCardUiState.Importing(
+                        progress = card.importProgress ?: return HeartRateCardUiState.Loading,
+                        content = null,
+                    )
 
             TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
                 content?.let { HeartRateCardUiState.Content(it) } ?: HeartRateCardUiState.NoData

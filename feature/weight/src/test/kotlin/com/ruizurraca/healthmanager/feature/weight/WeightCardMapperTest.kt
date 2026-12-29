@@ -61,6 +61,16 @@ class WeightCardMapperTest {
         }
 
     @Test
+    fun `given a change that rounds to zero then the trend is unchanged`() {
+        val state =
+            mapper(region = "ES").map(
+                card(WeightSummary(latest = entry(72.41), previous = entry(72.40, id = "w0"), recent = emptyList())),
+            )
+
+        assertEquals(TrendDirection.UNCHANGED, content(state)?.trend?.direction)
+    }
+
+    @Test
     fun `given a US region then the value is in pounds`() {
         val state = mapper().map(card(WeightSummary(latest = entry(72.4), previous = null, recent = emptyList())))
 

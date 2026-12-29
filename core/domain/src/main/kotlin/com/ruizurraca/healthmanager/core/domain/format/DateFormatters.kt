@@ -66,6 +66,19 @@ class DateFormatters(
         offsetSeconds: Int?,
     ): String = instant.atZone(zoneOf(offsetSeconds)).format(DateTimeFormatter.ofPattern(TIME, localeProvider.locale()))
 
+    /** `15/12/2026` in the UK, `12/15/2026` in the US: the locale's order with a four-digit year. */
+    fun numericDate(date: LocalDate): String {
+        val locale = localeProvider.locale()
+        val localized =
+            DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+                FormatStyle.SHORT,
+                null,
+                IsoChronology.INSTANCE,
+                locale,
+            )
+        return date.format(DateTimeFormatter.ofPattern(localized.replace(TWO_DIGIT_YEAR, FOUR_DIGIT_YEAR), locale))
+    }
+
     /** `13:00–14:00`, and `23:00–24:00` for the last hour of a day. */
     fun hourRange(
         startHour: Int,

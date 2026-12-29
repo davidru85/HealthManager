@@ -56,12 +56,11 @@ class DataWiper
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: java.io.IOException) {
-                // The throwable goes to the log, never its message alone: a path could describe
-                // what the user was storing, and the log must not carry health data.
-                Log.w(TAG, "wipe failed at the storage stage", error)
+                // The class only: a message or stack trace can carry a path (AGENTS privacy rule).
+                Log.w(TAG, "wipe failed at the storage stage: ${error::class.java.simpleName}")
                 WipeResult.FAILURE
             } catch (error: IllegalStateException) {
-                Log.w(TAG, "wipe failed at the settings or scheduler stage", error)
+                Log.w(TAG, "wipe failed at the settings or scheduler stage: ${error::class.java.simpleName}")
                 WipeResult.FAILURE
             } catch (error: android.database.sqlite.SQLiteException) {
                 // The class only: the message can name a table, and a wipe that failed halfway must

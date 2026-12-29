@@ -36,11 +36,13 @@ object SyncCoordinatorModule {
         clock: Clock,
         dataSource: HealthConnectDataSource,
         logger: SyncLogger,
+        deviceZone: @kotlin.jvm.JvmSuppressWildcards () -> java.time.ZoneId,
     ): HourlyBackfill =
         HourlyBackfill(
             writer = writer,
             settings = settings,
             clock = clock,
+            deviceZone = deviceZone,
             grantedClasses = {
                 // SC-48: the active class is requested only while its own permission is granted.
                 val granted = dataSource.grantedPermissions()

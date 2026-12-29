@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.feature.metrics.calories
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.model.HourlyCalories
-import java.time.format.DateTimeFormatter
 
 /** One hour row: `[Q3]=A` makes the total the main figure and the active one secondary. */
 data class CaloriesHourRow(
@@ -38,7 +37,7 @@ class CaloriesListMapper(
                         total == null && active != null -> labels.activeHour() to active
                         else -> null
                     }?.let { (key, value) -> "${labelText(key)} ${formatters.formatKcal(value)} kcal" },
-                caption = "${hour.date.format(DATE)} ${dates.hourRange(hour.hour, hour.hour + 1)}",
+                caption = "${dates.numericDate(hour.date)} ${dates.hourRange(hour.hour, hour.hour + 1)}",
             )
         }
 
@@ -46,7 +45,6 @@ class CaloriesListMapper(
 
     private companion object {
         const val DASH = "--"
-        val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     }
 }
 

@@ -128,9 +128,8 @@ class CaloriesCardMapperTest {
                 ),
             )
 
-        assertTrue(state is CaloriesCardUiState.Importing)
-        assertEquals("500", state.content?.total)
-        assertEquals(2, state.progress.completedBlocks)
+        assertTrue(state is CaloriesCardUiState.Content)
+        assertEquals("500", state.content.total)
     }
 
     @Test

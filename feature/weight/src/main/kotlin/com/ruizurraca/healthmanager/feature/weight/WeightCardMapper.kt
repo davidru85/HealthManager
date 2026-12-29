@@ -29,11 +29,13 @@ class WeightCardMapper(
         val content = card.content?.let { toContent(it) }
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> WeightCardUiState.PermissionMissing(cached = content)
+            // Saved data stays on screen exactly as it is while the import runs behind it.
             TypePhase.IMPORTING ->
-                WeightCardUiState.Importing(
-                    progress = card.importProgress ?: return WeightCardUiState.Loading,
-                    content = content,
-                )
+                content?.let { WeightCardUiState.Content(it) }
+                    ?: WeightCardUiState.Importing(
+                        progress = card.importProgress ?: return WeightCardUiState.Loading,
+                        content = null,
+                    )
 
             TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
                 content?.let { WeightCardUiState.Content(it) } ?: WeightCardUiState.NoData
@@ -54,10 +56,13 @@ class WeightCardMapper(
                 },
             trend =
                 delta?.let {
+                    val magnitude = formatters.formatWeight(abs(it), unitSystem)
                     WeightTrend(
-                        magnitude = formatters.formatWeight(abs(it), unitSystem),
+                        magnitude = magnitude,
                         direction =
                             when {
+                                // The arrow must agree with the figure beside it.
+                                magnitude == formatters.formatWeight(0.0, unitSystem) -> TrendDirection.UNCHANGED
                                 it > 0.0 -> TrendDirection.UP
                                 it < 0.0 -> TrendDirection.DOWN
                                 else -> TrendDirection.UNCHANGED

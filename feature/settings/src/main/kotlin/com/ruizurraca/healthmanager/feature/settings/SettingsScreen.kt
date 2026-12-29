@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
@@ -292,7 +293,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.dataControls(
                 Modifier
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = HmShape.minTouchTarget)
-                    .clickable(onClick = dataActions.openWipe)
+                    .clickable(role = Role.Button, onClick = dataActions.openWipe)
                     .testTag("settings.wipe.open"),
         )
     }

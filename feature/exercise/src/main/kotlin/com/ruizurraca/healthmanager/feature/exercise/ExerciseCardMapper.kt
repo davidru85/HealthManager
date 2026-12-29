@@ -22,11 +22,13 @@ class ExerciseCardMapper(
         val content = card.content?.let { toContent(it) }
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> ExerciseCardUiState.PermissionMissing(cached = content)
+            // Saved data stays on screen exactly as it is while the import runs behind it.
             TypePhase.IMPORTING ->
-                ExerciseCardUiState.Importing(
-                    progress = card.importProgress ?: return ExerciseCardUiState.Loading,
-                    content = content,
-                )
+                content?.let { ExerciseCardUiState.Content(it) }
+                    ?: ExerciseCardUiState.Importing(
+                        progress = card.importProgress ?: return ExerciseCardUiState.Loading,
+                        content = null,
+                    )
 
             TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
                 content?.let { ExerciseCardUiState.Content(it) } ?: ExerciseCardUiState.NoData

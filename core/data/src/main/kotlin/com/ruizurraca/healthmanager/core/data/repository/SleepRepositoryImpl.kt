@@ -121,6 +121,8 @@ class SleepRepositoryImpl
                 duration = asleep,
                 segments = segments,
                 breakdown = breakdown,
+                startOffsetSeconds = spans.minBy { it.start }.startOffsetSeconds,
+                endOffsetSeconds = spans.maxBy { it.end }.endOffsetSeconds,
             )
         }
     }

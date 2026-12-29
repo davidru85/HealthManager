@@ -27,6 +27,9 @@ data class SleepDetail(
     val duration: Duration,
     val segments: List<SleepStageSegment>,
     val breakdown: Map<SleepStageGroup, Duration>,
+    /** The offsets of the records that give [start] and [end]; null means the device zone. */
+    val startOffsetSeconds: Int? = null,
+    val endOffsetSeconds: Int? = null,
 ) {
     init {
         require(duration >= Duration.ZERO && inBed >= Duration.ZERO) { "durations must not be negative" }
