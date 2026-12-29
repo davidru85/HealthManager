@@ -66,7 +66,12 @@ class ExerciseDetailViewModel
                     if (session == null) {
                         flowOf(null)
                     } else {
-                        observeHeartRateRange(session.start, session.end).map { range ->
+                        observeHeartRateRange(
+                            session.start,
+                            session.end,
+                            session.startOffsetSeconds,
+                            session.endOffsetSeconds,
+                        ).map { range ->
                             range?.let { heartRateMapper.map(it) }
                         }
                     }

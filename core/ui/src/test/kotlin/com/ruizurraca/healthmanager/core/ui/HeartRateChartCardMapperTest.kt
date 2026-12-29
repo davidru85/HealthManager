@@ -35,6 +35,31 @@ class HeartRateChartCardMapperTest {
         max: Int = 140,
     ) = HeartRateRange(start, end, points, min, avg, max, fromBuckets = false)
 
+    private fun rangeWithOffsets(
+        startOffset: Int?,
+        endOffset: Int?,
+    ) = HeartRateRange(
+        start = start,
+        end = end,
+        points = listOf(HeartRatePoint(start, 60.0)),
+        minBpm = 50,
+        avgBpm = 90,
+        maxBpm = 140,
+        fromBuckets = false,
+        startOffsetSeconds = startOffset,
+        endOffsetSeconds = endOffset,
+    )
+
+    @Test
+    fun `given offset plus nine and a Madrid device then the labels are the record hours`() {
+        // 08:00Z at +09:00 is 17:00 for the writer; the device is in Madrid (one hour ahead in
+        // December), so reading the device clock showed 09:00 and 10:00 instead of the record's day.
+        val ui = mapper.map(rangeWithOffsets(startOffset = 32_400, endOffset = 32_400))
+
+        assertThat(ui.startLabel).isEqualTo("17:00")
+        assertThat(ui.endLabel).isEqualTo("18:00")
+    }
+
     @Test
     fun `given the range then the y labels are the padded floor a rounded midpoint and the ceiling`() {
         val ui = mapper.map(range(listOf(HeartRatePoint(start, 60.0)), min = 50, avg = 90, max = 140))

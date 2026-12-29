@@ -54,7 +54,12 @@ class SleepDetailViewModel
                     if (detail == null) {
                         flowOf(null)
                     } else {
-                        observeHeartRateRange(detail.start, detail.end).map { range ->
+                        observeHeartRateRange(
+                            detail.start,
+                            detail.end,
+                            detail.startOffsetSeconds,
+                            detail.endOffsetSeconds,
+                        ).map { range ->
                             range?.let { heartRateMapper.map(it) }
                         }
                     }
