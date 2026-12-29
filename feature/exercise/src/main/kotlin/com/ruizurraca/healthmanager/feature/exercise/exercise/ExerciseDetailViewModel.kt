@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.exercise
+package com.ruizurraca.healthmanager.feature.exercise.exercise
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel

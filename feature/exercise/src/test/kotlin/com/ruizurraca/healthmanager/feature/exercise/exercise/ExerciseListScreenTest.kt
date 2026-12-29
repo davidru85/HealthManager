@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.exercise
+package com.ruizurraca.healthmanager.feature.exercise.exercise
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher

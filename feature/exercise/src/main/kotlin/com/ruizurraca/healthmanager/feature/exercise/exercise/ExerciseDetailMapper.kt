@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.exercise
+package com.ruizurraca.healthmanager.feature.exercise.exercise
 
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters

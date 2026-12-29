@@ -12,12 +12,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
 import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailScreen
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailViewModel
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListScreen
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListViewModel
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListViewModel
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScreen
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailViewModel
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListScreen
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListViewModel
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayViewModel
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen

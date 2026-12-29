@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.exercise
+package com.ruizurraca.healthmanager.feature.exercise.exercise
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -8,7 +8,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.domain.usecase.ExerciseDetailPhase
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.exercise.R
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

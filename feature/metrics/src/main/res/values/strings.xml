@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="exercise_label">Exercise</string>
-    <string name="exercise_detail_title">Exercise details</string>
-    <string name="exercise_row_type">Type</string>
-    <string name="exercise_row_duration">Duration</string>
-    <string name="exercise_row_start">Start</string>
-    <string name="exercise_row_end">End</string>
     <string name="weight_label">Weight</string>
     <string name="weight_chart_title">Trend (last year)</string>
     <string name="weight_entry">Weight entry</string>
@@ -26,8 +20,5 @@
     <string name="weight_row_source">Source</string>
     <string name="weight_value">Weight</string>
     <string name="weight_no_previous">No previous entry</string>
-    <string name="exercise_recorded">Recorded activity</string>
     <string name="weight_chart_description">Weight from %1$s to %2$s, between %3$s and %4$s</string>
-    <string name="exercise_summary">Summary</string>
-    <string name="exercise_origin">Origin</string>
 </resources>

@@ -13,9 +13,9 @@ import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsSkeletonCard
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailScreen
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListScreen
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScreen
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseListScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen

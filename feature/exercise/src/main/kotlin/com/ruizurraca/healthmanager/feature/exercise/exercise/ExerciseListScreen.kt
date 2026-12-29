@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.exercise
+package com.ruizurraca.healthmanager.feature.exercise.exercise
 
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -12,7 +12,7 @@ import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.core.ui.MetricsPermission
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.exercise.R
 import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /** `exercise`: one clickable card per deduplicated session, newest first (`[Q7]`). */

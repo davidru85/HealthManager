@@ -8,9 +8,9 @@ import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.domain.usecase.ExerciseDetailPhase
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailRow
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScreen
-import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailUi
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailRow
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailScreen
+import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailUi
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayUi
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailRow

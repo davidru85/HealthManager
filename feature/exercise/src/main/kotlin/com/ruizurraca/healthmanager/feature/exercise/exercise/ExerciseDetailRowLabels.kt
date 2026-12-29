@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.exercise
+package com.ruizurraca.healthmanager.feature.exercise.exercise
 
 /**
  * The four summary captions as resource ids. A ViewModel holds this port; `:app` binds it to
