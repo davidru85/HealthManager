@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.heartrate
+package com.ruizurraca.healthmanager.feature.heartrate.heartrate
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo

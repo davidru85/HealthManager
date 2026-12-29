@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.heartrate
+package com.ruizurraca.healthmanager.feature.heartrate.heartrate
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +20,7 @@ import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.heartrate.R
 import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /**

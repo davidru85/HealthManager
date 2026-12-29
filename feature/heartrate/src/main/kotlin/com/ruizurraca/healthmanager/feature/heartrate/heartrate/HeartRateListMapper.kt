@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.heartrate
+package com.ruizurraca.healthmanager.feature.heartrate.heartrate
 
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters

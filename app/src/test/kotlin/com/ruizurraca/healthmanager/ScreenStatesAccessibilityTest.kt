@@ -12,8 +12,8 @@ import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardUiState
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListScreen
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListScreen
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityScreen
 import com.ruizurraca.healthmanager.feature.onboarding.AvailabilityUiState
 import com.ruizurraca.healthmanager.feature.onboarding.RationaleScreen

@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.heartrate
+package com.ruizurraca.healthmanager.feature.heartrate.heartrate
 
 /** The unit, the range and the count copy, bound to resources in `:app`. */
 interface HeartRateListLabels {

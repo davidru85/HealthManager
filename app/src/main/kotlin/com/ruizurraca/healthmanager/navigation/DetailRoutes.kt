@@ -16,12 +16,12 @@ import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailScre
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailViewModel
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListScreen
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseListViewModel
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayScreen
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayViewModel
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListScreen
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateListViewModel
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListScreen
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListViewModel
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayViewModel
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListScreen
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateListViewModel
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailViewModel
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepListScreen

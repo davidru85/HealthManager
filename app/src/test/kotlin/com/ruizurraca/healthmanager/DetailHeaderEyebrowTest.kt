@@ -11,8 +11,8 @@ import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailRow
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailScreen
 import com.ruizurraca.healthmanager.feature.exercise.exercise.ExerciseDetailUi
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
-import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayUi
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayScreen
+import com.ruizurraca.healthmanager.feature.heartrate.heartrate.HeartRateDayUi
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepBreakdownRow
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailScreen
 import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailUi

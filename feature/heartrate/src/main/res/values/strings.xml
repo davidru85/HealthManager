@@ -12,4 +12,8 @@
     <string name="heartrate_grant">Grant access</string>
     <string name="heart_no_records_value">No records</string>
     <string name="heart_value_description">%1$s bpm</string>
+    <string name="heart_detail_title">Heart rate day</string>
+    <string name="hr_no_samples">No readings this day</string>
+    <string name="hr_resting">Resting %1$s</string>
+    <string name="hr_samples">%1$s readings</string>
 </resources>
