@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.sleep
+package com.ruizurraca.healthmanager.feature.sleep.sleep
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -38,7 +38,7 @@ import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
-import com.ruizurraca.healthmanager.feature.metrics.R
+import com.ruizurraca.healthmanager.feature.sleep.R
 import com.ruizurraca.healthmanager.core.ui.R as CoreStrings
 
 /**

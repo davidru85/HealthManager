@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.sleep
+package com.ruizurraca.healthmanager.feature.sleep.sleep
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel

@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.sleep
+package com.ruizurraca.healthmanager.feature.sleep.sleep
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo

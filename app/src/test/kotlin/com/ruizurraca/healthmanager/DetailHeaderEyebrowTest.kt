@@ -13,13 +13,13 @@ import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailScree
 import com.ruizurraca.healthmanager.feature.metrics.exercise.ExerciseDetailUi
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayScreen
 import com.ruizurraca.healthmanager.feature.metrics.heartrate.HeartRateDayUi
-import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepBreakdownRow
-import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailScreen
-import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailUi
-import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepProgressionRow
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailRow
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailScreen
 import com.ruizurraca.healthmanager.feature.metrics.weight.WeightDetailUi
+import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepBreakdownRow
+import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailScreen
+import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailUi
+import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepProgressionRow
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsDayContent
 import com.ruizurraca.healthmanager.feature.steps.steps.StepsDetailScreen
 import org.junit.Rule

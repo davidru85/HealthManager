@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sleep_label">Sleep</string>
-    <string name="sleep_session">Sleep session</string>
-    <string name="sleep_nap">Nap</string>
-    <string name="sleep_week_title">Last 7 nights</string>
-    <string name="sleep_group_awake">Awake</string>
-    <string name="sleep_group_rem">REM</string>
-    <string name="sleep_group_light">Light</string>
-    <string name="sleep_group_deep">Deep</string>
-    <string name="sleep_detail_no_stages">No stage data</string>
     <string name="exercise_label">Exercise</string>
     <string name="exercise_detail_title">Exercise details</string>
     <string name="exercise_row_type">Type</string>
@@ -35,15 +26,8 @@
     <string name="weight_row_source">Source</string>
     <string name="weight_value">Weight</string>
     <string name="weight_no_previous">No previous entry</string>
-    <string name="sleep_average_label">Average</string>
-    <string name="sleep_best_label">Best</string>
     <string name="exercise_recorded">Recorded activity</string>
-    <string name="sleep_chart_description">Sleep, last 7 nights: %1$s</string>
     <string name="weight_chart_description">Weight from %1$s to %2$s, between %3$s and %4$s</string>
-    <string name="sleep_detail_title">Sleep stages</string>
-    <string name="sleep_proportion">Stage proportion</string>
-    <string name="sleep_progression">Night progression</string>
-    <string name="sleep_breakdown">Breakdown</string>
     <string name="exercise_summary">Summary</string>
     <string name="exercise_origin">Origin</string>
 </resources>

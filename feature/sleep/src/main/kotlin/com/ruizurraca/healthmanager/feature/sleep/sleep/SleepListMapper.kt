@@ -1,4 +1,4 @@
-package com.ruizurraca.healthmanager.feature.metrics.sleep
+package com.ruizurraca.healthmanager.feature.sleep.sleep
 
 import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters

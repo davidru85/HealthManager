@@ -8,7 +8,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesLabels
 import com.ruizurraca.healthmanager.feature.metrics.calories.CaloriesListMapper
-import com.ruizurraca.healthmanager.feature.metrics.sleep.SleepDetailMapper
+import com.ruizurraca.healthmanager.feature.sleep.sleep.SleepDetailMapper
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
