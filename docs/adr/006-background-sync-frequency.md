@@ -17,4 +17,4 @@ Matches the official sample. WorkManager's minimum for periodic work is 15 minut
 
 ## Consequences
 
-Unique `PeriodicWorkRequest` with KEEP policy; runs only with background permission, feature available, battery not low. See ADR-19.
+Unique `PeriodicWorkRequest` with UPDATE policy (KEEP would ignore a frequency changed in Settings); runs only with background permission, feature available, battery not low. See ADR-19.
