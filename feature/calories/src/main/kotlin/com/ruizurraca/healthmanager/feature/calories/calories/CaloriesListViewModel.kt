@@ -24,6 +24,7 @@ class CaloriesListViewModel
         private val historyAccessResult: com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase,
         observeLoadOlder: com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase,
         observeList: ObserveCaloriesListUseCase,
+        observeSyncStatus: com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase,
         private val requestSync: RequestSyncUseCase,
         private val mapper: CaloriesListMapper,
     ) : ViewModel() {
@@ -47,6 +48,16 @@ class CaloriesListViewModel
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = MetricsUiState.Loading,
+                )
+
+        /** True while a sync is running, which is what the header's progress line reads. */
+        val running: StateFlow<Boolean> =
+            observeSyncStatus()
+                .map { it is com.ruizurraca.healthmanager.core.model.SyncStatus.Running }
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = false,
                 )
 
         /** ADR-030: how far this type's full-history import has got, so the list can say so. */

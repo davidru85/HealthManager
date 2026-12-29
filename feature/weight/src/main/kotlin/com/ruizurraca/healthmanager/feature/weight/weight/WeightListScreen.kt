@@ -36,6 +36,7 @@ fun WeightListScreen(
     onRefresh: () -> Unit,
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
+    progress: Boolean = false,
     historyProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
     loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
         com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
@@ -46,6 +47,7 @@ fun WeightListScreen(
         title = stringResource(R.string.weight_label),
         onBack = onBack,
         modifier = modifier,
+        progress = progress,
         pill = { AiPill() },
         historyProgress = historyProgress,
         // Only a list with rows to grow offers more; a spinner, a failure or a missing grant does not.

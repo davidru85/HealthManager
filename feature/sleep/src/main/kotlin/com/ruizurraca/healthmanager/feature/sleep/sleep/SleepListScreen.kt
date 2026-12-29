@@ -42,6 +42,7 @@ fun SleepListScreen(
     onRefresh: () -> Unit,
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
+    progress: Boolean = false,
     freshness: MetricsFreshness? = null,
     historyProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
     loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
@@ -55,6 +56,7 @@ fun SleepListScreen(
         refresh = onRefresh,
         freshness = freshness,
         modifier = modifier,
+        progress = progress,
         pill = { AiPill() },
         historyProgress = historyProgress,
         // Only a list with rows to grow offers more; a spinner, a failure or a missing grant does not.

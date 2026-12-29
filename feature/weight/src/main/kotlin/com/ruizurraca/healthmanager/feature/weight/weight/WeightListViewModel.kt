@@ -59,6 +59,16 @@ class WeightListViewModel
                 initialValue = MetricsUiState.Loading,
             )
 
+        /** True while a sync is running, which is what the header's progress line reads. */
+        val running: StateFlow<Boolean> =
+            loadOlderDeps
+                .running()
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = false,
+                )
+
         /** ADR-030: how far this type's full-history import has got, so the list can say so. */
         val importProgress: StateFlow<com.ruizurraca.healthmanager.core.model.ImportProgress?> =
             observeList()

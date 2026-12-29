@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.LoadOlderState
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 /**
@@ -19,7 +20,12 @@ class LoadOlderDeps
         private val observeLoadOlder: ObserveLoadOlderUseCase,
         private val loadOlderHistory: LoadOlderHistoryUseCase,
         private val historyAccessResult: HistoryAccessResultUseCase,
+        /** The sync's running flag every list header reads (P16-23). */
+        private val observeSyncStatus: com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase,
     ) {
+        fun running(): Flow<Boolean> =
+            observeSyncStatus().map { it is com.ruizurraca.healthmanager.core.model.SyncStatus.Running }
+
         fun observe(type: HealthDataType): Flow<LoadOlderState> = observeLoadOlder(type)
 
         fun load(type: HealthDataType) = loadOlderHistory(type)
