@@ -46,6 +46,12 @@ fun HeartRateCard(
             onOpenTag = if (onOpen != null) "heartrate.open" else null,
         )
         when (state) {
+            HeartRateCardUiState.NotSynced ->
+                HmCardCaption(text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_not_synced))
+            is HeartRateCardUiState.Failed ->
+                HmCardCaption(
+                    text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_error_title_no_data),
+                )
             is HeartRateCardUiState.Content -> Value(state.content, accent)
             is HeartRateCardUiState.Importing ->
                 if (state.content == null) {

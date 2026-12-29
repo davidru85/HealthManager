@@ -43,6 +43,12 @@ fun WeightCard(
             onOpenTag = if (onOpen != null) "weight.open" else null,
         )
         when (state) {
+            WeightCardUiState.NotSynced ->
+                HmCardCaption(text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_not_synced))
+            is WeightCardUiState.Failed ->
+                HmCardCaption(
+                    text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_error_title_no_data),
+                )
             is WeightCardUiState.Content -> Value(state.content, accent)
             is WeightCardUiState.Importing ->
                 if (state.content == null) {

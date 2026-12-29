@@ -301,6 +301,9 @@ Numbers use the device locale's grouping (`8,432` / `8.432`).
 | Fresh | freshness line | `Updated 3 h ago` (`onSurfaceVariant`). The age is that of the permitted type whose last successful sync is oldest. |
 | Stale (> 24 h) | freshness line + banner | Line in `warning` colour with `warning` icon; banner `Data is more than a day old. Open Health Connect or refresh.` |
 | Never synced | freshness line | `Not synced yet` |
+| Not synced | card, list, detail | One centred line `Not synced yet` (`metrics_not_synced` / `Aún sin sincronizar`, tag `metrics.not_synced`). Distinct from `No records`: the type has never run |
+| Failed, nothing saved | card, list, detail | Card caption `Couldn't update.`; list and detail `metrics_error_title_no_data` plus the reason and `Retry` (hidden for a missing grant) |
+| Failed, cached data on screen | card, list, detail | The cached content, plus `Couldn't update. Showing saved data.` and the reason, with `Retry` |
 | Permission missing for a type | card | Card keeps its accent but shows lock icon, caption `Permission needed` and a text button `Grant access`. If cached data exists, show it and a small `Permission revoked` chip |
 | Background permission missing / unavailable (degraded mode, ADR-007) | persistent banner | `Background sync is off. Data updates when you open the app.` + button `Turn on` (hidden if the feature is unavailable on the device) |
 | Sync error | snackbar then banner | Short reason (no technical text): `Couldn't reach Health Connect. Showing saved data.` + `Retry` |

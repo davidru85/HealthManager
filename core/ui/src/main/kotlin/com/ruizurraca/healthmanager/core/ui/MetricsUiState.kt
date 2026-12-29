@@ -18,6 +18,12 @@ sealed interface MetricsUiState<out T> {
     /** The query ran and returned nothing. One centred line, no retry button. */
     data object NoData : MetricsUiState<Nothing>
 
+    /**
+     * The type has never synced: distinct from "no records", which means the query ran and found
+     * nothing. One centred line (P16-25).
+     */
+    data object NotSynced : MetricsUiState<Nothing>
+
     /** A type whose permission was revoked. [cached] is rendered below the chip when it exists. */
     data class PermissionMissing<T>(
         val cached: T?,
@@ -26,6 +32,6 @@ sealed interface MetricsUiState<out T> {
     /** A failed sync or query. [cached] stays visible above the banner. */
     data class Failed<T>(
         val cached: T?,
-        val message: String,
+        val reason: com.ruizurraca.healthmanager.core.model.SyncFailure,
     ) : MetricsUiState<T>
 }

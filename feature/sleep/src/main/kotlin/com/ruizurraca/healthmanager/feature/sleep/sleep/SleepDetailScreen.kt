@@ -66,6 +66,11 @@ fun SleepDetailScreen(
                 item(key = "empty") {
                     Text(stringResource(CoreStrings.string.no_records))
                 }
+            MetricsUiState.NotSynced ->
+                item(key = "not_synced") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsNotSynced()
+                }
             is MetricsUiState.PermissionMissing ->
                 item(key = "empty") {
                     Text(stringResource(CoreStrings.string.no_records))
@@ -106,6 +111,8 @@ private fun eyebrowOf(state: MetricsUiState<SleepDetailUi?>): String? =
         is MetricsUiState.Failed -> state.cached?.wakeDate
         MetricsUiState.Loading -> null
         MetricsUiState.NoData -> null
+
+        MetricsUiState.NotSynced -> null
     }
 
 @Composable

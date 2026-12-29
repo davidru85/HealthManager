@@ -17,6 +17,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.ui.ImportProgressBody
+import com.ruizurraca.healthmanager.core.ui.R as HealthManagerCoreStrings
 
 /**
  * The calories card. Total is the headline; active is a secondary line and is never added to it.
@@ -44,6 +45,10 @@ fun CaloriesCard(
             onOpenTag = if (onOpen != null) "calories.open" else null,
         )
         when (state) {
+            CaloriesCardUiState.NotSynced ->
+                HmCardCaption(text = stringResource(HealthManagerCoreStrings.string.metrics_not_synced))
+            is CaloriesCardUiState.Failed ->
+                HmCardCaption(text = stringResource(HealthManagerCoreStrings.string.metrics_error_title_no_data))
             is CaloriesCardUiState.Content -> Value(state.content, accent)
             is CaloriesCardUiState.Importing ->
                 if (state.content == null) {

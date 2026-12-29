@@ -8,7 +8,6 @@ import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
 import com.ruizurraca.healthmanager.core.model.ExerciseSession
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -98,17 +97,12 @@ class ExerciseListViewModel
         private fun TypeCard<List<ExerciseSession>>.toState(): MetricsUiState<List<ExerciseListRow>> {
             val sessions = content
             if (sessions == null) {
-                return when (phase) {
-                    TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = null)
-                    TypePhase.NEVER_SYNCED, TypePhase.IMPORTING, TypePhase.UP_TO_DATE, TypePhase.FAILED ->
-                        MetricsUiState.NoData
-                }
+                return com.ruizurraca.healthmanager.core.ui
+                    .metricsStateFor(null, phase, lastError)
             }
             val rows = mapper.rows(sessions)
-            return when (phase) {
-                TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = rows)
-                else -> MetricsUiState.Content(rows)
-            }
+            return com.ruizurraca.healthmanager.core.ui
+                .metricsStateFor(rows, phase, lastError)
         }
 
         private companion object {

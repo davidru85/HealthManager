@@ -42,6 +42,7 @@ fun StepsListScreen(
     onGrant: () -> Unit,
     onOpenDay: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
     progress: Boolean = false,
     freshness: com.ruizurraca.healthmanager.core.ui.MetricsFreshness? = null,
     historyProgress: com.ruizurraca.healthmanager.core.model.ImportProgress? = null,
@@ -69,34 +70,34 @@ fun StepsListScreen(
         onLoadOlder = onLoadOlder,
     ) {
         when (state) {
-            MetricsUiState.Loading -> {
-                item(key = "loading") { MetricsSkeletonCard() }
-            }
+            MetricsUiState.Loading -> item(key = "loading") { MetricsSkeletonCard() }
+            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
 
-            MetricsUiState.NoData -> {
-                item(key = "empty") { MetricsNoRecords() }
+            MetricsUiState.NotSynced -> {
+                item(key = "not_synced") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsNotSynced()
+                }
             }
 
             is MetricsUiState.PermissionMissing -> {
                 item(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { content ->
-                    items(
-                        content.rows,
-                        key = { it.date.toString() },
-                    ) { row -> StepsRow(row = row, onClick = { onOpenDay(row.date) }) }
+                    items(content.rows, key = { it.date.toString() }) { row ->
+                        StepsRow(row = row, onClick = { onOpenDay(row.date) })
+                    }
                 }
             }
 
             is MetricsUiState.Failed -> {
                 item(key = "banner") {
                     com.ruizurraca.healthmanager.core.ui
-                        .MetricsBanner(text = state.message)
+                        .MetricsFailed(state = state, onRetry = onRetry)
                 }
                 state.cached?.let { content ->
-                    items(
-                        content.rows,
-                        key = { it.date.toString() },
-                    ) { row -> StepsRow(row = row, onClick = { onOpenDay(row.date) }) }
+                    items(content.rows, key = { it.date.toString() }) { row ->
+                        StepsRow(row = row, onClick = { onOpenDay(row.date) })
+                    }
                 }
             }
 

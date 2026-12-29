@@ -10,4 +10,6 @@ data class TypeCard<T>(
     val phase: TypePhase,
     val importProgress: ImportProgress?,
     val lastSuccessAt: Instant?,
+    /** The type's last failure, so a card can say why it could not update (P16-25). */
+    val lastError: com.ruizurraca.healthmanager.core.model.SyncFailure? = null,
 )

@@ -49,6 +49,11 @@ fun ExerciseDetailScreen(
                 item(key = "empty") {
                     Text(stringResource(CoreStrings.string.no_records))
                 }
+            MetricsUiState.NotSynced ->
+                item(key = "not_synced") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsNotSynced()
+                }
             is MetricsUiState.PermissionMissing ->
                 item(key = "empty") {
                     Text(stringResource(CoreStrings.string.no_records))
@@ -86,6 +91,8 @@ private fun eyebrowOf(state: MetricsUiState<ExerciseDetailUi?>): String? =
         is MetricsUiState.Failed -> state.cached?.date
         MetricsUiState.Loading -> null
         MetricsUiState.NoData -> null
+
+        MetricsUiState.NotSynced -> null
     }
 
 @Composable

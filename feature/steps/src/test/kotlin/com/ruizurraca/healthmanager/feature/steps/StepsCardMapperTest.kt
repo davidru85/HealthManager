@@ -186,8 +186,22 @@ class StepsCardMapperTest {
     }
 
     @Test
-    fun `given never synced without content then the card is loading`() {
-        assertEquals(StepsCardUiState.Loading, mapper.map(card(null, TypePhase.NEVER_SYNCED)))
+    fun `given never synced without content then the card says not synced`() {
+        // P16-25: "not synced yet" is not the initial loading state and not "no records".
+        assertEquals(StepsCardUiState.NotSynced, mapper.map(card(null, TypePhase.NEVER_SYNCED)))
+    }
+
+    @Test
+    fun `given failed without content then the card fails with the reason`() {
+        val state = mapper.map(card(null, TypePhase.FAILED))
+
+        assertEquals(
+            StepsCardUiState.Failed(
+                com.ruizurraca.healthmanager.core.model.SyncFailure
+                    .Unexpected("Unknown"),
+            ),
+            state,
+        )
     }
 
     @Test

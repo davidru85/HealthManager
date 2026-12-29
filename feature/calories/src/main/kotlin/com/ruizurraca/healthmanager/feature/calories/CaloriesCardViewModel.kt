@@ -45,5 +45,12 @@ private fun CaloriesCardUiState.hasCachedContent(): Boolean =
         is CaloriesCardUiState.Content -> true
         is CaloriesCardUiState.PermissionMissing -> cached != null
         is CaloriesCardUiState.Importing -> content != null
-        CaloriesCardUiState.Loading, CaloriesCardUiState.NoData -> false
+        CaloriesCardUiState.Loading,
+
+        CaloriesCardUiState.NoData,
+
+        CaloriesCardUiState.NotSynced,
+
+        is CaloriesCardUiState.Failed,
+        -> false
     }

@@ -30,4 +30,14 @@
     <string name="updated_minutes">Updated %1$d min ago</string>
     <string name="updated_hours">Updated %1$d h ago</string>
     <string name="updated_days">Updated %1$d d ago</string>
+    <string name="sync_error_permission_missing">Health Connect access was revoked. Allow it again to keep your data current.</string>
+    <string name="sync_error_unavailable">Health Connect is not available right now.</string>
+    <string name="sync_error_quota">Health Connect is limiting reads. The next sync will try again.</string>
+    <string name="sync_error_transient">The sync could not finish. It will try again.</string>
+    <string name="sync_error_storage">The device is out of space, so the sync could not be saved.</string>
+    <string name="sync_error_unexpected">Something went wrong during the sync.</string>
+    <string name="metrics_not_synced">Not synced yet</string>
+    <string name="metrics_error_title">Couldn\'t update. Showing saved data.</string>
+    <string name="metrics_error_title_no_data">Couldn\'t update.</string>
+    <string name="metrics_retry">Retry</string>
 </resources>

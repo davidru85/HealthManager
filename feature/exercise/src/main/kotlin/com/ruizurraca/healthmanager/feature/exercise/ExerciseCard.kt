@@ -44,6 +44,12 @@ fun ExerciseCard(
             onOpenTag = if (onOpen != null) "exercise.open" else null,
         )
         when (state) {
+            ExerciseCardUiState.NotSynced ->
+                HmCardCaption(text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_not_synced))
+            is ExerciseCardUiState.Failed ->
+                HmCardCaption(
+                    text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_error_title_no_data),
+                )
             is ExerciseCardUiState.Content -> Value(state.content, accent)
             is ExerciseCardUiState.Importing ->
                 if (state.content == null) {

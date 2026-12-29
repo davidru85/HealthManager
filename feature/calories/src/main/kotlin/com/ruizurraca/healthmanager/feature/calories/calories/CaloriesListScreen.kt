@@ -54,6 +54,13 @@ fun CaloriesListScreen(
         when (state) {
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+
+            MetricsUiState.NotSynced -> {
+                item(key = "not_synced") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsNotSynced()
+                }
+            }
             is MetricsUiState.PermissionMissing -> {
                 item(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { rows ->

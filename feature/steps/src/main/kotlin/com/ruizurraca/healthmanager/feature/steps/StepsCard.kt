@@ -50,6 +50,16 @@ fun StepsCard(
             color = hmAccent(AccentKey.STEPS),
         )
         when (state) {
+            StepsCardUiState.NotSynced ->
+                Text(
+                    text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_not_synced),
+                    style = HmType.caption,
+                )
+            is StepsCardUiState.Failed ->
+                Text(
+                    text = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_error_title_no_data),
+                    style = HmType.caption,
+                )
             StepsCardUiState.Loading -> LoadingBody()
             is StepsCardUiState.Content -> ContentBody(state.content)
             StepsCardUiState.NoData -> Text(text = stringResource(R.string.steps_no_data), style = HmType.body)

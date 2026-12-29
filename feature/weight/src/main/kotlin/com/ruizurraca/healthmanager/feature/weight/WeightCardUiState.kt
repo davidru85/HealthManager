@@ -36,6 +36,14 @@ sealed interface WeightCardUiState {
 
     data object NoData : WeightCardUiState
 
+    /** The type has never synced: distinct from [NoData] (P16-25). */
+    data object NotSynced : WeightCardUiState
+
+    /** A failed sync with nothing saved; the reason is the banner's second line. */
+    data class Failed(
+        val reason: com.ruizurraca.healthmanager.core.model.SyncFailure,
+    ) : WeightCardUiState
+
     data class Importing(
         val progress: ImportProgress,
         val content: WeightContent?,

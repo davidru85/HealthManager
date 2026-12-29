@@ -7,7 +7,6 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
-import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,17 +35,15 @@ class HeartRateListViewModel
                 .map { card ->
                     val days = card.content
                     if (days == null) {
-                        return@map when (card.phase) {
-                            TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = null)
-                            TypePhase.NEVER_SYNCED, TypePhase.IMPORTING, TypePhase.UP_TO_DATE, TypePhase.FAILED ->
-                                MetricsUiState.NoData
-                        }
+                        return@map com.ruizurraca.healthmanager.core.ui.metricsStateFor(
+                            null,
+                            card.phase,
+                            card.lastError,
+                        )
                     }
                     val rows = mapper.rows(days)
-                    when (card.phase) {
-                        TypePhase.PERMISSION_MISSING -> MetricsUiState.PermissionMissing(cached = rows)
-                        else -> MetricsUiState.Content(rows)
-                    }
+                    com.ruizurraca.healthmanager.core.ui
+                        .metricsStateFor(rows, card.phase, card.lastError)
                 }.stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),

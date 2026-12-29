@@ -32,4 +32,14 @@
     <string name="updated_minutes">Actualizado hace %1$d min</string>
     <string name="updated_hours">Actualizado hace %1$d h</string>
     <string name="updated_days">Actualizado hace %1$d d</string>
+    <string name="sync_error_permission_missing">Se revocó el acceso a Health Connect. Vuelve a permitirlo para mantener tus datos al día.</string>
+    <string name="sync_error_unavailable">Health Connect no está disponible ahora mismo.</string>
+    <string name="sync_error_quota">Health Connect está limitando las lecturas. La próxima sincronización lo intentará de nuevo.</string>
+    <string name="sync_error_transient">La sincronización no pudo terminar. Se reintentará.</string>
+    <string name="sync_error_storage">No queda espacio en el dispositivo, así que no se pudo guardar la sincronización.</string>
+    <string name="sync_error_unexpected">Algo falló durante la sincronización.</string>
+    <string name="metrics_not_synced">Aún sin sincronizar</string>
+    <string name="metrics_error_title">No se pudo actualizar. Se muestra lo guardado.</string>
+    <string name="metrics_error_title_no_data">No se pudo actualizar.</string>
+    <string name="metrics_retry">Reintentar</string>
 </resources>

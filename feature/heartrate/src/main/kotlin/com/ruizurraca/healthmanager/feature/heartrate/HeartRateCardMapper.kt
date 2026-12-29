@@ -22,14 +22,17 @@ class HeartRateCardMapper(
         return when (card.phase) {
             TypePhase.PERMISSION_MISSING -> HeartRateCardUiState.PermissionMissing(cached = content)
             // Saved data stays on screen exactly as it is while the import runs behind it.
-            TypePhase.IMPORTING ->
-                content?.let { HeartRateCardUiState.Content(it) }
-                    ?: HeartRateCardUiState.Importing(
-                        progress = card.importProgress ?: return HeartRateCardUiState.Loading,
-                        content = null,
-                    )
+            TypePhase.IMPORTING -> importingOf(card, content)
 
-            TypePhase.FAILED, TypePhase.NEVER_SYNCED, TypePhase.UP_TO_DATE ->
+            TypePhase.FAILED ->
+                content?.let { HeartRateCardUiState.Content(it) }
+                    ?: HeartRateCardUiState.Failed(
+                        card.lastError ?: com.ruizurraca.healthmanager.core.model.SyncFailure
+                            .Unexpected("Unknown"),
+                    )
+            TypePhase.NEVER_SYNCED ->
+                content?.let { HeartRateCardUiState.Content(it) } ?: HeartRateCardUiState.NotSynced
+            TypePhase.UP_TO_DATE ->
                 content?.let { HeartRateCardUiState.Content(it) } ?: HeartRateCardUiState.NoData
         }
     }
@@ -44,4 +47,12 @@ class HeartRateCardMapper(
             resting = today?.restingBpm?.let { formatters.formatBpm(it) },
         )
     }
+
+    private fun importingOf(
+        card: TypeCard<HeartRateSummary>,
+        content: HeartRateContent?,
+    ): HeartRateCardUiState =
+        content?.let { HeartRateCardUiState.Content(it) }
+            ?: card.importProgress?.let { HeartRateCardUiState.Importing(it, null) }
+            ?: HeartRateCardUiState.Loading
 }

@@ -41,6 +41,7 @@ fun StepsDetailScreen(
     onBack: () -> Unit,
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
 ) {
     // P13-06: the eyebrow is the item's long date, and the eyebrow is all the header shows above the
     // title. The loading and empty states have no date yet, so they keep the section eyebrow.
@@ -59,6 +60,13 @@ fun StepsDetailScreen(
                 item(key = "empty") { MetricsNoRecords() }
             }
 
+            MetricsUiState.NotSynced -> {
+                item(key = "not_synced") {
+                    com.ruizurraca.healthmanager.core.ui
+                        .MetricsNotSynced()
+                }
+            }
+
             is MetricsUiState.PermissionMissing -> {
                 item(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { content -> stepsItems(content) }
@@ -67,7 +75,7 @@ fun StepsDetailScreen(
             is MetricsUiState.Failed -> {
                 item(key = "banner") {
                     com.ruizurraca.healthmanager.core.ui
-                        .MetricsBanner(text = state.message)
+                        .MetricsFailed(state = state, onRetry = onRetry)
                 }
                 state.cached?.let { content -> stepsItems(content) }
             }
@@ -85,6 +93,8 @@ private fun eyebrowOf(state: MetricsUiState<StepsDayContent>): String? =
         is MetricsUiState.Failed -> state.cached?.longDate
         MetricsUiState.Loading -> null
         MetricsUiState.NoData -> null
+
+        MetricsUiState.NotSynced -> null
     }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.stepsItems(content: StepsDayContent) {

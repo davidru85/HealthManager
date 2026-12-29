@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sync_error_permission_missing">Se revocó el acceso a Health Connect. Vuelve a permitirlo para mantener tus datos al día.</string>
-    <string name="sync_error_unavailable">Health Connect no está disponible ahora mismo.</string>
-    <string name="sync_error_quota">Health Connect está limitando las lecturas. La próxima sincronización lo intentará de nuevo.</string>
-    <string name="sync_error_transient">La sincronización no pudo terminar. Se reintentará.</string>
-    <string name="sync_error_storage">No queda espacio en el dispositivo, así que no se pudo guardar la sincronización.</string>
-    <string name="sync_error_unexpected">Algo falló durante la sincronización.</string>
     <string name="stale_banner">Tus datos tienen más de un día.</string>
     <string name="degraded_banner">La sincronización en segundo plano está desactivada, así que los datos solo se actualizan al abrir la app.</string>
     <string name="banner_action_retry">Reintentar</string>

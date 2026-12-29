@@ -28,8 +28,24 @@ class SleepListViewModel
     ) : ViewModel() {
         val state: StateFlow<MetricsUiState<SleepListUi>> =
             observeList()
-                .map { card -> stateMapper.map(card) }
-                .stateIn(
+                .map { card ->
+                    when (card.phase) {
+                        com.ruizurraca.healthmanager.core.model.TypePhase.PERMISSION_MISSING ->
+                            com.ruizurraca.healthmanager.core.ui.MetricsUiState
+                                .PermissionMissing(cached = null)
+                        com.ruizurraca.healthmanager.core.model.TypePhase.FAILED ->
+                            com.ruizurraca.healthmanager.core.ui.MetricsUiState.Failed(
+                                cached = null,
+                                reason =
+                                    card.lastError
+                                        ?: com.ruizurraca.healthmanager.core.model.SyncFailure
+                                            .Unexpected("Unknown"),
+                            )
+                        com.ruizurraca.healthmanager.core.model.TypePhase.NEVER_SYNCED ->
+                            com.ruizurraca.healthmanager.core.ui.MetricsUiState.NotSynced
+                        else -> stateMapper.map(card)
+                    }
+                }.stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = MetricsUiState.Loading,

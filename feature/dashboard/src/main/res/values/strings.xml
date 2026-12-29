@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sync_error_permission_missing">Health Connect access was revoked. Allow it again to keep your data current.</string>
-    <string name="sync_error_unavailable">Health Connect is not available right now.</string>
-    <string name="sync_error_quota">Health Connect is limiting reads. The next sync will try again.</string>
-    <string name="sync_error_transient">The sync could not finish. It will try again.</string>
-    <string name="sync_error_storage">The device is out of space, so the sync could not be saved.</string>
-    <string name="sync_error_unexpected">Something went wrong during the sync.</string>
     <string name="stale_banner">Your data is more than a day old.</string>
     <string name="degraded_banner">Background sync is off, so data only updates when you open the app.</string>
     <string name="banner_action_retry">Retry</string>
