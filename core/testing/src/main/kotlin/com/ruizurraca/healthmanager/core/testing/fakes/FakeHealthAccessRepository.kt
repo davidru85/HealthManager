@@ -22,6 +22,9 @@ class FakeHealthAccessRepository : HealthAccessRepository {
     var refreshes = 0
     val revokeCalls = mutableListOf<Unit>()
 
+    /** When non-null, [refreshPermissionState] throws it, as a binder failure on a device would. */
+    var failRefresh: Throwable? = null
+
     fun setPermissionState(state: PermissionState) {
         permission.value = state
     }
@@ -33,6 +36,7 @@ class FakeHealthAccessRepository : HealthAccessRepository {
     override suspend fun permissionState(): PermissionState = permission.value
 
     override suspend fun refreshPermissionState() {
+        failRefresh?.let { throw it }
         refreshes += 1
     }
 

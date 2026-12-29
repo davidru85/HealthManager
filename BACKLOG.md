@@ -450,7 +450,7 @@ order listed. A sub-phase starts only when the previous one is merged.
 - [ ] **P16-03** (D11, D16, D17) Fix the documentation contradictions: 4-hour default, history on demand, `UPDATE` policy, `connect-testing` alpha03. **Done when:** the greps in the spec return nothing.
 - [ ] **P16-04** (D18a) Delete the unused retry abstractions and their tests. **Done when:** neither `RetryPolicy`, `AttemptCounter` nor `isRetryable` exists in any module.
 - [x] **P16-05** (D07) Make the history `loading` set atomic. **Done when:** the concurrency test passes and fails on the old code.
-- [ ] **P16-06** (D06) The periodic worker does not sync without the background read permission. **Done when:** the worker returns success and no sync is run when the grant or the feature is missing.
+- [x] **P16-06** (D06) The periodic worker does not sync without the background read permission. **Done when:** the worker returns success and no sync is run when the grant or the feature is missing.
 - [ ] **P16-07** (D08) A failed v1 cleanup no longer blocks the periodic sync once the v1 work is cancelled and the v1 database is gone. **Done when:** the four cleanup outcomes are tested.
 - [ ] **P16-08** (D04) The dashboard age is the oldest successful sync among permitted types. **Done when:** a type 48 hours behind shows the stale warning and a type without permission does not count.
 - [ ] **P16-09** (D03) Heart-rate retention finds the last whole day in the device zone. **Done when:** the `America/Los_Angeles` test keeps 60/90/120.
