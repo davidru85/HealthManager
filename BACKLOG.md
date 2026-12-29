@@ -478,7 +478,7 @@ order listed. A sub-phase starts only when the previous one is merged.
 - [x] **P16-25** (D12) Lists and cards tell "not synced yet" and "failed" apart from "no records". **Done when:** the mapping table is tested for lists and cards.
 - [x] **P16-26** (D12) The five detail screens show missing permission and failure. **Done when:** each detail ViewModel has both tests.
 - [x] **P16-27** (D18b) The degraded-mode notice is a fixed line by the freshness line, not a banner. **Done when:** it stays visible with an error and a stale banner on screen.
-- [ ] **P16-28** (**owner**) Device check of this phase and publication of the corrected privacy policy. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.
+- [~] **P16-28** (**owner**) Device check of this phase and publication of the corrected privacy policy. **Agent part done 2026-12-29:** the two owner actions are in `docs/user_actions.md` §15 (the five device observations of `docs/tasks/P16.md`, and republishing `docs/PRIVACY_POLICY.md` after P16-11 changed it). **Waiting on you:** the device run and the live page. **Done when:** the observations are recorded in `docs/VERIFICATION_LOG.md` and accepted.
 
 **Done when:** P16-01..P16-28 are done and the owner has accepted ADR-033 and ADR-034.
 
