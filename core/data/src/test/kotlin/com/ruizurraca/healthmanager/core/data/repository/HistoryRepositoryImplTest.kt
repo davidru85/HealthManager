@@ -15,7 +15,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -36,6 +39,7 @@ class HistoryRepositoryImplTest {
     private companion object {
         val LOAD_TIMEOUT = kotlin.time.Duration.parse("5s")
         val POLL = kotlin.time.Duration.parse("10ms")
+        const val ROUNDS = 200
     }
 
     private fun rig(): EngineTestRig = EngineTestRig(clock = FakeClock(TestDates.NOW))
@@ -299,6 +303,62 @@ class HistoryRepositoryImplTest {
                     // A grant made later in Settings brings the button back, the flag notwithstanding.
                     assertEquals(LoadOlderState.AVAILABLE, awaitItem())
                     cancelAndIgnoreRemainingEvents()
+                }
+            }
+        }
+
+    @Test
+    fun `given six types loaded concurrently when all jobs finish then none stays loading`() =
+        runBlocking {
+            rig().use { rig ->
+                // Real threads on purpose: the bug is a lost update between read-modify-write pairs.
+                // Both depths move together so `settle` answers without Room: this test is about the
+                // `loading` set, not about the sync that a widened import would start.
+                val depths =
+                    object : FakeHistoryDepthStore() {
+                        override suspend fun setRequested(
+                            type: HealthDataType,
+                            depth: HistoryDepth,
+                        ) {
+                            super.setRequested(type, depth)
+                            setLoaded(type, depth)
+                        }
+                    }
+                HealthDataType.entries.forEach { depths.setRequested(it, HistoryDepth.THIRTY_DAYS) }
+                val access = FakeHealthAccessRepository().apply { setPermissionState(granted()) }
+                val scope = CoroutineScope(Dispatchers.Default)
+                val repository = repository(rig, depths, access, scope)
+
+                try {
+                    repeat(ROUNDS) {
+                        withTimeout(LOAD_TIMEOUT) {
+                            coroutineScope {
+                                HealthDataType.entries
+                                    .map { type ->
+                                        async(Dispatchers.Default) { repository.loadOlder(type) }
+                                    }.awaitAll()
+                            }
+                        }
+                        withTimeout(LOAD_TIMEOUT) {
+                            coroutineScope {
+                                HealthDataType.entries
+                                    .map { type ->
+                                        async(Dispatchers.Default) {
+                                            // The footer may leave LOADING only after the launched job removed
+                                            // the type.
+                                            withTimeout(LOAD_TIMEOUT) {
+                                                repository.observeLoadOlder(type).first {
+                                                    it != LoadOlderState.LOADING
+                                                }
+                                            }
+                                        }
+                                    }.awaitAll()
+                            }
+                        }
+                    }
+                } finally {
+                    // A timed-out round must not leak its threads into the next test.
+                    scope.cancel()
                 }
             }
         }
