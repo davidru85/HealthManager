@@ -24,7 +24,16 @@ class HeartRateChartCardMapperTest {
 
     private val zone = ZoneId.of("Europe/Madrid")
     private val dates = DateFormatters(FixedLocale(Locale.UK), deviceZone = { zone })
-    private val mapper = HeartRateChartCardMapper(dates)
+
+    private class MarkerLabels : HeartRateChartCardLabels {
+        override fun description(
+            min: Int,
+            average: Int,
+            max: Int,
+        ): String = "MARKER $min $average $max"
+    }
+
+    private val mapper = HeartRateChartCardMapper(dates, MarkerLabels())
     private val start = Instant.parse("2026-12-15T08:00:00Z")
     private val end = Instant.parse("2026-12-15T09:00:00Z")
 
@@ -69,12 +78,11 @@ class HeartRateChartCardMapperTest {
     }
 
     @Test
-    fun `given the card when reading its semantics then the description carries min avg and max`() {
+    fun `given the card when reading its semantics then the description comes from the labels port`() {
         val ui = mapper.map(range(listOf(HeartRatePoint(start, 60.0))))
 
-        assertThat(ui.description).contains("Min 50 bpm")
-        assertThat(ui.description).contains("average 90 bpm")
-        assertThat(ui.description).contains("max 140 bpm")
+        // A sentence with three placeholders cannot be built in code: it is a translated string.
+        assertThat(ui.description).isEqualTo("MARKER 50 90 140")
     }
 
     @Test

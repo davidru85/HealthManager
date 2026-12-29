@@ -105,7 +105,17 @@ class ExerciseDetailHeartRateOffsetTest {
                     formatters = Formatters(UkLocale, deviceZone = { zone }),
                     dates = DateFormatters(UkLocale, deviceZone = { zone }),
                     rowLabels = Rows,
-                    heartRateMapper = HeartRateChartCardMapper(DateFormatters(UkLocale, deviceZone = { zone })),
+                    heartRateMapper =
+                        HeartRateChartCardMapper(
+                            DateFormatters(UkLocale, deviceZone = { zone }),
+                            object : com.ruizurraca.healthmanager.core.ui.HeartRateChartCardLabels {
+                                override fun description(
+                                    min: Int,
+                                    average: Int,
+                                    max: Int,
+                                ): String = ""
+                            },
+                        ),
                     savedState = SavedStateHandle(mapOf("sessionId" to "e1")),
                 )
 

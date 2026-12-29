@@ -38,6 +38,7 @@ class StepsDayMapper(
     private val formatters: Formatters,
     private val today: LocalDate,
     private val hourOfNow: Int,
+    private val labels: StepsDayLabels,
 ) {
     fun map(detail: StepsDayDetail): MetricsUiState<StepsDayContent> {
         val day = detail.day
@@ -100,6 +101,6 @@ class StepsDayMapper(
     ): String {
         val repeats = visible.count { it.date == bucket.date && it.hour == bucket.hour }
         val range = formatters.dates.hourRange(bucket.hour, bucket.hour + 1)
-        return if (repeats > 1) "$range (2nd)" else range
+        return if (repeats > 1) labels.repeatedHour(range) else range
     }
 }

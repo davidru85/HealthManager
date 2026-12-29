@@ -28,6 +28,7 @@ data class HeartRateChartCardUi(
  */
 class HeartRateChartCardMapper(
     private val dates: DateFormatters,
+    private val labels: HeartRateChartCardLabels,
 ) {
     fun map(range: HeartRateRange): HeartRateChartCardUi {
         val min = range.minBpm
@@ -54,7 +55,7 @@ class HeartRateChartCardMapper(
                     midpoint(min.coerceAtLeast(0), max).toString(),
                     (max + AXIS_PAD).toString(),
                 ),
-            description = "Min $min bpm, average ${range.avgBpm} bpm, max $max bpm",
+            description = labels.description(min, range.avgBpm, max),
         )
     }
 

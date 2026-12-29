@@ -31,6 +31,7 @@ class StepsDetailViewModel
         savedState: SavedStateHandle,
         private val clock: Clock,
         private val deviceZone: @JvmSuppressWildcards () -> ZoneId,
+        private val labels: StepsDayLabels,
     ) : ViewModel() {
         private val date: LocalDate? =
             savedState.get<String>(DATE_ARG)?.let {
@@ -43,7 +44,12 @@ class StepsDetailViewModel
                     observeDay(day)
                         .map { detail ->
                             val now = clock.instant().atZone(deviceZone())
-                            StepsDayMapper(formatters, today = now.toLocalDate(), hourOfNow = now.hour).map(detail)
+                            StepsDayMapper(
+                                formatters,
+                                today = now.toLocalDate(),
+                                hourOfNow = now.hour,
+                                labels = labels,
+                            ).map(detail)
                         }
                         // A detail does not carry the phase, so an identical re-emission is the same screen.
                         .distinctUntilChanged()

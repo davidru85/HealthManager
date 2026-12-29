@@ -20,4 +20,9 @@
     <string name="hr_max">Máx</string>
     <string name="bpm_unit">lpm</string>
     <string name="metrics_eyebrow">Telemetría y métricas</string>
+    <plurals name="hr_card_description">
+        <item quantity="one">Mínimo %1$d pulsaciones por minuto, media %2$d, máximo %3$d</item>
+        <item quantity="many">Mínimo %1$d pulsaciones por minuto, media %2$d, máximo %3$d</item>
+        <item quantity="other">Mínimo %1$d pulsaciones por minuto, media %2$d, máximo %3$d</item>
+    </plurals>
 </resources>

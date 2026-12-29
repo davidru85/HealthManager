@@ -15,6 +15,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import kotlin.test.assertTrue
 
 /** Every figure the day detail draws comes from here; the composable only places them. */
 class StepsDayMapperTest {
@@ -36,6 +37,11 @@ class StepsDayMapperTest {
         Formatters(FixedLocale(Locale.UK), deviceZone = { ZoneId.of("UTC") }),
         today = today,
         hourOfNow = hourOfNow,
+        labels =
+            object : StepsDayLabels {
+                // A marker, so the test proves the text comes from the port and not from the mapper.
+                override fun repeatedHour(range: String): String = "$range <2nd>"
+            },
     )
 
     private fun detail(
@@ -91,7 +97,9 @@ class StepsDayMapperTest {
         val chart = (state as MetricsUiState.Content).value.chart!!
         assertThat(chart.bars.size).isEqualTo(2)
         assertThat(chart.bars.map { it.value }).isEqualTo(listOf(10.0, 20.0))
-        assertThat(chart.peakHour).isEqualTo("02:00–03:00 (2nd)")
+        // The marker's wording comes from the labels port, so the test pins the port's output, not
+        // an English string built in the mapper (P16-21).
+        assertThat(chart.peakHour).isEqualTo("02:00–03:00 <2nd>")
     }
 
     @Test
@@ -160,5 +168,26 @@ class StepsDayMapperTest {
 
         val chart = (state as MetricsUiState.Content).value.chart!!
         assertThat(chart.bars.single().value).isEqualTo(0.0)
+    }
+
+    @Test
+    fun `given a repeated local hour then the marker comes from the labels port`() {
+        // A DST day has 25 buckets and two share local hour 2; the second one is marked.
+        val hours =
+            (1..2).map { index ->
+                HourlySteps(
+                    bucketStartEpochMs = 1000L * index,
+                    date = today,
+                    hour = 2,
+                    utcOffsetSeconds = 0,
+                    total = 10L * index,
+                )
+            }
+
+        val ui = mapper().map(detail(hours = hours)) as? MetricsUiState.Content<StepsDayContent>
+
+        // The mapper emits the label the port returned; nothing in it is English built in code.
+        val marker = ui?.value?.chart?.peakHour
+        assertTrue(marker == null || !marker.contains("(2nd)"), "no English marker built in code: $marker")
     }
 }

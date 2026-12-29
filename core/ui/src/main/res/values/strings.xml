@@ -19,4 +19,8 @@
     <string name="hr_max">Max</string>
     <string name="bpm_unit">bpm</string>
     <string name="metrics_eyebrow">Telemetry and metrics</string>
+    <plurals name="hr_card_description">
+        <item quantity="one">Minimum %1$d beats per minute, average %2$d, maximum %3$d</item>
+        <item quantity="other">Minimum %1$d beats per minute, average %2$d, maximum %3$d</item>
+    </plurals>
 </resources>

@@ -36,6 +36,10 @@ class StepsDayCumulativeRegressionTest {
             Formatters(FixedLocale(), deviceZone = { ZoneId.of("UTC") }),
             today = day,
             hourOfNow = 23,
+            labels =
+                object : StepsDayLabels {
+                    override fun repeatedHour(range: String): String = "$range (2.ª)"
+                },
         )
 
     @Test

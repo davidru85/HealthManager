@@ -45,7 +45,10 @@ object MetricsViewModelModule {
     ): CaloriesListMapper = CaloriesListMapper(formatters, dates, labels)
 
     @Provides
-    fun heartRateCardMapper(dates: DateFormatters): HeartRateChartCardMapper = HeartRateChartCardMapper(dates)
+    fun heartRateCardMapper(
+        dates: DateFormatters,
+        labels: com.ruizurraca.healthmanager.core.ui.HeartRateChartCardLabels,
+    ): HeartRateChartCardMapper = HeartRateChartCardMapper(dates, labels)
 
     @Provides
     fun sleepDetailMapper(
