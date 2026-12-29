@@ -17,6 +17,7 @@ class HeartRateRetention(
     private val heartRateDao: HeartRateRetentionDao,
     private val transactionRunner: TransactionRunner,
     private val clock: Clock,
+    private val zone: () -> java.time.ZoneId,
 ) {
     /**
      * Returns the number of dates processed.
@@ -25,10 +26,13 @@ class HeartRateRetention(
      * and half bucket; condensing it would leave the day with buckets only after the day resolver
      * already used its detail, and a later run would merge the same samples again. Dates come from a
      * `DISTINCT` query, so a year of samples is not loaded just to learn which days exist.
+     *
+     * "Whole day" is the device's day, not UTC's: in `America/Los_Angeles` the cutoff at 02:00Z falls
+     * at 18:00 of the previous local day, and a UTC cutoff condensed a day that had not ended.
      */
     suspend fun run(): Int {
         val cutoff = clock.instant().minus(DomainConstants.HR_DETAIL_RETENTION)
-        val lastWholeDay = cutoff.atZone(java.time.ZoneOffset.UTC).toLocalDate().minusDays(1)
+        val lastWholeDay = cutoff.atZone(zone()).toLocalDate().minusDays(1)
         val dates =
             heartRateDao
                 .eligibleDates(cutoff.toEpochMilli())
