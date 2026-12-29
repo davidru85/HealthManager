@@ -356,3 +356,25 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
    installed artifact's identity and permissions, the policy reachable from Settings, the P10 manual matrix
    and a migration from the distributed version. Schedule that after the track is live.
 
+---
+
+## 15. Phase 16 — what you can see, on a device (added 2026-12-29)
+
+1. **Install the current build** (`./gradlew :app:installDebug`, with `ANDROID_SERIAL` set if more than one
+   device is attached) and check the five observations of P16-28. Record each result in
+   `docs/VERIFICATION_LOG.md`:
+   - the **age line** in the dashboard and in each of the six lists (open a list and read the line under
+     the header; it must name that type's own age, not another type's);
+   - the **sync indicator**: trigger a refresh and watch a list's header while it runs;
+   - the **degraded line**: turn the background read permission off in Health Connect and open the
+     dashboard; the notice must sit under the age line with a `Turn on` button, and stay visible beside an
+     error banner and a stale banner;
+   - a **sleep or exercise detail recorded in another time zone**, if you have one: the chart's hours must
+     match the header's hours;
+   - the **navigation delay at app start** (F-031, never measured): how long between tapping the icon and
+     the first frame with saved data.
+2. **Publish the corrected privacy policy.** `docs/PRIVACY_POLICY.md` gained a paragraph on the
+   heart-rate summary rebuild (P16-11) after the live page was verified; the live page must match the file
+   again before the Play handoff.
+3. Nothing else in phase 16 needs you: the three sub-phases are merged, and the owner accepts ADR-033 and
+   ADR-034 by that merge.
