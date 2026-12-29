@@ -164,7 +164,7 @@ console state the agent has not read.
 | Check | Command / source | Result (2026-12-28) |
 | --- | --- | --- |
 | Signing values resolve and a keystore exists | `./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true` | **Blocked.** `Release signing is not configured. Missing keys: RELEASE_KEYSTORE_PATH, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD.` All four slots in `local.properties` are blank and no `healthmanager-upload.jks` exists. |
-| `versionCode` `1`, `versionName` `1.0.0`, `applicationId` `com.ruizurraca.healthmanager` | `app/build.gradle.kts:17-19` and the artifact inspection below | Observed in the debug artifact: `1`, `1.0.0`, `com.ruizurraca.healthmanager.debug`. The release values are the same minus the `.debug` suffix. |
+| `versionCode` `3`, `versionName` `1.0.0`, `applicationId` `com.ruizurraca.healthmanager` | `app/build.gradle.kts:20-22` and the artifact inspection below | The packaged debug artifact carries `3`, `1.0.0`, `com.ruizurraca.healthmanager.debug`, pinned by `PackagedVersionCodeTest` and by the inspector. The release values are the same minus the `.debug` suffix. `3` is the first code above v1's last build (`2`); ADR-035. |
 | Release gate on the artifact path | `./gradlew clean check :app:bundleRelease -Phm.release=true -Phm.migrations=true` | **Not runnable** until the keystore exists: `bundleRelease` stops in `doFirst` before any artifact is produced. |
 | Artifact inspection script | `ruby tools/inspect-release-aab.rb` | Written and proven on a real artifact; see below. It has **not** inspected a signed release AAB, because none can be built. |
 | AAB SHA-256 and filename recorded | `sha256sum app/build/outputs/bundle/release/app-release.aab` | Waiting for the signed build. |
@@ -193,7 +193,7 @@ artifact: app/build/outputs/apk/debug/app-debug.apk
 sha256: adf9070d97d3813c2f9d42f3340b02b27f1feb91e3451a2137d01215aa0e049a
 bytes: 57177807
 applicationId: com.ruizurraca.healthmanager.debug
-versionCode: 1
+versionCode: 3
 versionName: 1.0.0
 INTERNET absent
 write health permissions: none
