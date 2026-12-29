@@ -14,7 +14,10 @@ baselineProfile {
 android {
     defaultConfig {
         applicationId = "com.ruizurraca.healthmanager"
-        versionCode = 1
+        // ADR-035: 3 is the first code the last v1 build cannot outrank. v1 ended at versionCode 2
+        // (v1 app/build.gradle.kts, commit fcc8466), and nothing was ever uploaded to Play, so 3 clears
+        // every value a device can carry. ADR-028 still governs later bumps: they happen at deployment.
+        versionCode = 3
         versionName = "1.0.0"
     }
 }

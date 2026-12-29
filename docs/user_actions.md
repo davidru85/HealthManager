@@ -141,8 +141,8 @@ every one of these needs you to grant permissions, revoke them, change settings,
 - **P10-05 — upgrade over the old app.** This is the one that decides whether v2 can replace v1 as an update.
   You supply the exact v1 APK and the exact v2 APK the agent builds; the agent checks both signatures and
   `versionCode`s with `apkanalyzer`/`apksigner` (without printing key material) and installs v1 first, then v2
-  over it. **Read the note in item 8 first**: if your phone or the v1 APK carries `versionCode = 2`, the v2
-  build needs a higher code, or v1 must be uninstalled, which loses the v1 data.
+  over it. The v2 build ships `versionCode = 3`, already above the last v1 build (`2`, ADR-035), so no
+  uninstall is needed; the check now confirms the in-place upgrade happens, and records which codes it ran.
 - **P10-02 — the manual matrix.** Watch plus phone sources, travelling across time zones, a daylight-saving
   change, airplane mode, permission revoked mid-sync, and the upgrade above. Each row is a short observation,
   not a test suite.
@@ -238,20 +238,20 @@ adb -s <serial> shell dumpsys package com.ruizurraca.healthmanager | grep versio
 
 You are looking for one line, `versionCode=…`.
 
-- If it prints **`versionCode=1`** or **nothing at all** (the app is not installed), everything is consistent:
-  a v2 build with code 1 will install over it. Nothing to change.
-- If it prints **`versionCode=2`**, your phone still holds the old local v1 build, and Android will refuse a
-  code-1 v2 build over it. Nothing is broken and nothing must change in the code: either uninstall v1 first
-  (which deletes its database and preferences, files v2 deletes on first launch anyway), or give the specific
-  upgrade-test build a higher code. This is what P10-05 in item 4 has to account for.
+- If it prints **`versionCode=1`** or **`versionCode=2`**, your phone carries the v1 app and everything is
+  consistent: v2 ships `versionCode = 3` (ADR-035), so it installs over it in place, keeping the v1 data
+  until v2's first launch deliberately clears it.
+- If it prints **nothing at all** (the app is not installed), there is nothing to upgrade over and nothing to
+  change.
 - If it prints **`versionCode=3` or more**, stop and report the number: something was installed that the
   repository does not know about, and the deployment rule needs re-checking before the first upload.
 
 The same check applies to the v1 APK file you supply for P10-05: `apkanalyzer manifest version-code <path>`.
 
 **Note on the original wording of this item.** The earlier task file (POT-004) said to raise the code to 3 if
-the phone showed 1 or 2. Your decision replaced that rule with the deployment policy, so the check now
-**confirms** rather than triggers a change. The upgrade caveat above is the part that still matters.
+the phone showed 1 or 2. ADR-028 briefly replaced that with a policy; ADR-035 then made the value `3` again
+after the v1 source history proved the last v1 build was `2`. The phone reading now **confirms** the upgrade
+path rather than triggering a change, and the check still tells P10-05 which code it started from.
 
 ---
 

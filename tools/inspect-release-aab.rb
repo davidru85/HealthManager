@@ -17,7 +17,7 @@ require 'open3'
 require 'rexml/document'
 
 APP_ID = 'com.ruizurraca.healthmanager'
-VERSION_CODE = 1
+VERSION_CODE = 3
 VERSION_NAME = '1.0.0'
 HEALTH_PERMISSIONS = 10
 EXPECTED_HEALTH = %w[

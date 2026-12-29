@@ -1,6 +1,6 @@
 # Architecture decision records
 
-All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 added by P0-04; ADR-023 added 2026-12-14; ADR-024..ADR-026 written and accepted by P11-01 on 2026-12-19 and 2026-12-20; ADR-031 and ADR-032 written and accepted by P15-01 on 2026-12-27). Do not reopen without the user; to change one, supersede it with a new ADR.
+All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 added by P0-04; ADR-023 added 2026-12-14; ADR-024..ADR-026 written and accepted by P11-01 on 2026-12-19 and 2026-12-20; ADR-031 and ADR-032 written and accepted by P15-01 on 2026-12-27; ADR-035 written 2026-12-29 for POT-001). Do not reopen without the user; to change one, supersede it with a new ADR.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
@@ -38,6 +38,7 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 | [032](032-history-on-demand.md) | History is loaded on demand from the end of each list | Accepted 2026-12-27 — P15-01 |
 | [033](033-heart-rate-chunked-transactions.md) | Heart rate applies a page in chunks and saves the token after the page | Accepted on merge of P16 16.1 — P16-02 |
 | [034](034-lists-and-details-per-type-module.md) | Lists and details live in their type module, shared UI in `:core:ui` | Accepted on merge of P16 16.1 — P16-02 |
+| [035](035-version-code-starts-above-v1.md) | `versionCode` starts at 3, above the last v1 build | Accepted 2026-12-29 — POT-001; supersedes ADR-028's starting value, not its deployment policy |
 
 ADR-001..ADR-020 were reviewed decision by decision against `docs/HealthManager_definition.md` (P0-01, 2026-12-14); each Decision section matches its row in the definition's Decisions table. ADR-021 (non-functional requirements) is added by P0-04 and ADR-022 (charts) by P8-02.
 
