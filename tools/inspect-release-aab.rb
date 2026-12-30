@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# P18-03 evidence: inspect the local release AAB before the owner uploads it. Run from the repository
+# P19-03 evidence: inspect the local release AAB before the owner uploads it. Run from the repository
 # root after `./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true`.
 #
 # The script never guesses: an absent artifact, an absent apkanalyzer or a permission set that differs

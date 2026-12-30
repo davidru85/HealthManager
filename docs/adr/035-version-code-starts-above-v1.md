@@ -46,7 +46,7 @@ either for a build that was never uploaded).
    code again keeps the test green, and lowering it below the v1 ceiling turns it red. The value is read
    from the merged manifest through `PackageManager`, so editing the test alone cannot satisfy it.
 4. `docs/REPLACING_V1.md`, `docs/PLAY_RELEASE.md`, `docs/tasks/README.md` (D-02), `docs/tasks/P10.md`
-   (P10-05), `docs/tasks/P18.md` (P18-03), `docs/user_actions.md` and `tools/inspect-release-aab.rb` state
+   (P10-05), `docs/tasks/P19.md` (P19-03), `docs/user_actions.md` and `tools/inspect-release-aab.rb` state
    `3`; the inspector fails a release artifact that does not carry it.
 
 ## Rationale
