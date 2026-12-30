@@ -50,7 +50,17 @@ fun HmApp(
         val transitions = hmNavTransitions()
         // A background behind the host, so a fade never shows the window through the two screens.
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            HmGraph(navController = navController, start = start, privacyLink = privacyLink, transitions = transitions)
+            // DESIGN §14.8: the container transforms need one shared scope above the whole graph.
+            androidx.compose.animation.SharedTransitionLayout {
+                androidx.compose.runtime.CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    HmGraph(
+                        navController = navController,
+                        start = start,
+                        privacyLink = privacyLink,
+                        transitions = transitions,
+                    )
+                }
+            }
         }
     }
 }
@@ -96,6 +106,8 @@ private fun HmGraph(
             )
         }
         composable(Routes.DASHBOARD) {
+            // DESIGN §14.8: the dashboard's own scope is the source of every container transform.
+            val dashboardScope = this
             com.ruizurraca.healthmanager.dashboard.AppDashboardRoute(
                 onOpenSettings = { navController.openSingleTop(Routes.SETTINGS) },
                 onOpenSteps = { navController.openSingleTop(Routes.STEPS) },
@@ -104,6 +116,7 @@ private fun HmGraph(
                 onOpenCalories = { navController.openSingleTop(Routes.CALORIES) },
                 onOpenExercise = { navController.openSingleTop(Routes.EXERCISE) },
                 onOpenHeartRate = { navController.openSingleTop(Routes.HEART_RATE) },
+                visibility = dashboardScope,
             )
         }
         metricRoutes(

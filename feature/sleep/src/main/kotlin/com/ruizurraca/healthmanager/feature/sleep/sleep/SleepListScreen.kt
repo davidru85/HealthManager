@@ -50,6 +50,11 @@ fun SleepListScreen(
     loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
         com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
     onLoadOlder: () -> Unit = {},
+    /**
+     * DESIGN §14.8: the shared-container modifier of one row, keyed by the row's **route argument**.
+     * `:app` supplies it, so this feature never imports the navigation scope.
+     */
+    rowModifier: @Composable (String) -> Modifier = { Modifier },
 ) {
     MetricsScreen(
         eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
@@ -87,7 +92,9 @@ fun SleepListScreen(
                         hmSection(key = "chart") { SleepChartCard(chart) }
                     }
                     hmGroup(ui.rows, key = { it.sessionId }) { row, position ->
-                        SleepRowCard(row = row, position = position, onClick = { onOpenSession(row.sessionId) })
+                        SleepRowCard(row = row, position = position, modifier = rowModifier(row.sessionId), onClick = {
+                            onOpenSession(row.sessionId)
+                        })
                     }
                 }
             }
@@ -99,7 +106,9 @@ fun SleepListScreen(
                     hmSection(key = "chart") { SleepChartCard(chart) }
                 }
                 hmGroup(ui.rows, key = { it.sessionId }) { row, position ->
-                    SleepRowCard(row = row, position = position, onClick = { onOpenSession(row.sessionId) })
+                    SleepRowCard(row = row, position = position, modifier = rowModifier(row.sessionId), onClick = {
+                        onOpenSession(row.sessionId)
+                    })
                 }
             }
         }
@@ -157,9 +166,11 @@ private const val NO_DATA = "--"
 private fun SleepRowCard(
     row: SleepListRow,
     position: HmGroupPosition,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     MetricsListRow(
+        modifier = modifier,
         accent = AccentKey.SLEEP,
         label =
             stringResource(

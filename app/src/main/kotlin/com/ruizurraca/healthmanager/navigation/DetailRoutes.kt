@@ -1,9 +1,12 @@
 package com.ruizurraca.healthmanager.navigation
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -11,6 +14,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListRoute
 import com.ruizurraca.healthmanager.feature.calories.calories.CaloriesListViewModel
 import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
@@ -52,7 +56,8 @@ fun NavGraphBuilder.metricRoutes(
     stepsRoutes(onBack, onOpenDay)
     heartRateRoutes(onBack, onOpenHeartRateDay)
     sleepRoutes(onBack, onOpenSession)
-    weightAndCaloriesRoutes(onBack, onOpenWeightEntry)
+    weightRoutes(onBack, onOpenWeightEntry)
+    caloriesRoute(onBack)
     exerciseRoutes(onBack, onOpenExercise)
 }
 
@@ -61,29 +66,61 @@ private fun NavGraphBuilder.stepsRoutes(
     onOpenDay: (LocalDate) -> Unit,
 ) {
     composable(Routes.STEPS) {
-        val viewModel: StepsListViewModel = hiltViewModel()
-        StepsListRoute(
-            viewModel = viewModel,
-            onBack = onBack,
-            onOpenDay = onOpenDay,
-            onGrant = rememberGrantRequest(),
-            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
-        )
+        // DESIGN §14.8: the card and the list share the Metric key; each row shares a Record key with its detail.
+        val listScope = this
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Metric(HealthDataType.STEPS),
+                visibility = listScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            ),
+        ) {
+            val viewModel: StepsListViewModel = hiltViewModel()
+            StepsListRoute(
+                viewModel = viewModel,
+                onBack = onBack,
+                onOpenDay = onOpenDay,
+                onGrant = rememberGrantRequest(),
+                onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
+                rowModifier = { id ->
+                    Modifier.hmSharedContainer(
+                        key = SharedContainerKey.Record(HealthDataType.STEPS, id),
+                        visibility = listScope,
+                        shape = MaterialTheme.shapes.small,
+                        spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    )
+                },
+            )
+        }
     }
     composable(
         route = Routes.STEPS_DAY,
         arguments = listOf(navArgument("date") { type = NavType.StringType }),
-    ) {
-        val viewModel: StepsDetailViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val progress by viewModel.progress.collectAsStateWithLifecycle()
-        StepsDetailScreen(
-            state = state,
-            onBack = onBack,
-            progress = progress,
-            onGrant = rememberGrantRequest(),
-            onRetry = viewModel::refresh,
-        )
+    ) { entry ->
+        // DESIGN §14.8: the detail shares the Record key its row used; a source that is no longer
+        // on screen falls back to the cross-fade, because the scope ignores a key with no match.
+        val detailScope = this
+        val detailId = entry.arguments?.getString("date").orEmpty()
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Record(HealthDataType.STEPS, detailId),
+                visibility = detailScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            ),
+        ) {
+            val viewModel: StepsDetailViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val progress by viewModel.progress.collectAsStateWithLifecycle()
+            StepsDetailScreen(
+                state = state,
+                onBack = onBack,
+                progress = progress,
+                onGrant = rememberGrantRequest(),
+                onRetry = viewModel::refresh,
+            )
+        }
     }
 }
 
@@ -92,32 +129,64 @@ private fun NavGraphBuilder.heartRateRoutes(
     onOpenDay: (LocalDate) -> Unit,
 ) {
     composable(Routes.HEART_RATE) {
-        val viewModel: HeartRateListViewModel = hiltViewModel()
-        HeartRateListRoute(
-            viewModel = viewModel,
-            onBack = onBack,
-            onOpenDay = onOpenDay,
-            onGrant = rememberGrantRequest(),
-            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
-        )
+        // DESIGN §14.8: the card and the list share the Metric key; each row shares a Record key with its detail.
+        val listScope = this
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Metric(HealthDataType.HEART_RATE),
+                visibility = listScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            ),
+        ) {
+            val viewModel: HeartRateListViewModel = hiltViewModel()
+            HeartRateListRoute(
+                viewModel = viewModel,
+                onBack = onBack,
+                onOpenDay = onOpenDay,
+                onGrant = rememberGrantRequest(),
+                onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
+                rowModifier = { id ->
+                    Modifier.hmSharedContainer(
+                        key = SharedContainerKey.Record(HealthDataType.HEART_RATE, id),
+                        visibility = listScope,
+                        shape = MaterialTheme.shapes.small,
+                        spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    )
+                },
+            )
+        }
     }
     composable(
         route = Routes.HEART_RATE_DAY,
         arguments = listOf(navArgument("date") { type = NavType.StringType }),
-    ) {
-        val viewModel: HeartRateDayViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        val progress by viewModel.progress.collectAsStateWithLifecycle()
-        HeartRateDayScreen(
-            state = state,
-            onBack = onBack,
-            progress = progress,
-            onRefresh = viewModel::refresh,
-            heartRate = heartRate,
-            onGrant = rememberGrantRequest(),
-            onRetry = viewModel::refresh,
-        )
+    ) { entry ->
+        // DESIGN §14.8: the detail shares the Record key its row used; a source that is no longer
+        // on screen falls back to the cross-fade, because the scope ignores a key with no match.
+        val detailScope = this
+        val detailId = entry.arguments?.getString("date").orEmpty()
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Record(HealthDataType.HEART_RATE, detailId),
+                visibility = detailScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            ),
+        ) {
+            val viewModel: HeartRateDayViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
+            val progress by viewModel.progress.collectAsStateWithLifecycle()
+            HeartRateDayScreen(
+                state = state,
+                onBack = onBack,
+                progress = progress,
+                onRefresh = viewModel::refresh,
+                heartRate = heartRate,
+                onGrant = rememberGrantRequest(),
+                onRetry = viewModel::refresh,
+            )
+        }
     }
 }
 
@@ -126,72 +195,150 @@ private fun NavGraphBuilder.sleepRoutes(
     onOpenSession: (String) -> Unit,
 ) {
     composable(Routes.SLEEP) {
-        val viewModel: SleepListViewModel = hiltViewModel()
-        SleepListRoute(
-            viewModel = viewModel,
-            onBack = onBack,
-            onOpenSession = onOpenSession,
-            onGrant = rememberGrantRequest(),
-            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
-        )
+        // DESIGN §14.8: the card and the list share the Metric key; each row shares a Record key with its detail.
+        val listScope = this
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Metric(HealthDataType.SLEEP),
+                visibility = listScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            ),
+        ) {
+            val viewModel: SleepListViewModel = hiltViewModel()
+            SleepListRoute(
+                viewModel = viewModel,
+                onBack = onBack,
+                onOpenSession = onOpenSession,
+                onGrant = rememberGrantRequest(),
+                onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
+                rowModifier = { id ->
+                    Modifier.hmSharedContainer(
+                        key = SharedContainerKey.Record(HealthDataType.SLEEP, id),
+                        visibility = listScope,
+                        shape = MaterialTheme.shapes.small,
+                        spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    )
+                },
+            )
+        }
     }
     composable(
         route = Routes.SLEEP_DETAIL,
         arguments = listOf(navArgument("sessionId") { type = NavType.StringType }),
-    ) {
-        val viewModel: SleepDetailViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        val progress by viewModel.progress.collectAsStateWithLifecycle()
-        SleepDetailScreen(
-            state = state,
-            onBack = onBack,
-            progress = progress,
-            onRefresh = viewModel::refresh,
-            heartRate = heartRate,
-            onGrant = rememberGrantRequest(),
-            onRetry = viewModel::refresh,
-        )
+    ) { entry ->
+        // DESIGN §14.8: the detail shares the Record key its row used; a source that is no longer
+        // on screen falls back to the cross-fade, because the scope ignores a key with no match.
+        val detailScope = this
+        val detailId = entry.arguments?.getString("sessionId").orEmpty()
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Record(HealthDataType.SLEEP, detailId),
+                visibility = detailScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            ),
+        ) {
+            val viewModel: SleepDetailViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
+            val progress by viewModel.progress.collectAsStateWithLifecycle()
+            SleepDetailScreen(
+                state = state,
+                onBack = onBack,
+                progress = progress,
+                onRefresh = viewModel::refresh,
+                heartRate = heartRate,
+                onGrant = rememberGrantRequest(),
+                onRetry = viewModel::refresh,
+            )
+        }
     }
 }
 
-private fun NavGraphBuilder.weightAndCaloriesRoutes(
+private fun NavGraphBuilder.weightRoutes(
     onBack: () -> Unit,
     onOpenWeightEntry: (String) -> Unit,
 ) {
     composable(Routes.WEIGHT) {
-        val viewModel: WeightListViewModel = hiltViewModel()
-        WeightListRoute(
-            viewModel = viewModel,
-            onBack = onBack,
-            onOpenEntry = onOpenWeightEntry,
-            onGrant = rememberGrantRequest(),
-            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
-        )
+        // DESIGN §14.8: the card and the list share the Metric key; each row shares a Record key with its detail.
+        val listScope = this
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Metric(HealthDataType.WEIGHT),
+                visibility = listScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            ),
+        ) {
+            val viewModel: WeightListViewModel = hiltViewModel()
+            WeightListRoute(
+                viewModel = viewModel,
+                onBack = onBack,
+                onOpenEntry = onOpenWeightEntry,
+                onGrant = rememberGrantRequest(),
+                onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
+                rowModifier = { id ->
+                    Modifier.hmSharedContainer(
+                        key = SharedContainerKey.Record(HealthDataType.WEIGHT, id),
+                        visibility = listScope,
+                        shape = MaterialTheme.shapes.small,
+                        spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    )
+                },
+            )
+        }
     }
     composable(
         route = Routes.WEIGHT_DETAIL,
         arguments = listOf(navArgument("weightId") { type = NavType.StringType }),
-    ) {
-        val viewModel: WeightDetailViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val progress by viewModel.progress.collectAsStateWithLifecycle()
-        WeightDetailScreen(
-            state = state,
-            onBack = onBack,
-            progress = progress,
-            onGrant = rememberGrantRequest(),
-            onRetry = viewModel::refresh,
-        )
+    ) { entry ->
+        // DESIGN §14.8: the detail shares the Record key its row used; a source that is no longer
+        // on screen falls back to the cross-fade, because the scope ignores a key with no match.
+        val detailScope = this
+        val detailId = entry.arguments?.getString("weightId").orEmpty()
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Record(HealthDataType.WEIGHT, detailId),
+                visibility = detailScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            ),
+        ) {
+            val viewModel: WeightDetailViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val progress by viewModel.progress.collectAsStateWithLifecycle()
+            WeightDetailScreen(
+                state = state,
+                onBack = onBack,
+                progress = progress,
+                onGrant = rememberGrantRequest(),
+                onRetry = viewModel::refresh,
+            )
+        }
     }
+}
+
+private fun NavGraphBuilder.caloriesRoute(onBack: () -> Unit) {
     composable(Routes.CALORIES) {
-        val viewModel: CaloriesListViewModel = hiltViewModel()
-        CaloriesListRoute(
-            viewModel = viewModel,
-            onBack = onBack,
-            onGrant = rememberGrantRequest(),
-            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
-        )
+        // DESIGN §14.8: the card and the list share the Metric key; each row shares a Record key with its detail.
+        val listScope = this
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Metric(HealthDataType.CALORIES),
+                visibility = listScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            ),
+        ) {
+            val viewModel: CaloriesListViewModel = hiltViewModel()
+            CaloriesListRoute(
+                viewModel = viewModel,
+                onBack = onBack,
+                onGrant = rememberGrantRequest(),
+                onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
+            )
+        }
     }
 }
 
@@ -200,32 +347,64 @@ private fun NavGraphBuilder.exerciseRoutes(
     onOpenExercise: (String) -> Unit,
 ) {
     composable(Routes.EXERCISE) {
-        val viewModel: ExerciseListViewModel = hiltViewModel()
-        ExerciseListRoute(
-            viewModel = viewModel,
-            onBack = onBack,
-            onOpenSession = onOpenExercise,
-            onGrant = rememberGrantRequest(),
-            onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
-        )
+        // DESIGN §14.8: the card and the list share the Metric key; each row shares a Record key with its detail.
+        val listScope = this
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Metric(HealthDataType.EXERCISE),
+                visibility = listScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            ),
+        ) {
+            val viewModel: ExerciseListViewModel = hiltViewModel()
+            ExerciseListRoute(
+                viewModel = viewModel,
+                onBack = onBack,
+                onOpenSession = onOpenExercise,
+                onGrant = rememberGrantRequest(),
+                onRequestHistory = rememberHistoryRequest(viewModel::onAccessResult),
+                rowModifier = { id ->
+                    Modifier.hmSharedContainer(
+                        key = SharedContainerKey.Record(HealthDataType.EXERCISE, id),
+                        visibility = listScope,
+                        shape = MaterialTheme.shapes.small,
+                        spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    )
+                },
+            )
+        }
     }
     composable(
         route = Routes.EXERCISE_DETAIL,
         arguments = listOf(navArgument("sessionId") { type = NavType.StringType }),
-    ) {
-        val viewModel: ExerciseDetailViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
-        val progress by viewModel.progress.collectAsStateWithLifecycle()
-        ExerciseDetailScreen(
-            state = state,
-            onBack = onBack,
-            progress = progress,
-            onRefresh = viewModel::refresh,
-            heartRate = heartRate,
-            onGrant = rememberGrantRequest(),
-            onRetry = viewModel::refresh,
-        )
+    ) { entry ->
+        // DESIGN §14.8: the detail shares the Record key its row used; a source that is no longer
+        // on screen falls back to the cross-fade, because the scope ignores a key with no match.
+        val detailScope = this
+        val detailId = entry.arguments?.getString("sessionId").orEmpty()
+        Box(
+            Modifier.hmSharedContainer(
+                key = SharedContainerKey.Record(HealthDataType.EXERCISE, detailId),
+                visibility = detailScope,
+                shape = MaterialTheme.shapes.largeIncreased,
+                spec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            ),
+        ) {
+            val viewModel: ExerciseDetailViewModel = hiltViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
+            val progress by viewModel.progress.collectAsStateWithLifecycle()
+            ExerciseDetailScreen(
+                state = state,
+                onBack = onBack,
+                progress = progress,
+                onRefresh = viewModel::refresh,
+                heartRate = heartRate,
+                onGrant = rememberGrantRequest(),
+                onRetry = viewModel::refresh,
+            )
+        }
     }
 }
 

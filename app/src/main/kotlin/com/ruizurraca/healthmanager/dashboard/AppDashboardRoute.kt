@@ -1,17 +1,21 @@
 package com.ruizurraca.healthmanager.dashboard
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ruizurraca.healthmanager.core.healthconnect.HealthPermissionContractProvider
+import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.feature.calories.CaloriesCard
 import com.ruizurraca.healthmanager.feature.calories.CaloriesCardViewModel
 import com.ruizurraca.healthmanager.feature.dashboard.BannerAction
 import com.ruizurraca.healthmanager.feature.dashboard.DashboardScreen
+import com.ruizurraca.healthmanager.feature.dashboard.HERO_INDEX
 import com.ruizurraca.healthmanager.feature.dashboard.PermissionViewModel
 import com.ruizurraca.healthmanager.feature.exercise.ExerciseCard
 import com.ruizurraca.healthmanager.feature.exercise.ExerciseCardViewModel
@@ -23,7 +27,40 @@ import com.ruizurraca.healthmanager.feature.steps.StepsCard
 import com.ruizurraca.healthmanager.feature.steps.StepsCardViewModel
 import com.ruizurraca.healthmanager.feature.weight.WeightCard
 import com.ruizurraca.healthmanager.feature.weight.WeightCardViewModel
+import com.ruizurraca.healthmanager.navigation.SharedContainerKey
+import com.ruizurraca.healthmanager.navigation.hmSharedContainer
 import com.ruizurraca.healthmanager.startup.ReportFullyDrawnEffect
+
+/**
+ * DESIGN §14.8: the shared-container modifier of one dashboard slot, by index. A composable function
+ * because the scope, the shapes and the motion scheme are all read from the composition.
+ */
+@androidx.compose.runtime.Composable
+private fun Modifier.sharedSlot(
+    index: Int,
+    visibility: androidx.compose.animation.AnimatedVisibilityScope?,
+): Modifier =
+    hmSharedContainer(
+        key = SharedContainerKey.Metric(if (index == HERO_INDEX) HealthDataType.STEPS else CARD_TYPES[index]),
+        visibility = visibility,
+        shape =
+            if (index == HERO_INDEX) {
+                MaterialTheme.shapes.extraLargeIncreased
+            } else {
+                MaterialTheme.shapes.largeIncreased
+            },
+        spec = MaterialTheme.motionScheme.slowSpatialSpec(),
+    )
+
+/** The five cards after the hero, in the order §5.1 and §14.7 name them. */
+private val CARD_TYPES =
+    listOf(
+        HealthDataType.HEART_RATE,
+        HealthDataType.SLEEP,
+        HealthDataType.WEIGHT,
+        HealthDataType.CALORIES,
+        HealthDataType.EXERCISE,
+    )
 
 /**
  * The stateful dashboard. `:app` owns the composition because no feature may know another: the
@@ -43,6 +80,8 @@ fun AppDashboardRoute(
     onOpenCalories: () -> Unit = {},
     onOpenExercise: () -> Unit = {},
     onOpenHeartRate: () -> Unit = {},
+    /** DESIGN §14.8: the scope the container transforms animate in, supplied by `HmApp`. */
+    visibility: androidx.compose.animation.AnimatedVisibilityScope? = null,
 ) {
     val header: com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel = hiltViewModel()
     // One ViewModel per card, each owned by its type module (ADR-034). `:app` only fills the slots.
@@ -100,7 +139,11 @@ fun AppDashboardRoute(
             }
         },
         hero = { StepsCard(stepsState, onGrant = requestPermissions, onOpen = onOpenSteps) },
-        // DESIGN §5.1 and §14.7: heart rate, sleep, weight, calories, exercise. The previous order had
+        // DESIGN §14.8: the six cards share their Metric keys with their lists; the hero is index -1.
+        slotModifier = { index -> Modifier.sharedSlot(index, visibility) },
+        // DESIGN §5.1 and §14.7: heart rate, sleep, weight, calories, exercise; CARD_TYPES lists the same
+        // order, because the keys are read by index.
+        // The previous order had
         // sleep after calories, which §5.1 never said; P18-06 returns it to the design.
         cards =
             listOf(
