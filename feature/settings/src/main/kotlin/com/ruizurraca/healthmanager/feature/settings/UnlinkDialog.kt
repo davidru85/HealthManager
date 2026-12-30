@@ -25,7 +25,13 @@ fun UnlinkDialog(
     AlertDialog(
         modifier = modifier.testTag("settings.unlink.dialog"),
         onDismissRequest = { if (!inFlight) onDismiss() },
-        title = { Text(stringResource(R.string.settings_unlink_title)) },
+        title = {
+            Text(
+                text = stringResource(R.string.settings_unlink_title),
+                // DESIGN §14.2 and §14.6: a dialog's title is the emphasized headline.
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+            )
+        },
         text = { Text(stringResource(R.string.settings_unlink_body)) },
         confirmButton = {
             TextButton(

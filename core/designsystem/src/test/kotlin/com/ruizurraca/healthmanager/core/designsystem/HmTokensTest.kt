@@ -148,16 +148,16 @@ class HmTokensTest {
         assertEquals(1.2.sp, HmType.eyebrow.letterSpacing)
 
         assertEquals(FontFamily.Serif, HmType.title.fontFamily)
-        assertEquals(30.sp, HmType.title.fontSize)
+        assertEquals(32.sp, HmType.title.fontSize)
         assertEquals(FontWeight.Bold, HmType.title.fontWeight)
 
         assertEquals(FontFamily.Serif, HmType.heroValue.fontFamily)
-        assertEquals(44.sp, HmType.heroValue.fontSize)
+        assertEquals(52.sp, HmType.heroValue.fontSize)
         assertEquals(FontWeight.Bold, HmType.heroValue.fontWeight)
         assertEquals("lnum, tnum", HmType.heroValue.fontFeatureSettings)
 
         assertEquals(FontFamily.Serif, HmType.cardValue.fontFamily)
-        assertEquals(28.sp, HmType.cardValue.fontSize)
+        assertEquals(32.sp, HmType.cardValue.fontSize)
         assertEquals(FontWeight.Bold, HmType.cardValue.fontWeight)
         assertEquals("lnum, tnum", HmType.cardValue.fontFeatureSettings)
     }
@@ -165,7 +165,7 @@ class HmTokensTest {
     @Test
     fun `given the type scale then the sans styles carry the rest`() {
         assertEquals(FontFamily.SansSerif, HmType.listValue.fontFamily)
-        assertEquals(20.sp, HmType.listValue.fontSize)
+        assertEquals(22.sp, HmType.listValue.fontSize)
         assertEquals(FontWeight.Bold, HmType.listValue.fontWeight)
         assertEquals("tnum", HmType.listValue.fontFeatureSettings)
 
@@ -179,6 +179,12 @@ class HmTokensTest {
         assertEquals(16.sp, HmType.body.fontSize)
         assertEquals(14.sp, HmType.unit.fontSize)
         assertEquals(11.sp, HmType.cardLabel.fontSize)
+        assertEquals(FontWeight.Bold, HmType.cardLabel.fontWeight)
         assertEquals(0.8.sp, HmType.cardLabel.letterSpacing)
+
+        // §14.2: the new button label, sans 14 sp SemiBold.
+        assertEquals(FontFamily.SansSerif, HmType.buttonLabel.fontFamily)
+        assertEquals(14.sp, HmType.buttonLabel.fontSize)
+        assertEquals(FontWeight.SemiBold, HmType.buttonLabel.fontWeight)
     }
 }

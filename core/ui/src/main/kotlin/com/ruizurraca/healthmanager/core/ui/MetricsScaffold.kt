@@ -182,7 +182,9 @@ private fun FreshnessLine(freshness: MetricsFreshness) {
         }
         Text(
             text = freshness.text,
-            style = HmType.caption,
+            // DESIGN §14.2: the stale line is emphasized in the metrics frame too, matching the
+            // dashboard's.
+            style = if (freshness.isStale) MaterialTheme.typography.bodyMediumEmphasized else HmType.caption,
             color =
                 if (freshness.isStale) {
                     // Old data is a warning, not a failure: the error colour said "something broke".

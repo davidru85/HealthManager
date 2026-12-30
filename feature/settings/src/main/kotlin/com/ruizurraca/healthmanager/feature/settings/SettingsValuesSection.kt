@@ -128,7 +128,8 @@ private fun ChoiceRow(
         RadioButton(selected = selected, onClick = null, enabled = enabled)
         Text(
             text = label,
-            style = HmType.body,
+            // DESIGN §14.2: the selected choice is emphasized, the others stay the plain body.
+            style = if (selected) MaterialTheme.typography.bodyLargeEmphasized else HmType.body,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(start = HmSpacing.cardGap),
         )

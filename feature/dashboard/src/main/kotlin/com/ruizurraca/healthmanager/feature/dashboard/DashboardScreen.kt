@@ -107,9 +107,11 @@ fun DashboardScreen(
                                 onRefresh = onRefresh,
                                 isRefreshing = isRefreshing,
                             )
+                            // DESIGN §14.2: a stale line is the emphasized caption, so the fact that
+                            // the numbers are old reads before the numbers do.
                             Text(
                                 text = freshnessText(state),
-                                style = HmType.caption,
+                                style = freshnessStyle(state),
                                 color = freshnessColor(state),
                                 modifier = Modifier.testTag("dashboard.freshness"),
                             )
@@ -163,6 +165,15 @@ private fun DegradedLine(
         }
     }
 }
+
+/** DESIGN §14.2: `bodyMediumEmphasized` while the data is stale, the plain caption otherwise. */
+@Composable
+private fun freshnessStyle(state: DashboardUiState): androidx.compose.ui.text.TextStyle =
+    if (state.freshness is Freshness.Stale) {
+        MaterialTheme.typography.bodyMediumEmphasized
+    } else {
+        HmType.caption
+    }
 
 /**
  * Stale data is a warning, not an error: it says the saved numbers are old, which is not a failure.

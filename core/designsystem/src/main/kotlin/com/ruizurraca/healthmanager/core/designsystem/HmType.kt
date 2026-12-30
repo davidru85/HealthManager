@@ -14,7 +14,8 @@ import androidx.compose.ui.unit.sp
  * device that the serif zero cannot be read as the letter "o".
  *
  * Every size is `sp` and wraps: the design requires surviving 200 % font scale, which means no
- * single-line enforcement anywhere in the theme.
+ * single-line enforcement anywhere in the theme. DESIGN §14.2 sets no line height and no manual cap at
+ * 200 %: Android 14's non-linear font scaling is the mechanism, not a second one of ours.
  */
 object HmType {
     val eyebrow =
@@ -28,7 +29,7 @@ object HmType {
     val title =
         TextStyle(
             fontFamily = FontFamily.Serif,
-            fontSize = 30.sp,
+            fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Start,
         )
@@ -36,7 +37,7 @@ object HmType {
     val heroValue =
         TextStyle(
             fontFamily = FontFamily.Serif,
-            fontSize = 44.sp,
+            fontSize = 52.sp,
             fontWeight = FontWeight.Bold,
             fontFeatureSettings = FIGURES,
         )
@@ -44,7 +45,7 @@ object HmType {
     val cardValue =
         TextStyle(
             fontFamily = FontFamily.Serif,
-            fontSize = 28.sp,
+            fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             fontFeatureSettings = FIGURES,
         )
@@ -53,7 +54,7 @@ object HmType {
     val listValue =
         TextStyle(
             fontFamily = FontFamily.SansSerif,
-            fontSize = 20.sp,
+            fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             fontFeatureSettings = TABULAR,
         )
@@ -78,7 +79,7 @@ object HmType {
         TextStyle(
             fontFamily = FontFamily.SansSerif,
             fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             letterSpacing = 0.8.sp,
         )
 
@@ -145,15 +146,29 @@ object HmType {
         )
 
     /**
-     * §3.8: all fifteen type roles, so a Material component (dialog, snackbar, button, list item)
-     * inherits the design's scale instead of the library's default. The expressive roles are left
-     * alone: nothing in this app uses an expressive component.
+     * §14.2: the buttons' label, sans 14 sp SemiBold. A new token rather than `unit` (Medium) because
+     * an action and a unit of measure are not the same voice.
+     */
+    val buttonLabel =
+        TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+    /**
+     * §14.2: all thirty type roles, the fifteen baselines and the fifteen emphasized ones, so a
+     * Material component (dialog, snackbar, button, list item) inherits the design's scale instead of
+     * the library's default and no Expressive component falls back to its own emphasised style.
+     *
+     * Where the baseline and the emphasized weight are both Bold, the two are the same style: the
+     * system serif has no heavier cut, and §14.2 says so.
      */
     fun typography(): Typography =
         Typography(
             displayLarge = heroValue,
             displayMedium = heroValue,
-            displaySmall = heroValue,
+            displaySmall = heroValue.copy(fontSize = DISPLAY_SMALL_SIZE),
             headlineLarge = title,
             headlineMedium = cardValue,
             headlineSmall = headlineSmall,
@@ -163,10 +178,28 @@ object HmType {
             bodyLarge = body,
             bodyMedium = caption,
             bodySmall = bodySmall,
-            labelLarge = body,
+            labelLarge = buttonLabel,
             labelMedium = unit,
             labelSmall = cardLabel,
+            displayLargeEmphasized = heroValue,
+            displayMediumEmphasized = heroValue,
+            displaySmallEmphasized = heroValue.copy(fontSize = DISPLAY_SMALL_SIZE),
+            headlineLargeEmphasized = title,
+            headlineMediumEmphasized = cardValue,
+            headlineSmallEmphasized = headlineSmall.copy(fontWeight = FontWeight.Bold),
+            titleLargeEmphasized = titleLarge.copy(fontWeight = FontWeight.Bold),
+            titleMediumEmphasized = titleMedium.copy(fontWeight = FontWeight.Bold),
+            titleSmallEmphasized = titleSmall.copy(fontWeight = FontWeight.Bold),
+            bodyLargeEmphasized = body.copy(fontWeight = FontWeight.Medium),
+            bodyMediumEmphasized = caption.copy(fontWeight = FontWeight.Medium),
+            bodySmallEmphasized = bodySmall.copy(fontWeight = FontWeight.Medium),
+            labelLargeEmphasized = buttonLabel.copy(fontWeight = FontWeight.Bold),
+            labelMediumEmphasized = unit.copy(fontWeight = FontWeight.Bold),
+            labelSmallEmphasized = cardLabel,
         )
+
+    /** §14.2: `displaySmall` is 36 sp while `displayLarge` and `displayMedium` are 52. */
+    private val DISPLAY_SMALL_SIZE = 36.sp
 
     /** Lining and tabular figures, for the serif values (ADR-029). */
     private const val FIGURES = "lnum, tnum"

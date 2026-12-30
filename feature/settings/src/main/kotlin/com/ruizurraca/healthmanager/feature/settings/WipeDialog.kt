@@ -28,7 +28,13 @@ fun WipeDialog(
     AlertDialog(
         modifier = modifier.testTag("settings.wipe.dialog"),
         onDismissRequest = { if (!inFlight) onDismiss() },
-        title = { Text(stringResource(R.string.settings_wipe_title)) },
+        title = {
+            Text(
+                text = stringResource(R.string.settings_wipe_title),
+                // DESIGN §14.2 and §14.6: a dialog's title is the emphasized headline.
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+            )
+        },
         text = { Text(stringResource(R.string.settings_wipe_body)) },
         confirmButton = {
             TextButton(
