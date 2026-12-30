@@ -20,15 +20,15 @@ unblocks**. Items are ordered by when they block the project: the first ones are
 | # | Item | Type | Blocks | Effort |
 | --- | --- | --- | --- | --- |
 | 1 | ~~P9-06 — approve the SQLCipher library~~ **done 2026-12-22** | Decision + device check | Delivered: P9-06, P10-03, P10-07 closed | — |
-| 2 | ~~P18-06 — settle `ACCESS_NETWORK_STATE`~~ **decided 2026-12-22: option B** | Decision | Now: submit the form (row 10) | — |
+| 2 | ~~P19-06 — settle `ACCESS_NETWORK_STATE`~~ **decided 2026-12-22: option B** | Decision | Now: submit the form (row 10) | — |
 | 3 | P10-01 — approve the `:baselineprofile` module and signing | Decision + secrets | P10-01, P10-05 | 20 min |
 | 4 | P4-07, P7-07, P10-05, P10-02 — device runs | Device | Phase 4/7/10 closure | hours |
 | 5 | P10-08 — TalkBack accessibility pass | Device | P10-04, P10-08 | 1 h |
 | 6 | P4-08 — the three open device experiments | Device | V-01, V-03, V-04a | 1–2 days (waiting) |
-| 7 | P18 — Play Console submissions | External | Release | hours |
+| 7 | P19 — Play Console submissions | External | Release | hours |
 | 8 | POT-004 — confirm the `versionCode` on your phone | Device check | Nothing (see note) | 2 min |
-| 9 | ~~Publish the corrected privacy policy~~ **done 2026-12-22, verified live** | External edit | Unblocks P18-05, P18-06 | — |
-| 10 | ~~P18-06 — submit the Data safety form~~ **submitted 2026-12-23** | Play Console | Now: P18-05 (row 7) | — |
+| 9 | ~~Publish the corrected privacy policy~~ **done 2026-12-22, verified live** | External edit | Unblocks P19-05, P19-06 | — |
+| 10 | ~~P19-06 — submit the Data safety form~~ **submitted 2026-12-23** | Play Console | Now: P19-05 (row 7) | — |
 
 ---
 
@@ -55,7 +55,7 @@ tests green.
 
 ---
 
-## 2. P18-06 — `ACCESS_NETWORK_STATE`: decided (option B), and the form to submit
+## 2. P19-06 — `ACCESS_NETWORK_STATE`: decided (option B), and the form to submit
 
 **Status: closed 2026-12-22. You chose option B, the policy was published, and it is verified live.**
 
@@ -190,7 +190,7 @@ currently written from documentation rather than observation.
 
 ## 7. Play Console — submissions that no tool of ours may perform
 
-**What this is.** Phase 18 publishes the app to a closed testing track and fills in the two Google forms that
+**What this is.** Phase 19 publishes the app to a closed testing track and fills in the two Google forms that
 every health app must submit: the **Health apps declaration** and **Data safety**. The documents are already
 drafted and verified against the actual build; only the console steps remain.
 
@@ -202,14 +202,14 @@ testers or changing a track's status. It prepares the text and the commands; you
 *(Item 2, `ACCESS_NETWORK_STATE`, is already resolved: you chose option B, the policy is published and
 verified. Nothing blocks the sequence below any more.)*
 
-1. **Health apps declaration (P18-05).** Paste the ten justifications from `docs/PLAY_RELEASE.md` into the
+1. **Health apps declaration (P19-05).** Paste the ten justifications from `docs/PLAY_RELEASE.md` into the
    console, submit, and tell the agent the date and the status text it shows.
-2. **Data safety (P18-06).** Answer the questionnaire with the drafted answers; every answer must match the
+2. **Data safety (P19-06).** Answer the questionnaire with the drafted answers; every answer must match the
    published policy. Submit, and record the date and status.
-3. **Closed testing track (P18-03).** Create the track, upload the signed AAB, add your testers' email
+3. **Closed testing track (P19-03).** Create the track, upload the signed AAB, add your testers' email
    addresses, write the release notes, and submit for review. Your developer account predates November 2023,
    so the "12 testers for 14 days" rule does not apply.
-4. **Final checklist (P18-04).** With the build live on the track, walk the release checklist end to end and
+4. **Final checklist (P19-04).** With the build live on the track, walk the release checklist end to end and
    report anything that differs.
 
 **What a good result looks like.** The console shows each item as submitted or live, with a date. Google's
@@ -281,7 +281,7 @@ path rather than triggering a change, and the check still tells P10-05 which cod
 
 ---
 
-## 10. P18-06 — Data safety form: submitted (2026-12-23)
+## 10. P19-06 — Data safety form: submitted (2026-12-23)
 
 **Status: submitted by you on 23 December 2026. Google review is pending; nothing is pending on your side.**
 
@@ -294,7 +294,7 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
 
 **Two things still open from the same console area**, both yours and both small:
 
-1. **The Health apps declaration (P18-05)**, the other form. The owner reported the Data safety form; this
+1. **The Health apps declaration (P19-05)**, the other form. The owner reported the Data safety form; this
    one has not been confirmed as submitted, so the backlog keeps it `[~]` instead of assuming.
 2. **The console's review status**, when Google reports it. Tell the agent and it records the date and the
    status text verbatim; until then the record says "submitted", never "approved".
@@ -336,7 +336,7 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
 
 ---
 
-## 14. Phase 18 — the closed-testing artifact (added 2026-12-28; phase renumbered 2026-12-30)
+## 14. Phase 19 — the closed-testing artifact (added 2026-12-28; phase renumbered 2026-12-30)
 
 1. **Create the upload keystore and fill the four slots.** The recipe is already commented in
    `local.properties` (`keytool -genkeypair -v -keystore ~/keystores/healthmanager-upload.jks -alias upload
@@ -352,7 +352,7 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
 4. **Upload that exact AAB** to the closed track, add your testers, resolve console warnings, and tell me
    the dates and the console's own status text. Nothing in `PLAY_RELEASE.md` marks an external action done
    until you report it.
-5. **P18-04** then needs the same installed build on a device: the declaration status read back, the
+5. **P19-04** then needs the same installed build on a device: the declaration status read back, the
    installed artifact's identity and permissions, the policy reachable from Settings, the P10 manual matrix
    and a migration from the distributed version. Schedule that after the track is live.
 

@@ -636,7 +636,7 @@ The new app installs as an update of the old one (same applicationId), so the fi
 
 ### Phase 11. Lists and detail screens
 
-Follows phase 10 and precedes the Play release (now phase 18): the screens ship in the build handed to contacts. At the time of the 2026-12-19 renumbering, Play was phase 17 (SC-77); the 2026-12-30 renumbering is recorded in SC-82.
+Follows phase 10 and precedes the Play release (now phase 19): the screens ship in the build handed to contacts. At the time of the 2026-12-19 renumbering, Play was phase 17 (SC-77); the 2026-12-30 renumberings are recorded in SC-82 and SC-83.
 
 1. A list per data type: steps (one card per day), sleep (seven-day duration chart, one card per recorded session), weight (trend chart and clickable entries), calories (one card per local clock hour), exercise (one card per session), heart rate (one card per day with the daily summary).
 2. A detail screen for steps (hourly distribution with the cumulative and total lines, peak hour), sleep (stage proportion, night progression and breakdown), exercise (summary, origin app and heart-rate chart), a heart-rate day (sample chart with min, average and max) and a weight entry (value, signed change, trend and origin).
@@ -687,7 +687,20 @@ must never change sync state or imply success. Full behavior and test requiremen
 **Done when:** P17-01 is merged with the strict seven-day boundary, all dashboard/list/detail surfaces,
 tests, and the UI/design documentation in agreement.
 
-### Phase 18. Google Play release (testing with contacts and, later, production)
+**P17-02 (owner decision, 2026-12-30, not yet implemented):** a sync the user starts from a sync control is
+always shown, whatever the age of the cache, also when it joins an automatic run; automatic syncs keep the
+rule above. Until P17-02 merges, the presentation rules elsewhere in this document describe the app as built.
+
+### Phase 18. Material 3 Expressive: design tokens and navigation transitions
+
+Refine the design with Material 3 Expressive (motion scheme, shape, type, surface tones, component options)
+keeping the warm palette of ADR-029, and replace the default screen fade with container transforms, shared
+axis, fade through and predictive back. No change to data, sync or contracts. P18-01 records the design in
+`docs/DESIGN.md` and ADR-036 for the owner's acceptance. Plan: `docs/tasks/P18.md`.
+
+**Done when:** the items of `docs/tasks/P18.md` are merged and the owner has accepted them on a device.
+
+### Phase 19. Google Play release (testing with contacts and, later, production)
 
 1. Health apps declaration in Play Console, consistent with the manifest permissions.
 2. Data safety form and published privacy policy.
@@ -804,7 +817,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Data after revoking permissions, No. 15 (13 December 2026):** when a permission is revoked, syncing that type stops. On the next app open, the app asks whether to also delete that type's local data; until the user answers, it is kept. Settings includes "Unlink from Health Connect" (revokes every permission from within the app, as the official test cases require) with the same question. The privacy policy explains this retention and deletion behaviour.
 - **Product questions and MVP scope, No. 17 (13 December 2026):** the MVP is only a dashboard with all the data, plus the essential onboarding and Settings. After the MVP come the per-type detail, general health questions (sleep, activity and weight) and integration with several LLMs to help analyse the data, as in the previous app.
 - **Mockup screens, answers (19 December 2026):** the thirteen design questions are answered in `docs/tasks/mockup-screens-decisions.md`: sleep duration is time **asleep**; the sleep detail header keeps the **wake date** (ADR-012 unchanged); total calories stay primary (ADR-014 unchanged); heart rate **gets a list and a day detail** and weight **gets a detail screen**, both added as P11-19 and P11-20 because the requirement had no mockup for them; the weight axis runs from the first to the last entry; calories lists 30 days and the rest 365; the AI buttons render **disabled**; the sleep list shows **recorded sessions** (ADR-026 supersedes ADR-013's presentation sentence, the merge rule stands); `SLEEPING`/`UNKNOWN` count as **Light**; the Settings button stays; dashboard card content is unchanged; the steps unit is shown once.
-- **Screens before the Play release (19 December 2026):** the lists and detail screens run before the Play handoff, so the build handed to contacts carries them. Recorded as SC-75 (the order) and SC-77 (the renumbering: screens are phase 11, the release was phase 17 at that time; it is phase 18 after SC-82). ADR-001's distribution plan is untouched.
+- **Screens before the Play release (19 December 2026):** the lists and detail screens run before the Play handoff, so the build handed to contacts carries them. Recorded as SC-75 (the order) and SC-77 (the renumbering: screens are phase 11, the release was phase 17 at that time; it was phase 18 after SC-82 and has been phase 19 since SC-83). ADR-001's distribution plan is untouched.
 - **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and detail screens, with hourly steps and calories aggregates stored in Room. They are phase 11 (`BACKLOG.md`, `docs/tasks/P11.md`). The structural decisions are written as ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`) and ADR-026 (sleep list of recorded sessions), and the thirteen answers are in `docs/tasks/mockup-screens-decisions.md`.
 - **Phase 11 decisions accepted (20 December 2026):** the owner accepted ADR-024, ADR-025 and ADR-026 in P11-01. Hourly steps and calories are stored in Room and read only from the Health Connect aggregate; every list and detail screen lives in `:feature:metrics` with routes and arguments in `:app`; the sleep list presents recorded sessions while the night aggregate keeps ADR-013's merge. The phase-11 items are unblocked from this date.
 - **Charts decision superseded, ADR-029 (24 December 2026):** ADR-022 chose Vico, and no module ever added it. ADR-029 draws the charts of `docs/DESIGN.md` §12 with `Canvas` and adds no dependency, which supersedes ADR-022's decision; the ADR stays as history.
