@@ -4,17 +4,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmStat
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmGroup
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.ui.AiPill
 import com.ruizurraca.healthmanager.core.ui.LinePoint
 import com.ruizurraca.healthmanager.core.ui.MetricsListRow
@@ -64,30 +66,30 @@ fun WeightListScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            MetricsUiState.NoData -> hmSection(key = "empty") { MetricsNoRecords() }
 
             MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             }
             is MetricsUiState.PermissionMissing -> {
-                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                hmSection(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { ui ->
-                    item(key = "chart") { WeightChartCard(ui) }
-                    items(ui.rows, key = { it.id }) { row ->
-                        WeightRowCard(row = row, onClick = { onOpenEntry(row.id) })
+                    hmSection(key = "chart") { WeightChartCard(ui) }
+                    hmGroup(ui.rows, key = { it.id }) { row, position ->
+                        WeightRowCard(row = row, position = position, onClick = { onOpenEntry(row.id) })
                     }
                 }
             }
 
-            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Failed -> hmSection(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
                 val ui = state.value
-                item(key = "chart") { WeightChartCard(ui) }
-                items(ui.rows, key = { it.id }) { row ->
-                    WeightRowCard(row = row, onClick = { onOpenEntry(row.id) })
+                hmSection(key = "chart") { WeightChartCard(ui) }
+                hmGroup(ui.rows, key = { it.id }) { row, position ->
+                    WeightRowCard(row = row, position = position, onClick = { onOpenEntry(row.id) })
                 }
             }
         }
@@ -96,7 +98,7 @@ fun WeightListScreen(
 
 @Composable
 private fun WeightChartCard(ui: WeightListUi) {
-    MetricsStaticCard(accent = AccentKey.WEIGHT, modifier = Modifier.testTag("weight.list.chart")) {
+    MetricsStaticCard(modifier = Modifier.testTag("weight.list.chart")) {
         Text(
             text = stringResource(R.string.weight_chart_title),
             style = HmType.cardLabel,
@@ -142,6 +144,7 @@ private fun WeightChartCard(ui: WeightListUi) {
 @Composable
 private fun WeightRowCard(
     row: WeightRow,
+    position: HmGroupPosition,
     onClick: () -> Unit,
 ) {
     MetricsListRow(
@@ -151,6 +154,7 @@ private fun WeightRowCard(
         captions = listOf(row.date),
         onClick = onClick,
         tag = "weight.list.row.${row.id}",
+        position = position,
         headlineTag = "weight.list.value",
         chevronTag = "weight.list.chevron",
     )

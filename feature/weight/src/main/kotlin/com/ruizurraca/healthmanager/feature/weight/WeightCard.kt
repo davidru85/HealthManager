@@ -14,6 +14,7 @@ import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
 import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
@@ -31,7 +32,7 @@ fun WeightCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.WEIGHT)
-    HmCard(accent = AccentKey.WEIGHT, onClick = onOpen, modifier = modifier, tag = "weight.card") {
+    HmCard(onClick = onOpen, modifier = modifier, tag = "weight.card") {
         HmCardHeader(
             label = stringResource(R.string.weight_caption),
             accent = AccentKey.WEIGHT,
@@ -63,7 +64,7 @@ fun WeightCard(
 
             is WeightCardUiState.PermissionMissing -> {
                 HmCardCaption(text = stringResource(R.string.weight_need_access), style = HmType.unit)
-                androidx.compose.material3.TextButton(
+                HmTextButton(
                     onClick = onGrant,
                     modifier = Modifier.testTag("weight.grant_button"),
                 ) {

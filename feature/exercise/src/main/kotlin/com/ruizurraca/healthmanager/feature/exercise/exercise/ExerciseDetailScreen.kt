@@ -15,6 +15,7 @@ import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.domain.usecase.ExerciseDetailPhase
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
@@ -51,38 +52,36 @@ fun ExerciseDetailScreen(
         when (state) {
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData ->
-                item(key = "empty") {
+                hmSection(key = "empty") {
                     Text(stringResource(CoreStrings.string.no_records))
                 }
             MetricsUiState.NotSynced ->
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             is MetricsUiState.PermissionMissing ->
-                item(key = "permission") {
+                hmSection(key = "permission") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsPermission(onGrant = onGrant)
                 }
             is MetricsUiState.Failed ->
-                item(key = "banner") {
+                hmSection(key = "banner") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsFailed(state = state, onRetry = onRetry)
                 }
             is MetricsUiState.Content -> {
                 val ui = state.value
                 if (ui == null || ui.phase == ExerciseDetailPhase.NO_DATA) {
-                    item(
-                        key = "empty",
-                    ) { Text(stringResource(CoreStrings.string.no_records)) }
+                    hmSection(key = "empty") { Text(stringResource(CoreStrings.string.no_records)) }
                 } else {
-                    item(key = "exercise_header") { ExerciseDetailHeader(ui) }
-                    item(key = "exercise_summary") { ExerciseSummaryCard(ui) }
+                    hmSection(key = "exercise_header") { ExerciseDetailHeader(ui) }
+                    hmSection(key = "exercise_summary") { ExerciseSummaryCard(ui) }
                     if (heartRate != null) {
-                        item(key = "exercise_hr") { HeartRateChartCard(ui = heartRate) }
+                        hmSection(key = "exercise_hr") { HeartRateChartCard(ui = heartRate) }
                     }
                     ui.origin?.let { origin ->
-                        item(key = "exercise_origin") { ExerciseOrigin(origin) }
+                        hmSection(key = "exercise_origin") { ExerciseOrigin(origin) }
                     }
                 }
             }
@@ -122,7 +121,7 @@ private fun ExerciseDetailHeader(ui: ExerciseDetailUi) {
 
 @Composable
 private fun ExerciseSummaryCard(ui: ExerciseDetailUi) {
-    MetricsStaticCard(accent = AccentKey.EXERCISE, modifier = Modifier.testTag("exercise.detail.summary")) {
+    MetricsStaticCard(modifier = Modifier.testTag("exercise.detail.summary")) {
         Text(
             text = stringResource(R.string.exercise_summary),
             style = HmType.cardLabel,
@@ -146,7 +145,7 @@ private fun ExerciseSummaryCard(ui: ExerciseDetailUi) {
 
 @Composable
 private fun ExerciseOrigin(origin: String) {
-    MetricsStaticCard(accent = AccentKey.EXERCISE, modifier = Modifier.testTag("exercise.detail.origin")) {
+    MetricsStaticCard(modifier = Modifier.testTag("exercise.detail.origin")) {
         Text(
             text = stringResource(R.string.exercise_origin),
             style = HmType.cardLabel,

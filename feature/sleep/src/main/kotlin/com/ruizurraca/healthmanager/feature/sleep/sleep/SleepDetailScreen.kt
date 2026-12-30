@@ -32,6 +32,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmStageColors
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
@@ -68,41 +69,39 @@ fun SleepDetailScreen(
         when (state) {
             MetricsUiState.Loading -> Unit
             MetricsUiState.NoData ->
-                item(key = "empty") {
+                hmSection(key = "empty") {
                     Text(stringResource(CoreStrings.string.no_records))
                 }
             MetricsUiState.NotSynced ->
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             is MetricsUiState.PermissionMissing ->
-                item(key = "permission") {
+                hmSection(key = "permission") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsPermission(onGrant = onGrant)
                 }
             is MetricsUiState.Failed ->
-                item(key = "banner") {
+                hmSection(key = "banner") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsFailed(state = state, onRetry = onRetry)
                 }
             is MetricsUiState.Content -> {
                 val detail = state.value
                 if (detail == null) {
-                    item(
-                        key = "empty",
-                    ) { Text(stringResource(CoreStrings.string.no_records)) }
+                    hmSection(key = "empty") { Text(stringResource(CoreStrings.string.no_records)) }
                 } else {
-                    item(key = "sleep_header") { SleepDetailHeader(detail) }
+                    hmSection(key = "sleep_header") { SleepDetailHeader(detail) }
                     if (detail.hasStages) {
-                        item(key = "proportion") { SleepProportionCard(detail) }
-                        item(key = "breakdown") { SleepBreakdownCard(detail) }
+                        hmSection(key = "proportion") { SleepProportionCard(detail) }
+                        hmSection(key = "breakdown") { SleepBreakdownCard(detail) }
                     } else {
-                        item(key = "no_stages") { SleepNoStages() }
+                        hmSection(key = "no_stages") { SleepNoStages() }
                     }
                     // The same card the exercise detail uses; absent when the night has no reading.
                     if (heartRate != null) {
-                        item(key = "heart_rate") { HeartRateChartCard(ui = heartRate) }
+                        hmSection(key = "heart_rate") { HeartRateChartCard(ui = heartRate) }
                     }
                 }
             }
@@ -144,13 +143,18 @@ private fun SleepDetailHeader(detail: SleepDetailUi) {
 /** The proportion bar: one coloured segment per group, widths from the groups' own denominator. */
 @Composable
 private fun SleepProportionCard(detail: SleepDetailUi) {
-    MetricsStaticCard(accent = AccentKey.SLEEP, modifier = Modifier.testTag("sleep.detail.proportion")) {
+    MetricsStaticCard(modifier = Modifier.testTag("sleep.detail.proportion")) {
         Text(
             text = stringResource(R.string.sleep_proportion),
             style = HmType.cardLabel,
             color = hmAccent(AccentKey.SLEEP),
         )
-        Row(modifier = Modifier.fillMaxWidth().height(BAR_HEIGHT.dp).clip(RoundedCornerShape(BAR_RADIUS.dp))) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(BAR_HEIGHT.dp).clip(RoundedCornerShape(BAR_RADIUS.dp)),
+            // DESIGN §14.7: the segment corners are 4 dp, so the segments need a 3 dp gap to read as
+            // separate bars inside the bar.
+            horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP.dp),
+        ) {
             detail.proportion.forEach { (group, fraction) ->
                 Box(
                     modifier =
@@ -158,6 +162,7 @@ private fun SleepProportionCard(detail: SleepDetailUi) {
                             .testTag("sleep.detail.proportion.segment.${group.name.lowercase()}")
                             .weight(fraction.coerceAtLeast(MIN_FRACTION))
                             .fillMaxHeight()
+                            .clip(MaterialTheme.shapes.extraSmall)
                             .background(stageColor(group, LocalHmExtendedColors.current.stages)),
                 )
             }
@@ -189,16 +194,23 @@ private fun SleepProgression(detail: SleepDetailUi) {
                     modifier = Modifier.width(LABEL_WIDTH.dp),
                 )
                 Canvas(modifier = Modifier.fillMaxWidth().height(BLOCK_HEIGHT.dp)) {
-                    val top = (size.height - BLOCK_THICKNESS) / 2f
+                    // DESIGN §14.7: 12 dp blocks of radius 6, drawn as rounded rectangles so a block
+                    // reads as a stage and not as a stripe.
+                    val thickness = BLOCK_THICKNESS.toPx()
+                    val top = (size.height - thickness) / 2f
+                    val radius =
+                        androidx.compose.ui.geometry
+                            .CornerRadius(BLOCK_RADIUS.toPx())
                     row.blocks.forEach { block ->
-                        drawRect(
+                        drawRoundRect(
                             color = color,
                             topLeft = Offset(block.fromFraction * size.width, top),
                             size =
                                 Size(
                                     (block.toFraction - block.fromFraction).coerceAtLeast(MIN_BLOCK) * size.width,
-                                    BLOCK_THICKNESS,
+                                    thickness,
                                 ),
+                            cornerRadius = radius,
                         )
                     }
                 }
@@ -209,7 +221,7 @@ private fun SleepProgression(detail: SleepDetailUi) {
 
 @Composable
 private fun SleepBreakdownCard(detail: SleepDetailUi) {
-    MetricsStaticCard(accent = AccentKey.SLEEP) {
+    MetricsStaticCard {
         Text(
             text = stringResource(R.string.sleep_breakdown),
             style = HmType.cardLabel,
@@ -225,11 +237,15 @@ private fun SleepBreakdownCard(detail: SleepDetailUi) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
             ) {
+                // DESIGN §14.7: the breakdown swatch is a 10 dp circle.
                 Box(
                     modifier =
                         Modifier
                             .size(SWATCH.dp)
-                            .background(stageColor(row.group, LocalHmExtendedColors.current.stages)),
+                            .background(
+                                stageColor(row.group, LocalHmExtendedColors.current.stages),
+                                androidx.compose.foundation.shape.CircleShape,
+                            ),
                 )
                 Text(
                     text = stringResource(row.group.label()),
@@ -283,11 +299,19 @@ internal fun stageColor(
         SleepStageGroup.DEEP -> stages.deep
     }
 
-private const val BAR_HEIGHT = 14
-private const val BAR_RADIUS = 7
+/** DESIGN §14.7: the stage proportion bar is 24 dp high with a 12 dp outer radius. */
+private const val BAR_HEIGHT = 24
+private const val BAR_RADIUS = 12
+
+/** DESIGN §14.7: 4 dp between segments, which is what the 3 dp gap of the design table resolves to on
+ * a 24 dp bar: the segments' own `extraSmall` corners need the separation to be visible. */
+private const val SEGMENT_GAP = 3
 private const val MIN_FRACTION = 0.001f
-private const val BLOCK_HEIGHT = 12
-private const val BLOCK_THICKNESS = 8f
+
+/** DESIGN §14.7: the night-progression lanes are 16 dp high, the blocks 12 dp of thickness. */
+private const val BLOCK_HEIGHT = 16
+private val BLOCK_THICKNESS = 12.dp
+private val BLOCK_RADIUS = 6.dp
 private const val MIN_BLOCK = 0.002f
 private const val LABEL_WIDTH = 44
 private const val SWATCH = 10

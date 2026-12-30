@@ -17,7 +17,9 @@ class HmTokensTest {
     @Test
     fun `given the dark palette then every value matches the design`() {
         assertEquals(Color(0xFF141210), HmDarkColors.background)
-        assertEquals(Color(0xFF1F1C19), HmDarkColors.surface)
+        assertEquals(Color(0xFF211E1A), HmDarkColors.card)
+        assertEquals(Color(0xFF2B2722), HmDarkColors.inner)
+        assertEquals(Color(0xFF37322B), HmDarkColors.control)
         assertEquals(Color(0xFF2C2619), HmDarkColors.surfaceHeroStart)
         assertEquals(Color(0xFF3A352F), HmDarkColors.outline)
         assertEquals(Color(0xFFF4F0EA), HmDarkColors.onSurface)
@@ -32,8 +34,10 @@ class HmTokensTest {
 
     @Test
     fun `given the light palette then every value matches the design`() {
-        assertEquals(Color(0xFFF7F3ED), HmLightColors.background)
-        assertEquals(Color(0xFFFFFFFF), HmLightColors.surface)
+        assertEquals(Color(0xFFF3ECE1), HmLightColors.background)
+        assertEquals(Color(0xFFFFFCF8), HmLightColors.card)
+        assertEquals(Color(0xFFF6F0E6), HmLightColors.inner)
+        assertEquals(Color(0xFFF1E9DC), HmLightColors.control)
         assertEquals(Color(0xFFF1EADB), HmLightColors.surfaceHeroStart)
         assertEquals(Color(0xFFE9E2D8), HmLightColors.outline)
         assertEquals(Color(0xFF1C1917), HmLightColors.onSurface)
@@ -85,12 +89,12 @@ class HmTokensTest {
 
     @Test
     fun `given a type accent then the derived tints keep the design alpha`() {
-        // 30 % border, 16 % badge fill, 45 % badge ring, 8 % hero wash, from the design table.
-        assertEquals(0.30f, HmAccents.CARD_BORDER_ALPHA)
-        assertEquals(0.16f, HmAccents.BADGE_FILL_ALPHA_DARK)
-        assertEquals(0.10f, HmAccents.BADGE_FILL_ALPHA_LIGHT)
-        assertEquals(0.45f, HmAccents.BADGE_RING_ALPHA)
-        assertEquals(0.08f, HmAccents.HERO_WASH_ALPHA)
+        // DESIGN §14.1: 12 % hero start, 6 % hero end, 14 % badge fill, and the two chip alphas.
+        assertEquals(0.12f, HmAccents.HERO_WASH_ALPHA_START)
+        assertEquals(0.06f, HmAccents.HERO_WASH_ALPHA_END)
+        assertEquals(0.14f, HmAccents.BADGE_FILL_ALPHA)
+        assertEquals(0.10f, HmAccents.STATUS_CHIP_ALPHA_LIGHT)
+        assertEquals(0.16f, HmAccents.STATUS_CHIP_ALPHA_DARK)
     }
 
     @Test
@@ -116,13 +120,28 @@ class HmTokensTest {
         assertEquals(200.dp, HmShape.chartHeightHourly)
     }
 
+    /** DESIGN §14.3: the ten-step scale, eight of them Material roles plus `full` and `none`. */
     @Test
-    fun `given the shape scale then the corners are the design radii`() {
+    fun `given the shape scale then it has the ten steps`() {
         assertEquals(RoundedCornerShape(4.dp), HmShapes.extraSmall)
         assertEquals(RoundedCornerShape(8.dp), HmShapes.small)
         assertEquals(RoundedCornerShape(12.dp), HmShapes.medium)
         assertEquals(RoundedCornerShape(16.dp), HmShapes.large)
-        assertEquals(RoundedCornerShape(24.dp), HmShapes.extraLarge)
+        assertEquals(RoundedCornerShape(20.dp), HmShapes.largeIncreased)
+        assertEquals(RoundedCornerShape(28.dp), HmShapes.extraLarge)
+        assertEquals(RoundedCornerShape(32.dp), HmShapes.extraLargeIncreased)
+        assertEquals(RoundedCornerShape(48.dp), HmShapes.extraExtraLarge)
+    }
+
+    /** DESIGN §14.3: the two component corners and the progress size are deliberately off the scale. */
+    @Test
+    fun `given the component tokens then they match the design`() {
+        assertEquals(14.dp, HmShape.iconBadgeCorner)
+        assertEquals(24.dp, HmShape.groupOuterCorner)
+        assertEquals(24.dp, HmShape.progressSize)
+        assertEquals(22.dp, HmSpacing.heroPadding)
+        assertEquals(3.dp, HmSpacing.groupGap)
+        assertEquals(0.dp, HmElevation.flat)
     }
 
     @Test
@@ -133,16 +152,16 @@ class HmTokensTest {
         assertEquals(1.2.sp, HmType.eyebrow.letterSpacing)
 
         assertEquals(FontFamily.Serif, HmType.title.fontFamily)
-        assertEquals(30.sp, HmType.title.fontSize)
+        assertEquals(32.sp, HmType.title.fontSize)
         assertEquals(FontWeight.Bold, HmType.title.fontWeight)
 
         assertEquals(FontFamily.Serif, HmType.heroValue.fontFamily)
-        assertEquals(44.sp, HmType.heroValue.fontSize)
+        assertEquals(52.sp, HmType.heroValue.fontSize)
         assertEquals(FontWeight.Bold, HmType.heroValue.fontWeight)
         assertEquals("lnum, tnum", HmType.heroValue.fontFeatureSettings)
 
         assertEquals(FontFamily.Serif, HmType.cardValue.fontFamily)
-        assertEquals(28.sp, HmType.cardValue.fontSize)
+        assertEquals(32.sp, HmType.cardValue.fontSize)
         assertEquals(FontWeight.Bold, HmType.cardValue.fontWeight)
         assertEquals("lnum, tnum", HmType.cardValue.fontFeatureSettings)
     }
@@ -150,7 +169,7 @@ class HmTokensTest {
     @Test
     fun `given the type scale then the sans styles carry the rest`() {
         assertEquals(FontFamily.SansSerif, HmType.listValue.fontFamily)
-        assertEquals(20.sp, HmType.listValue.fontSize)
+        assertEquals(22.sp, HmType.listValue.fontSize)
         assertEquals(FontWeight.Bold, HmType.listValue.fontWeight)
         assertEquals("tnum", HmType.listValue.fontFeatureSettings)
 
@@ -164,6 +183,12 @@ class HmTokensTest {
         assertEquals(16.sp, HmType.body.fontSize)
         assertEquals(14.sp, HmType.unit.fontSize)
         assertEquals(11.sp, HmType.cardLabel.fontSize)
+        assertEquals(FontWeight.Bold, HmType.cardLabel.fontWeight)
         assertEquals(0.8.sp, HmType.cardLabel.letterSpacing)
+
+        // §14.2: the new button label, sans 14 sp SemiBold.
+        assertEquals(FontFamily.SansSerif, HmType.buttonLabel.fontFamily)
+        assertEquals(14.sp, HmType.buttonLabel.fontSize)
+        assertEquals(FontWeight.SemiBold, HmType.buttonLabel.fontWeight)
     }
 }

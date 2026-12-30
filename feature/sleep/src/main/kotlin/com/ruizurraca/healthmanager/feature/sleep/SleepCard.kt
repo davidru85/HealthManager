@@ -14,6 +14,7 @@ import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
 import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
@@ -31,7 +32,7 @@ fun SleepCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.SLEEP)
-    HmCard(accent = AccentKey.SLEEP, onClick = onOpen, modifier = modifier, tag = "sleep.card") {
+    HmCard(onClick = onOpen, modifier = modifier, tag = "sleep.card") {
         HmCardHeader(
             label = stringResource(R.string.sleep_caption),
             accent = AccentKey.SLEEP,
@@ -63,7 +64,7 @@ fun SleepCard(
 
             is SleepCardUiState.PermissionMissing -> {
                 HmCardCaption(text = stringResource(R.string.sleep_need_access), style = HmType.unit)
-                androidx.compose.material3.TextButton(
+                HmTextButton(
                     onClick = onGrant,
                     modifier = Modifier.testTag("sleep.grant_button"),
                 ) {

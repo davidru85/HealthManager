@@ -5,7 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,8 +17,9 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * DESIGN §3.7-3.8 assign every role. A role left out falls back to Material's baseline purple, which no
- * code review notices and every user does: this file is the only place that checks the assignment.
+ * DESIGN §3.7-3.8 and §14.1 assign every role. A role left out falls back to Material's baseline purple,
+ * which no code review notices and every user does: this file is the only place that checks the
+ * assignment.
  *
  * Expected values are written as the design table reads, not derived from the theme, so a token edited
  * in one place and not the other fails here.
@@ -88,6 +91,29 @@ class HmThemeRolesTest {
     }
 
     @Test
+    fun `given either theme then every emphasized role uses the design scale`() {
+        val (dark, light) = capture()
+        assertEquals(expectedEmphasizedTypography(), emphasizedTypographyRoles(dark.typography))
+        assertEquals(expectedEmphasizedTypography(), emphasizedTypographyRoles(light.typography))
+    }
+
+    /**
+     * DESIGN §14.2: fifteen emphasized roles, and the library's defaults are not the design's. A role
+     * left at its default would look like the baseline (or, worse, like a slightly different weight),
+     * which no review notices.
+     */
+    @Test
+    fun `given the material defaults then no emphasized role keeps them`() {
+        val defaults = emphasizedTypographyRoles(androidx.compose.material3.Typography())
+
+        val kept =
+            emphasizedTypographyRoles(capture().first.typography)
+                .filter { (role, style) -> style == defaults.getValue(role) }
+
+        assertTrue(kept.isEmpty(), "emphasized roles still on the Material scale: ${kept.keys}")
+    }
+
+    @Test
     fun `given the theme then the shape scale is the design scale`() {
         var shapes: List<androidx.compose.ui.graphics.Shape>? = null
         composeRule.setContent {
@@ -99,18 +125,25 @@ class HmThemeRolesTest {
                         MaterialTheme.shapes.medium,
                         MaterialTheme.shapes.large,
                         MaterialTheme.shapes.extraLarge,
+                        MaterialTheme.shapes.largeIncreased,
+                        MaterialTheme.shapes.extraLargeIncreased,
+                        MaterialTheme.shapes.extraExtraLarge,
                     )
             }
         }
         composeRule.waitForIdle()
 
+        // DESIGN §14.3: 28 dp is now a dialog, not a card; the three new roles carry the cards.
         assertEquals(
             listOf(
                 RoundedCornerShape(4.dp),
                 RoundedCornerShape(8.dp),
                 RoundedCornerShape(12.dp),
                 RoundedCornerShape(16.dp),
-                RoundedCornerShape(24.dp),
+                RoundedCornerShape(28.dp),
+                RoundedCornerShape(20.dp),
+                RoundedCornerShape(32.dp),
+                RoundedCornerShape(48.dp),
             ),
             requireNotNull(shapes),
         )
@@ -262,7 +295,7 @@ internal fun darkRoles(): Map<String, Color> =
         "inversePrimary" to HmLightColors.primary,
         "secondary" to HmDarkColors.primary,
         "onSecondary" to HmDarkColors.background,
-        "secondaryContainer" to HmDarkColors.outline,
+        "secondaryContainer" to HmDarkColors.control,
         "onSecondaryContainer" to HmDarkColors.onSurface,
         "tertiary" to HmDarkColors.eyebrow,
         "onTertiary" to HmDarkColors.background,
@@ -270,12 +303,12 @@ internal fun darkRoles(): Map<String, Color> =
         "onTertiaryContainer" to HmDarkColors.onSurface,
         "background" to HmDarkColors.background,
         "onBackground" to HmDarkColors.onSurface,
-        "surface" to HmDarkColors.surface,
+        "surface" to HmDarkColors.background,
         "onSurface" to HmDarkColors.onSurface,
-        "surfaceVariant" to HmDarkColors.surface,
+        "surfaceVariant" to HmDarkColors.inner,
         "onSurfaceVariant" to HmDarkColors.onSurfaceVariant,
-        "surfaceTint" to HmDarkColors.surface,
-        "inverseSurface" to HmLightColors.surface,
+        "surfaceTint" to HmDarkColors.background,
+        "inverseSurface" to HmLightColors.card,
         "inverseOnSurface" to HmLightColors.onSurface,
         "error" to HmDarkColors.error,
         "onError" to HmDarkColors.onError,
@@ -284,13 +317,13 @@ internal fun darkRoles(): Map<String, Color> =
         "outline" to HmDarkColors.outline,
         "outlineVariant" to HmDarkColors.outline,
         "scrim" to HmDarkColors.background,
-        "surfaceBright" to HmDarkColors.surface,
-        "surfaceDim" to HmDarkColors.surface,
-        "surfaceContainer" to HmDarkColors.surface,
-        "surfaceContainerHigh" to HmDarkColors.surface,
-        "surfaceContainerHighest" to HmDarkColors.surface,
-        "surfaceContainerLow" to HmDarkColors.surface,
-        "surfaceContainerLowest" to HmDarkColors.surface,
+        "surfaceBright" to HmDarkColors.card,
+        "surfaceDim" to HmDarkColors.background,
+        "surfaceContainer" to HmDarkColors.inner,
+        "surfaceContainerHigh" to HmDarkColors.control,
+        "surfaceContainerHighest" to HmDarkColors.control,
+        "surfaceContainerLow" to HmDarkColors.card,
+        "surfaceContainerLowest" to HmDarkColors.card,
         "primaryFixed" to HmDarkColors.surfaceHeroStart,
         "primaryFixedDim" to HmDarkColors.outline,
         "onPrimaryFixed" to HmDarkColors.onSurface,
@@ -314,7 +347,7 @@ internal fun lightRoles(): Map<String, Color> =
         "inversePrimary" to HmDarkColors.primary,
         "secondary" to HmLightColors.primary,
         "onSecondary" to Color.White,
-        "secondaryContainer" to HmLightColors.outline,
+        "secondaryContainer" to HmLightColors.control,
         "onSecondaryContainer" to HmLightColors.onSurface,
         "tertiary" to HmLightColors.eyebrow,
         "onTertiary" to Color.White,
@@ -322,12 +355,12 @@ internal fun lightRoles(): Map<String, Color> =
         "onTertiaryContainer" to HmLightColors.onSurface,
         "background" to HmLightColors.background,
         "onBackground" to HmLightColors.onSurface,
-        "surface" to HmLightColors.surface,
+        "surface" to HmLightColors.background,
         "onSurface" to HmLightColors.onSurface,
-        "surfaceVariant" to HmLightColors.surface,
+        "surfaceVariant" to HmLightColors.inner,
         "onSurfaceVariant" to HmLightColors.onSurfaceVariant,
-        "surfaceTint" to HmLightColors.surface,
-        "inverseSurface" to HmDarkColors.surface,
+        "surfaceTint" to HmLightColors.background,
+        "inverseSurface" to HmDarkColors.card,
         "inverseOnSurface" to HmDarkColors.onSurface,
         "error" to HmLightColors.error,
         "onError" to HmLightColors.onError,
@@ -336,13 +369,13 @@ internal fun lightRoles(): Map<String, Color> =
         "outline" to HmLightColors.outline,
         "outlineVariant" to HmLightColors.outline,
         "scrim" to HmLightColors.background,
-        "surfaceBright" to HmLightColors.surface,
-        "surfaceDim" to HmLightColors.surface,
-        "surfaceContainer" to HmLightColors.surface,
-        "surfaceContainerHigh" to HmLightColors.surface,
-        "surfaceContainerHighest" to HmLightColors.surface,
-        "surfaceContainerLow" to HmLightColors.surface,
-        "surfaceContainerLowest" to HmLightColors.surface,
+        "surfaceBright" to HmLightColors.card,
+        "surfaceDim" to HmLightColors.background,
+        "surfaceContainer" to HmLightColors.inner,
+        "surfaceContainerHigh" to HmLightColors.control,
+        "surfaceContainerHighest" to HmLightColors.control,
+        "surfaceContainerLow" to HmLightColors.card,
+        "surfaceContainerLowest" to HmLightColors.card,
         "primaryFixed" to HmLightColors.surfaceHeroStart,
         "primaryFixedDim" to HmLightColors.outline,
         "onPrimaryFixed" to HmLightColors.onSurface,
@@ -362,7 +395,7 @@ internal fun expectedTypography(): Map<String, TextStyle> =
     linkedMapOf(
         "displayLarge" to HmType.heroValue,
         "displayMedium" to HmType.heroValue,
-        "displaySmall" to HmType.heroValue,
+        "displaySmall" to HmType.heroValue.copy(fontSize = 36.sp),
         "headlineLarge" to HmType.title,
         "headlineMedium" to HmType.cardValue,
         "headlineSmall" to HmType.headlineSmall,
@@ -372,9 +405,52 @@ internal fun expectedTypography(): Map<String, TextStyle> =
         "bodyLarge" to HmType.body,
         "bodyMedium" to HmType.caption,
         "bodySmall" to HmType.bodySmall,
-        "labelLarge" to HmType.body,
+        "labelLarge" to HmType.buttonLabel,
         "labelMedium" to HmType.unit,
         "labelSmall" to HmType.cardLabel,
+    )
+
+/**
+ * DESIGN §14.2, role by role: the baseline style with the table's emphasized weight. Where both
+ * weights are Bold the two are the same object, which is what the serif roles say out loud.
+ */
+internal fun expectedEmphasizedTypography(): Map<String, TextStyle> =
+    linkedMapOf(
+        "displayLarge" to HmType.heroValue,
+        "displayMedium" to HmType.heroValue,
+        "displaySmall" to HmType.heroValue.copy(fontSize = 36.sp),
+        "headlineLarge" to HmType.title,
+        "headlineMedium" to HmType.cardValue,
+        "headlineSmall" to HmType.headlineSmall.copy(fontWeight = FontWeight.Bold),
+        "titleLarge" to HmType.titleLarge.copy(fontWeight = FontWeight.Bold),
+        "titleMedium" to HmType.titleMedium.copy(fontWeight = FontWeight.Bold),
+        "titleSmall" to HmType.titleSmall.copy(fontWeight = FontWeight.Bold),
+        "bodyLarge" to HmType.body.copy(fontWeight = FontWeight.Medium),
+        "bodyMedium" to HmType.caption.copy(fontWeight = FontWeight.Medium),
+        "bodySmall" to HmType.bodySmall.copy(fontWeight = FontWeight.Medium),
+        "labelLarge" to HmType.buttonLabel.copy(fontWeight = FontWeight.Bold),
+        "labelMedium" to HmType.unit.copy(fontWeight = FontWeight.Bold),
+        "labelSmall" to HmType.cardLabel,
+    )
+
+/** The fifteen emphasized roles, in the order Material declares them. */
+internal fun emphasizedTypographyRoles(typography: androidx.compose.material3.Typography): Map<String, TextStyle> =
+    linkedMapOf(
+        "displayLarge" to typography.displayLargeEmphasized,
+        "displayMedium" to typography.displayMediumEmphasized,
+        "displaySmall" to typography.displaySmallEmphasized,
+        "headlineLarge" to typography.headlineLargeEmphasized,
+        "headlineMedium" to typography.headlineMediumEmphasized,
+        "headlineSmall" to typography.headlineSmallEmphasized,
+        "titleLarge" to typography.titleLargeEmphasized,
+        "titleMedium" to typography.titleMediumEmphasized,
+        "titleSmall" to typography.titleSmallEmphasized,
+        "bodyLarge" to typography.bodyLargeEmphasized,
+        "bodyMedium" to typography.bodyMediumEmphasized,
+        "bodySmall" to typography.bodySmallEmphasized,
+        "labelLarge" to typography.labelLargeEmphasized,
+        "labelMedium" to typography.labelMediumEmphasized,
+        "labelSmall" to typography.labelSmallEmphasized,
     )
 
 /** The fifteen type roles, in the order Material declares them. */

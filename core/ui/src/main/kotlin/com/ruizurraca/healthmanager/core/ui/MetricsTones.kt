@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 import com.ruizurraca.healthmanager.core.designsystem.HmExtendedColors
 
 /**
- * DESIGN §3.9, §5.3 and §6.3, as values: the list, detail, skeleton and AI-pill colours.
+ * DESIGN §3.9, §5.3, §6.3 and §14.1, as values: the list, detail, skeleton and AI-pill colours.
  *
  * They are pure functions of the theme so the rule can be asserted without a device. Capturing pixels
  * under Robolectric returns transparent, so a screenshot test here would prove nothing; what it would
@@ -22,11 +22,11 @@ object MetricsTones {
     /** A skeleton bar is filled with `outline`: visible, and clearly not data. */
     fun skeletonBar(scheme: ColorScheme): Color = scheme.outline
 
-    /** The card itself, for the skeleton's surface. */
-    fun skeletonCard(scheme: ColorScheme): Color = scheme.surface
+    /** DESIGN §14.1: the skeleton is a card, so it takes the card tone. */
+    fun skeletonCard(scheme: ColorScheme): Color = scheme.surfaceContainerLow
 
-    /** The AI pill is disabled: `surface` fill, `outline` border, `onSurfaceVariant` content, no alpha. */
-    fun aiPillFill(scheme: ColorScheme): Color = scheme.surface
+    /** The AI pill is disabled: the card tone, an `outline` border, `onSurfaceVariant` content. */
+    fun aiPillFill(scheme: ColorScheme): Color = scheme.surfaceContainerLow
 
     fun aiPillBorder(scheme: ColorScheme): Color = scheme.outline
 

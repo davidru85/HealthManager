@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmRoundIconButton
 import com.ruizurraca.healthmanager.core.designsystem.HmScreenHeader
@@ -31,6 +30,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.core.ui.R
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
@@ -42,7 +42,7 @@ private fun SyncIndicator() {
         modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(modifier = Modifier.size(24.dp).testTag("metrics.progress"))
+        CircularProgressIndicator(modifier = Modifier.size(HmShape.progressSize).testTag("metrics.progress"))
     }
 }
 
@@ -93,21 +93,21 @@ fun MetricsScreen(
                                 (if (pill == null) HmSpacing.screenMargin else PILL_CLEARANCE) +
                                     insets.calculateBottomPadding(),
                         ),
-                    verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+                    // DESIGN §14.7: one block per section, `cardGap` between them; the rows of a list
+                    // close up to `groupGap`. Each item adds the difference itself (§14.6).
+                    verticalArrangement = Arrangement.spacedBy(HmSpacing.groupGap),
                 ) {
-                    item(key = "header") {
+                    hmSection(key = "header") {
                         Header(eyebrow = eyebrow, title = title, onBack = onBack, refresh = refresh)
                     }
                     if (progress) {
-                        item(key = "progress") {
-                            SyncIndicator()
-                        }
+                        hmSection(key = "progress") { SyncIndicator() }
                     }
                     freshness?.let {
-                        item(key = "freshness") { FreshnessLine(it) }
+                        hmSection(key = "freshness") { FreshnessLine(it) }
                     }
                     historyProgress?.let { value ->
-                        item(key = "history") { MetricsHistoryCaption(value) }
+                        hmSection(key = "history") { MetricsHistoryCaption(value) }
                     }
                     content()
                     loadOlderItem(loadOlder, onLoadOlder)
@@ -183,7 +183,9 @@ private fun FreshnessLine(freshness: MetricsFreshness) {
         }
         Text(
             text = freshness.text,
-            style = HmType.caption,
+            // DESIGN §14.2: the stale line is emphasized in the metrics frame too, matching the
+            // dashboard's.
+            style = if (freshness.isStale) MaterialTheme.typography.bodyMediumEmphasized else HmType.caption,
             color =
                 if (freshness.isStale) {
                     // Old data is a warning, not a failure: the error colour said "something broke".
@@ -222,8 +224,8 @@ private fun MetricsScreenPreview(dark: Boolean) {
             freshness = MetricsFreshness(text = "Updated 3 h ago", isStale = false),
             pill = { AiPill() },
         ) {
-            item(key = "one") {
-                MetricsStaticCard(accent = com.ruizurraca.healthmanager.core.designsystem.AccentKey.STEPS) {
+            hmSection(key = "one") {
+                MetricsStaticCard {
                     Text("12,345", style = HmType.cardValue)
                 }
             }
@@ -240,6 +242,6 @@ private fun LazyListScope.loadOlderItem(
     onClick: () -> Unit,
 ) {
     if (state != com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN) {
-        item(key = "load_older") { MetricsLoadOlder(state = state, onClick = onClick) }
+        hmSection(key = "load_older") { MetricsLoadOlder(state = state, onClick = onClick) }
     }
 }

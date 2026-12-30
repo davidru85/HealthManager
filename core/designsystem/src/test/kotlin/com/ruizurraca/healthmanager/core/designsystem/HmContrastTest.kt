@@ -8,7 +8,8 @@ import kotlin.test.assertTrue
 
 /**
  * WCAG 2.1 contrast, computed here rather than trusted from the document: the design measured it in
- * P0-09, and a token edited without re-measuring would silently drop below the threshold.
+ * P0-09 and re-measured the four surface tones in §14.1, and a token edited without re-measuring would
+ * silently drop below the threshold.
  */
 class HmContrastTest {
     /** Relative luminance as WCAG defines it (sRGB, linearised). */
@@ -38,22 +39,61 @@ class HmContrastTest {
         assertTrue(r >= 4.5, "$label contrast $r is below 4.5:1")
     }
 
+    /** DESIGN §14.1: every foreground against all four tones, in both themes. */
+    @Test
+    fun `given the four surface tones then every text colour passes 4_5 to 1`() {
+        val darkTones =
+            mapOf(
+                "background" to HmDarkColors.background,
+                "card" to HmDarkColors.card,
+                "inner" to HmDarkColors.inner,
+                "control" to HmDarkColors.control,
+            )
+        val lightTones =
+            mapOf(
+                "background" to HmLightColors.background,
+                "card" to HmLightColors.card,
+                "inner" to HmLightColors.inner,
+                "control" to HmLightColors.control,
+            )
+        listOf("dark" to darkTones, "light" to lightTones).forEach { (theme, tones) ->
+            val foregrounds =
+                mapOf(
+                    "onSurface" to if (theme == "dark") HmDarkColors.onSurface else HmLightColors.onSurface,
+                    "onSurfaceVariant" to
+                        if (theme == "dark") HmDarkColors.onSurfaceVariant else HmLightColors.onSurfaceVariant,
+                    "eyebrow" to if (theme == "dark") HmDarkColors.eyebrow else HmLightColors.eyebrow,
+                    "warning" to if (theme == "dark") HmDarkColors.warning else HmLightColors.warning,
+                    "error" to if (theme == "dark") HmDarkColors.error else HmLightColors.error,
+                ) +
+                    AccentKey.entries.associate { key ->
+                        key.name.lowercase() to
+                            if (theme == "dark") HmAccents.dark(key) else HmAccents.light(key)
+                    }
+            tones.forEach { (tone, background) ->
+                foregrounds.forEach { (name, foreground) ->
+                    assertBody(foreground, background, "$theme $name/$tone")
+                }
+            }
+        }
+    }
+
     @Test
     fun `given the dark theme then body text and captions pass 4_5 to 1`() {
-        assertBody(HmDarkColors.onSurface, HmDarkColors.surface, "dark onSurface/surface")
-        assertBody(HmDarkColors.onSurfaceVariant, HmDarkColors.surface, "dark onSurfaceVariant/surface")
+        assertBody(HmDarkColors.onSurface, HmDarkColors.card, "dark onSurface/card")
+        assertBody(HmDarkColors.onSurfaceVariant, HmDarkColors.card, "dark onSurfaceVariant/card")
         assertBody(HmDarkColors.onSurface, HmDarkColors.background, "dark onSurface/background")
-        assertBody(HmDarkColors.eyebrow, HmDarkColors.surface, "dark eyebrow/surface")
+        assertBody(HmDarkColors.eyebrow, HmDarkColors.card, "dark eyebrow/card")
         assertBody(HmDarkColors.onWarning, HmDarkColors.warning, "dark onWarning/warning")
         assertBody(HmDarkColors.onError, HmDarkColors.error, "dark onError/error")
     }
 
     @Test
     fun `given the light theme then body text and captions pass 4_5 to 1`() {
-        assertBody(HmLightColors.onSurface, HmLightColors.surface, "light onSurface/surface")
-        assertBody(HmLightColors.onSurfaceVariant, HmLightColors.surface, "light onSurfaceVariant/surface")
+        assertBody(HmLightColors.onSurface, HmLightColors.card, "light onSurface/card")
+        assertBody(HmLightColors.onSurfaceVariant, HmLightColors.card, "light onSurfaceVariant/card")
         assertBody(HmLightColors.onSurface, HmLightColors.background, "light onSurface/background")
-        assertBody(HmLightColors.eyebrow, HmLightColors.surface, "light eyebrow/surface")
+        assertBody(HmLightColors.eyebrow, HmLightColors.card, "light eyebrow/card")
         assertBody(HmLightColors.onWarning, HmLightColors.warning, "light onWarning/warning")
         assertBody(HmLightColors.onError, HmLightColors.error, "light onError/error")
     }
@@ -61,15 +101,7 @@ class HmContrastTest {
     @Test
     fun `given the primary role then it passes against its own surface`() {
         assertBody(HmDarkColors.primary, HmDarkColors.background, "dark primary/background")
-        assertBody(HmLightColors.primary, HmLightColors.surface, "light primary/surface")
-    }
-
-    @Test
-    fun `given the hero container then its text passes in both themes`() {
-        assertBody(HmDarkColors.onSurface, HmDarkColors.surfaceHeroStart, "dark onSurface/hero")
-        assertBody(HmDarkColors.onSurfaceVariant, HmDarkColors.surfaceHeroStart, "dark onSurfaceVariant/hero")
-        assertBody(HmLightColors.onSurface, HmLightColors.surfaceHeroStart, "light onSurface/hero")
-        assertBody(HmLightColors.onSurfaceVariant, HmLightColors.surfaceHeroStart, "light onSurfaceVariant/hero")
+        assertBody(HmLightColors.primary, HmLightColors.card, "light primary/card")
     }
 
     @Test
@@ -79,40 +111,44 @@ class HmContrastTest {
     }
 
     @Test
-    fun `given a stale banner then its text passes over background and surface`() {
+    fun `given a stale banner then its text passes over background and card`() {
         assertBody(HmDarkColors.warning, HmDarkColors.background, "dark warning/background")
-        assertBody(HmDarkColors.warning, HmDarkColors.surface, "dark warning/surface")
+        assertBody(HmDarkColors.warning, HmDarkColors.card, "dark warning/card")
         assertBody(HmLightColors.warning, HmLightColors.background, "light warning/background")
-        assertBody(HmLightColors.warning, HmLightColors.surface, "light warning/surface")
-    }
-
-    @Test
-    fun `given an eyebrow then it passes over background and surface`() {
-        assertBody(HmDarkColors.eyebrow, HmDarkColors.background, "dark eyebrow/background")
-        assertBody(HmLightColors.eyebrow, HmLightColors.background, "light eyebrow/background")
+        assertBody(HmLightColors.warning, HmLightColors.card, "light warning/card")
     }
 
     /**
-     * DESIGN §3.2.1 measures each type accent on `surface` and on the hero wash (the accent at 8 %
-     * over `surface`). Both are text and both must reach 4.5:1, so the wash is composited here exactly
-     * as the hero paints it.
+     * DESIGN §14.1's last table: each accent on its two composites, the hero at 12 % and the badge at
+     * 14 % over `card`. The hero composite carries text, so it needs 4.5:1; the badge carries an icon
+     * only, so WCAG's 3:1 for graphical objects applies — which is why heart rate's light badge, at
+     * 4.46, appears in the table at all.
      */
     @Test
-    fun `given a type accent then it passes over surface and over the hero wash`() {
+    fun `given a type accent then it passes over its hero and badge composites`() {
         AccentKey.entries.forEach { key ->
-            val darkSurface = HmDarkColors.surface
-            val lightSurface = HmLightColors.surface
-            assertBody(HmAccents.dark(key), darkSurface, "dark ${key.name}/surface")
-            assertBody(HmAccents.dark(key), over(HmAccents.dark(key), darkSurface), "dark ${key.name}/wash")
-            assertBody(HmAccents.light(key), lightSurface, "light ${key.name}/surface")
-            assertBody(HmAccents.light(key), over(HmAccents.light(key), lightSurface), "light ${key.name}/wash")
+            val dark = HmAccents.dark(key)
+            val light = HmAccents.light(key)
+            assertBody(dark, HmAccents.wash(dark, HmDarkColors.card, 0.12f), "dark ${key.name}/hero 12%")
+            assertGraphic(dark, HmAccents.wash(dark, HmDarkColors.card, 0.14f), "dark ${key.name}/badge 14%")
+            assertBody(light, HmAccents.wash(light, HmLightColors.card, 0.12f), "light ${key.name}/hero 12%")
+            assertGraphic(light, HmAccents.wash(light, HmLightColors.card, 0.14f), "light ${key.name}/badge 14%")
         }
+    }
+
+    @Test
+    fun `given the granted chip then its text passes over its fill in both themes`() {
+        val lightFill = HmAccents.wash(HmAccents.light(AccentKey.WEIGHT), HmLightColors.card, 0.10f)
+        val darkFill = HmAccents.wash(HmAccents.dark(AccentKey.WEIGHT), HmDarkColors.card, 0.16f)
+
+        assertBody(HmAccents.light(AccentKey.WEIGHT), lightFill, "light chip text/fill")
+        assertBody(HmAccents.dark(AccentKey.WEIGHT), darkFill, "dark chip text/fill")
     }
 
     /** Graphical objects: the legend swatches and the stage bars only need 3:1. */
     @Test
-    fun `given the sleep stages then each bar reaches three to one over surface`() {
-        val surfaces = listOf(HmStages.dark to HmDarkColors.surface, HmStages.light to HmLightColors.surface)
+    fun `given the sleep stages then each bar reaches three to one over card`() {
+        val surfaces = listOf(HmStages.dark to HmDarkColors.card, HmStages.light to HmLightColors.card)
         surfaces.forEach { (stages, surface) ->
             assertGraphic(stages.awake, surface, "awake/surface")
             assertGraphic(stages.rem, surface, "rem/surface")
@@ -120,16 +156,6 @@ class HmContrastTest {
             assertGraphic(stages.deep, surface, "deep/surface")
         }
     }
-
-    private fun over(
-        foreground: Color,
-        background: Color,
-    ): Color =
-        Color(
-            red = foreground.red * HmAccents.HERO_WASH_ALPHA + background.red * (1 - HmAccents.HERO_WASH_ALPHA),
-            green = foreground.green * HmAccents.HERO_WASH_ALPHA + background.green * (1 - HmAccents.HERO_WASH_ALPHA),
-            blue = foreground.blue * HmAccents.HERO_WASH_ALPHA + background.blue * (1 - HmAccents.HERO_WASH_ALPHA),
-        )
 
     private fun assertGraphic(
         foreground: Color,

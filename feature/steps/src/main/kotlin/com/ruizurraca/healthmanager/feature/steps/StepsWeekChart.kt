@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -58,19 +57,20 @@ internal fun WeekChart(days: List<StepsWeekDay>) {
                 if (value == null) return@forEachIndexed
                 val left = index * (barWidth + gap)
                 val top = size.height - height
-                // 6 dp rounded tops, square feet: a column of pills would read as a different chart.
-                val radius = BAR_TOP_RADIUS.toPx().coerceAtMost(barWidth / 2f).coerceAtMost(height)
-                val path = Path()
-                path.moveTo(left, size.height)
-                path.lineTo(left, top + radius)
-                path.quadraticTo(left, top, left + radius, top)
-                path.lineTo(left + barWidth - radius, top)
-                path.quadraticTo(left + barWidth, top, left + barWidth, top + radius)
-                path.lineTo(left + barWidth, size.height)
-                path.close()
-                drawPath(
-                    path = path,
+                // DESIGN §14.3: the week strip is rounded on **all four** corners, by 8 dp where the bar
+                // is wide enough for it and by half the bar or half its height where it is not.
+                val radius = BAR_RADIUS.toPx().coerceAtMost(barWidth / 2f).coerceAtMost(height / 2f)
+                drawRoundRect(
                     color = if (day.isToday) accent else accent.copy(alpha = CARD_OTHER_DAYS_ALPHA),
+                    topLeft =
+                        androidx.compose.ui.geometry
+                            .Offset(left, top),
+                    size =
+                        androidx.compose.ui.geometry
+                            .Size(barWidth, height),
+                    cornerRadius =
+                        androidx.compose.ui.geometry
+                            .CornerRadius(radius),
                 )
             }
         }
@@ -108,7 +108,8 @@ private const val BAR_GAP_RATIO = 0.06f
 /** DESIGN §3.3 and §12: the days that are not today are drawn at 30 % of the accent. */
 private const val CARD_OTHER_DAYS_ALPHA = 0.30f
 
-private val BAR_TOP_RADIUS: androidx.compose.ui.unit.Dp = 6.dp
+/** DESIGN §14.3: the week strip's corner, on all four corners. */
+private val BAR_RADIUS = 8.dp
 
 @androidx.compose.ui.tooling.preview.Preview(name = "Week chart", showBackground = true)
 @Composable

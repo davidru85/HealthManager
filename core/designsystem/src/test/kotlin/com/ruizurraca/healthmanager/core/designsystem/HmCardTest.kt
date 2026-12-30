@@ -21,8 +21,9 @@ import kotlin.test.assertEquals
 
 /**
  * DESIGN §3.9: `HmCard` is the only card. What must hold for every screen at once is that a clickable
- * card is a real `Card(onClick)` — the ripple follows the 28 dp corners, one node with one click
+ * card is a real `Card(onClick)` — the ripple follows the 20 dp corners, one node with one click
  * action — and that an inert card exposes no action at all, so a screen reader never announces one.
+ * DESIGN §14.1: the fill is the card tone, and a card carries no accent and no border.
  */
 @RunWith(RobolectricTestRunner::class)
 class HmCardTest {
@@ -39,7 +40,7 @@ class HmCardTest {
         val clicks = AtomicInteger()
         composeRule.setContent {
             HmTheme(dynamicColor = false) {
-                HmCard(accent = AccentKey.STEPS, onClick = { clicks.incrementAndGet() }) {
+                HmCard(onClick = { clicks.incrementAndGet() }) {
                     Text("8,432")
                 }
             }
@@ -55,7 +56,7 @@ class HmCardTest {
     fun `given an inert card then it exposes no click action`() {
         composeRule.setContent {
             HmTheme(dynamicColor = false) {
-                HmCard(accent = AccentKey.WEIGHT, onClick = null) { Text("72.4") }
+                HmCard(onClick = null) { Text("72.4") }
             }
         }
 
@@ -64,16 +65,12 @@ class HmCardTest {
     }
 
     @Test
-    fun `given a card then the six accents stay distinguishable on the theme`() {
+    fun `given six cards then they render side by side without a duplicate tag`() {
         composeRule.setContent {
             HmTheme(darkTheme = true, dynamicColor = false) {
                 Column(verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap)) {
                     AccentKey.entries.forEach { key ->
-                        HmCard(
-                            accent = key,
-                            onClick = null,
-                            modifier = Modifier.testTag("card.${key.name}"),
-                        ) {
+                        HmCard(onClick = null, modifier = Modifier.testTag("card.${key.name}")) {
                             Text(key.name)
                         }
                     }
@@ -91,7 +88,7 @@ class HmCardTest {
     fun `given a card with a caller modifier then the caller tag lives on the card`() {
         composeRule.setContent {
             HmTheme(dynamicColor = false) {
-                HmCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.testTag("steps.card")) {
+                HmCard(onClick = null, modifier = Modifier.testTag("steps.card")) {
                     Text("8,432")
                 }
             }
@@ -100,17 +97,21 @@ class HmCardTest {
         composeRule.onNodeWithTag("steps.card").assertIsDisplayed()
     }
 
+    /** DESIGN §14.1: a card fills with `surfaceContainerLow`, the card tone, not the screen's. */
     @Test
-    fun `given a card in the dark theme then it fills with the surface token`() {
-        var surface: androidx.compose.ui.graphics.Color? = null
+    fun `given a card in the dark theme then it fills with the card tone`() {
+        var card: androidx.compose.ui.graphics.Color? = null
+        var screen: androidx.compose.ui.graphics.Color? = null
         composeRule.setContent {
             HmTheme(darkTheme = true, dynamicColor = false) {
-                surface = MaterialTheme.colorScheme.surface
-                HmCard(accent = AccentKey.SLEEP, onClick = null) { Text("7 h 12 min") }
+                card = MaterialTheme.colorScheme.surfaceContainerLow
+                screen = MaterialTheme.colorScheme.background
+                HmCard(onClick = null) { Text("7 h 12 min") }
             }
         }
         composeRule.waitForIdle()
 
-        assertEquals(HmDarkColors.surface, surface)
+        assertEquals(HmDarkColors.card, card)
+        assertEquals(HmDarkColors.background, screen)
     }
 }

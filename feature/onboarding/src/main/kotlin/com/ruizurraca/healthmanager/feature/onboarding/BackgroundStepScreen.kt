@@ -6,13 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -20,11 +16,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
+import com.ruizurraca.healthmanager.core.designsystem.HmButton
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
+import com.ruizurraca.healthmanager.core.designsystem.HmOutlinedButton
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.designsystem.HmTonalButton
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 
 /**
@@ -63,7 +62,7 @@ fun BackgroundStepScreen(
                     onAllowHistory = onAllowHistory,
                 )
                 // The screen's one filled button (DESIGN §6.1); the two options above are tonal.
-                Button(
+                HmButton(
                     onClick = onFinish,
                     enabled = state.finishEnabled,
                     modifier =
@@ -74,7 +73,7 @@ fun BackgroundStepScreen(
                 ) {
                     Text(stringResource(R.string.onboarding_finish))
                 }
-                OutlinedButton(
+                HmOutlinedButton(
                     onClick = onBack,
                     modifier = Modifier.padding(top = HmSpacing.grid),
                 ) {
@@ -117,7 +116,6 @@ private fun BackgroundCard(
     // A card with its own tonal buttons (DESIGN §6.1): the two optional permissions are choices, and a
     // card is what says so. `Finish` stays the screen's only filled button.
     HmCard(
-        accent = AccentKey.SLEEP,
         tag = "onboarding.background.card",
         modifier = Modifier.padding(top = HmSpacing.cardGap),
     ) {
@@ -135,13 +133,13 @@ private fun BackgroundCard(
                 )
 
             BackgroundDecision.UNDECIDED -> {
-                FilledTonalButton(
+                HmTonalButton(
                     onClick = onAllowBackground,
                     enabled = !state.requestInFlight,
                 ) {
                     Text(stringResource(R.string.onboarding_background_allow))
                 }
-                TextButton(
+                HmTextButton(
                     onClick = onSkip,
                     modifier = Modifier.testTag("background.not_now_button"),
                 ) {
@@ -165,7 +163,6 @@ private fun HistoryCard(
     onAllowHistory: () -> Unit,
 ) {
     HmCard(
-        accent = AccentKey.STEPS,
         tag = "onboarding.history.card",
         modifier = Modifier.padding(top = HmSpacing.cardGap),
     ) {
@@ -182,7 +179,7 @@ private fun HistoryCard(
             )
         } else {
             // A tonal button: `Finish` is the screen's only filled one (DESIGN §6.1).
-            FilledTonalButton(
+            HmTonalButton(
                 onClick = onAllowHistory,
                 enabled = !state.requestInFlight,
             ) {

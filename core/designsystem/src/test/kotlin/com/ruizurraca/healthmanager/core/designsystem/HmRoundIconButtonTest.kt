@@ -24,8 +24,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * DESIGN §3.5, §3.9: a round icon button is a 48 dp circle with a `surface` fill, a 1 dp `outline` ring
- * and a 20 dp icon. It is the header's only action surface, so a 44 dp button or a disabled one that
+ * DESIGN §14.6: a round icon button is a 48 dp circle with a `surfaceContainerHigh` fill, a 20 dp icon
+ * and **no ring**. It is the header's only action surface, so a 44 dp button or a disabled one that
  * still answers a tap is a defect every screen would inherit.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -88,18 +88,20 @@ class HmRoundIconButtonTest {
         assertEquals(0, actions.size)
     }
 
+    /** DESIGN §14.6: the fill is the control tone, and there is no ring to test. */
     @Test
-    fun `given the theme then the ring is the outline token`() {
+    fun `given the theme then the fill is surfaceContainerHigh`() {
         var expected: Color? = null
         var actual: Color? = null
         composeRule.setContent {
             HmTheme(darkTheme = true, dynamicColor = false) {
-                expected = MaterialTheme.colorScheme.outline
-                actual = HmRoundIconButton.ringColor(MaterialTheme.colorScheme)
+                expected = MaterialTheme.colorScheme.surfaceContainerHigh
+                actual = HmRoundIconButton.fillColor(MaterialTheme.colorScheme)
             }
         }
         composeRule.waitForIdle()
 
         assertEquals(expected, actual)
+        assertEquals(HmDarkColors.control, actual)
     }
 }

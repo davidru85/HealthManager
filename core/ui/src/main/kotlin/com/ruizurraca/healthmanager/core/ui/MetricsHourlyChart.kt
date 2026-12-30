@@ -74,11 +74,17 @@ fun MetricsHourlyChart(
             val extent = ChartGeometry.bar(bar.value, max = maxValue, height = plot) ?: return@forEachIndexed
             drawRoundedBar(
                 color = if (bar.highlighted) accentColor else accentColor.copy(alpha = UNHIGHLIGHTED_ALPHA),
-                left = range.start,
-                width = range.endInclusive - range.start,
-                top = extent.start,
-                height = extent.endInclusive - extent.start,
-                radius = BAR_TOP_RADIUS,
+                // DESIGN §14.3: the hourly bars keep their 3 dp rounded tops; only the labeled bars and
+                // the week strip round all four corners.
+                bar =
+                    BarSpec(
+                        left = range.start,
+                        width = range.endInclusive - range.start,
+                        top = extent.start,
+                        height = extent.endInclusive - extent.start,
+                        radius = BAR_TOP_RADIUS,
+                        allCorners = false,
+                    ),
             )
         }
         drawPolyline(

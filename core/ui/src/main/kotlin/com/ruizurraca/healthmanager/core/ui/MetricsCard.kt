@@ -12,11 +12,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
-import com.ruizurraca.healthmanager.core.designsystem.HmCardBorder
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.shape
 
 /**
  * The list and detail card, now the shared `HmCard` (DESIGN §3.9): one implementation for the
@@ -27,21 +28,19 @@ import com.ruizurraca.healthmanager.core.designsystem.hmAccent
  */
 @Composable
 fun MetricsCard(
-    accent: AccentKey,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    HmCard(accent = accent, onClick = onClick, modifier = modifier, content = content)
+    HmCard(onClick = onClick, modifier = modifier, content = content)
 }
 
 /** An inert card: the weight list rows and any card with no destination. */
 @Composable
 fun MetricsStaticCard(
-    accent: AccentKey,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
-) = HmCard(accent = accent, onClick = null, modifier = modifier, content = content)
+) = HmCard(onClick = null, modifier = modifier, content = content)
 
 @Preview(name = "Card, light", showBackground = true)
 @Composable
@@ -56,11 +55,11 @@ private fun MetricsCardBoard(dark: Boolean) {
     HmTheme(darkTheme = dark, dynamicColor = false) {
         androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
             androidx.compose.foundation.layout.Column {
-                MetricsCard(accent = AccentKey.STEPS, onClick = {}) {
+                MetricsCard(onClick = {}) {
                     Text("TODAY", style = HmType.cardLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("12,345", style = HmType.cardValue, color = MaterialTheme.colorScheme.onSurface)
                 }
-                MetricsStaticCard(accent = AccentKey.WEIGHT) {
+                MetricsStaticCard {
                     Text("72.4 kg", style = HmType.cardValue, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
@@ -69,9 +68,10 @@ private fun MetricsCardBoard(dark: Boolean) {
 }
 
 /**
- * DESIGN §6.3, the list row: a neutral-border card with the `rowLabel` in the type accent, the
- * `listValue` headline, the caption lines, and a chevron centred at the end **only** when the row opens
- * something. One implementation, so the six lists cannot drift into six row shapes.
+ * DESIGN §6.3 and §14.6, the list row: a card with the `rowLabel` in the type accent, the `listValue`
+ * headline, the caption lines, and a chevron centred at the end **only** when the row opens something.
+ * One implementation, so the six lists cannot drift into six row shapes, and [position] is the only
+ * difference between the rows of one group.
  */
 @Composable
 fun MetricsListRow(
@@ -82,16 +82,17 @@ fun MetricsListRow(
     onClick: (() -> Unit)?,
     tag: String,
     modifier: Modifier = Modifier,
+    /** Where the row sits in its group: the two ends carry 24 dp, the inner corners 8 dp (§14.3). */
+    position: HmGroupPosition = HmGroupPosition.ONLY,
     headlineTag: String? = null,
     captionTags: List<String?> = emptyList(),
     chevronTag: String? = null,
 ) {
     HmCard(
-        accent = accent,
         onClick = onClick,
         modifier = modifier,
         tag = tag,
-        border = HmCardBorder.NEUTRAL,
+        shape = position.shape(),
     ) {
         androidx.compose.foundation.layout.Row(
             modifier = Modifier.fillMaxWidth(),

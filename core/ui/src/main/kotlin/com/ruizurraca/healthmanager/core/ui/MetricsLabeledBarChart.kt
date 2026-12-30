@@ -64,11 +64,15 @@ fun MetricsLabeledBarChart(
                 if (extent != null) {
                     drawRoundedBar(
                         color = accentColor,
-                        left = centre - barWidth / 2f,
-                        width = barWidth,
-                        top = extent.start,
-                        height = extent.endInclusive - extent.start,
-                        radius = BAR_TOP_RADIUS,
+                        bar =
+                            BarSpec(
+                                left = centre - barWidth / 2f,
+                                width = barWidth,
+                                top = extent.start,
+                                height = extent.endInclusive - extent.start,
+                                radius = BAR_RADIUS,
+                                allCorners = true,
+                            ),
                     )
                 }
                 if (labelsFit) {
@@ -83,7 +87,9 @@ fun MetricsLabeledBarChart(
 private const val BAR_WIDTH_FRACTION = 0.56f
 private const val LABEL_TOP = 0f
 private val LABELED_BAR_MAX = 26.dp
-private val BAR_TOP_RADIUS = 6.dp
+
+/** DESIGN §14.3: the labeled bars round all four corners by 8 dp. */
+private val BAR_RADIUS = 8.dp
 
 @Preview(name = "Labeled bars, light", showBackground = true)
 @Preview(

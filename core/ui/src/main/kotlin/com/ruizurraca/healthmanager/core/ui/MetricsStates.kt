@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,8 +22,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.HmElevation
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.ui.R
@@ -43,9 +44,9 @@ fun MetricsSkeletonCard(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .height(SKELETON_HEIGHT.dp)
                 .testTag("metrics.skeleton"),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.largeIncreased,
         color = MetricsTones.skeletonCard(MaterialTheme.colorScheme),
-        tonalElevation = 0.dp,
+        tonalElevation = HmElevation.flat,
     ) {
         Column(
             modifier = Modifier.padding(HmSpacing.cardPadding),
@@ -59,7 +60,7 @@ fun MetricsSkeletonCard(modifier: Modifier = Modifier) {
                         .height(BAR_HEIGHT.dp)
                         .background(
                             MetricsTones.skeletonBar(MaterialTheme.colorScheme),
-                            RoundedCornerShape(BAR_RADIUS.dp),
+                            CircleShape,
                         ).testTag("metrics.skeleton.bar"),
             )
             Box(
@@ -69,7 +70,7 @@ fun MetricsSkeletonCard(modifier: Modifier = Modifier) {
                         .height(BAR_HEIGHT.dp)
                         .background(
                             MetricsTones.skeletonBar(MaterialTheme.colorScheme),
-                            RoundedCornerShape(BAR_RADIUS.dp),
+                            CircleShape,
                         ).testTag("metrics.skeleton.bar.second"),
             )
         }
@@ -130,7 +131,7 @@ fun MetricsPermission(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onGrant, modifier = Modifier.testTag("metrics.grant")) {
+        HmTextButton(onClick = onGrant, modifier = Modifier.testTag("metrics.grant")) {
             Text(stringResource(R.string.grant_access))
         }
     }
@@ -159,7 +160,7 @@ fun MetricsBanner(
             modifier = Modifier.weight(1f),
         )
         if (actionLabel != null && onAction != null) {
-            TextButton(onClick = onAction, modifier = Modifier.testTag("metrics.banner_action")) {
+            HmTextButton(onClick = onAction, modifier = Modifier.testTag("metrics.banner_action")) {
                 Text(actionLabel)
             }
         }
@@ -168,7 +169,6 @@ fun MetricsBanner(
 
 private const val SKELETON_HEIGHT = 96
 private const val BAR_HEIGHT = 14
-private const val BAR_RADIUS = 7
 private const val SKELETON_FIRST_BAR_FRACTION = 0.35f
 private const val SKELETON_SECOND_BAR_FRACTION = 0.6f
 

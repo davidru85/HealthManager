@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.feature.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,10 +17,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmGroupPosition
+import com.ruizurraca.healthmanager.core.designsystem.shape
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 
 /**
@@ -40,6 +45,10 @@ fun SettingsValuesSection(
     }
 }
 
+/**
+ * DESIGN §14.7: the frequency is its own section now, so the eyebrow comes from the screen and this
+ * block draws only the disabled caption (when it applies) and its group of four rows.
+ */
 @Composable
 fun SettingsFrequencyBlock(
     values: SettingsValues,
@@ -47,7 +56,6 @@ fun SettingsFrequencyBlock(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(text = stringResource(R.string.settings_frequency), style = HmType.cardLabel)
         if (!values.syncChoicesEnabled) {
             Text(
                 text = stringResource(R.string.settings_frequency_disabled),
@@ -55,13 +63,14 @@ fun SettingsFrequencyBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        FrequencyChoice.entries.forEach { choice ->
+        FrequencyChoice.entries.forEachIndexed { index, choice ->
             ChoiceRow(
                 label = stringResource(choice.labelRes()),
                 selected = values.frequency == choice,
                 enabled = values.syncChoicesEnabled,
                 tag = "settings.frequency.${choice.name}",
                 onSelect = { onFrequency(choice) },
+                position = hmGroupPosition(index, FrequencyChoice.entries.size),
             )
         }
     }
@@ -75,13 +84,14 @@ fun SettingsUnitsBlock(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(text = stringResource(R.string.settings_units), style = HmType.cardLabel)
-        UnitChoice.entries.forEach { choice ->
+        UnitChoice.entries.forEachIndexed { index, choice ->
             ChoiceRow(
                 label = stringResource(choice.labelRes()),
                 selected = values.units == choice.unit,
                 enabled = true,
                 tag = "settings.units.${choice.name}",
                 onSelect = { onUnits(choice.unit) },
+                position = hmGroupPosition(index, UnitChoice.entries.size),
             )
         }
     }
@@ -105,6 +115,7 @@ private enum class UnitChoice(
         }
 }
 
+/** DESIGN §14.7: a radio row is a grouped `HmCard`, `cardPadding` across and `halfStep` down. */
 @Composable
 private fun ChoiceRow(
     label: String,
@@ -112,26 +123,33 @@ private fun ChoiceRow(
     enabled: Boolean,
     tag: String,
     onSelect: () -> Unit,
+    position: HmGroupPosition,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                // At least 48 dp and selectable over the whole row, announced as a radio button: a tap
-                // anywhere works and a screen reader knows it is one choice of a group (DESIGN §6.2).
-                .defaultMinSize(minHeight = HmShape.minTouchTarget)
-                .testTag(tag)
-                .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
-                .padding(vertical = HmSpacing.grid),
-        verticalAlignment = Alignment.CenterVertically,
+    HmCard(
+        shape = position.shape(),
+        contentPadding = PaddingValues(horizontal = HmSpacing.cardPadding, vertical = HmSpacing.halfStep),
+        tag = "settings.choice.card.$tag",
     ) {
-        RadioButton(selected = selected, onClick = null, enabled = enabled)
-        Text(
-            text = label,
-            style = HmType.body,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = HmSpacing.cardGap),
-        )
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    // At least 48 dp and selectable over the whole row, announced as a radio button: a tap
+                    // anywhere works and a screen reader knows it is one choice of a group (DESIGN §6.2).
+                    .defaultMinSize(minHeight = HmShape.minTouchTarget)
+                    .testTag(tag)
+                    .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = selected, onClick = null, enabled = enabled)
+            Text(
+                text = label,
+                // DESIGN §14.2: the selected choice is emphasized, the others stay the plain body.
+                style = if (selected) MaterialTheme.typography.bodyLargeEmphasized else HmType.body,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = HmSpacing.cardGap),
+            )
+        }
     }
 }
 

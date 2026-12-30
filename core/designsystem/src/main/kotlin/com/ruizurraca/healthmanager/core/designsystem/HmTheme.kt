@@ -2,7 +2,9 @@ package com.ruizurraca.healthmanager.core.designsystem
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -17,8 +19,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 
 /**
- * DESIGN §3.7 as values: every one of Material's colour roles, for both themes. It is a plain object
- * with no Compose in it so the mapping can be asserted role by role in a JVM test.
+ * DESIGN §3.7 and §14.1 as values: every one of Material's colour roles, for both themes. It is a plain
+ * object with no Compose in it so the mapping can be asserted role by role in a JVM test. Hierarchy is
+ * carried by the four surface tones, so every role that used to point at the single `surface` points at
+ * the tone DESIGN §14.1 assigns it.
  *
  * The fixed roles (`primaryFixed`…) are not in the design table; they take the matching container,
  * outline and text values, because the design has no fixed-tone variants to copy.
@@ -33,7 +37,7 @@ object HmColorRoles {
             inversePrimary = HmLightColors.primary,
             secondary = HmDarkColors.primary,
             onSecondary = HmDarkColors.background,
-            secondaryContainer = HmDarkColors.outline,
+            secondaryContainer = HmDarkColors.control,
             onSecondaryContainer = HmDarkColors.onSurface,
             tertiary = HmDarkColors.eyebrow,
             onTertiary = HmDarkColors.background,
@@ -41,12 +45,12 @@ object HmColorRoles {
             onTertiaryContainer = HmDarkColors.onSurface,
             background = HmDarkColors.background,
             onBackground = HmDarkColors.onSurface,
-            surface = HmDarkColors.surface,
+            surface = HmDarkColors.background,
             onSurface = HmDarkColors.onSurface,
-            surfaceVariant = HmDarkColors.surface,
+            surfaceVariant = HmDarkColors.inner,
             onSurfaceVariant = HmDarkColors.onSurfaceVariant,
-            surfaceTint = HmDarkColors.surface,
-            inverseSurface = HmLightColors.surface,
+            surfaceTint = HmDarkColors.background,
+            inverseSurface = HmLightColors.card,
             inverseOnSurface = HmLightColors.onSurface,
             error = HmDarkColors.error,
             onError = HmDarkColors.onError,
@@ -55,13 +59,13 @@ object HmColorRoles {
             outline = HmDarkColors.outline,
             outlineVariant = HmDarkColors.outline,
             scrim = HmDarkColors.background,
-            surfaceBright = HmDarkColors.surface,
-            surfaceDim = HmDarkColors.surface,
-            surfaceContainer = HmDarkColors.surface,
-            surfaceContainerHigh = HmDarkColors.surface,
-            surfaceContainerHighest = HmDarkColors.surface,
-            surfaceContainerLow = HmDarkColors.surface,
-            surfaceContainerLowest = HmDarkColors.surface,
+            surfaceBright = HmDarkColors.card,
+            surfaceDim = HmDarkColors.background,
+            surfaceContainer = HmDarkColors.inner,
+            surfaceContainerHigh = HmDarkColors.control,
+            surfaceContainerHighest = HmDarkColors.control,
+            surfaceContainerLow = HmDarkColors.card,
+            surfaceContainerLowest = HmDarkColors.card,
             primaryFixed = HmDarkColors.surfaceHeroStart,
             primaryFixedDim = HmDarkColors.outline,
             onPrimaryFixed = HmDarkColors.onSurface,
@@ -85,7 +89,7 @@ object HmColorRoles {
             inversePrimary = HmDarkColors.primary,
             secondary = HmLightColors.primary,
             onSecondary = Color.White,
-            secondaryContainer = HmLightColors.outline,
+            secondaryContainer = HmLightColors.control,
             onSecondaryContainer = HmLightColors.onSurface,
             tertiary = HmLightColors.eyebrow,
             onTertiary = Color.White,
@@ -93,12 +97,12 @@ object HmColorRoles {
             onTertiaryContainer = HmLightColors.onSurface,
             background = HmLightColors.background,
             onBackground = HmLightColors.onSurface,
-            surface = HmLightColors.surface,
+            surface = HmLightColors.background,
             onSurface = HmLightColors.onSurface,
-            surfaceVariant = HmLightColors.surface,
+            surfaceVariant = HmLightColors.inner,
             onSurfaceVariant = HmLightColors.onSurfaceVariant,
-            surfaceTint = HmLightColors.surface,
-            inverseSurface = HmDarkColors.surface,
+            surfaceTint = HmLightColors.background,
+            inverseSurface = HmDarkColors.card,
             inverseOnSurface = HmDarkColors.onSurface,
             error = HmLightColors.error,
             onError = HmLightColors.onError,
@@ -107,13 +111,13 @@ object HmColorRoles {
             outline = HmLightColors.outline,
             outlineVariant = HmLightColors.outline,
             scrim = HmLightColors.background,
-            surfaceBright = HmLightColors.surface,
-            surfaceDim = HmLightColors.surface,
-            surfaceContainer = HmLightColors.surface,
-            surfaceContainerHigh = HmLightColors.surface,
-            surfaceContainerHighest = HmLightColors.surface,
-            surfaceContainerLow = HmLightColors.surface,
-            surfaceContainerLowest = HmLightColors.surface,
+            surfaceBright = HmLightColors.card,
+            surfaceDim = HmLightColors.background,
+            surfaceContainer = HmLightColors.inner,
+            surfaceContainerHigh = HmLightColors.control,
+            surfaceContainerHighest = HmLightColors.control,
+            surfaceContainerLow = HmLightColors.card,
+            surfaceContainerLowest = HmLightColors.card,
             primaryFixed = HmLightColors.surfaceHeroStart,
             primaryFixedDim = HmLightColors.outline,
             onPrimaryFixed = HmLightColors.onSurface,
@@ -196,7 +200,8 @@ data class HmExtendedColors(
 val LocalHmExtendedColors = staticCompositionLocalOf { HmExtendedColors.light }
 
 /**
- * The single theme source (ADR-021). It follows the system setting; there is no in-app override.
+ * The single theme source (ADR-021, ADR-036). It follows the system setting; there is no in-app override.
+ * The theme is `MaterialExpressiveTheme` with `MotionScheme.expressive()` (DESIGN §14.5).
  *
  * Dynamic colour (Material You, ADR-021) is on, and the caller can turn it off for a deterministic
  * test or preview. It replaces only the seven roles [HmColorRoles.withDynamic] names.
@@ -220,10 +225,14 @@ fun HmTheme(
         }
     val extended = if (darkTheme) HmExtendedColors.dark else HmExtendedColors.light
     androidx.compose.runtime.CompositionLocalProvider(LocalHmExtendedColors provides extended) {
-        MaterialTheme(
+        // DESIGN §14.5 / ADR-036: the expressive motion scheme is the theme's, not each animation's.
+        // Compose scales every spring by the system animator scale, so "remove animations" still stops
+        // them without a branch of our own.
+        MaterialExpressiveTheme(
             colorScheme = colors,
-            typography = HmType.typography(),
+            motionScheme = MotionScheme.expressive(),
             shapes = HmShapes.material,
+            typography = HmType.typography(),
             content = content,
         )
     }

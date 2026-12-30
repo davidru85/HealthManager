@@ -8,13 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,11 +22,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
+import com.ruizurraca.healthmanager.core.designsystem.HmButton
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.HmIconBadge
-import com.ruizurraca.healthmanager.core.designsystem.HmShape
+import com.ruizurraca.healthmanager.core.designsystem.HmOutlinedButton
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmStatusChip
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmGroupPosition
+import com.ruizurraca.healthmanager.core.designsystem.shape
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
@@ -66,7 +69,17 @@ fun PermissionScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = HmSpacing.cardGap),
                 )
-                state.rows.forEach { row -> PermissionRowItem(row) }
+                // DESIGN §14.7: the six permission rows are one group, `cardGap` under the body text.
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
+                    verticalArrangement =
+                        androidx.compose.foundation.layout.Arrangement
+                            .spacedBy(HmSpacing.groupGap),
+                ) {
+                    state.rows.forEachIndexed { index, row ->
+                        PermissionRowItem(row = row, position = hmGroupPosition(index, state.rows.size))
+                    }
+                }
                 if (state.showDeniedMessage) {
                     Text(
                         text = stringResource(R.string.onboarding_permissions_denied),
@@ -77,7 +90,7 @@ fun PermissionScreen(
                 }
                 PermissionActions(state = state, onRequest = onRequest, onContinue = onContinue)
                 if (state.showSettingsButton) {
-                    TextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
+                    HmTextButton(onClick = onOpenSettings, modifier = Modifier.padding(top = HmSpacing.cardGap)) {
                         Text(stringResource(R.string.onboarding_open_settings))
                     }
                 }
@@ -99,7 +112,7 @@ private fun PermissionActions(
 ) {
     val allGranted = state.rows.isNotEmpty() && state.rows.all { it.granted }
     if (!allGranted) {
-        Button(
+        HmButton(
             onClick = onRequest,
             enabled = !state.requestInFlight,
             modifier =
@@ -111,7 +124,7 @@ private fun PermissionActions(
             Text(stringResource(R.string.onboarding_allow_access))
         }
     } else if (state.canContinue) {
-        Button(
+        HmButton(
             onClick = onContinue,
             modifier =
                 Modifier
@@ -124,7 +137,7 @@ private fun PermissionActions(
     }
     if (!allGranted && state.canContinue) {
         // Outlined, never filled: the secondary path keeps the partial grant usable.
-        OutlinedButton(
+        HmOutlinedButton(
             onClick = onContinue,
             modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
         ) {
@@ -139,38 +152,33 @@ private fun PermissionActions(
  * glance and the row matches the dashboard's cards.
  */
 @Composable
-private fun PermissionRowItem(row: PermissionRow) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HmIconBadge(
-            icon = painterResource(typeBadge(row.type)),
-            accent = typeAccent(row.type),
-            modifier = Modifier.padding(end = HmSpacing.cardGap),
-        )
-        Text(
-            text = stringResource(typeLabel(row.type)),
-            style = HmType.body,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        if (row.granted) {
-            // The design's own icon rather than a bare "✓" character: a screen reader pronounced the
-            // glyph as "tick" instead of reading a checked state, and the font's tick is not the
-            // Material Symbols one (DESIGN §6.1).
-            Icon(
-                painter = painterResource(DsR.drawable.ic_check),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(HmShape.iconSize).testTag("onboarding.granted_icon.${row.type.name}"),
+private fun PermissionRowItem(
+    row: PermissionRow,
+    position: HmGroupPosition,
+) {
+    HmCard(shape = position.shape(), tag = "onboarding.permission.${row.type.name}") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            HmIconBadge(
+                icon = painterResource(typeBadge(row.type)),
+                accent = typeAccent(row.type),
+                modifier = Modifier.padding(end = HmSpacing.cardGap),
+            )
+            Text(
+                text = stringResource(typeLabel(row.type)),
+                style = HmType.body,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            // DESIGN §14.6 and §14.7: the state is a chip, and a granted one draws the check itself — the
+            // design's own icon rather than a bare "✓", which a screen reader pronounced as "tick".
+            val grantedCopy =
+                stringResource(if (row.granted) R.string.onboarding_granted else R.string.onboarding_not_granted)
+            HmStatusChip(
+                text = grantedCopy,
+                granted = row.granted,
+                iconTag = "onboarding.granted_icon.${row.type.name}",
             )
         }
-        Text(
-            text = stringResource(if (row.granted) R.string.onboarding_granted else R.string.onboarding_not_granted),
-            style = HmType.unit,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

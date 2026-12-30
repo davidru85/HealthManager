@@ -28,17 +28,30 @@ class DashboardGridPolicyTest {
     }
 
     @Test
+    fun `given five cards in one column then every card spans the row`() {
+        assertEquals(listOf(1, 1, 1, 1, 1), DashboardGridPolicy.spans(5, columns = 1))
+    }
+
+    @Test
     fun `given five cards then the last spans the row it would leave half empty`() {
         assertEquals(listOf(1, 1, 1, 1, 2), DashboardGridPolicy.spans(5, columns = 2))
         assertEquals(listOf(1, 1, 1, 1, 3), DashboardGridPolicy.spans(5, columns = 3))
     }
 
+    /**
+     * DESIGN §14.7: below 600 dp at font scale 1.0 the grid is two columns; at 1.5 and more it drops to
+     * one, because a card at that scale no longer fits its label in half a phone. From 600 dp it is
+     * three, or two when the text is large.
+     */
     @Test
-    fun `given a width then the column count follows the design breakpoints`() {
-        assertEquals(2, DashboardGridPolicy.columns(360.dp))
-        assertEquals(2, DashboardGridPolicy.columns(599.dp))
-        assertEquals(3, DashboardGridPolicy.columns(600.dp))
-        assertEquals(3, DashboardGridPolicy.columns(1_000.dp))
+    fun `given a width and a font scale then the column count follows the design table`() {
+        assertEquals(2, DashboardGridPolicy.columns(599.dp, fontScale = 1.0f))
+        assertEquals(1, DashboardGridPolicy.columns(599.dp, fontScale = 1.5f))
+        assertEquals(3, DashboardGridPolicy.columns(600.dp, fontScale = 1.0f))
+        assertEquals(2, DashboardGridPolicy.columns(600.dp, fontScale = 2.0f))
+        assertEquals(2, DashboardGridPolicy.columns(360.dp, fontScale = 1.0f))
+        assertEquals(1, DashboardGridPolicy.columns(360.dp, fontScale = 1.5f))
+        assertEquals(3, DashboardGridPolicy.columns(1_000.dp, fontScale = 1.0f))
     }
 
     @Test

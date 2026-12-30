@@ -20,6 +20,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.ui.MetricsCard
 import com.ruizurraca.healthmanager.core.ui.MetricsHourlyChart
 import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
@@ -56,27 +57,27 @@ fun StepsDetailScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> {
-                item(key = "loading") { MetricsSkeletonCard() }
+                hmSection(key = "loading") { MetricsSkeletonCard() }
             }
 
             MetricsUiState.NoData -> {
-                item(key = "empty") { MetricsNoRecords() }
+                hmSection(key = "empty") { MetricsNoRecords() }
             }
 
             MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             }
 
             is MetricsUiState.PermissionMissing -> {
-                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                hmSection(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { content -> stepsItems(content) }
             }
 
             is MetricsUiState.Failed -> {
-                item(key = "banner") {
+                hmSection(key = "banner") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsFailed(state = state, onRetry = onRetry)
                 }
@@ -101,11 +102,11 @@ private fun eyebrowOf(state: MetricsUiState<StepsDayContent>): String? =
     }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.stepsItems(content: StepsDayContent) {
-    item(key = "summary") { SummaryCard(content) }
+    hmSection(key = "summary") { SummaryCard(content) }
     content.chart?.let { chart ->
-        item(key = "chart") { ChartCard(chart) }
+        hmSection(key = "chart") { ChartCard(chart) }
         if (chart.peakHour != null && chart.peakValue != null) {
-            item(key = "peak") { PeakCards(hour = chart.peakHour, value = chart.peakValue) }
+            hmSection(key = "peak") { PeakCards(hour = chart.peakHour, value = chart.peakValue) }
         }
     }
 }
@@ -145,7 +146,7 @@ private fun hourlyAxisLabels(): List<String> = stringArrayResource(R.array.steps
 
 @Composable
 private fun ChartCard(chart: StepsDayChart) {
-    MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.testTag("steps.detail.chart")) {
+    MetricsCard(onClick = null, modifier = Modifier.testTag("steps.detail.chart")) {
         Text(
             text = stringResource(R.string.steps_distribution),
             style = HmType.cardLabel,
@@ -277,7 +278,7 @@ private fun PeakCard(
     modifier: Modifier = Modifier,
     softWrap: Boolean = true,
 ) {
-    MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = modifier) {
+    MetricsCard(onClick = null, modifier = modifier) {
         Text(
             text = stringResource(labelRes),
             style = HmType.cardLabel,

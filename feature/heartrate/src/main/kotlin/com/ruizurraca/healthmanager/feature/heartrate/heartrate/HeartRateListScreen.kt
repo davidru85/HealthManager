@@ -1,12 +1,14 @@
 package com.ruizurraca.healthmanager.feature.heartrate.heartrate
 
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.designsystem.hmGroup
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.ui.AiPill
 import com.ruizurraca.healthmanager.core.ui.MetricsListRow
 import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
@@ -53,27 +55,27 @@ fun HeartRateListScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            MetricsUiState.NoData -> hmSection(key = "empty") { MetricsNoRecords() }
 
             MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             }
             is MetricsUiState.PermissionMissing -> {
-                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                hmSection(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { rows ->
-                    items(rows, key = { it.date.toString() }) { row ->
-                        HeartRateRowCard(row = row, onClick = { onOpenDay(row.date) })
+                    hmGroup(rows, key = { it.date.toString() }) { row, position ->
+                        HeartRateRowCard(row = row, position = position, onClick = { onOpenDay(row.date) })
                     }
                 }
             }
 
-            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Failed -> hmSection(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
-                items(state.value, key = { it.date.toString() }) { row ->
-                    HeartRateRowCard(row = row, onClick = { onOpenDay(row.date) })
+                hmGroup(state.value, key = { it.date.toString() }) { row, position ->
+                    HeartRateRowCard(row = row, position = position, onClick = { onOpenDay(row.date) })
                 }
             }
         }
@@ -83,6 +85,7 @@ fun HeartRateListScreen(
 @Composable
 private fun HeartRateRowCard(
     row: HeartRateListRow,
+    position: HmGroupPosition,
     onClick: () -> Unit,
 ) {
     // DESIGN §6.3: the day as the row label, the average with its unit as the headline, then the range,
@@ -94,6 +97,7 @@ private fun HeartRateRowCard(
         captions = listOfNotNull(row.range, row.resting?.let { stringResource(R.string.hr_resting, it) }, row.samples),
         onClick = onClick,
         tag = "heartrate.list.row.${row.date}",
+        position = position,
         headlineTag = "heartrate.list.value",
     )
 }

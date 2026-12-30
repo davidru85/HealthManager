@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,11 +11,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmStat
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmGroup
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.ui.AiPill
 import com.ruizurraca.healthmanager.core.ui.LabeledBar
 import com.ruizurraca.healthmanager.core.ui.MetricsFreshness
@@ -70,34 +72,34 @@ fun SleepListScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            MetricsUiState.NoData -> hmSection(key = "empty") { MetricsNoRecords() }
 
             MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             }
             is MetricsUiState.PermissionMissing -> {
-                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                hmSection(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { ui ->
                     ui.chart?.let { chart ->
-                        item(key = "chart") { SleepChartCard(chart) }
+                        hmSection(key = "chart") { SleepChartCard(chart) }
                     }
-                    items(ui.rows, key = { it.sessionId }) { row ->
-                        SleepRowCard(row = row, onClick = { onOpenSession(row.sessionId) })
+                    hmGroup(ui.rows, key = { it.sessionId }) { row, position ->
+                        SleepRowCard(row = row, position = position, onClick = { onOpenSession(row.sessionId) })
                     }
                 }
             }
 
-            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Failed -> hmSection(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
                 val ui = state.value
                 ui.chart?.let { chart ->
-                    item(key = "chart") { SleepChartCard(chart) }
+                    hmSection(key = "chart") { SleepChartCard(chart) }
                 }
-                items(ui.rows, key = { it.sessionId }) { row ->
-                    SleepRowCard(row = row, onClick = { onOpenSession(row.sessionId) })
+                hmGroup(ui.rows, key = { it.sessionId }) { row, position ->
+                    SleepRowCard(row = row, position = position, onClick = { onOpenSession(row.sessionId) })
                 }
             }
         }
@@ -107,7 +109,7 @@ fun SleepListScreen(
 /** The week's bars: one slot per wake date, then the average and the best (DESIGN §6.3, §12). */
 @Composable
 private fun SleepChartCard(chart: SleepListChart) {
-    MetricsStaticCard(accent = AccentKey.SLEEP, modifier = Modifier.testTag("sleep.list.chart")) {
+    MetricsStaticCard(modifier = Modifier.testTag("sleep.list.chart")) {
         Text(
             text = stringResource(R.string.sleep_week_title),
             style = HmType.cardLabel,
@@ -154,6 +156,7 @@ private const val NO_DATA = "--"
 @Composable
 private fun SleepRowCard(
     row: SleepListRow,
+    position: HmGroupPosition,
     onClick: () -> Unit,
 ) {
     MetricsListRow(
@@ -166,6 +169,7 @@ private fun SleepRowCard(
         captions = listOf(row.times),
         onClick = onClick,
         tag = "sleep.list.row.${row.sessionId}",
+        position = position,
         headlineTag = "sleep.list.value",
     )
 }

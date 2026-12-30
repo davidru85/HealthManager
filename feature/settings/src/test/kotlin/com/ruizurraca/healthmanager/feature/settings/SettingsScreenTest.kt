@@ -125,6 +125,38 @@ class SettingsScreenTest {
         assertEquals(1, dismissed)
     }
 
+    /**
+     * DESIGN §14.7: the sections run Sync, Sync frequency, Data, Access and Privacy, and "Sync
+     * frequency" is a heading of its own — the string `settings_frequency`, now an eyebrow instead of a
+     * label inside the sync card.
+     */
+    @Test
+    @org.robolectric.annotation.Config(qualifiers = "w411dp-h2400dp-xhdpi")
+    fun `given settings then each section heading is present in order`() {
+        render(state())
+
+        val headings =
+            listOf(
+                "settings.heading.sync",
+                "settings.heading.frequency",
+                "settings.heading.data",
+                "settings.heading.access",
+                "settings.heading.privacy",
+            )
+        // Tall enough that every section is composed at once, so the coordinates are comparable.
+        val tops =
+            headings.map { tag ->
+                composeRule
+                    .onNodeWithTag(tag)
+                    .assertIsDisplayed()
+                    .fetchSemanticsNode()
+                    .boundsInRoot.top
+            }
+
+        assertEquals(tops.sorted(), tops)
+        assertEquals(headings.size, tops.distinct().size)
+    }
+
     @Test
     fun `given a permission row then the permission copy wins`() {
         render(

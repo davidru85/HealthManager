@@ -1,11 +1,11 @@
 package com.ruizurraca.healthmanager.feature.steps
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +18,7 @@ import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
@@ -39,8 +40,8 @@ fun StepsCard(
     onOpen: (() -> Unit)? = null,
 ) {
     // The hero has no arrow: it opens the list but draws no affordance the design omits. It keeps the
-    // wash of DESIGN §3.3 and the accent border through `HmHeroCard`, and the label is in the type's
-    // accent rather than the muted card tone.
+    // gradient of DESIGN §14.1 through `HmHeroCard`, and the label is in the type's accent rather than
+    // the muted card tone.
     HmHeroCard(accent = AccentKey.STEPS, onClick = onOpen, modifier = modifier, tag = "steps.card") {
         // DESIGN §5.2 and the P13-04 card anatomy: the accent label precedes the state body in every
         // state, so the empty hero still says which card it is.
@@ -84,23 +85,27 @@ private fun ContentBody(content: StepsContent) {
     // A week with data but nothing today is not "no data": the hero says only what today lacks.
     val noToday = stringResource(R.string.steps_no_data_today)
     val spoken = content.value ?: noToday
-    // DESIGN §5.2: the unit sits inline on the same baseline as the value, in the accent colour, and
-    // is written once (problem 2 of the reference). A `Row` aligned on the baseline is what keeps it
-    // there when the value grows at 200 % font scale.
-    Row(verticalAlignment = Alignment.Bottom) {
-        Text(
-            text = content.value ?: "--",
-            style = HmType.heroValue,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = spoken },
-        )
-        Text(
-            text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
-            style = HmType.unit,
-            color = hmAccent(AccentKey.STEPS),
-            modifier = Modifier.padding(start = HmSpacing.grid, bottom = HmSpacing.grid),
-        )
-    }
+    // DESIGN §5.2 and §14.7: the unit sits on the value's baseline, in the accent colour, written
+    // once. A `FlowRow` aligned at the bottom keeps it there at any scale and lets it **wrap below**
+    // the figure rather than clip when a 52 sp number fills the card.
+    androidx.compose.foundation.layout
+        .FlowRow(
+            itemVerticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
+        ) {
+            Text(
+                text = content.value ?: "--",
+                style = HmType.heroValue,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("steps.value").clearAndSetSemantics { contentDescription = spoken },
+            )
+            Text(
+                text = stringResource(com.ruizurraca.healthmanager.core.designsystem.R.string.steps_unit),
+                style = HmType.unit,
+                color = hmAccent(AccentKey.STEPS),
+                modifier = Modifier.padding(bottom = HmSpacing.grid),
+            )
+        }
     if (content.value == null) {
         Text(text = noToday, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -119,7 +124,7 @@ private fun PermissionBody(
     onGrant: () -> Unit,
 ) {
     Text(text = stringResource(R.string.steps_permission_missing), style = HmType.body)
-    TextButton(onClick = onGrant, modifier = Modifier.testTag("steps.grant_button")) {
+    HmTextButton(onClick = onGrant, modifier = Modifier.testTag("steps.grant_button")) {
         Text(stringResource(R.string.steps_grant))
     }
     // Cached content stays visible: losing a permission is not a reason to hide what is already read.

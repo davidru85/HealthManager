@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
 
 /**
- * DESIGN §3.9 and §11.1: on `main` the lists and details drew on no surface at all, so in the dark theme
+ * DESIGN §3.9, §11.1 and §14.1: on `main` the lists and details drew on no surface at all, so in the dark theme
  * the back and refresh icons and every unstyled text fell back to black on a near-black background.
  * The frame also painted a stale line in the error colour, had unfilled skeleton bars, and the disabled
  * AI pill drew its label as `surface` at 55 % alpha — invisible, not merely quiet.
@@ -77,14 +77,14 @@ class MetricsTonesTest {
 
         // An unfilled Box draws nothing: the loading state was structurally present and visually absent.
         assertEquals(HmDarkColors.outline, tones.skeletonBar)
-        assertEquals(HmDarkColors.surface, tones.skeletonCard)
+        assertEquals(HmDarkColors.card, tones.skeletonCard)
     }
 
     @Test
     fun `given the AI pill then its content is a visible colour at full opacity`() {
         val tones = capture()
 
-        assertEquals(HmDarkColors.surface, tones.pillFill)
+        assertEquals(HmDarkColors.card, tones.pillFill)
         assertEquals(HmDarkColors.outline, tones.pillBorder)
         assertEquals(HmDarkColors.onSurfaceVariant, tones.pillContent)
         assertEquals(1f, tones.pillContent.alpha)

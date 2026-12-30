@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +44,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmEyebrow
 import com.ruizurraca.healthmanager.core.designsystem.HmRoundIconButton
 import com.ruizurraca.healthmanager.core.designsystem.HmScreenHeader
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.domain.Freshness
@@ -91,7 +93,15 @@ fun DashboardScreen(
     EdgeToEdgeContent(modifier = modifier) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            // DESIGN §14.6: the snackbar takes the `large` corner, like a banner.
+            snackbarHost = {
+                SnackbarHost(snackbarHostState) { data ->
+                    androidx.compose.material3.Snackbar(
+                        snackbarData = data,
+                        shape = MaterialTheme.shapes.large,
+                    )
+                }
+            },
             containerColor = MaterialTheme.colorScheme.background,
         ) { padding ->
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -107,9 +117,11 @@ fun DashboardScreen(
                                 onRefresh = onRefresh,
                                 isRefreshing = isRefreshing,
                             )
+                            // DESIGN §14.2: a stale line is the emphasized caption, so the fact that
+                            // the numbers are old reads before the numbers do.
                             Text(
                                 text = freshnessText(state),
-                                style = HmType.caption,
+                                style = freshnessStyle(state),
                                 color = freshnessColor(state),
                                 modifier = Modifier.testTag("dashboard.freshness"),
                             )
@@ -154,7 +166,7 @@ private fun DegradedLine(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (state.degradedMode == DegradedMode.BACKGROUND_PERMISSION_MISSING) {
-            androidx.compose.material3.TextButton(
+            HmTextButton(
                 onClick = { onBannerAction(BannerAction.TURN_ON_BACKGROUND) },
                 modifier = Modifier.testTag("dashboard.degraded_action"),
             ) {
@@ -163,6 +175,15 @@ private fun DegradedLine(
         }
     }
 }
+
+/** DESIGN §14.2: `bodyMediumEmphasized` while the data is stale, the plain caption otherwise. */
+@Composable
+private fun freshnessStyle(state: DashboardUiState): androidx.compose.ui.text.TextStyle =
+    if (state.freshness is Freshness.Stale) {
+        MaterialTheme.typography.bodyMediumEmphasized
+    } else {
+        HmType.caption
+    }
 
 /**
  * Stale data is a warning, not an error: it says the saved numbers are old, which is not a failure.
@@ -192,7 +213,8 @@ private fun PullToRefresh(
         // foldable that unfolds or a rotation re-lays out without a relaunch, and the number is the
         // available width rather than the screen's, so insets are already accounted for.
         BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            val columns = DashboardGridPolicy.columns(maxWidth)
+            // DESIGN §14.7: at font scale 1.5 and above the grid drops one column.
+            val columns = DashboardGridPolicy.columns(maxWidth, LocalDensity.current.fontScale)
             val cap = DashboardGridPolicy.maxContentWidth(maxWidth)
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),

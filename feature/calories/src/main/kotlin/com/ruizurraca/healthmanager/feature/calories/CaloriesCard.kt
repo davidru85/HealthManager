@@ -13,6 +13,7 @@ import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
 import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
@@ -33,7 +34,7 @@ fun CaloriesCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.CALORIES)
-    HmCard(accent = AccentKey.CALORIES, onClick = onOpen, modifier = modifier, tag = "calories.card") {
+    HmCard(onClick = onOpen, modifier = modifier, tag = "calories.card") {
         HmCardHeader(
             label = stringResource(R.string.calories_caption),
             accent = AccentKey.CALORIES,
@@ -62,7 +63,7 @@ fun CaloriesCard(
                 }
             is CaloriesCardUiState.PermissionMissing -> {
                 HmCardCaption(text = stringResource(R.string.calories_need_access), style = HmType.unit)
-                androidx.compose.material3.TextButton(
+                HmTextButton(
                     onClick = onGrant,
                     modifier = Modifier.testTag("calories.grant_button"),
                 ) {
