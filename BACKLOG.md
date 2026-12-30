@@ -520,7 +520,7 @@ specification is `docs/tasks/P17.md`.
 ### 18.3 Navigation
 
 - [x] **P18-07** Transitions per route pair (shared axis, fade through, container cross-fade). **Done when:** every pair is tested on the real graph.
-- [ ] **P18-08** Predictive back. **Done when:** pop transitions follow the gesture and back-stack rules are unchanged.
+- [x] **P18-08** Predictive back. **Done when:** pop transitions follow the gesture and back-stack rules are unchanged.
 - [ ] **P18-09** Container transforms from dashboard card to list and list row to detail. **Done when:** all six types open and close with it and an off-screen row falls back safely.
 
 ### 18.4 Verification

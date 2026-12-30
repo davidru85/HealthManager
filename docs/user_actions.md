@@ -378,3 +378,23 @@ with no analytics, crash or ads SDK. The eight-row table and its evidence stay i
    again before the Play handoff.
 3. Nothing else in phase 16 needs you: the three sub-phases are merged, and the owner accepts ADR-033 and
    ADR-034 by that merge.
+
+---
+
+## 16. Phase 18 — the new motion and predictive back, on a device (added 2026-12-30)
+
+Phase 18.3 ships the transitions and predictive back; their feel can only be judged on a device. Install
+the debug build (`./gradlew :app:installDebug`) and, with the system gesture navigation on, check:
+
+| Check | Pass when |
+| --- | --- |
+| Dashboard card → its list → back | the card grows into the screen and shrinks back, no flash, no jump |
+| List row → its detail → back | the same, from the row |
+| Settings and back | the screens slide a short distance and cross-fade, and the slide points the same way the text does in Spanish and in Arabic |
+| Swipe back slowly from each screen | the screen follows the finger and cancelling restores it |
+| "Remove animations" on | screens change at once, with no slide and no fade |
+| Wallpaper colours | buttons follow the wallpaper; cards and accents stay warm |
+| TalkBack | focus lands on the new screen's title after a transition, not on the screen it left |
+
+The full checklist of P18-10 adds the font scale, the cold-start measurement and the baseline profile; this
+section is the part 18.3 changed.

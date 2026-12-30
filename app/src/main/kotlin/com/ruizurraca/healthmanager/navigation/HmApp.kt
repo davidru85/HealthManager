@@ -78,6 +78,10 @@ private fun HmGraph(
         exitTransition = { transitions.exit(pattern()) },
         popEnterTransition = { transitions.popEnter(pattern()) },
         popExitTransition = { transitions.popExit(pattern()) },
+        // DESIGN §14.8: while the back gesture runs the library uses the predictive pair, not
+        // popEnter/popExit, and its own defaults are a fade plus a scale to 0.7.
+        predictivePopEnterTransition = { _ -> transitions.popEnter(pattern()) },
+        predictivePopExitTransition = { _ -> transitions.popExit(pattern()) },
     ) {
         composable(Routes.ONBOARDING) {
             OnboardingRoute(
