@@ -39,6 +39,7 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 | [033](033-heart-rate-chunked-transactions.md) | Heart rate applies a page in chunks and saves the token after the page | Accepted on merge of P16 16.1 — P16-02 |
 | [034](034-lists-and-details-per-type-module.md) | Lists and details live in their type module, shared UI in `:core:ui` | Accepted on merge of P16 16.1 — P16-02 |
 | [035](035-version-code-starts-above-v1.md) | `versionCode` starts at 3, above the last v1 build | Accepted 2026-12-29 — POT-001; supersedes ADR-028's starting value, not its deployment policy |
+| [036](036-m3-expressive.md) | Material 3 Expressive, tonal surfaces and navigation transitions | Proposed |
 
 ADR-001..ADR-020 were reviewed decision by decision against `docs/HealthManager_definition.md` (P0-01, 2026-12-14); each Decision section matches its row in the definition's Decisions table. ADR-021 (non-functional requirements) is added by P0-04 and ADR-022 (charts) by P8-02.
 

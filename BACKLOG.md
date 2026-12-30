@@ -507,19 +507,19 @@ specification is `docs/tasks/P17.md`.
 
 ### 18.1 Design
 
-- [ ] **P18-01** Design revision of `docs/DESIGN.md` (token tables, transition map) and ADR-036, with the APIs verified on the resolved artifacts. **Done when:** the owner has accepted both.
+- [~] **P18-01** Design revision of `docs/DESIGN.md` (token tables, transition map) and ADR-036, with the APIs verified on the resolved artifacts. **Done when:** the owner has accepted both.
 
 ### 18.2 Design tokens
 
 - [ ] **P18-02** Expressive motion scheme in `HmTheme`; custom animations read it. **Done when:** tested, and "remove animations" still stops them.
 - [ ] **P18-03** Ten-step shape scale, spacing and elevation tokens; literals replaced. **Done when:** every remaining literal is listed with its reason.
 - [ ] **P18-04** The 15 emphasized type styles, defined and applied. **Done when:** no library default remains and 200 % font scale is checked.
-- [ ] **P18-05** Distinct warm surface tones for hierarchy. **Done when:** every new pair is measured and meets WCAG in both themes.
-- [ ] **P18-06** Stable Expressive options on shared components. **Done when:** 48 dp targets, tags and semantics hold.
+- [ ] **P18-05** Distinct warm surface tones for hierarchy; card borders removed. **Done when:** every new pair is measured and meets WCAG in both themes.
+- [ ] **P18-06** Stable Expressive components, connected list groups and the screen layouts of `docs/DESIGN.md` §14. **Done when:** 48 dp targets, tags and semantics hold.
 
 ### 18.3 Navigation
 
-- [ ] **P18-07** Transitions per route pair (shared axis, fade through) with theme springs. **Done when:** every pair is tested on the real graph.
+- [ ] **P18-07** Transitions per route pair (shared axis, fade through, container cross-fade). **Done when:** every pair is tested on the real graph.
 - [ ] **P18-08** Predictive back. **Done when:** pop transitions follow the gesture and back-stack rules are unchanged.
 - [ ] **P18-09** Container transforms from dashboard card to list and list row to detail. **Done when:** all six types open and close with it and an off-screen row falls back safely.
 
