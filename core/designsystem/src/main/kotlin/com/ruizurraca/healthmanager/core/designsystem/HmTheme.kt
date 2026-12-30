@@ -2,7 +2,9 @@ package com.ruizurraca.healthmanager.core.designsystem
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -196,7 +198,8 @@ data class HmExtendedColors(
 val LocalHmExtendedColors = staticCompositionLocalOf { HmExtendedColors.light }
 
 /**
- * The single theme source (ADR-021). It follows the system setting; there is no in-app override.
+ * The single theme source (ADR-021, ADR-036). It follows the system setting; there is no in-app override.
+ * The theme is `MaterialExpressiveTheme` with `MotionScheme.expressive()` (DESIGN §14.5).
  *
  * Dynamic colour (Material You, ADR-021) is on, and the caller can turn it off for a deterministic
  * test or preview. It replaces only the seven roles [HmColorRoles.withDynamic] names.
@@ -220,10 +223,14 @@ fun HmTheme(
         }
     val extended = if (darkTheme) HmExtendedColors.dark else HmExtendedColors.light
     androidx.compose.runtime.CompositionLocalProvider(LocalHmExtendedColors provides extended) {
-        MaterialTheme(
+        // DESIGN §14.5 / ADR-036: the expressive motion scheme is the theme's, not each animation's.
+        // Compose scales every spring by the system animator scale, so "remove animations" still stops
+        // them without a branch of our own.
+        MaterialExpressiveTheme(
             colorScheme = colors,
-            typography = HmType.typography(),
+            motionScheme = MotionScheme.expressive(),
             shapes = HmShapes.material,
+            typography = HmType.typography(),
             content = content,
         )
     }
