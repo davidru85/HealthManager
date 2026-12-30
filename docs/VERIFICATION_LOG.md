@@ -280,3 +280,50 @@ to build without the four `RELEASE_*` values, and those are the owner's to add. 
 also needs an authorized device; both are open until P10-01's device step runs.
 
 Emulator stopped after the run.
+
+## Phase 18 screens, font scale and animator scale, 2026-12-30 (P18-10, emulator only)
+
+Observed on `emulator-5554` (`Pixel_9_Pro` AVD, API 37, 1280×2856 at 480 dpi), debug APK of
+`task/18-04-verification`. The six read permissions were granted with `pm grant`; the dashboard was
+reached by opening the app, because this AVD's Health Connect store has no records of its own and the
+Toolbox is not installed on it.
+
+| Observation | Result |
+| --- | --- |
+| Dashboard at font scale 1.0, light and dark | One 32 sp title, the steps hero, then the grid in the §5.1 order: Heart rate, Sleep, Weight, Calories, Exercise, with Exercise spanning the row. |
+| Dashboard at font scale 2.0 | **One column**, the hero's value and unit on one line each, the weekday strip inside the hero, no clipping at any card. Fixed by P18-10 below. |
+| Lists at 1.0 and 2.0, light and dark | Header, freshness, footer and the history-access button fit. At 2.0 the button wraps to two lines and its pill grows with it, which is the intended `HmButton` behaviour. |
+| Steps detail at 1.0 | Hero `4,040 steps`, the chart, the legend on **one** line, and the two peak cards stacked with the hour range on one line. |
+| Steps detail at 2.0 | **Defect found and fixed**: the legend's third entry, `Total (4,040)`, collapsed to a 13 dp column instead of wrapping to a second line. |
+| Settings at 1.0 and 2.0 | Sections `Sync`, `Sync frequency`, then the frequency group; the six type rows in groups; `Sync now` outside any card; no divider anywhere. |
+| Animator scales at 0 | With `animator_duration_scale`, `transition_animation_scale` and `window_animation_scale` all at `0`, a screenshot 250 ms after tapping the steps card shows the destination **fully drawn** — header, hero, day row and footer — with no intermediate frame. |
+| Animator scales restored | All three back at `1`; `font_scale` back at `1.0`; night mode back to `no`. |
+
+**Defect fixed in this item.** The legend was a plain `Row`. A `Row` gives no intrinsic minimum to its
+children, so at 200 % the long third entry was measured at a fraction of its width and drew one
+character per line (`13 dp` wide, measured from the semantics bounds in a Robolectric test that was then
+dropped: Robolectric reports every `Text` as 14 dp, so the assertion could not tell the defect from the
+fix). It is now a `FlowRow` with `softWrap` and a per-entry test tag, confirmed on the device.
+
+**Not observed here, and not claimed.**
+
+- **Container transforms and predictive back** are motion, and a screenshot cannot show whether the
+  card grows into the screen or whether the back gesture follows the finger. They have unit and graph
+  coverage (`NavPatternTest`, `NavTransitionTest`, `SharedContainerGraphTest`) and are left to the
+  owner's device run (section 16 of `docs/user_actions.md`).
+- **Rows and details with data** for sleep, weight, calories and exercise: this AVD has no records for
+  them and the Toolbox is not installed, and v1 is read-only, so no synthetic record could be created
+  without writing to Health Connect. Their empty states were captured instead; with rows they render
+  through the same `HmGroup`/`HmCard` components as the steps list captured above.
+- **TalkBack focus after a transition**, the wallpaper-derived colours, the serif zero and the startup
+  budget: the first three need a human, and the budget needs the release-signed `benchmark` variant.
+
+**Baseline profile: blocked, with evidence.** `./gradlew :baselineprofile:collectNonMinifiedBenchmarkBaselineProfile
+-Phm.release=true` fails at `:app:packageRelease` with `Release signing is not configured. Missing keys:
+RELEASE_KEYSTORE_PATH, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD`. The four
+names are present in `local.properties` with `RELEASE_KEYSTORE_PATH` left **empty**, so no keystore
+exists to sign with. Regenerating the profile therefore waits on the owner supplying the keystore; the
+existing `app/src/main/baselineProfiles` is unchanged by this task. The emulator was stopped after the
+run.
+
+Emulator stopped after the run.

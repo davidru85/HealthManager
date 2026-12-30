@@ -396,5 +396,22 @@ the debug build (`./gradlew :app:installDebug`) and, with the system gesture nav
 | Wallpaper colours | buttons follow the wallpaper; cards and accents stay warm |
 | TalkBack | focus lands on the new screen's title after a transition, not on the screen it left |
 
-The full checklist of P18-10 adds the font scale, the cold-start measurement and the baseline profile; this
-section is the part 18.3 changed.
+### 16.1 Font scale, cold start and the keystore (added 2026-12-30)
+
+| Check | Pass when |
+| --- | --- |
+| Font scale 200 % | the dashboard is one column and nothing is clipped; the steps legend wraps to two lines |
+| Cold start | `startupCompilationPartial` median `timeToFullDisplayMs` < 500 ms on the signed `benchmark` variant with a warm cache |
+| Serif figures | the zero reads as a zero in the hero, the cards and the chart axes |
+
+**Two things the agent could not do, and why.**
+
+1. **The baseline profile** cannot be regenerated until a keystore exists. `RELEASE_KEYSTORE_PATH` is
+   empty in `local.properties`, so `:app:packageRelease` refuses to build and both the benchmark and the
+   profile generator stop there. Put a real keystore path in `local.properties` (or export the four
+   `RELEASE_*` values) and the command is
+   `./gradlew :baselineprofile:collectNonMinifiedBenchmarkBaselineProfile -Phm.release=true`.
+2. **The device checks above** need a person: a screenshot cannot show a card growing into a screen, a
+   back gesture following a finger, or where TalkBack puts focus. The emulator run of 2026-12-30 covered
+   the screens, both font scales, both themes and the three animator scales at 0; it is recorded in
+   `docs/VERIFICATION_LOG.md`.

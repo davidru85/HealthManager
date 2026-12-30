@@ -525,7 +525,7 @@ specification is `docs/tasks/P17.md`.
 
 ### 18.4 Verification
 
-- [ ] **P18-10** Startup goal, accessibility, both themes and the owner's device run. **Done when:** the observations are recorded and accepted.
+- [ ] **P18-10** Startup goal, accessibility, both themes and the owner's device run. **Agent part done and recorded 2026-12-30** in `docs/VERIFICATION_LOG.md`: all screens of §14.7 at font scale 1.0 and 2.0 in light and dark on `emulator-5554`, which found and fixed a real defect (the steps legend collapsed to a 13 dp column at 200 % and is now a wrapping `FlowRow`), and the three animator scales at 0, where the destination was fully drawn 250 ms after the tap. **Two things block the item, both with evidence.** (1) The baseline profile needs the release keystore: `RELEASE_KEYSTORE_PATH` is empty in `local.properties`, so `:app:packageRelease` fails naming only the four missing keys and both the benchmark and the profile generator stop there; `app/src/main/baselineProfiles` is unchanged. (2) The device checks that a screenshot cannot make — container transforms, the slow back swipe, TalkBack focus, the wallpaper colours, the serif zero and the startup median — are section 16 of `docs/user_actions.md` and are the owner's. **Done when:** the keystore exists, the profile is regenerated, the owner's observations are recorded and accepted.
 
 **Done when:** P18-01..P18-10 are done and the owner has accepted them on a device.
 

@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.feature.steps.steps
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -170,9 +171,12 @@ private fun ChartCard(chart: StepsDayChart) {
                 },
         )
         // The legend names all three marks; `[Q13]=A` keeps the unit out of it and in the summary.
-        Row(
+        // A `FlowRow`, not a `Row`: at 200 % the three entries do not fit on one line, and a `Row`
+        // squeezes the last one into a one-character column instead of moving it to a second line.
+        FlowRow(
             modifier = Modifier.fillMaxWidth().testTag("steps.detail.legend"),
             horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+            verticalArrangement = Arrangement.spacedBy(HmSpacing.groupGap),
         ) {
             LegendEntry(R.string.steps_legend_hourly)
             LegendEntry(R.string.steps_legend_cumulative)
@@ -195,6 +199,10 @@ private fun LegendEntry(
             },
         style = HmType.caption,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        // `softWrap` lets the entry break between its own words; without it a squeezed entry keeps
+        // its one line and the `FlowRow` has nothing to wrap, so it shrinks it to a column.
+        softWrap = true,
+        modifier = Modifier.testTag("steps.detail.legend.entry"),
     )
 }
 
