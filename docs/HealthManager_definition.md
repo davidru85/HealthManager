@@ -159,7 +159,12 @@ enum class HealthDataType { STEPS, EXERCISE, SLEEP, WEIGHT, HEART_RATE, CALORIES
 sealed interface SyncStatus {
     val lastSuccessAt: Instant?
     data class Idle(override val lastSuccessAt: Instant?) : SyncStatus
-    data class Running(override val lastSuccessAt: Instant?, val pending: Set<HealthDataType>) : SyncStatus
+    data class Running(
+        override val lastSuccessAt: Instant?,
+        val pending: Set<HealthDataType>,
+        /** P17-02: true from the moment a sync control starts or joins the run; process-wide. */
+        val userRequested: Boolean = false,
+    ) : SyncStatus
     data class Failed(override val lastSuccessAt: Instant?, val reason: SyncFailure) : SyncStatus
 }
 
@@ -413,7 +418,7 @@ Every screen subscribes to both Room and the sync status: the first value comes 
 1. `MainActivity` mounts the `NavHost` and `DashboardViewModel` subscribes to Room and `SyncStatus`.
 2. Room emits its cached data and the UI renders the content with its age ("Updated 3 h ago").
 3. In parallel, `ProcessLifecycleOwner` reports `ON_START` and `SyncCoordinator` launches a sync if one is due.
-4. `SyncStatus` moves to `Running`. The UI applies Phase 17's presentation rule: with a cached successful Room refresh less than seven elapsed days old, no running visual or announcement appears; otherwise the existing discreet indicator appears without covering content.
+4. `SyncStatus` moves to `Running`. The UI applies Phase 17's presentation rule: with a cached successful Room refresh less than seven elapsed days old and no user request, no running visual or announcement appears; otherwise the existing discreet indicator appears without covering content. A sync the user starts from any control is always shown (P17-02).
 5. The engine writes to Room; Room's `Flow`s emit again and the UI updates itself.
 6. `SyncStatus` returns to `Idle` with the new success time ("Updated just now"). A failed run keeps cached content and reports the existing non-blocking error.
 
@@ -447,7 +452,7 @@ class DashboardViewModel @Inject constructor(
 }
 ```
 
-`showRunningForDashboard` here names the presentation decision defined by Phase 17; it is not a new sync state. It is implemented by `QuietRefreshPolicy.showRunning(status, cache, clock)` in `:core:domain`: it returns true only for `SyncStatus.Running` when the surface's `SurfaceCache` is not recent, with "recent" meaning the persisted `lastSuccessAt` is present, the cache exists, and `now - lastSuccessAt < Duration.ofDays(7)` (strict; a future timestamp is recent). Type lists and details apply the same function using only their own type's `lastSuccessAt` and cached result; the dashboard uses `QuietRefreshPolicy.dashboardCache(typeStates, permissionState.grantedTypes)`, which is cached only when every permitted, non-permission-missing type has a persisted success and whose timestamp is the oldest of those successes. Age comes from the injected `Clock`; nothing reads a static clock. The policy never converts the status: `Failed`, `Idle`, `Running` and every timestamp keep reaching their existing consumers. In Compose, state is collected with `collectAsStateWithLifecycle()`.
+`showRunningForDashboard` here names the presentation decision defined by Phase 17; it is not a new sync state. It is implemented by `QuietRefreshPolicy.showRunning(status, cache, clock)` in `:core:domain`: it returns true only for `SyncStatus.Running` when the surface's `SurfaceCache` is not recent, with "recent" meaning the persisted `lastSuccessAt` is present, the cache exists, and `now - lastSuccessAt < Duration.ofDays(7)` (strict; a future timestamp is recent). It also returns true for any `SyncStatus.Running` whose `userRequested` is set (P17-02): a run the user started is shown on every surface, whatever the cache age, also when it joined an automatic run. Type lists and details apply the same function using only their own type's `lastSuccessAt` and cached result; the dashboard uses `QuietRefreshPolicy.dashboardCache(typeStates, permissionState.grantedTypes)`, which is cached only when every permitted, non-permission-missing type has a persisted success and whose timestamp is the oldest of those successes. Age comes from the injected `Clock`; nothing reads a static clock. The policy never converts the status: `Failed`, `Idle`, `Running` and every timestamp keep reaching their existing consumers. In Compose, state is collected with `collectAsStateWithLifecycle()`.
 
 ### UI state rules
 
@@ -455,7 +460,7 @@ class DashboardViewModel @Inject constructor(
 - First run without cache: an import state with per-block progress ("Importing week 2 of 5"), showing the days already imported.
 - Sync errors: non-blocking banner or snackbar; content stays visible.
 - Freshness: "Updated X ago" computed with the injected `Clock`; a visible warning past 24 hours.
-- Running sync: hidden entirely (no indicator, rotating icon, `Updating…` copy, progress semantics or live announcement) when the surface's Room cache was refreshed less than seven elapsed days ago (Phase 17, `QuietRefreshPolicy`); visible otherwise, including with no cache, no timestamp, or exactly seven days and older. Sync scheduling and writes are unchanged.
+- Running sync: hidden entirely (no indicator, rotating icon, `Updating…` copy, progress semantics or live announcement) when the surface's Room cache was refreshed less than seven elapsed days ago (Phase 17, `QuietRefreshPolicy`); visible otherwise, including with no cache, no timestamp, or exactly seven days and older. A sync the user started from a control is always visible, also when it joins an automatic run (P17-02); the five detail screens show the shared progress line only for it, and Settings "Sync now" stays enabled during a hidden automatic run so a tap makes it visible. Sync scheduling and writes are unchanged.
 - Type without permission: a card with a shortcut to grant the permission, without affecting the rest.
 - Day without data versus a zero day: different copy ("No records" and "0 steps").
 - No background permission: persistent notice on the dashboard with a shortcut to grant it (degraded mode).
@@ -687,9 +692,14 @@ must never change sync state or imply success. Full behavior and test requiremen
 **Done when:** P17-01 is merged with the strict seven-day boundary, all dashboard/list/detail surfaces,
 tests, and the UI/design documentation in agreement.
 
-**P17-02 (owner decision, 2026-12-30, not yet implemented):** a sync the user starts from a sync control is
-always shown, whatever the age of the cache, also when it joins an automatic run; automatic syncs keep the
-rule above. Until P17-02 merges, the presentation rules elsewhere in this document describe the app as built.
+**P17-02 (owner decision, 2026-12-30):** a sync the user starts from a sync control is **always** shown,
+whatever the age of the cache, also when it joins an automatic run; automatic syncs keep the rule above.
+The flag lives on `SyncStatus.Running.userRequested` and is process-wide, so the indicator follows the user
+from screen to screen. The repository marks every `MANUAL` call from a control as user-requested; the
+coordinator's own triggers and history's "Load more" (which calls the coordinator directly) leave it false.
+A request that joins a run in flight republishes the running status with the flag, and the flag resets when
+no run is left. Settings "Sync now" stays enabled during an automatic run the policy hides, so a tap joins
+it and makes it visible. Full behavior and test requirements are in `docs/tasks/P17.md`.
 
 ### Phase 18. Material 3 Expressive: design tokens and navigation transitions
 

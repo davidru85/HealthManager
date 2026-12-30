@@ -78,6 +78,14 @@ class SyncCoordinator(
     private var inFlight: Deferred<SyncReport>? = null
 
     /**
+     * P17-02: true while the run in flight was started, or joined, by a sync control. It is read by
+     * the publisher so every later progress update of that run keeps the flag, and it is cleared
+     * when no run is left (or the run is cancelled or fails).
+     */
+    @Volatile
+    private var userRequestedRun = false
+
+    /**
      * The process-wide status, updated by **every** trigger: a periodic or foreground run published
      * only through the caller's callback left the dashboard showing "not synced yet" after each
      * process start. The repository reads this flow directly.
@@ -85,13 +93,27 @@ class SyncCoordinator(
     private val _status = MutableStateFlow<SyncStatus>(SyncStatus.Idle(lastSuccessAt = null))
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
 
+    /**
+     * [userRequested] marks a run the user started from a sync control (P17-02). It is never derived
+     * from the trigger inside the coordinator: history's "Load more" raises a `MANUAL` run that must
+     * stay quiet, so the caller that represents user intent states it.
+     */
     suspend fun sync(
         trigger: SyncTrigger,
+        userRequested: Boolean = false,
         onStatus: (SyncStatus) -> Unit = this.onStatus,
     ): SyncReport {
         val publish: (SyncStatus) -> Unit = { status ->
-            _status.value = status
-            onStatus(status)
+            // Every running update of a user-requested run carries the flag, including the progress
+            // reports the engine sends after the first one.
+            val effective =
+                if (status is SyncStatus.Running && userRequestedRun) {
+                    status.copy(userRequested = true)
+                } else {
+                    status
+                }
+            _status.value = effective
+            onStatus(effective)
         }
         val claim = CompletableDeferred<SyncReport>()
         val joined =
@@ -99,10 +121,15 @@ class SyncCoordinator(
                 // A new grant must be read: joining a run that already read the grants would miss it.
                 inFlight?.takeIf { it.isActive && trigger != SyncTrigger.PERMISSIONS_GRANTED } ?: run {
                     inFlight = claim
+                    // A new run starts with the caller's intent, never the previous run's.
+                    userRequestedRun = userRequested
                     null
                 }
             }
-        if (joined != null) return joined.await()
+        if (joined != null) {
+            if (userRequested) upgradeInFlightRun(publish)
+            return joined.await()
+        }
 
         try {
             // The run holds `runMutex`; the claim above was taken under the short `mutex`.
@@ -120,15 +147,32 @@ class SyncCoordinator(
             claim.completeExceptionally(error)
             throw error
         } finally {
+            withContext(NonCancellable) {
+                mutex.withLock {
+                    if (inFlight === claim) {
+                        inFlight = null
+                        // No run is left: the next automatic trigger must not inherit the user's flag.
+                        userRequestedRun = false
+                    }
+                }
+            }
             // Never leave a joiner suspended: a RuntimeException used to skip completion entirely and
             // every caller that joined the run waited forever.
             if (!claim.isCompleted) {
                 claim.completeExceptionally(IllegalStateException("sync run ended without a result"))
             }
-            withContext(NonCancellable) {
-                mutex.withLock { if (inFlight === claim) inFlight = null }
-            }
         }
+    }
+
+    /**
+     * P17-02: a joiner that asked for the sync upgrades the run in flight. The current `Running` is
+     * republished with the flag, so every surface already showing the quiet run starts showing the
+     * one the user asked for, and later progress updates keep it until the run ends.
+     */
+    private fun upgradeInFlightRun(publish: (SyncStatus) -> Unit) {
+        userRequestedRun = true
+        val running = _status.value as? SyncStatus.Running
+        if (running != null) publish(running.copy(userRequested = true))
     }
 
     /** A run that may not start (no completed onboarding, or unlinked): nothing is read or written. */

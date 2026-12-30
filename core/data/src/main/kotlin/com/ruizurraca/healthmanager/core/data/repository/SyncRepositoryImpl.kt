@@ -28,5 +28,11 @@ class SyncRepositoryImpl(
 
     override fun observeTypeStates(): Flow<Map<HealthDataType, TypeSyncState>> = typeStates()
 
-    override suspend fun sync(trigger: SyncTrigger): SyncReport = coordinator.sync(trigger)
+    /**
+     * P17-02: every call through the repository comes from a sync control (dashboard, lists, details,
+     * Settings), so it is marked user-requested. The coordinator's automatic triggers (foreground,
+     * periodic, permission grant) and history's "Load more" call the coordinator directly.
+     */
+    override suspend fun sync(trigger: SyncTrigger): SyncReport =
+        coordinator.sync(trigger, userRequested = trigger == SyncTrigger.MANUAL)
 }

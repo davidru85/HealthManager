@@ -206,4 +206,16 @@ class ExerciseListRouteTest {
 
         composeRule.onNodeWithTag("metrics.progress").assertExists()
     }
+
+    @Test
+    fun `given a user requested run over a recent cache then the route shows the indicator`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(1))
+        sync.typeStates.value = typeState(lastSuccess)
+        // P17-02: a sync the user started is always shown, also over a recent cache.
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet(), userRequested = true)
+        render(sync)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
+    }
 }

@@ -34,6 +34,8 @@ fun ExerciseDetailScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    /** P17-02: the shared running line, true only for a sync the user started. */
+    progress: Boolean = false,
     heartRate: HeartRateChartCardUi? = null,
     onGrant: () -> Unit = {},
     onRetry: () -> Unit = {},
@@ -41,6 +43,7 @@ fun ExerciseDetailScreen(
     MetricsScreen(
         eyebrow = eyebrowOf(state) ?: stringResource(R.string.exercise_detail_title),
         title = stringResource(R.string.exercise_detail_title),
+        progress = progress,
         onBack = onBack,
         modifier = modifier,
         refresh = onRefresh,

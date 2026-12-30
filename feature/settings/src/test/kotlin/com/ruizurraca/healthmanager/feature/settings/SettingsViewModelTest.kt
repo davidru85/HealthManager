@@ -6,6 +6,8 @@ import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.SyncTrigger
+import com.ruizurraca.healthmanager.core.model.TypePhase
+import com.ruizurraca.healthmanager.core.model.TypeSyncState
 import com.ruizurraca.healthmanager.core.testing.MainDispatcherRule
 import com.ruizurraca.healthmanager.core.testing.TestDates
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
@@ -96,7 +98,7 @@ class SettingsViewModelTest {
     private fun viewModel(
         wiper: FakeWiper = FakeWiper(com.ruizurraca.healthmanager.core.domain.repository.WipeResult.SUCCESS),
     ) = SettingsViewModel(
-        observeOverview = ObserveSyncOverviewUseCase(repository),
+        observeOverview = ObserveSyncOverviewUseCase(repository, Clock.fixed(TestDates.NOW, ZoneOffset.UTC)),
         requestSync = RequestSyncUseCase(repository),
         syncRepository = repository,
         settingsRepository = settings,
@@ -137,12 +139,13 @@ class SettingsViewModelTest {
         }
 
     @Test
-    fun `given a running sync then the button is disabled and a click does nothing`() =
+    fun `given a user requested run then the button is disabled and a click does nothing`() =
         runTest {
             repository.status.value =
                 SyncStatus.Running(
                     TestDates.NOW,
                     pending = setOf(com.ruizurraca.healthmanager.core.model.HealthDataType.STEPS),
+                    userRequested = true,
                 )
             val viewModel = viewModel()
 
@@ -154,6 +157,40 @@ class SettingsViewModelTest {
 
                 // A second run on top of the first would double the Health Connect traffic.
                 assertTrue(repository.syncCalls.isEmpty())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given an automatic run the policy hides then the button stays enabled and a tap joins it`() =
+        runTest {
+            repository.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to
+                        TypeSyncState(
+                            HealthDataType.STEPS,
+                            TypePhase.UP_TO_DATE,
+                            lastSuccessAt = TestDates.NOW.minus(java.time.Duration.ofHours(1)),
+                            lastError = null,
+                            importProgress = null,
+                        ),
+                )
+            repository.status.value =
+                SyncStatus.Running(
+                    TestDates.NOW,
+                    pending = setOf(HealthDataType.STEPS),
+                    userRequested = false,
+                )
+            val viewModel = viewModel()
+
+            viewModel.state.test {
+                // P17-02: the quiet run does not block the user's own request.
+                assertEquals(true, awaitWhere { it.rows.any { row -> row.type == HealthDataType.STEPS } }.canSyncNow)
+
+                viewModel.syncNow()
+                advanceUntilIdle()
+
+                assertEquals(listOf(SyncTrigger.MANUAL), repository.syncCalls)
                 cancelAndIgnoreRemainingEvents()
             }
         }

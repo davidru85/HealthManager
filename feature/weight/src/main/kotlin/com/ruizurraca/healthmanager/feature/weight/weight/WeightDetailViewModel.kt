@@ -7,6 +7,7 @@ import com.ruizurraca.healthmanager.core.domain.format.DateFormatters
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightDetailUseCase
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.hasCachedContent
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,7 +27,7 @@ class WeightDetailViewModel
         dates: DateFormatters,
         private val unitsInput: WeightUnitsInput,
         labels: WeightDetailLabels,
-        private val observeTypeState: com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase,
+        private val syncDeps: com.ruizurraca.healthmanager.core.ui.DetailSyncDeps,
         private val requestSync: com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase,
         savedState: SavedStateHandle,
     ) : ViewModel() {
@@ -49,13 +50,28 @@ class WeightDetailViewModel
                                 mapper.map(it, system)
                             }
                         },
-                    typeState = observeTypeState(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT),
+                    typeState = syncDeps.state(com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT),
                 )
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                 initialValue = MetricsUiState.Loading,
             )
+
+        /**
+         * P17-02: the shared progress line. Automatic runs stay silent over a recent cache (P17-01);
+         * a sync the user started from this screen's refresh or retry always shows it.
+         */
+        val progress: StateFlow<Boolean> =
+            syncDeps
+                .running(
+                    com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT,
+                    state.map { it.hasCachedContent },
+                ).stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = false,
+                )
 
         fun refresh() {
             requestManualSync(requestSync)

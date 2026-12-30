@@ -27,6 +27,9 @@ import javax.inject.Inject
 /**
  * The settings screen's state. Sync is never launched from `init` (a screen visit must not start a
  * network-shaped job); `Sync now` is the only trigger, and it is a single call per accepted click.
+ *
+ * P17-02: an automatic run the quiet-refresh policy hides leaves the button enabled, so a tap joins
+ * it and makes it visible; only a run the user already started keeps the button disabled.
  */
 @HiltViewModel
 class SettingsViewModel
@@ -148,8 +151,10 @@ class SettingsViewModel
                 val (revocation, revocationClaim) = octet.revocation
                 SettingsUiState(
                     rows = rows.map(mapper::map),
-                    // Disabled while any type runs or a request is already claimed.
-                    canSyncNow = status !is SyncStatus.Running && !claimed,
+                    // A user-requested run disables the button: it was pressed and is in flight. An
+                    // automatic run the policy hides keeps it enabled, so a tap joins it and makes it
+                    // visible (P17-02).
+                    canSyncNow = !userRequestedRunning(status) && !claimed,
                     error = currentError,
                     values = currentValues,
                     wipeDialogVisible = wipeState.visible,
@@ -173,7 +178,9 @@ class SettingsViewModel
             )
 
         fun syncNow() {
-            if (syncRepository.status.value is SyncStatus.Running) return
+            // A run the user already started is in flight: a second tap is not a second sync. An
+            // automatic run is joined, not refused: the tap is exactly what makes it visible.
+            if (userRequestedRunning(syncRepository.status.value)) return
             // `compareAndSet` is the claim: a second click in the same frame loses it and does nothing.
             if (!inFlight.compareAndSet(expect = false, update = true)) return
             viewModelScope.launch {
@@ -186,6 +193,10 @@ class SettingsViewModel
                 }
             }
         }
+
+        /** P17-02: only a run the user started keeps the button disabled and a second tap out. */
+        private fun userRequestedRunning(status: SyncStatus): Boolean =
+            status is SyncStatus.Running && status.userRequested
 
         fun dismissError() {
             error.value = null

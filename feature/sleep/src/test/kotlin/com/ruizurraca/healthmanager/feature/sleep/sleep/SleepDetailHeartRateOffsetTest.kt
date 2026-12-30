@@ -10,6 +10,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HeartRatePoint
 import com.ruizurraca.healthmanager.core.model.HeartRateRange
 import com.ruizurraca.healthmanager.core.model.SleepDetail
+import com.ruizurraca.healthmanager.core.testing.FakeClock
 import com.ruizurraca.healthmanager.core.testing.TestDates
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeHeartRateRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSleepRepository
@@ -84,32 +85,7 @@ class SleepDetailHeartRateOffsetTest {
                     maxBpm = 60,
                     fromBuckets = false,
                 )
-            val viewModel =
-                SleepDetailViewModel(
-                    observeDetail = ObserveSleepDetailUseCase(sleep),
-                    requestSync = RequestSyncUseCase(FakeSyncRepository()),
-                    detailMapper =
-                        SleepDetailMapper(
-                            Formatters(UkLocale, deviceZone = { zone }),
-                            DateFormatters(UkLocale, deviceZone = { zone }),
-                        ),
-                    observeHeartRateRange = ObserveHeartRateRangeUseCase(ranges),
-                    observeTypeState =
-                        com.ruizurraca.healthmanager.core.domain.usecase
-                            .ObserveTypeStateUseCase(FakeSyncRepository()),
-                    heartRateMapper =
-                        HeartRateChartCardMapper(
-                            DateFormatters(UkLocale, deviceZone = { zone }),
-                            object : com.ruizurraca.healthmanager.core.ui.HeartRateChartCardLabels {
-                                override fun description(
-                                    min: Int,
-                                    average: Int,
-                                    max: Int,
-                                ): String = ""
-                            },
-                        ),
-                    savedState = SavedStateHandle(mapOf("sessionId" to "n1")),
-                )
+            val viewModel = viewModel(sleep, ranges)
 
             val card = withTimeout(2_000) { viewModel.heartRate.first { it != null } }
 
@@ -117,4 +93,41 @@ class SleepDetailHeartRateOffsetTest {
             assertEquals("23:00", card?.startLabel)
             assertEquals("24:00", card?.endLabel)
         }
+
+    private fun viewModel(
+        sleep: FakeSleepRepository,
+        ranges: FakeHeartRateRepository,
+    ): SleepDetailViewModel =
+        SleepDetailViewModel(
+            observeDetail = ObserveSleepDetailUseCase(sleep),
+            requestSync = RequestSyncUseCase(FakeSyncRepository()),
+            detailMapper =
+                SleepDetailMapper(
+                    Formatters(UkLocale, deviceZone = { zone }),
+                    DateFormatters(UkLocale, deviceZone = { zone }),
+                ),
+            observeHeartRateRange = ObserveHeartRateRangeUseCase(ranges),
+            syncDeps =
+                com.ruizurraca.healthmanager.core.ui.DetailSyncDeps(
+                    com.ruizurraca.healthmanager.core.domain.usecase
+                        .ObserveTypeStateUseCase(FakeSyncRepository()),
+                    com.ruizurraca.healthmanager.core.ui.SurfaceRunning(
+                        FakeSyncRepository(),
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
+                ),
+            heartRateMapper =
+                HeartRateChartCardMapper(
+                    DateFormatters(UkLocale, deviceZone = { zone }),
+                    object : com.ruizurraca.healthmanager.core.ui.HeartRateChartCardLabels {
+                        override fun description(
+                            min: Int,
+                            average: Int,
+                            max: Int,
+                        ): String = ""
+                    },
+                ),
+            savedState = SavedStateHandle(mapOf("sessionId" to "n1")),
+        )
 }

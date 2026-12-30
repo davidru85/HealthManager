@@ -11,6 +11,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.hasCachedContent
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,7 +39,7 @@ class HeartRateDayViewModel
         labels: HeartRateListLabels,
         private val heartRateMapper: com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper,
         savedState: SavedStateHandle,
-        private val observeTypeState: com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase,
+        private val syncDeps: com.ruizurraca.healthmanager.core.ui.DetailSyncDeps,
     ) : ViewModel() {
         /** A malformed date is null, and the screen renders its header plus No records. */
         private val date: LocalDate? =
@@ -64,7 +65,7 @@ class HeartRateDayViewModel
                         day.map { value ->
                             value?.takeIf { it.summary != null || it.range != null }?.let { mapper.map(it) }
                         },
-                    typeState = observeTypeState(com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE),
+                    typeState = syncDeps.state(com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE),
                 ).stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -84,6 +85,21 @@ class HeartRateDayViewModel
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = null,
+                )
+
+        /**
+         * P17-02: the shared progress line. Automatic runs stay silent over a recent cache (P17-01);
+         * a sync the user started from this screen's refresh or retry always shows it.
+         */
+        val progress: StateFlow<Boolean> =
+            syncDeps
+                .running(
+                    com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE,
+                    state.map { it.hasCachedContent },
+                ).stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = false,
                 )
 
         fun refresh() {

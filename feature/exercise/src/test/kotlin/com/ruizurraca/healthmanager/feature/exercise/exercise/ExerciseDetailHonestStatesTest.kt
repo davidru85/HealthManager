@@ -13,6 +13,8 @@ import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.model.TypeSyncState
+import com.ruizurraca.healthmanager.core.testing.FakeClock
+import com.ruizurraca.healthmanager.core.testing.TestDates
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeExerciseRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeHeartRateRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
@@ -90,7 +92,16 @@ class ExerciseDetailHonestStatesTest {
             dates = DateFormatters(UkLocale, deviceZone = zoneFn),
             rowLabels = Rows,
             heartRateMapper = HeartRateChartCardMapper(DateFormatters(UkLocale, deviceZone = zoneFn), ChartLabels),
-            observeTypeState = ObserveTypeStateUseCase(sync),
+            syncDeps =
+                com.ruizurraca.healthmanager.core.ui.DetailSyncDeps(
+                    com.ruizurraca.healthmanager.core.domain.usecase
+                        .ObserveTypeStateUseCase(sync),
+                    com.ruizurraca.healthmanager.core.ui.SurfaceRunning(
+                        sync,
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
+                ),
             savedState = SavedStateHandle(mapOf("sessionId" to "e1")),
         )
     }

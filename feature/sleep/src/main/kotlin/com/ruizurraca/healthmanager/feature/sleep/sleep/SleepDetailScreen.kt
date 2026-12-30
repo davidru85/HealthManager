@@ -51,6 +51,8 @@ fun SleepDetailScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    /** P17-02: the shared running line, true only for a sync the user started. */
+    progress: Boolean = false,
     heartRate: HeartRateChartCardUi? = null,
     onGrant: () -> Unit = {},
     onRetry: () -> Unit = {},
@@ -58,6 +60,7 @@ fun SleepDetailScreen(
     MetricsScreen(
         eyebrow = eyebrowOf(state) ?: stringResource(CoreStrings.string.metrics_eyebrow),
         title = stringResource(R.string.sleep_detail_title),
+        progress = progress,
         onBack = onBack,
         modifier = modifier,
         refresh = onRefresh,

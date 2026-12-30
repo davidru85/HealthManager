@@ -143,4 +143,44 @@ class QuietRefreshNavigationTest {
 
         composeRule.onNodeWithTag("metrics.progress").assertExists()
     }
+
+    @Test
+    fun `given an automatic run hidden then a user request joining it shows the indicator everywhere`() {
+        val sync = FakeSyncRepository()
+        val recent = TestDates.NOW.minus(Duration.ofDays(1))
+        sync.typeStates.value = state(recent)
+        sync.status.value = SyncStatus.Running(recent, setOf(HealthDataType.STEPS))
+        val steps =
+            FakeStepsRepository().apply {
+                data.value =
+                    listOf(
+                        com.ruizurraca.healthmanager.core.model.DailySteps(
+                            TestDates.TODAY,
+                            total = 1234,
+                            computedAt = TestDates.NOW,
+                        ),
+                    )
+            }
+        composeRule.setContent {
+            HmTheme {
+                StepsListRoute(
+                    viewModel = viewModel(sync, steps),
+                    onBack = {},
+                    onOpenDay = {},
+                    onGrant = {},
+                    onRequestHistory = {},
+                )
+            }
+        }
+
+        // An automatic run over a recent cache is quiet.
+        composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+
+        // The user taps a control: the coordinator republishes the same run with the flag, and the
+        // screen that was quiet shows it (P17-02). The process-wide status is the one that changed.
+        sync.status.value = SyncStatus.Running(recent, setOf(HealthDataType.STEPS), userRequested = true)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
+    }
 }

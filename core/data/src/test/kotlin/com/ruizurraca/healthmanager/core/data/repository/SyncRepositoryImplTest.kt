@@ -23,6 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * The adapter is thin by design: the coordinator decides and Room holds the phases. What it must get
@@ -71,6 +72,58 @@ class SyncRepositoryImplTest {
             // No persisted success exists in this fake database, and the status no longer invents
             // one from the clock: the age the dashboard shows comes from Room.
             assertEquals(SyncStatus.Idle(null), repository.status.value)
+        }
+
+    @Test
+    fun `given a manual sync through the repository then the running status is user requested`() =
+        runTest {
+            val seen = mutableListOf<SyncStatus>()
+            val coordinator =
+                SyncCoordinator(
+                    runner =
+                        SyncRunner { _, status ->
+                            status(setOf(HealthDataType.STEPS))
+                            report()
+                        },
+                    clock = clock,
+                    throttleWindow = Duration.ofMinutes(5),
+                    lastRunAtEpochMs = { null },
+                    onStatus = { seen += it },
+                )
+            val repository = SyncRepositoryImpl(coordinator) { emptyFlow() }
+
+            repository.sync(SyncTrigger.MANUAL)
+
+            // P17-02: a sync control always shows its run, so the repository flags what it raises.
+            val running = seen.filterIsInstance<SyncStatus.Running>()
+            assertTrue(running.isNotEmpty())
+            assertTrue(running.all { it.userRequested })
+        }
+
+    @Test
+    fun `given a foreground call through the repository then its running status is not user requested`() =
+        runTest {
+            val seen = mutableListOf<SyncStatus>()
+            val coordinator =
+                SyncCoordinator(
+                    runner =
+                        SyncRunner { _, status ->
+                            status(setOf(HealthDataType.STEPS))
+                            report()
+                        },
+                    clock = clock,
+                    throttleWindow = Duration.ofMinutes(5),
+                    lastRunAtEpochMs = { null },
+                    onStatus = { seen += it },
+                )
+            val repository = SyncRepositoryImpl(coordinator) { emptyFlow() }
+
+            // Only a control the user pressed marks the run: an automatic trigger stays quiet.
+            repository.sync(SyncTrigger.FOREGROUND)
+
+            val running = seen.filterIsInstance<SyncStatus.Running>()
+            assertTrue(running.isNotEmpty())
+            assertTrue(running.none { it.userRequested })
         }
 
     @Test

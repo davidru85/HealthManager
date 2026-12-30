@@ -372,6 +372,20 @@ class DashboardViewModelTest {
         }
 
     @Test
+    fun `given a user requested run over a recent cache then refreshing is shown`() =
+        runTest(dispatcher) {
+            val at = now.minus(Duration.ofDays(1))
+            val cache =
+                com.ruizurraca.healthmanager.core.domain.usecase
+                    .SurfaceCache(exists = true, lastSuccessAt = at)
+            // P17-02: the refresh the user pressed always shows its run.
+            val vm = vmWithCache(cache, SyncStatus.Running(at, emptySet(), userRequested = true))
+            settled()
+
+            assertTrue(vm.uiState.value.isRefreshing)
+        }
+
+    @Test
     fun `given a running sync over a cache exactly seven days old then refreshing is shown`() =
         runTest(dispatcher) {
             val atSevenDays = now.minus(Duration.ofDays(7))
