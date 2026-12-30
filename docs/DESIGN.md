@@ -4,7 +4,7 @@
 
 - **Revision 2026-12-24 (Material 3 alignment), approved by David Ruiz.** Adds sections 3.7-3.9 and 11 and amends 3.5, 3.6, 5.3, 5.4, 6 and 7. Section 11 is the implementation brief. Numbers of earlier sections are unchanged because code and task files cite them.
 - **Revision 2026-12-24 (warm visual language, ADR-029, phase 13), approved with ADR-029 accepted on 2026-12-24.** Rewrites sections 3 and 5.1-5.2, amends 6, and adds 12 (charts) and 13 (reference mapping). Sections 2 and 11 are history: their colour values and fonts are superseded. Implementation brief: `docs/tasks/P13.md`.
-- **Revision 2026-12-30 (Material 3 Expressive, ADR-036, phase 18), pending the owner's acceptance of ADR-036.** Adds section 14. **Precedence: from phase 18, section 14 wins over every earlier section it differs from** (3.1-3.5, 3.7-3.9, 5.1, 5.2, 9, 12). Those sections describe the app as built before phase 18. Implementation brief: `docs/tasks/P18.md`.
+- **Revision 2026-12-30 (Material 3 Expressive, ADR-036, phase 18), approved with ADR-036 accepted on 2026-12-30.** Adds section 14. **Precedence: from phase 18, section 14 wins over every earlier section it differs from** (3.1-3.5, 3.7-3.9, 5.1, 5.2, 9, 12). Those sections describe the app as built before phase 18. Implementation brief: `docs/tasks/P18.md`.
 - The reference screenshot is **not** in this repository. The review was **text-only** and approved by the user; nothing below reconstructs its pixels.
 - Light mode is defined here from scratch (section 3.2).
 - Every contrast pair below was **measured** with the WCAG 2.1 relative-luminance formula, not estimated (section 3.2.1).

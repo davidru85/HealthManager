@@ -507,7 +507,7 @@ specification is `docs/tasks/P17.md`.
 
 ### 18.1 Design
 
-- [~] **P18-01** Design revision of `docs/DESIGN.md` (token tables, transition map) and ADR-036, with the APIs verified on the resolved artifacts. **Done when:** the owner has accepted both.
+- [x] **P18-01** Design revision of `docs/DESIGN.md` (token tables, transition map) and ADR-036, with the APIs verified on the resolved artifacts. **Done when:** the owner has accepted both.
 
 ### 18.2 Design tokens
 

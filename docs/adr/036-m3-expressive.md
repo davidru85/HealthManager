@@ -1,6 +1,6 @@
 # ADR-036: Material 3 Expressive, tonal surfaces and navigation transitions
 
-- **Status:** Proposed
+- **Status:** Accepted 2026-12-30
 - **Date:** 2026-12-30
 - **Deciders:** project owner
 - **Context task:** P18-01
