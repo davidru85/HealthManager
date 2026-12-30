@@ -10,7 +10,6 @@ import com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCa
 import com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.SyncStatus
@@ -39,7 +38,10 @@ class SleepListRouteTest {
         override fun region(): String = "US"
     }
 
-    private fun viewModel(sync: FakeSyncRepository): SleepListViewModel {
+    private fun viewModel(
+        sync: FakeSyncRepository,
+        sleep: FakeSleepRepository = FakeSleepRepository(),
+    ): SleepListViewModel {
         val zone = { ZoneId.of("UTC") }
         val observeToday = ObserveTodayUseCase(FakeClock(TestDates.NOW), zone)
         val history = FakeHistoryRepository()
@@ -49,18 +51,20 @@ class SleepListRouteTest {
                     ObserveLoadOlderUseCase(history),
                     LoadOlderHistoryUseCase(history),
                     HistoryAccessResultUseCase(history),
-                    ObserveSyncStatusUseCase(sync),
+                    sync,
                     com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
                         sync,
                         FakeClock(TestDates.NOW),
                         kotlinx.coroutines.flow.emptyFlow(),
                     ),
+                    FakeClock(TestDates.NOW),
+                    kotlinx.coroutines.flow.emptyFlow(),
                 ),
             observeList =
                 ObserveSleepListUseCase(
                     observeToday,
                     sync,
-                    FakeSleepRepository(),
+                    sleep,
                     isNap = { false },
                     depths = FakeHistoryDepthStore(),
                 ),
@@ -111,5 +115,114 @@ class SleepListRouteTest {
         }
 
         composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    // P17-01: the running visual follows the seven-day quiet-refresh rule over this type's cache.
+    private fun typeState(lastSuccessAt: java.time.Instant?) =
+        mapOf(
+            com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP to
+                com.ruizurraca.healthmanager.core.model.TypeSyncState(
+                    com.ruizurraca.healthmanager.core.model.HealthDataType.SLEEP,
+                    com.ruizurraca.healthmanager.core.model.TypePhase.UP_TO_DATE,
+                    lastSuccessAt = lastSuccessAt,
+                    lastError = null,
+                    importProgress = null,
+                ),
+        )
+
+    private fun render(
+        sync: FakeSyncRepository,
+        sleep: FakeSleepRepository = FakeSleepRepository(),
+    ) {
+        composeRule.setContent {
+            HmTheme {
+                SleepListRoute(
+                    viewModel = viewModel(sync, sleep),
+                    onBack = {},
+                    onOpenSession = {},
+                    onGrant = {},
+                    onRequestHistory = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `given a running sync with cached rows under seven days old then no running visual appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(6))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        val sleep = FakeSleepRepository()
+        sleep.data.value =
+            listOf(
+                com.ruizurraca.healthmanager.core.model.SleepDay(
+                    date = TestDates.TODAY,
+                    night = null,
+                    naps = emptyList(),
+                    sessions =
+                        listOf(
+                            com.ruizurraca.healthmanager.core.model.SleepSession(
+                                id = "s1",
+                                title = null,
+                                start = java.time.Instant.parse("2026-12-14T23:00:00Z"),
+                                startOffsetSeconds = 0,
+                                end = java.time.Instant.parse("2026-12-15T07:00:00Z"),
+                                endOffsetSeconds = 0,
+                                originPackage = "pkg",
+                                wakeDate = TestDates.TODAY,
+                                stages = emptyList(),
+                            ),
+                        ),
+                ),
+            )
+        render(sync, sleep)
+
+        composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given a running sync with cached rows exactly seven days old then the indicator appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(7))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        val sleep = FakeSleepRepository()
+        sleep.data.value =
+            listOf(
+                com.ruizurraca.healthmanager.core.model.SleepDay(
+                    date = TestDates.TODAY,
+                    night = null,
+                    naps = emptyList(),
+                    sessions =
+                        listOf(
+                            com.ruizurraca.healthmanager.core.model.SleepSession(
+                                id = "s1",
+                                title = null,
+                                start = java.time.Instant.parse("2026-12-14T23:00:00Z"),
+                                startOffsetSeconds = 0,
+                                end = java.time.Instant.parse("2026-12-15T07:00:00Z"),
+                                endOffsetSeconds = 0,
+                                originPackage = "pkg",
+                                wakeDate = TestDates.TODAY,
+                                stages = emptyList(),
+                            ),
+                        ),
+                ),
+            )
+        render(sync, sleep)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
+    }
+
+    @Test
+    fun `given a running sync with a recent timestamp but no cached rows then the indicator appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(1))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        render(sync)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
     }
 }

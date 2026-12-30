@@ -167,6 +167,72 @@ class ObserveDashboardUseCaseTest {
             }
         }
 
+    // P17-01: the dashboard's cache is the permitted types it represents, and its timestamp is the
+    // oldest of theirs.
+    @Test
+    fun `given mixed permitted type ages then the dashboard cache is as old as the oldest`() =
+        runTest {
+            val recent = Instant.parse("2026-12-15T11:00:00Z")
+            val sevenDays = Instant.parse("2026-12-08T12:00:00Z")
+            access.setPermissionState(
+                permission(
+                    background = true,
+                    feature = true,
+                ).copy(grantedTypes = setOf(HealthDataType.STEPS, HealthDataType.SLEEP)),
+            )
+            sync.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to typeState(HealthDataType.STEPS, recent),
+                    HealthDataType.SLEEP to typeState(HealthDataType.SLEEP, sevenDays),
+                )
+
+            useCase().test {
+                val cache = awaitItem().cache
+                kotlin.test.assertTrue(cache.exists)
+                kotlin.test.assertEquals(sevenDays, cache.lastSuccessAt)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given a permitted type with no row then the dashboard is not cached`() =
+        runTest {
+            access.setPermissionState(
+                permission(
+                    background = true,
+                    feature = true,
+                ).copy(grantedTypes = setOf(HealthDataType.STEPS, HealthDataType.SLEEP)),
+            )
+            sync.typeStates.value =
+                mapOf(HealthDataType.STEPS to typeState(HealthDataType.STEPS, Instant.parse("2026-12-15T11:00:00Z")))
+
+            useCase().test {
+                kotlin.test.assertFalse(awaitItem().cache.exists)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given an old non-granted type then it cannot make the dashboard cache stale`() =
+        runTest {
+            val recent = Instant.parse("2026-12-15T11:00:00Z")
+            access.setPermissionState(
+                permission(background = true, feature = true).copy(grantedTypes = setOf(HealthDataType.STEPS)),
+            )
+            sync.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to typeState(HealthDataType.STEPS, recent),
+                    HealthDataType.SLEEP to typeState(HealthDataType.SLEEP, Instant.parse("2026-01-01T00:00:00Z")),
+                )
+
+            useCase().test {
+                val cache = awaitItem().cache
+                kotlin.test.assertTrue(cache.exists)
+                kotlin.test.assertEquals(recent, cache.lastSuccessAt)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
     private fun typeState(
         type: HealthDataType,
         at: Instant?,

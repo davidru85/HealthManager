@@ -9,6 +9,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.TypeCard
 import com.ruizurraca.healthmanager.core.model.ExerciseSession
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.hasCachedContent
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,10 +43,13 @@ class ExerciseListViewModel
                     initialValue = MetricsUiState.Loading,
                 )
 
-        /** True while a sync is running, which is what the header's progress line reads. */
+        /**
+         * True while a sync runs **and** this type's cache is not recent: with a Room-backed result
+         * refreshed under seven days ago the header shows no progress line (P17-01).
+         */
         val running: StateFlow<Boolean> =
             loadOlderDeps
-                .running()
+                .running(HealthDataType.EXERCISE, state.map { it.hasCachedContent })
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),

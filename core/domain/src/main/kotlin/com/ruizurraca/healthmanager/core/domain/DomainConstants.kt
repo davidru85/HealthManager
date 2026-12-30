@@ -7,6 +7,9 @@ import java.time.LocalTime
 object DomainConstants {
     val INCREMENTAL_THROTTLE: Duration = Duration.ofMinutes(5)
     val STALE_AFTER: Duration = Duration.ofHours(24)
+
+    /** P17-01: a cached Room refresh younger than this hides the running-sync presentation. */
+    val QUIET_REFRESH_AFTER: Duration = Duration.ofDays(7)
     val EXPIRY_REMINDER_AFTER: Duration = Duration.ofDays(25)
     val IMPORT_BLOCK: Duration = Duration.ofDays(7)
     val AGGREGATE_MAX_RANGE: Duration = Duration.ofDays(31)

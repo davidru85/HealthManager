@@ -10,7 +10,6 @@ import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveWeightListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
@@ -43,16 +42,19 @@ class WeightListRouteTest {
     }
 
     private object Labels : WeightStatLabels {
-        override fun current(): Int = 1
+        override fun current(): Int = com.ruizurraca.healthmanager.feature.weight.R.string.weight_current
 
-        override fun min(): Int = 2
+        override fun min(): Int = com.ruizurraca.healthmanager.feature.weight.R.string.weight_min
 
-        override fun max(): Int = 3
+        override fun max(): Int = com.ruizurraca.healthmanager.feature.weight.R.string.weight_max
 
-        override fun change(): Int = 4
+        override fun change(): Int = com.ruizurraca.healthmanager.feature.weight.R.string.weight_change
     }
 
-    private fun viewModel(sync: FakeSyncRepository): WeightListViewModel {
+    private fun viewModel(
+        sync: FakeSyncRepository,
+        weight: FakeWeightRepository = FakeWeightRepository(),
+    ): WeightListViewModel {
         val zone = { ZoneId.of("UTC") }
         val observeToday = ObserveTodayUseCase(FakeClock(TestDates.NOW), zone)
         val history = FakeHistoryRepository()
@@ -62,14 +64,16 @@ class WeightListRouteTest {
                     ObserveLoadOlderUseCase(history),
                     LoadOlderHistoryUseCase(history),
                     HistoryAccessResultUseCase(history),
-                    ObserveSyncStatusUseCase(sync),
+                    sync,
                     com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
                         sync,
                         FakeClock(TestDates.NOW),
                         kotlinx.coroutines.flow.emptyFlow(),
                     ),
+                    FakeClock(TestDates.NOW),
+                    kotlinx.coroutines.flow.emptyFlow(),
                 ),
-            observeList = ObserveWeightListUseCase(observeToday, sync, FakeWeightRepository(), FakeHistoryDepthStore()),
+            observeList = ObserveWeightListUseCase(observeToday, sync, weight, FakeHistoryDepthStore()),
             requestSync = RequestSyncUseCase(sync),
             formatters = Formatters(UsLocale, deviceZone = zone),
             dates = DateFormatters(UsLocale, deviceZone = zone),
@@ -118,5 +122,92 @@ class WeightListRouteTest {
         }
 
         composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    // P17-01: the running visual follows the seven-day quiet-refresh rule over this type's cache.
+    private fun typeState(lastSuccessAt: java.time.Instant?) =
+        mapOf(
+            com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT to
+                com.ruizurraca.healthmanager.core.model.TypeSyncState(
+                    com.ruizurraca.healthmanager.core.model.HealthDataType.WEIGHT,
+                    com.ruizurraca.healthmanager.core.model.TypePhase.UP_TO_DATE,
+                    lastSuccessAt = lastSuccessAt,
+                    lastError = null,
+                    importProgress = null,
+                ),
+        )
+
+    private fun render(
+        sync: FakeSyncRepository,
+        weight: FakeWeightRepository = FakeWeightRepository(),
+    ) {
+        composeRule.setContent {
+            HmTheme {
+                WeightListRoute(
+                    viewModel = viewModel(sync, weight),
+                    onBack = {},
+                    onOpenEntry = {},
+                    onGrant = {},
+                    onRequestHistory = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `given a running sync with cached rows under seven days old then no running visual appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(6))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        val weight = FakeWeightRepository()
+        weight.data.value =
+            listOf(
+                com.ruizurraca.healthmanager.core.model.WeightEntry(
+                    id = "w1",
+                    time = java.time.Instant.parse("2026-12-15T07:00:00Z"),
+                    offsetSeconds = 0,
+                    kg = 72.5,
+                    originPackage = "pkg",
+                    localDate = TestDates.TODAY,
+                ),
+            )
+        render(sync, weight)
+
+        composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given a running sync with cached rows exactly seven days old then the indicator appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(7))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        val weight = FakeWeightRepository()
+        weight.data.value =
+            listOf(
+                com.ruizurraca.healthmanager.core.model.WeightEntry(
+                    id = "w1",
+                    time = java.time.Instant.parse("2026-12-15T07:00:00Z"),
+                    offsetSeconds = 0,
+                    kg = 72.5,
+                    originPackage = "pkg",
+                    localDate = TestDates.TODAY,
+                ),
+            )
+        render(sync, weight)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
+    }
+
+    @Test
+    fun `given a running sync with a recent timestamp but no cached rows then the indicator appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(1))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        render(sync)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
     }
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruizurraca.healthmanager.core.domain.FreshnessEvaluator
 import com.ruizurraca.healthmanager.core.domain.usecase.DashboardState
+import com.ruizurraca.healthmanager.core.domain.usecase.QuietRefreshPolicy
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthPermissionRequest
 import com.ruizurraca.healthmanager.core.model.SyncFailure
@@ -38,7 +39,7 @@ class DashboardViewModel
     constructor(
         private val upstream: Flow<DashboardState>,
         private val requestSync: RequestSyncUseCase,
-        clock: Clock,
+        private val clock: Clock,
         ticks: Flow<Unit> = emptyFlow(),
     ) : ViewModel() {
         private val freshnessEvaluator = FreshnessEvaluator(clock)
@@ -74,8 +75,13 @@ class DashboardViewModel
                     // Only the age moves: the sync status, banners and pending set are unchanged, so
                     // re-running the mapper would rebuild an identical list.
                     lastState?.let { state ->
+                        // P17-01: the seven-day boundary is elapsed time too, so the running visual
+                        // is re-decided with the age; the sync status itself never changes here.
                         _uiState.value =
-                            _uiState.value.copy(freshness = freshnessEvaluator.evaluate(state.lastSuccessAt))
+                            _uiState.value.copy(
+                                freshness = freshnessEvaluator.evaluate(state.lastSuccessAt),
+                                isRefreshing = QuietRefreshPolicy.showRunning(state.syncStatus, state.cache, clock),
+                            )
                     }
                 }
             }
@@ -86,7 +92,9 @@ class DashboardViewModel
             _uiState.value =
                 DashboardUiState(
                     freshness = freshness,
-                    isRefreshing = state.syncStatus is SyncStatus.Running,
+                    // P17-01: a recent Room cache hides every running visual; the status itself is
+                    // untouched, so a failure or a completion still reaches its own consumer.
+                    isRefreshing = QuietRefreshPolicy.showRunning(state.syncStatus, state.cache, clock),
                     banners = DashboardBannerMapper.map(state.syncStatus, freshness),
                     degradedMode = state.degradedMode,
                 )

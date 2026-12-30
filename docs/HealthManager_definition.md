@@ -447,7 +447,7 @@ class DashboardViewModel @Inject constructor(
 }
 ```
 
-`showRunningForDashboard` here names the presentation decision defined by Phase 17; it is not a new sync state. It returns true only for `SyncStatus.Running` when the dashboard has no recent cached Room data under the strict seven-day rule. Type lists and details apply the equivalent rule using only their own type. `Clock` is injected. In Compose, state is collected with `collectAsStateWithLifecycle()`.
+`showRunningForDashboard` here names the presentation decision defined by Phase 17; it is not a new sync state. It is implemented by `QuietRefreshPolicy.showRunning(status, cache, clock)` in `:core:domain`: it returns true only for `SyncStatus.Running` when the surface's `SurfaceCache` is not recent, with "recent" meaning the persisted `lastSuccessAt` is present, the cache exists, and `now - lastSuccessAt < Duration.ofDays(7)` (strict; a future timestamp is recent). Type lists and details apply the same function using only their own type's `lastSuccessAt` and cached result; the dashboard uses `QuietRefreshPolicy.dashboardCache(typeStates, permissionState.grantedTypes)`, which is cached only when every permitted, non-permission-missing type has a persisted success and whose timestamp is the oldest of those successes. Age comes from the injected `Clock`; nothing reads a static clock. The policy never converts the status: `Failed`, `Idle`, `Running` and every timestamp keep reaching their existing consumers. In Compose, state is collected with `collectAsStateWithLifecycle()`.
 
 ### UI state rules
 
@@ -455,6 +455,7 @@ class DashboardViewModel @Inject constructor(
 - First run without cache: an import state with per-block progress ("Importing week 2 of 5"), showing the days already imported.
 - Sync errors: non-blocking banner or snackbar; content stays visible.
 - Freshness: "Updated X ago" computed with the injected `Clock`; a visible warning past 24 hours.
+- Running sync: hidden entirely (no indicator, rotating icon, `Updating…` copy, progress semantics or live announcement) when the surface's Room cache was refreshed less than seven elapsed days ago (Phase 17, `QuietRefreshPolicy`); visible otherwise, including with no cache, no timestamp, or exactly seven days and older. Sync scheduling and writes are unchanged.
 - Type without permission: a card with a shortcut to grant the permission, without affecting the rest.
 - Day without data versus a zero day: different copy ("No records" and "0 steps").
 - No background permission: persistent notice on the dashboard with a shortcut to grant it (degraded mode).

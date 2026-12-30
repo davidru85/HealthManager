@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSleepListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.hasCachedContent
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -51,9 +52,13 @@ class SleepListViewModel
                     initialValue = MetricsUiState.Loading,
                 )
 
+        /**
+         * True while a sync runs **and** this type's cache is not recent: with a Room-backed result
+         * refreshed under seven days ago the header shows no progress line (P17-01).
+         */
         val running: StateFlow<Boolean> =
             loadOlderDeps
-                .running()
+                .running(HealthDataType.SLEEP, state.map { it.hasCachedContent })
                 .stateIn(
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),

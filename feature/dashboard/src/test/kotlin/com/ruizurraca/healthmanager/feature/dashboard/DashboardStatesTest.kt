@@ -94,6 +94,24 @@ class DashboardStatesTest {
     }
 
     @Test
+    fun `given a recent cache with a running sync then no updating copy or rotation hint is shown`() {
+        // P17-01: the ViewModel suppresses the running presentation; the screen renders no
+        // "Updating…" copy and keeps the age line and the content intact.
+        render(
+            DashboardUiState(
+                freshness = Freshness.Fresh(Duration.ofMinutes(1)),
+                isRefreshing = false,
+                banners = emptyList(),
+                degradedMode = DegradedMode.NONE,
+            ),
+        )
+
+        composeRule.onNodeWithText("Updating…", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Updated 1 min ago").assertIsDisplayed()
+        composeRule.onNodeWithText("hero-slot").assertIsDisplayed()
+    }
+
+    @Test
     fun `given a permission failure then the banner appears and content is never replaced`() =
         oneFailure(SyncFailure.PermissionMissing)
 
