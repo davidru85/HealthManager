@@ -337,6 +337,138 @@ class DashboardViewModelTest {
             }
         }
 
+    // P17-01: the dashboard applies the seven-day quiet-refresh rule to the cache it already reads.
+    private fun vmWithCache(
+        cache: com.ruizurraca.healthmanager.core.domain.usecase.SurfaceCache,
+        status: SyncStatus,
+    ): com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel =
+        keep(
+            DashboardViewModel(
+                upstream =
+                    kotlinx.coroutines.flow.flowOf(
+                        DashboardState(
+                            today = LocalDate.of(2026, 12, 15),
+                            lastSuccessAt = cache.lastSuccessAt,
+                            syncStatus = status,
+                            degradedMode = DegradedMode.NONE,
+                            cache = cache,
+                        ),
+                    ),
+                requestSync = RequestSyncUseCase(FakeSync()),
+                clock = clock,
+            ),
+        )
+
+    @Test
+    fun `given a running sync over a cache fresher than seven days then refreshing is hidden`() =
+        runTest(dispatcher) {
+            val cache =
+                com.ruizurraca.healthmanager.core.domain.usecase
+                    .SurfaceCache(exists = true, lastSuccessAt = now.minus(Duration.ofDays(6)))
+            val vm = vmWithCache(cache, SyncStatus.Running(now.minus(Duration.ofDays(6)), emptySet()))
+            settled()
+
+            assertFalse(vm.uiState.value.isRefreshing)
+        }
+
+    @Test
+    fun `given a running sync over a cache exactly seven days old then refreshing is shown`() =
+        runTest(dispatcher) {
+            val atSevenDays = now.minus(Duration.ofDays(7))
+            val cache =
+                com.ruizurraca.healthmanager.core.domain.usecase
+                    .SurfaceCache(exists = true, lastSuccessAt = atSevenDays)
+            val vm = vmWithCache(cache, SyncStatus.Running(atSevenDays, emptySet()))
+            settled()
+
+            assertTrue(vm.uiState.value.isRefreshing)
+        }
+
+    @Test
+    fun `given a running sync with no cache then refreshing is shown`() =
+        runTest(dispatcher) {
+            val cache =
+                com.ruizurraca.healthmanager.core.domain.usecase
+                    .SurfaceCache(exists = false, lastSuccessAt = null)
+            val vm = vmWithCache(cache, SyncStatus.Running(null, emptySet()))
+            settled()
+
+            assertTrue(vm.uiState.value.isRefreshing)
+        }
+
+    @Test
+    fun `given a running sync over a cache with no timestamp then refreshing is shown`() =
+        runTest(dispatcher) {
+            val cache =
+                com.ruizurraca.healthmanager.core.domain.usecase
+                    .SurfaceCache(exists = true, lastSuccessAt = null)
+            val vm = vmWithCache(cache, SyncStatus.Running(null, emptySet()))
+            settled()
+
+            assertTrue(vm.uiState.value.isRefreshing)
+        }
+
+    @Test
+    fun `given a failure over a recent cache then the banners still report it`() =
+        runTest(dispatcher) {
+            val at = now.minus(Duration.ofHours(1))
+            val cache =
+                com.ruizurraca.healthmanager.core.domain.usecase
+                    .SurfaceCache(exists = true, lastSuccessAt = at)
+            val vm = vmWithCache(cache, SyncStatus.Failed(at, SyncFailure.Transient))
+            settled()
+
+            assertFalse(vm.uiState.value.isRefreshing)
+            assertEquals(
+                listOf(DashboardBannerKind.ERROR),
+                vm.uiState.value.banners
+                    .map { it.kind },
+            )
+        }
+
+    @Test
+    fun `given a running sync over a recent cache then the tick past seven days shows refreshing again`() =
+        runTest(dispatcher) {
+            val at = now.minus(Duration.ofDays(6))
+            val movingClock =
+                com.ruizurraca.healthmanager.core.testing
+                    .FakeClock(now)
+            val ticker = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+            val cacheFlow =
+                kotlinx.coroutines.flow.MutableStateFlow(
+                    com.ruizurraca.healthmanager.core.domain.usecase
+                        .SurfaceCache(exists = true, lastSuccessAt = at),
+                )
+            val statusFlow = kotlinx.coroutines.flow.MutableStateFlow<SyncStatus>(SyncStatus.Running(at, emptySet()))
+            val vm =
+                keep(
+                    DashboardViewModel(
+                        upstream =
+                            kotlinx.coroutines.flow.combine(cacheFlow, statusFlow) { cache, status ->
+                                DashboardState(
+                                    today = LocalDate.of(2026, 12, 15),
+                                    lastSuccessAt = cache.lastSuccessAt,
+                                    syncStatus = status,
+                                    degradedMode = DegradedMode.NONE,
+                                    cache = cache,
+                                )
+                            },
+                        requestSync = RequestSyncUseCase(FakeSync()),
+                        clock = movingClock,
+                        ticks = ticker,
+                    ),
+                )
+            settled()
+            assertFalse(vm.uiState.value.isRefreshing)
+
+            // The clock crosses seven days with no new emission from upstream.
+            movingClock.advanceBy(Duration.ofDays(2))
+            ticker.emit(Unit)
+            settled()
+
+            assertTrue(vm.uiState.value.isRefreshing)
+        }
+
     @Test
     fun `given a retry action then a manual sync is requested`() =
         runTest(dispatcher) {

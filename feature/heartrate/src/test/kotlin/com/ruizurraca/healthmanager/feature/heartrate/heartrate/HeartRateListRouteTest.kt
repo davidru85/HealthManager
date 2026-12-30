@@ -10,7 +10,6 @@ import com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCa
 import com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveHeartRateListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.SyncStatus
@@ -50,7 +49,10 @@ class HeartRateListRouteTest {
         override fun samples(count: String): String = "$count readings"
     }
 
-    private fun viewModel(sync: FakeSyncRepository): HeartRateListViewModel {
+    private fun viewModel(
+        sync: FakeSyncRepository,
+        heartRate: FakeHeartRateRepository = FakeHeartRateRepository(),
+    ): HeartRateListViewModel {
         val zone = { ZoneId.of("UTC") }
         val observeToday = ObserveTodayUseCase(FakeClock(TestDates.NOW), zone)
         val history = FakeHistoryRepository()
@@ -60,15 +62,17 @@ class HeartRateListRouteTest {
                     ObserveLoadOlderUseCase(history),
                     LoadOlderHistoryUseCase(history),
                     HistoryAccessResultUseCase(history),
-                    ObserveSyncStatusUseCase(sync),
+                    sync,
                     com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
                         sync,
                         FakeClock(TestDates.NOW),
                         kotlinx.coroutines.flow.emptyFlow(),
                     ),
+                    FakeClock(TestDates.NOW),
+                    kotlinx.coroutines.flow.emptyFlow(),
                 ),
             observeList =
-                ObserveHeartRateListUseCase(observeToday, sync, FakeHeartRateRepository(), FakeHistoryDepthStore()),
+                ObserveHeartRateListUseCase(observeToday, sync, heartRate, FakeHistoryDepthStore()),
             requestSync = RequestSyncUseCase(sync),
             formatters = Formatters(UsLocale, deviceZone = zone),
             dates = DateFormatters(UsLocale, deviceZone = zone),
@@ -114,5 +118,94 @@ class HeartRateListRouteTest {
         }
 
         composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    // P17-01: the running visual follows the seven-day quiet-refresh rule over this type's cache.
+    private fun typeState(lastSuccessAt: java.time.Instant?) =
+        mapOf(
+            com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE to
+                com.ruizurraca.healthmanager.core.model.TypeSyncState(
+                    com.ruizurraca.healthmanager.core.model.HealthDataType.HEART_RATE,
+                    com.ruizurraca.healthmanager.core.model.TypePhase.UP_TO_DATE,
+                    lastSuccessAt = lastSuccessAt,
+                    lastError = null,
+                    importProgress = null,
+                ),
+        )
+
+    private fun render(
+        sync: FakeSyncRepository,
+        heartRate: FakeHeartRateRepository = FakeHeartRateRepository(),
+    ) {
+        composeRule.setContent {
+            HmTheme {
+                HeartRateListRoute(
+                    viewModel = viewModel(sync, heartRate),
+                    onBack = {},
+                    onOpenDay = {},
+                    onGrant = {},
+                    onRequestHistory = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `given a running sync with cached rows under seven days old then no running visual appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(6))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        val heartRate = FakeHeartRateRepository()
+        heartRate.data.value =
+            listOf(
+                com.ruizurraca.healthmanager.core.model.HeartRateDaily(
+                    date = TestDates.TODAY,
+                    minBpm = 55,
+                    avgBpm = 68,
+                    maxBpm = 120,
+                    restingBpm = null,
+                    samplesCount = 500,
+                    computedAt = TestDates.NOW,
+                ),
+            )
+        render(sync, heartRate)
+
+        composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given a running sync with cached rows exactly seven days old then the indicator appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(7))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        val heartRate = FakeHeartRateRepository()
+        heartRate.data.value =
+            listOf(
+                com.ruizurraca.healthmanager.core.model.HeartRateDaily(
+                    date = TestDates.TODAY,
+                    minBpm = 55,
+                    avgBpm = 68,
+                    maxBpm = 120,
+                    restingBpm = null,
+                    samplesCount = 500,
+                    computedAt = TestDates.NOW,
+                ),
+            )
+        render(sync, heartRate)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
+    }
+
+    @Test
+    fun `given a running sync with a recent timestamp but no cached rows then the indicator appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(1))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        render(sync)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
     }
 }

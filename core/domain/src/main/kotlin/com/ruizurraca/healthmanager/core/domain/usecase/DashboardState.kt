@@ -9,4 +9,6 @@ data class DashboardState(
     val lastSuccessAt: Instant?,
     val syncStatus: SyncStatus,
     val degradedMode: DegradedMode,
+    /** P17-01: the dashboard's Room-backed cache, as the quiet-refresh rule reads it. */
+    val cache: SurfaceCache = SurfaceCache(exists = false, lastSuccessAt = null),
 )

@@ -10,7 +10,6 @@ import com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCa
 import com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveCaloriesListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.SyncStatus
@@ -39,7 +38,10 @@ class CaloriesListRouteTest {
         override fun region(): String = "US"
     }
 
-    private fun viewModel(sync: FakeSyncRepository): CaloriesListViewModel {
+    private fun viewModel(
+        sync: FakeSyncRepository,
+        calories: FakeCaloriesRepository = FakeCaloriesRepository(),
+    ): CaloriesListViewModel {
         val zone = { ZoneId.of("UTC") }
         val observeToday = ObserveTodayUseCase(FakeClock(TestDates.NOW), zone)
         val history = FakeHistoryRepository()
@@ -49,18 +51,20 @@ class CaloriesListRouteTest {
                     ObserveLoadOlderUseCase(history),
                     LoadOlderHistoryUseCase(history),
                     HistoryAccessResultUseCase(history),
-                    ObserveSyncStatusUseCase(sync),
+                    sync,
                     com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
                         sync,
                         FakeClock(TestDates.NOW),
                         kotlinx.coroutines.flow.emptyFlow(),
                     ),
+                    FakeClock(TestDates.NOW),
+                    kotlinx.coroutines.flow.emptyFlow(),
                 ),
             observeList =
                 ObserveCaloriesListUseCase(
                     observeToday,
                     sync,
-                    FakeCaloriesRepository(),
+                    calories,
                     FakeHistoryDepthStore(),
                 ),
             requestSync = RequestSyncUseCase(sync),
@@ -69,9 +73,11 @@ class CaloriesListRouteTest {
                     Formatters(UsLocale, deviceZone = zone),
                     DateFormatters(UsLocale, deviceZone = zone),
                     object : CaloriesLabels {
-                        override fun totalHour(): Int = 1
+                        override fun totalHour(): Int =
+                            com.ruizurraca.healthmanager.feature.calories.R.string.calories_total_hour
 
-                        override fun activeHour(): Int = 2
+                        override fun activeHour(): Int =
+                            com.ruizurraca.healthmanager.feature.calories.R.string.calories_active_hour
 
                         override fun text(key: Int): String = ""
                     },
@@ -115,5 +121,97 @@ class CaloriesListRouteTest {
         }
 
         composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    // P17-01: the running visual follows the seven-day quiet-refresh rule over this type's cache.
+    private fun typeState(lastSuccessAt: java.time.Instant?) =
+        mapOf(
+            com.ruizurraca.healthmanager.core.model.HealthDataType.CALORIES to
+                com.ruizurraca.healthmanager.core.model.TypeSyncState(
+                    com.ruizurraca.healthmanager.core.model.HealthDataType.CALORIES,
+                    com.ruizurraca.healthmanager.core.model.TypePhase.UP_TO_DATE,
+                    lastSuccessAt = lastSuccessAt,
+                    lastError = null,
+                    importProgress = null,
+                ),
+        )
+
+    private fun render(
+        sync: FakeSyncRepository,
+        calories: FakeCaloriesRepository = FakeCaloriesRepository(),
+    ) {
+        composeRule.setContent {
+            HmTheme {
+                CaloriesListRoute(
+                    viewModel = viewModel(sync, calories),
+                    onBack = {},
+                    onGrant = {},
+                    onRequestHistory = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `given a running sync with cached rows under seven days old then no running visual appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(6))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        val calories = FakeCaloriesRepository()
+        calories.hourly.value =
+            listOf(
+                com.ruizurraca.healthmanager.core.model.HourlyCalories(
+                    bucketStartEpochMs =
+                        java.time.Instant
+                            .parse("2026-12-15T09:00:00Z")
+                            .toEpochMilli(),
+                    date = TestDates.TODAY,
+                    hour = 9,
+                    utcOffsetSeconds = 0,
+                    totalKcal = 300.0,
+                    activeKcal = null,
+                ),
+            )
+        render(sync, calories)
+
+        composeRule.onNodeWithTag("metrics.progress").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given a running sync with cached rows exactly seven days old then the indicator appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(7))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        val calories = FakeCaloriesRepository()
+        calories.hourly.value =
+            listOf(
+                com.ruizurraca.healthmanager.core.model.HourlyCalories(
+                    bucketStartEpochMs =
+                        java.time.Instant
+                            .parse("2026-12-15T09:00:00Z")
+                            .toEpochMilli(),
+                    date = TestDates.TODAY,
+                    hour = 9,
+                    utcOffsetSeconds = 0,
+                    totalKcal = 300.0,
+                    activeKcal = null,
+                ),
+            )
+        render(sync, calories)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
+    }
+
+    @Test
+    fun `given a running sync with a recent timestamp but no cached rows then the indicator appears`() {
+        val sync = FakeSyncRepository()
+        val lastSuccess = TestDates.NOW.minus(java.time.Duration.ofDays(1))
+        sync.typeStates.value = typeState(lastSuccess)
+        sync.status.value = SyncStatus.Running(lastSuccess, emptySet())
+        render(sync)
+
+        composeRule.onNodeWithTag("metrics.progress").assertExists()
     }
 }

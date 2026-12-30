@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.feature.steps.steps
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.testing.FakeClock
@@ -49,12 +48,14 @@ class StepsListViewModelRefreshFailureTest {
                                 .LoadOlderHistoryUseCase(history),
                             com.ruizurraca.healthmanager.core.domain.usecase
                                 .HistoryAccessResultUseCase(history),
-                            ObserveSyncStatusUseCase(sync),
+                            sync,
                             com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
                                 sync,
                                 FakeClock(TestDates.NOW),
                                 kotlinx.coroutines.flow.emptyFlow(),
                             ),
+                            FakeClock(TestDates.NOW),
+                            kotlinx.coroutines.flow.emptyFlow(),
                         ),
                     observeList =
                         ObserveStepsListUseCase(

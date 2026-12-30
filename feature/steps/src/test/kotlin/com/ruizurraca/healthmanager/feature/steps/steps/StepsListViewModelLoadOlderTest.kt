@@ -7,7 +7,6 @@ import com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCa
 import com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveStepsListUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncStatusUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveTodayUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.HealthDataType
@@ -51,12 +50,14 @@ class StepsListViewModelLoadOlderTest {
                     ObserveLoadOlderUseCase(history),
                     LoadOlderHistoryUseCase(history),
                     HistoryAccessResultUseCase(history),
-                    ObserveSyncStatusUseCase(FakeSyncRepository()),
+                    FakeSyncRepository(),
                     com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase(
                         FakeSyncRepository(),
                         FakeClock(TestDates.NOW),
                         kotlinx.coroutines.flow.emptyFlow(),
                     ),
+                    FakeClock(TestDates.NOW),
+                    kotlinx.coroutines.flow.emptyFlow(),
                 ),
             observeList =
                 ObserveStepsListUseCase(

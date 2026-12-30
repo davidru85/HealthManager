@@ -31,6 +31,8 @@ class ObserveDashboardUseCase(
                         .minOrNull() ?: status.lastSuccessAt,
                 syncStatus = status,
                 degradedMode = degradedMode(permission.backgroundGranted, permission.backgroundFeatureAvailable),
+                // P17-01: the dashboard is one surface over the permitted types it represents.
+                cache = QuietRefreshPolicy.dashboardCache(types, permission.grantedTypes),
             )
         }
 
