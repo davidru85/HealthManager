@@ -12,10 +12,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.shape
 
 /**
  * The list and detail card, now the shared `HmCard` (DESIGN §3.9): one implementation for the
@@ -66,9 +68,10 @@ private fun MetricsCardBoard(dark: Boolean) {
 }
 
 /**
- * DESIGN §6.3, the list row: a neutral-border card with the `rowLabel` in the type accent, the
- * `listValue` headline, the caption lines, and a chevron centred at the end **only** when the row opens
- * something. One implementation, so the six lists cannot drift into six row shapes.
+ * DESIGN §6.3 and §14.6, the list row: a card with the `rowLabel` in the type accent, the `listValue`
+ * headline, the caption lines, and a chevron centred at the end **only** when the row opens something.
+ * One implementation, so the six lists cannot drift into six row shapes, and [position] is the only
+ * difference between the rows of one group.
  */
 @Composable
 fun MetricsListRow(
@@ -79,6 +82,8 @@ fun MetricsListRow(
     onClick: (() -> Unit)?,
     tag: String,
     modifier: Modifier = Modifier,
+    /** Where the row sits in its group: the two ends carry 24 dp, the inner corners 8 dp (§14.3). */
+    position: HmGroupPosition = HmGroupPosition.ONLY,
     headlineTag: String? = null,
     captionTags: List<String?> = emptyList(),
     chevronTag: String? = null,
@@ -87,6 +92,7 @@ fun MetricsListRow(
         onClick = onClick,
         modifier = modifier,
         tag = tag,
+        shape = position.shape(),
     ) {
         androidx.compose.foundation.layout.Row(
             modifier = Modifier.fillMaxWidth(),

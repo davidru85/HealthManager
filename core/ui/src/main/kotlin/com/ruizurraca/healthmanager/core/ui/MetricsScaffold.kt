@@ -30,6 +30,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.model.ImportProgress
 import com.ruizurraca.healthmanager.core.ui.R
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
@@ -92,21 +93,21 @@ fun MetricsScreen(
                                 (if (pill == null) HmSpacing.screenMargin else PILL_CLEARANCE) +
                                     insets.calculateBottomPadding(),
                         ),
-                    verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
+                    // DESIGN §14.7: one block per section, `cardGap` between them; the rows of a list
+                    // close up to `groupGap`. Each item adds the difference itself (§14.6).
+                    verticalArrangement = Arrangement.spacedBy(HmSpacing.groupGap),
                 ) {
-                    item(key = "header") {
+                    hmSection(key = "header") {
                         Header(eyebrow = eyebrow, title = title, onBack = onBack, refresh = refresh)
                     }
                     if (progress) {
-                        item(key = "progress") {
-                            SyncIndicator()
-                        }
+                        hmSection(key = "progress") { SyncIndicator() }
                     }
                     freshness?.let {
-                        item(key = "freshness") { FreshnessLine(it) }
+                        hmSection(key = "freshness") { FreshnessLine(it) }
                     }
                     historyProgress?.let { value ->
-                        item(key = "history") { MetricsHistoryCaption(value) }
+                        hmSection(key = "history") { MetricsHistoryCaption(value) }
                     }
                     content()
                     loadOlderItem(loadOlder, onLoadOlder)
@@ -223,7 +224,7 @@ private fun MetricsScreenPreview(dark: Boolean) {
             freshness = MetricsFreshness(text = "Updated 3 h ago", isStale = false),
             pill = { AiPill() },
         ) {
-            item(key = "one") {
+            hmSection(key = "one") {
                 MetricsStaticCard {
                     Text("12,345", style = HmType.cardValue)
                 }
@@ -241,6 +242,6 @@ private fun LazyListScope.loadOlderItem(
     onClick: () -> Unit,
 ) {
     if (state != com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN) {
-        item(key = "load_older") { MetricsLoadOlder(state = state, onClick = onClick) }
+        hmSection(key = "load_older") { MetricsLoadOlder(state = state, onClick = onClick) }
     }
 }

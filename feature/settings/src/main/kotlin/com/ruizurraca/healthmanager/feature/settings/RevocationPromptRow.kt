@@ -4,7 +4,6 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -12,6 +11,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.model.DATA_TYPE_ORDER
@@ -50,14 +50,14 @@ fun RevocationPromptRow(
             modifier = Modifier.testTag("settings.revoked.body"),
         )
         Row {
-            TextButton(
+            HmTextButton(
                 onClick = onKeep,
                 enabled = !inFlight,
                 modifier = Modifier.testTag("settings.revoked.keep"),
             ) {
                 Text(stringResource(R.string.settings_revoked_keep))
             }
-            TextButton(
+            HmTextButton(
                 onClick = onDelete,
                 enabled = !inFlight,
                 modifier = Modifier.testTag("settings.revoked.delete"),

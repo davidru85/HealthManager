@@ -15,6 +15,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
@@ -49,36 +50,36 @@ fun HeartRateDayScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            MetricsUiState.NoData -> hmSection(key = "empty") { MetricsNoRecords() }
 
             MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             }
             is MetricsUiState.PermissionMissing ->
-                item(key = "permission") {
+                hmSection(key = "permission") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsPermission(onGrant = onGrant)
                 }
             is MetricsUiState.Failed ->
-                item(key = "banner") {
+                hmSection(key = "banner") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsFailed(state = state, onRetry = onRetry)
                 }
             is MetricsUiState.Content -> {
                 val ui = state.value
-                item(key = "hr_hero") { HeartRateHero(ui) }
+                hmSection(key = "hr_hero") { HeartRateHero(ui) }
                 when {
                     heartRate != null ->
-                        item(key = "hr_card") {
+                        hmSection(key = "hr_card") {
                             HeartRateChartCard(ui = heartRate, modifier = Modifier.testTag("heartrate.detail.chart"))
                         }
                     // A resting-only day has content but no series to chart: the hero already carries the
                     // value, so the line that denies the day would be wrong here.
                     ui.resting == null ->
-                        item(key = "hr_none") {
+                        hmSection(key = "hr_none") {
                             Text(
                                 text = stringResource(R.string.hr_no_samples),
                                 style = HmType.body,

@@ -1,10 +1,12 @@
 package com.ruizurraca.healthmanager.feature.exercise.exercise
 
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
+import com.ruizurraca.healthmanager.core.designsystem.hmGroup
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.ui.AiPill
 import com.ruizurraca.healthmanager.core.ui.MetricsFreshness
 import com.ruizurraca.healthmanager.core.ui.MetricsListRow
@@ -52,27 +54,27 @@ fun ExerciseListScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            MetricsUiState.NoData -> hmSection(key = "empty") { MetricsNoRecords() }
 
             MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             }
             is MetricsUiState.PermissionMissing -> {
-                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                hmSection(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { rows ->
-                    items(rows, key = { it.id }) { row ->
-                        ExerciseRowCard(row = row, onClick = { onOpenSession(row.id) })
+                    hmGroup(rows, key = { it.id }) { row, position ->
+                        ExerciseRowCard(row = row, position = position, onClick = { onOpenSession(row.id) })
                     }
                 }
             }
 
-            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Failed -> hmSection(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
-                items(state.value, key = { it.id }) { row ->
-                    ExerciseRowCard(row = row, onClick = { onOpenSession(row.id) })
+                hmGroup(state.value, key = { it.id }) { row, position ->
+                    ExerciseRowCard(row = row, position = position, onClick = { onOpenSession(row.id) })
                 }
             }
         }
@@ -82,6 +84,7 @@ fun ExerciseListScreen(
 @Composable
 private fun ExerciseRowCard(
     row: ExerciseListRow,
+    position: HmGroupPosition,
     onClick: () -> Unit,
 ) {
     // DESIGN §6.3: the row's label is "Recorded activity", the headline the type; the title becomes a
@@ -93,6 +96,7 @@ private fun ExerciseRowCard(
         captions = listOfNotNull(row.title, row.range),
         onClick = onClick,
         tag = "exercise.list.row.${row.id}",
+        position = position,
         headlineTag = "exercise.list.value",
     )
 }

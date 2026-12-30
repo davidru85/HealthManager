@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.HmOutlinedButton
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.designsystem.HmTonalButton
 import com.ruizurraca.healthmanager.core.model.LoadOlderState
 import com.ruizurraca.healthmanager.core.ui.R
 
@@ -38,12 +39,14 @@ internal fun MetricsLoadOlder(
     ) {
         when (state) {
             LoadOlderState.HIDDEN -> Unit
+            // DESIGN §6.3 and §14.6: the permission path is outlined, the ordinary one tonal. Two
+            // filled buttons in one footer said "two equally likely choices" for one action.
             LoadOlderState.NEEDS_ACCESS ->
-                Button(onClick = onClick, modifier = Modifier.testTag("metrics.older.access")) {
+                HmOutlinedButton(onClick = onClick, modifier = Modifier.testTag("metrics.older.access")) {
                     Text(stringResource(R.string.metrics_load_older_access))
                 }
             LoadOlderState.AVAILABLE ->
-                Button(onClick = onClick, modifier = Modifier.testTag("metrics.older.button")) {
+                HmTonalButton(onClick = onClick, modifier = Modifier.testTag("metrics.older.button")) {
                     Text(stringResource(R.string.metrics_load_older))
                 }
             LoadOlderState.LOADING ->

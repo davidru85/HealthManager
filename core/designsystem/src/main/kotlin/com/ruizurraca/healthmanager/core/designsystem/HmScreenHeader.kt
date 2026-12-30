@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.core.designsystem
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -132,9 +132,9 @@ object HmEyebrow {
 }
 
 /**
- * DESIGN §3.5: a 48 dp circle with a `surface` fill, a 1 dp `outline` ring and a 20 dp icon; the only
- * action surface of a header. A disabled button exposes no click action, so a screen reader never
- * announces one that goes nowhere.
+ * DESIGN §14.6: a 48 dp circle with a `surfaceContainerHigh` fill, a 20 dp icon in `onSurface` and **no
+ * ring**; round at rest, `medium` while pressed. The only action surface of a header. A disabled button
+ * exposes no click action, so a screen reader never announces one that goes nowhere.
  */
 @Composable
 fun HmRoundIconButton(
@@ -144,15 +144,11 @@ fun HmRoundIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val ring = HmRoundIconButton.ringColor(MaterialTheme.colorScheme)
-    val circle =
-        modifier
-            .size(HmShape.roundButtonSize)
-            .border(width = HmShape.cardBorder, color = ring, shape = CircleShape)
+    val circle = modifier.size(HmShape.roundButtonSize)
     val colors =
         IconButtonDefaults.iconButtonColors(
             containerColor = HmRoundIconButton.fillColor(MaterialTheme.colorScheme),
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             disabledContainerColor = HmRoundIconButton.fillColor(MaterialTheme.colorScheme),
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -164,7 +160,13 @@ fun HmRoundIconButton(
         )
     }
     if (enabled) {
-        IconButton(onClick = onClick, modifier = circle, colors = colors, content = glyph)
+        IconButton(
+            onClick = onClick,
+            shapes = IconButtonDefaults.shapes(shape = CircleShape, pressedShape = MaterialTheme.shapes.medium),
+            modifier = circle,
+            colors = colors,
+            content = glyph,
+        )
     } else {
         // A Material `IconButton` with `enabled = false` keeps an `OnClick` action in its semantics
         // tree (it answers the click with nothing). That makes a screen reader announce a button that
@@ -185,16 +187,13 @@ fun HmRoundIconButton(
 }
 
 object HmRoundIconButton {
-    /** §14.6: `surfaceContainerHigh` fill, the control tone. */
+    /** §14.6: `surfaceContainerHigh` fill, the control tone; no ring. */
     fun fillColor(scheme: androidx.compose.material3.ColorScheme): Color = scheme.surfaceContainerHigh
-
-    /** §3.5: the 1 dp `outline` ring. */
-    fun ringColor(scheme: androidx.compose.material3.ColorScheme): Color = scheme.outline
 }
 
 /**
- * DESIGN §14.6: a 40 dp rounded square, accent at 14 %, no ring. Decorative: the card's own text carries
- * the meaning, so the badge has no description.
+ * DESIGN §14.6: a 40 dp rounded square of `iconBadgeCorner`, accent at 14 %, no ring. Decorative: the
+ * card's own text carries the meaning, so the badge has no description.
  */
 @Composable
 fun HmIconBadge(
@@ -207,7 +206,7 @@ fun HmIconBadge(
         modifier =
             modifier
                 .size(HmShape.iconBadgeSize)
-                .background(HmIconBadge.tones(color), CircleShape),
+                .background(HmIconBadge.tones(color), RoundedCornerShape(HmShape.iconBadgeCorner)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

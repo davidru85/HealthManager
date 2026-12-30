@@ -1,7 +1,6 @@
 package com.ruizurraca.healthmanager.feature.steps.steps
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,8 +9,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmGroup
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.ui.AiPill
 import com.ruizurraca.healthmanager.core.ui.MetricsListRow
@@ -70,43 +72,43 @@ fun StepsListScreen(
         onLoadOlder = onLoadOlder,
     ) {
         when (state) {
-            MetricsUiState.Loading -> item(key = "loading") { MetricsSkeletonCard() }
-            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            MetricsUiState.Loading -> hmSection(key = "loading") { MetricsSkeletonCard() }
+            MetricsUiState.NoData -> hmSection(key = "empty") { MetricsNoRecords() }
 
             MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             }
 
             is MetricsUiState.PermissionMissing -> {
-                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                hmSection(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { content ->
-                    items(content.rows, key = { it.date.toString() }) { row ->
-                        StepsRow(row = row, onClick = { onOpenDay(row.date) })
+                    hmGroup(content.rows, key = { it.date.toString() }) { row, position ->
+                        StepsRow(row = row, position = position, onClick = { onOpenDay(row.date) })
                     }
                 }
             }
 
             is MetricsUiState.Failed -> {
-                item(key = "banner") {
+                hmSection(key = "banner") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsFailed(state = state, onRetry = onRetry)
                 }
                 state.cached?.let { content ->
-                    items(content.rows, key = { it.date.toString() }) { row ->
-                        StepsRow(row = row, onClick = { onOpenDay(row.date) })
+                    hmGroup(content.rows, key = { it.date.toString() }) { row, position ->
+                        StepsRow(row = row, position = position, onClick = { onOpenDay(row.date) })
                     }
                 }
             }
 
             is MetricsUiState.Content -> {
-                item(key = "count") { StepsCount(state.value) }
-                items(
-                    state.value.rows,
-                    key = { it.date.toString() },
-                ) { row -> StepsRow(row = row, onClick = { onOpenDay(row.date) }) }
+                hmSection(key = "count") { StepsCount(state.value) }
+                // DESIGN §14.7: every row of the list is one group, so the days read as one block.
+                hmGroup(state.value.rows, key = { it.date.toString() }) { row, position ->
+                    StepsRow(row = row, position = position, onClick = { onOpenDay(row.date) })
+                }
             }
         }
     }
@@ -129,6 +131,7 @@ private fun StepsCount(content: StepsListContent) {
 @Composable
 private fun StepsRow(
     row: StepsListRow,
+    position: HmGroupPosition,
     onClick: () -> Unit,
 ) {
     MetricsListRow(
@@ -139,6 +142,7 @@ private fun StepsRow(
         captions = listOf(row.numericDate),
         onClick = onClick,
         tag = "steps.list.row.${row.date}",
+        position = position,
         headlineTag = "steps.list.value",
         chevronTag = "steps.list.chevron",
     )

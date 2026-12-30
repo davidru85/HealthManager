@@ -14,6 +14,7 @@ import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmCardCaption
 import com.ruizurraca.healthmanager.core.designsystem.HmCardHeader
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
@@ -64,7 +65,7 @@ fun ExerciseCard(
 
             is ExerciseCardUiState.PermissionMissing -> {
                 HmCardCaption(text = stringResource(R.string.exercise_need_access), style = HmType.unit)
-                androidx.compose.material3.TextButton(
+                HmTextButton(
                     onClick = onGrant,
                     modifier = Modifier.testTag("exercise.grant_button"),
                 ) {

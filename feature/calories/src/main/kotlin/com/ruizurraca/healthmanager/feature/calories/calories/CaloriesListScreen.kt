@@ -1,10 +1,12 @@
 package com.ruizurraca.healthmanager.feature.calories.calories
 
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition
+import com.ruizurraca.healthmanager.core.designsystem.hmGroup
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.ui.AiPill
 import com.ruizurraca.healthmanager.core.ui.MetricsListRow
 import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
@@ -53,31 +55,35 @@ fun CaloriesListScreen(
     ) {
         when (state) {
             MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+            MetricsUiState.NoData -> hmSection(key = "empty") { MetricsNoRecords() }
 
             MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
+                hmSection(key = "not_synced") {
                     com.ruizurraca.healthmanager.core.ui
                         .MetricsNotSynced()
                 }
             }
             is MetricsUiState.PermissionMissing -> {
-                item(key = "permission") { MetricsPermission(onGrant = onGrant) }
+                hmSection(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { rows ->
-                    items(rows, key = { it.key }) { row -> CaloriesHourCard(row) }
+                    hmGroup(rows, key = { it.key }) { row, position -> CaloriesHourCard(row, position) }
                 }
             }
 
-            is MetricsUiState.Failed -> item(key = "empty") { MetricsNoRecords() }
+            is MetricsUiState.Failed -> hmSection(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
-                items(state.value, key = { it.key }) { row -> CaloriesHourCard(row) }
+                // DESIGN §14.7: calories rows are not clickable, and they are grouped like the rest.
+                hmGroup(state.value, key = { it.key }) { row, position -> CaloriesHourCard(row, position) }
             }
         }
     }
 }
 
 @Composable
-private fun CaloriesHourCard(row: CaloriesHourRow) {
+private fun CaloriesHourCard(
+    row: CaloriesHourRow,
+    position: HmGroupPosition,
+) {
     // A static row: no onClick, so no click action and no chevron is ever announced.
     MetricsListRow(
         accent = AccentKey.CALORIES,
@@ -86,6 +92,7 @@ private fun CaloriesHourCard(row: CaloriesHourRow) {
         captions = listOfNotNull(row.secondary, row.caption),
         onClick = null,
         tag = "calories.list.row.${row.key}",
+        position = position,
         headlineTag = "calories.list.value",
         captionTags = listOf("calories.list.secondary"),
     )

@@ -14,8 +14,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.hmGroupPosition
+import com.ruizurraca.healthmanager.core.designsystem.shape
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 
 /**
@@ -45,32 +48,38 @@ fun SourcePrioritySection(
         sources.forEachIndexed { index, source ->
             val upLabel = stringResource(R.string.settings_source_move_up, source.label, index + 1, sources.size)
             val downLabel = stringResource(R.string.settings_source_move_down, source.label, index + 1, sources.size)
-            Row(
-                modifier = Modifier.fillMaxWidth().testTag("settings.source.$index"),
-                verticalAlignment = Alignment.CenterVertically,
+            // DESIGN §14.7: each type's sources are a group of rows, the tag kept on the row inside.
+            HmCard(
+                modifier = Modifier.testTag("settings.source.$index"),
+                shape = hmGroupPosition(index, sources.size).shape(),
             ) {
-                Text(text = source.label, style = HmType.body, modifier = Modifier.weight(1f))
-                // The glyph alone would be read as "black up-pointing triangle": a screen reader needs the
-                // source, the direction and the resulting position, which is what the spec asks for.
-                IconButton(
-                    onClick = { onMove(index, index - 1) },
-                    enabled = index > 0,
-                    modifier =
-                        Modifier
-                            .testTag("settings.source.up.$index")
-                            .semantics { contentDescription = upLabel },
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("▲", style = HmType.caption)
-                }
-                IconButton(
-                    onClick = { onMove(index, index + 1) },
-                    enabled = index < sources.lastIndex,
-                    modifier =
-                        Modifier
-                            .testTag("settings.source.down.$index")
-                            .semantics { contentDescription = downLabel },
-                ) {
-                    Text("▼", style = HmType.caption)
+                    Text(text = source.label, style = HmType.body, modifier = Modifier.weight(1f))
+                    // The glyph alone would be read as "black up-pointing triangle": a screen reader needs the
+                    // source, the direction and the resulting position, which is what the spec asks for.
+                    IconButton(
+                        onClick = { onMove(index, index - 1) },
+                        enabled = index > 0,
+                        modifier =
+                            Modifier
+                                .testTag("settings.source.up.$index")
+                                .semantics { contentDescription = upLabel },
+                    ) {
+                        Text("▲", style = HmType.caption)
+                    }
+                    IconButton(
+                        onClick = { onMove(index, index + 1) },
+                        enabled = index < sources.lastIndex,
+                        modifier =
+                            Modifier
+                                .testTag("settings.source.down.$index")
+                                .semantics { contentDescription = downLabel },
+                    ) {
+                        Text("▼", style = HmType.caption)
+                    }
                 }
             }
         }

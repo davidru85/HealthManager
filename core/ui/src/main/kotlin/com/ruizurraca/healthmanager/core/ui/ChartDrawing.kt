@@ -35,16 +35,48 @@ internal object ChartDrawing {
 internal fun DrawScope.dash(): PathEffect =
     PathEffect.dashPathEffect(floatArrayOf(ChartDrawing.dashOn().toPx(), ChartDrawing.dashOff().toPx()))
 
-/** One bar: a rounded top and square foot, so a row of bars reads as bars and not as a column. */
+/** One bar's geometry: the slot it occupies and the corners every chart draws it with. */
+internal data class BarSpec(
+    val left: Float,
+    val width: Float,
+    val top: Float,
+    val height: Float,
+    val radius: Dp,
+    /** Round all four corners (the labeled bars) or only the top (the hourly bars). */
+    val allCorners: Boolean,
+)
+
+/**
+ * One bar. With `allCorners` false it is a rounded top and a square foot, so a row of hourly bars reads
+ * as bars and not as a column; with it true it is the same rounded rectangle on all four corners
+ * (DESIGN §14.3, the labeled bars).
+ */
 internal fun DrawScope.drawRoundedBar(
     color: Color,
-    left: Float,
-    width: Float,
-    top: Float,
-    height: Float,
-    radius: Dp,
+    bar: BarSpec,
 ) {
-    val r = radius.toPx()
+    val left = bar.left
+    val width = bar.width
+    val top = bar.top
+    val height = bar.height
+    val r =
+        bar.radius
+            .toPx()
+            .coerceAtMost(width / 2f)
+            .coerceAtMost(height / 2f)
+    if (bar.allCorners) {
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(left, top),
+            size =
+                androidx.compose.ui.geometry
+                    .Size(width, height),
+            cornerRadius =
+                androidx.compose.ui.geometry
+                    .CornerRadius(r),
+        )
+        return
+    }
     val right = left + width
     val bottom = top + height
     val path =

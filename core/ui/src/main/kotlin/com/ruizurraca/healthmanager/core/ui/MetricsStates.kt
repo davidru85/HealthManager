@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.HmElevation
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.ui.R
@@ -131,7 +131,7 @@ fun MetricsPermission(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onGrant, modifier = Modifier.testTag("metrics.grant")) {
+        HmTextButton(onClick = onGrant, modifier = Modifier.testTag("metrics.grant")) {
             Text(stringResource(R.string.grant_access))
         }
     }
@@ -160,7 +160,7 @@ fun MetricsBanner(
             modifier = Modifier.weight(1f),
         )
         if (actionLabel != null && onAction != null) {
-            TextButton(onClick = onAction, modifier = Modifier.testTag("metrics.banner_action")) {
+            HmTextButton(onClick = onAction, modifier = Modifier.testTag("metrics.banner_action")) {
                 Text(actionLabel)
             }
         }

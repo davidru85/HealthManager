@@ -2,7 +2,8 @@ package com.ruizurraca.healthmanager.feature.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,7 +13,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.ruizurraca.healthmanager.core.designsystem.HmType
+import com.ruizurraca.healthmanager.core.designsystem.shape
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * The row's second line, resolved here rather than in the mapper: ages, failure reasons and import
@@ -58,22 +61,78 @@ internal fun FailureCopy.res(): Int =
         FailureCopy.UNEXPECTED -> R.string.settings_detail_failed
     }
 
+/**
+ * DESIGN §14.7: one row of the sync group. The type icon in the type's accent comes first, so the six
+ * rows are recognisable without reading them; [position] closes the group's corners.
+ */
 @Composable
-internal fun SyncRow(row: SyncRowUiState) {
-    Row(
-        modifier = Modifier.fillMaxWidth().testTag("settings.sync_row.${row.type.name}"),
-        verticalAlignment = Alignment.CenterVertically,
+internal fun SyncRow(
+    row: SyncRowUiState,
+    position: com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition,
+) {
+    com.ruizurraca.healthmanager.core.designsystem.HmCard(
+        shape = position.shape(),
+        contentPadding =
+            androidx.compose.foundation.layout
+                .PaddingValues(com.ruizurraca.healthmanager.core.designsystem.HmSpacing.cardPadding),
+        tag = "settings.sync_row.card.${row.type.name}",
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(row.type.labelRes()), style = HmType.body)
-            Text(
-                text = row.detail.describe(),
-                style = HmType.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Row(
+            modifier =
+                androidx.compose.ui.Modifier
+                    .testTag("settings.sync_row.${row.type.name}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.Icon(
+                painter =
+                    androidx.compose.ui.res
+                        .painterResource(row.type.icon()),
+                contentDescription = null,
+                tint =
+                    com.ruizurraca.healthmanager.core.designsystem
+                        .hmAccent(row.type.accent()),
+                modifier =
+                    androidx.compose.ui.Modifier
+                        .padding(end = com.ruizurraca.healthmanager.core.designsystem.HmSpacing.cardGap)
+                        .size(com.ruizurraca.healthmanager.core.designsystem.HmShape.iconSize),
             )
+            Column(
+                modifier =
+                    androidx.compose.ui.Modifier
+                        .weight(1f),
+            ) {
+                Text(text = stringResource(row.type.labelRes()), style = HmType.body)
+                Text(
+                    text = row.detail.describe(),
+                    style = HmType.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
+
+/** The type's own vector, the same the dashboard's cards and the permissions screen draw. */
+private fun HealthDataType.icon(): Int =
+    when (this) {
+        HealthDataType.STEPS -> DsR.drawable.ic_steps
+        HealthDataType.HEART_RATE -> DsR.drawable.ic_heart
+        HealthDataType.SLEEP -> DsR.drawable.ic_sleep
+        HealthDataType.WEIGHT -> DsR.drawable.ic_weight
+        HealthDataType.CALORIES -> DsR.drawable.ic_flame
+        HealthDataType.EXERCISE -> DsR.drawable.ic_exercise
+    }
+
+/** The type's accent: the same mapping as the permissions screen, which this module cannot import. */
+private fun HealthDataType.accent(): com.ruizurraca.healthmanager.core.designsystem.AccentKey =
+    when (this) {
+        HealthDataType.STEPS -> com.ruizurraca.healthmanager.core.designsystem.AccentKey.STEPS
+        HealthDataType.HEART_RATE -> com.ruizurraca.healthmanager.core.designsystem.AccentKey.HEART_RATE
+        HealthDataType.SLEEP -> com.ruizurraca.healthmanager.core.designsystem.AccentKey.SLEEP
+        HealthDataType.WEIGHT -> com.ruizurraca.healthmanager.core.designsystem.AccentKey.WEIGHT
+        HealthDataType.CALORIES -> com.ruizurraca.healthmanager.core.designsystem.AccentKey.CALORIES
+        HealthDataType.EXERCISE -> com.ruizurraca.healthmanager.core.designsystem.AccentKey.EXERCISE
+    }
 
 @Composable
 internal fun HealthDataType.labelRes(): Int =
@@ -91,12 +150,14 @@ internal fun HealthDataType.labelRes(): Int =
 private fun SyncRowPreview() {
     com.ruizurraca.healthmanager.core.designsystem.HmTheme {
         SyncRow(
-            SyncRowUiState(
-                type = HealthDataType.STEPS,
-                phase = com.ruizurraca.healthmanager.core.model.TypePhase.NEVER_SYNCED,
-                detail = SyncRowDetail.NeverSynced,
-                isRunning = false,
-            ),
+            row =
+                SyncRowUiState(
+                    type = HealthDataType.STEPS,
+                    phase = com.ruizurraca.healthmanager.core.model.TypePhase.NEVER_SYNCED,
+                    detail = SyncRowDetail.NeverSynced,
+                    isRunning = false,
+                ),
+            position = com.ruizurraca.healthmanager.core.designsystem.HmGroupPosition.ONLY,
         )
     }
 }

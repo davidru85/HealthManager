@@ -112,6 +112,7 @@ class SleepDetailScreenTest {
         composeRule.onNodeWithTag("sleep.detail.breakdown.deep").assertExists()
     }
 
+    /** DESIGN §14.7: the stage proportion bar is 24 dp high, and each segment fills it. */
     @Test
     fun `given stages then each proportion segment is as tall as the bar`() {
         composeRule.setContent {
@@ -122,6 +123,6 @@ class SleepDetailScreenTest {
 
         composeRule
             .onNodeWithTag("sleep.detail.proportion.segment.light", useUnmergedTree = true)
-            .assertHeightIsEqualTo(14.dp)
+            .assertHeightIsEqualTo(24.dp)
     }
 }

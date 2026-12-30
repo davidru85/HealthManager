@@ -3,12 +3,12 @@ package com.ruizurraca.healthmanager.feature.settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 
 /**
@@ -37,7 +37,7 @@ fun WipeDialog(
         },
         text = { Text(stringResource(R.string.settings_wipe_body)) },
         confirmButton = {
-            TextButton(
+            HmTextButton(
                 onClick = onConfirm,
                 enabled = !inFlight,
                 modifier = Modifier.testTag("settings.wipe.confirm"),
@@ -49,7 +49,7 @@ fun WipeDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            HmTextButton(
                 onClick = onDismiss,
                 enabled = !inFlight,
                 modifier = Modifier.testTag("settings.wipe.cancel"),

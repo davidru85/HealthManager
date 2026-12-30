@@ -27,8 +27,8 @@ import com.ruizurraca.healthmanager.startup.ReportFullyDrawnEffect
 
 /**
  * The stateful dashboard. `:app` owns the composition because no feature may know another: the
- * dashboard feature renders the frame and the slots, and this route fills them in DESIGN §5.1 order
- * — steps as the hero, then heart rate, weight, calories, sleep and exercise.
+ * dashboard feature renders the frame and the slots, and this route fills them in DESIGN §5.1 and
+ * §14.7 order — steps as the hero, then heart rate, sleep, weight, calories and exercise.
  *
  * The permission request lives here, not in the activity: the launcher must be registered while the
  * dashboard composes, and the activity used to pass an empty lambda for it, which made every grant
@@ -100,12 +100,14 @@ fun AppDashboardRoute(
             }
         },
         hero = { StepsCard(stepsState, onGrant = requestPermissions, onOpen = onOpenSteps) },
+        // DESIGN §5.1 and §14.7: heart rate, sleep, weight, calories, exercise. The previous order had
+        // sleep after calories, which §5.1 never said; P18-06 returns it to the design.
         cards =
             listOf(
                 { HeartRateCard(heartRateState, onGrant = requestPermissions, onOpen = onOpenHeartRate) },
+                { SleepCard(sleepState, onGrant = requestPermissions, onOpen = onOpenSleep) },
                 { WeightCard(weightState, onGrant = requestPermissions, onOpen = onOpenWeight) },
                 { CaloriesCard(caloriesState, onGrant = requestPermissions, onOpen = onOpenCalories) },
-                { SleepCard(sleepState, onGrant = requestPermissions, onOpen = onOpenSleep) },
                 { ExerciseCard(exerciseState, onGrant = requestPermissions, onOpen = onOpenExercise) },
             ),
     )

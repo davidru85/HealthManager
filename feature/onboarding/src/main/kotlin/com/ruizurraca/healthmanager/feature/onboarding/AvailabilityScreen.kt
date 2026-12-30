@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,6 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
+import com.ruizurraca.healthmanager.core.designsystem.HmButton
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -54,7 +54,7 @@ fun AvailabilityScreen(
                 // updating Health Connect is the same action in the one case where continuing is blocked, so
                 // they are alternatives rather than two buttons the user has to choose between.
                 if (state.canContinue) {
-                    Button(
+                    HmButton(
                         onClick = onContinue,
                         modifier =
                             Modifier
@@ -66,7 +66,7 @@ fun AvailabilityScreen(
                         Text(stringResource(R.string.onboarding_continue))
                     }
                 } else if (state.blocksWithMessage) {
-                    Button(
+                    HmButton(
                         onClick = onOpenHealthConnect,
                         modifier =
                             Modifier

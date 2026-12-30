@@ -17,6 +17,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
+import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
@@ -57,29 +58,29 @@ private fun androidx.compose.foundation.lazy.LazyListScope.weightItems(
 ) {
     when (state) {
         MetricsUiState.Loading -> Unit
-        MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+        MetricsUiState.NoData -> hmSection(key = "empty") { MetricsNoRecords() }
 
         MetricsUiState.NotSynced -> {
-            item(key = "not_synced") {
+            hmSection(key = "not_synced") {
                 com.ruizurraca.healthmanager.core.ui
                     .MetricsNotSynced()
             }
         }
         is MetricsUiState.PermissionMissing ->
-            item(key = "permission") {
+            hmSection(key = "permission") {
                 com.ruizurraca.healthmanager.core.ui
                     .MetricsPermission(onGrant = onGrant)
             }
         is MetricsUiState.Failed ->
-            item(key = "banner") {
+            hmSection(key = "banner") {
                 com.ruizurraca.healthmanager.core.ui
                     .MetricsFailed(state = state, onRetry = onRetry)
             }
         is MetricsUiState.Content -> {
             val ui = state.value
-            item(key = "weight_hero") { WeightHero(ui) }
+            hmSection(key = "weight_hero") { WeightHero(ui) }
             ui.chart?.let { chart ->
-                item(key = "weight_chart") {
+                hmSection(key = "weight_chart") {
                     MetricsStaticCard(
                         modifier = Modifier.testTag("weight.detail.chart"),
                     ) {
@@ -102,7 +103,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.weightItems(
                     }
                 }
             }
-            item(key = "weight_rows") { WeightRows(ui) }
+            hmSection(key = "weight_rows") { WeightRows(ui) }
         }
     }
 }
