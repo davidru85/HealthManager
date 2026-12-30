@@ -33,6 +33,8 @@ fun HeartRateDayScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    /** P17-02: the shared running line, true only for a sync the user started. */
+    progress: Boolean = false,
     heartRate: HeartRateChartCardUi? = null,
     onGrant: () -> Unit = {},
     onRetry: () -> Unit = {},
@@ -40,6 +42,7 @@ fun HeartRateDayScreen(
     MetricsScreen(
         eyebrow = state.longDateOrEmpty(),
         title = stringResource(R.string.heart_detail_title),
+        progress = progress,
         onBack = onBack,
         modifier = modifier,
         refresh = onRefresh,

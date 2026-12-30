@@ -34,65 +34,76 @@ fun WeightDetailScreen(
     state: MetricsUiState<WeightDetailUi>,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** P17-02: the shared running line, true only for a sync the user started. */
+    progress: Boolean = false,
     onGrant: () -> Unit = {},
     onRetry: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = state.eyebrowOrEmpty(),
         title = stringResource(R.string.weight_detail_title),
+        progress = progress,
         onBack = onBack,
         modifier = modifier,
     ) {
-        when (state) {
-            MetricsUiState.Loading -> Unit
-            MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+        weightItems(state, onGrant, onRetry)
+    }
+}
 
-            MetricsUiState.NotSynced -> {
-                item(key = "not_synced") {
-                    com.ruizurraca.healthmanager.core.ui
-                        .MetricsNotSynced()
-                }
+private fun androidx.compose.foundation.lazy.LazyListScope.weightItems(
+    state: MetricsUiState<WeightDetailUi>,
+    onGrant: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    when (state) {
+        MetricsUiState.Loading -> Unit
+        MetricsUiState.NoData -> item(key = "empty") { MetricsNoRecords() }
+
+        MetricsUiState.NotSynced -> {
+            item(key = "not_synced") {
+                com.ruizurraca.healthmanager.core.ui
+                    .MetricsNotSynced()
             }
-            is MetricsUiState.PermissionMissing ->
-                item(key = "permission") {
-                    com.ruizurraca.healthmanager.core.ui
-                        .MetricsPermission(onGrant = onGrant)
-                }
-            is MetricsUiState.Failed ->
-                item(key = "banner") {
-                    com.ruizurraca.healthmanager.core.ui
-                        .MetricsFailed(state = state, onRetry = onRetry)
-                }
-            is MetricsUiState.Content -> {
-                val ui = state.value
-                item(key = "weight_hero") { WeightHero(ui) }
-                ui.chart?.let { chart ->
-                    item(key = "weight_chart") {
-                        MetricsStaticCard(
+        }
+        is MetricsUiState.PermissionMissing ->
+            item(key = "permission") {
+                com.ruizurraca.healthmanager.core.ui
+                    .MetricsPermission(onGrant = onGrant)
+            }
+        is MetricsUiState.Failed ->
+            item(key = "banner") {
+                com.ruizurraca.healthmanager.core.ui
+                    .MetricsFailed(state = state, onRetry = onRetry)
+            }
+        is MetricsUiState.Content -> {
+            val ui = state.value
+            item(key = "weight_hero") { WeightHero(ui) }
+            ui.chart?.let { chart ->
+                item(key = "weight_chart") {
+                    MetricsStaticCard(
+                        accent = AccentKey.WEIGHT,
+                        modifier = Modifier.testTag("weight.detail.chart"),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.weight_chart_title),
+                            style = HmType.cardLabel,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        MetricsTrendChart(
+                            points = chart.points,
+                            yMin = chart.yMin,
+                            yMax = chart.yMax,
+                            yLabels = chart.yLabels,
+                            xLabels = chart.xLabels,
+                            description = stringResource(R.string.weight_chart_title),
                             accent = AccentKey.WEIGHT,
-                            modifier = Modifier.testTag("weight.detail.chart"),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.weight_chart_title),
-                                style = HmType.cardLabel,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            MetricsTrendChart(
-                                points = chart.points,
-                                yMin = chart.yMin,
-                                yMax = chart.yMax,
-                                yLabels = chart.yLabels,
-                                xLabels = chart.xLabels,
-                                description = stringResource(R.string.weight_chart_title),
-                                accent = AccentKey.WEIGHT,
-                                dashedAt = chart.dashedAt,
-                                showDots = true,
-                            )
-                        }
+                            dashedAt = chart.dashedAt,
+                            showDots = true,
+                        )
                     }
                 }
-                item(key = "weight_rows") { WeightRows(ui) }
             }
+            item(key = "weight_rows") { WeightRows(ui) }
         }
     }
 }

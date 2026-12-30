@@ -41,6 +41,8 @@ fun StepsDetailScreen(
     onBack: () -> Unit,
     onGrant: () -> Unit,
     modifier: Modifier = Modifier,
+    /** P17-02: the shared running line, true only for a sync the user started. */
+    progress: Boolean = false,
     onRetry: () -> Unit = {},
 ) {
     // P13-06: the eyebrow is the item's long date, and the eyebrow is all the header shows above the
@@ -48,6 +50,7 @@ fun StepsDetailScreen(
     MetricsScreen(
         eyebrow = eyebrowOf(state) ?: stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_eyebrow),
         title = stringResource(R.string.steps_detail_title),
+        progress = progress,
         onBack = onBack,
         modifier = modifier,
     ) {

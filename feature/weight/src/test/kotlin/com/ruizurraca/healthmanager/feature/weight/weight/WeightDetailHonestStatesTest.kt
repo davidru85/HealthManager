@@ -13,6 +13,8 @@ import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.model.TypeSyncState
+import com.ruizurraca.healthmanager.core.testing.FakeClock
+import com.ruizurraca.healthmanager.core.testing.TestDates
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSettingsRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeWeightRepository
@@ -81,7 +83,16 @@ class WeightDetailHonestStatesTest {
             dates = DateFormatters(UkLocale, deviceZone = zoneFn),
             unitsInput = WeightUnitsInput(UnitSystemResolver(), UkLocale, FakeSettingsRepository()),
             labels = Labels,
-            observeTypeState = ObserveTypeStateUseCase(sync),
+            syncDeps =
+                com.ruizurraca.healthmanager.core.ui.DetailSyncDeps(
+                    com.ruizurraca.healthmanager.core.domain.usecase
+                        .ObserveTypeStateUseCase(sync),
+                    com.ruizurraca.healthmanager.core.ui.SurfaceRunning(
+                        sync,
+                        FakeClock(TestDates.NOW),
+                        kotlinx.coroutines.flow.emptyFlow(),
+                    ),
+                ),
             requestSync = RequestSyncUseCase(sync),
             savedState = SavedStateHandle(mapOf("weightId" to "w1")),
         )

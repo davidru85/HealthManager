@@ -18,15 +18,18 @@ data class SurfaceCache(
 )
 
 /**
- * P17-01: whether a running sync is shown on a surface.
+ * P17-01/P17-02: whether a running sync is shown on a surface.
  *
- * A surface whose Room-backed cache was refreshed less than seven elapsed days ago shows the cached
- * content and no running visual at all: no progress indicator, no rotating icon, no `Updating…` copy,
- * no progress semantics or live announcement. Age is measured with the injected [Clock] and compared
- * strictly (`< 7 days`), so exactly seven days is stale and visible; a future timestamp is recent.
- * A missing cache or a missing success timestamp keeps the surface's existing visible running
- * behaviour. The policy is a presentation decision only: it never converts [SyncStatus.Running] into
- * another status, so errors, completions and timestamps keep reaching their existing consumers.
+ * A running sync the user started from a control (`SyncStatus.Running.userRequested`) is **always**
+ * shown, on every surface and whatever the age of that surface's cache: the user must feel in
+ * control. For an automatic run, a surface whose Room-backed cache was refreshed less than seven
+ * elapsed days ago shows the cached content and no running visual at all: no progress indicator, no
+ * rotating icon, no `Updating…` copy, no progress semantics or live announcement. Age is measured with
+ * the injected [Clock] and compared strictly (`< 7 days`), so exactly seven days is stale and visible;
+ * a future timestamp is recent. A missing cache or a missing success timestamp keeps the surface's
+ * existing visible running behaviour. The policy is a presentation decision only: it never converts
+ * [SyncStatus.Running] into another status, so errors, completions and timestamps keep reaching their
+ * existing consumers.
  */
 object QuietRefreshPolicy {
     /** The strict age boundary: strictly less than this is a recent cache. */
@@ -36,7 +39,9 @@ object QuietRefreshPolicy {
         status: SyncStatus,
         cache: SurfaceCache,
         clock: Clock,
-    ): Boolean = status is SyncStatus.Running && !isRecent(cache, clock)
+    ): Boolean =
+        status is SyncStatus.Running &&
+            (status.userRequested || !isRecent(cache, clock))
 
     fun isRecent(
         cache: SurfaceCache,

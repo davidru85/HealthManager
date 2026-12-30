@@ -6,14 +6,9 @@ import com.ruizurraca.healthmanager.core.domain.usecase.FreshnessOfListUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.HistoryAccessResultUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.LoadOlderHistoryUseCase
 import com.ruizurraca.healthmanager.core.domain.usecase.ObserveLoadOlderUseCase
-import com.ruizurraca.healthmanager.core.domain.usecase.QuietRefreshPolicy
-import com.ruizurraca.healthmanager.core.domain.usecase.SurfaceCache
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.LoadOlderState
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.onStart
 import java.time.Clock
 import javax.inject.Inject
 
@@ -24,6 +19,7 @@ import javax.inject.Inject
  *
  * The running flag is **this type's** quiet refresh (P17-01): it is true only while a sync runs and
  * this type's Room cache is not recent, so one type's freshness never hides another's indicator.
+ * P17-02 adds the exception of the same rule: a run the user started is always shown.
  */
 class LoadOlderDeps
     @Inject
@@ -37,6 +33,8 @@ class LoadOlderDeps
         /** The one-minute tick every list and the dashboard share; injected so no list starts a timer. */
         private val ticks: Flow<Unit>,
     ) {
+        private val surfaceRunning = SurfaceRunning(syncRepository, clock, ticks)
+
         fun freshness(type: HealthDataType): Flow<Freshness?> = freshnessOfList(type)
 
         /**
@@ -46,20 +44,7 @@ class LoadOlderDeps
         fun running(
             type: HealthDataType,
             cached: Flow<Boolean>,
-        ): Flow<Boolean> =
-            combine(
-                syncRepository.status,
-                syncRepository.observeTypeStates(),
-                cached,
-                ticks.onStart { emit(Unit) },
-            ) { status, states, cacheExists, _ ->
-                val state = states[type]
-                QuietRefreshPolicy.showRunning(
-                    status = status,
-                    cache = SurfaceCache(exists = cacheExists, lastSuccessAt = state?.lastSuccessAt),
-                    clock = clock,
-                )
-            }.distinctUntilChanged()
+        ): Flow<Boolean> = surfaceRunning.running(type, cached)
 
         fun observe(type: HealthDataType): Flow<LoadOlderState> = observeLoadOlder(type)
 

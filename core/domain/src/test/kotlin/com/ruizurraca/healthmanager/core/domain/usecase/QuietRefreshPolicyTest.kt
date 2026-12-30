@@ -111,6 +111,60 @@ class QuietRefreshPolicyTest {
         assertFalse(showRunning(SyncStatus.Failed(now, SyncFailure.Transient)))
     }
 
+    // P17-02: a user-started sync is always shown; the cache age cannot hide the control's answer.
+    @Test
+    fun `given a user requested run over a recent cache then running is shown`() {
+        assertTrue(
+            QuietRefreshPolicy.showRunning(
+                SyncStatus.Running(now, emptySet(), userRequested = true),
+                cache(),
+                clock,
+            ),
+        )
+    }
+
+    @Test
+    fun `given a user requested run with no cache then running is shown`() {
+        assertTrue(
+            QuietRefreshPolicy.showRunning(
+                SyncStatus.Running(null, emptySet(), userRequested = true),
+                SurfaceCache(exists = false, lastSuccessAt = null),
+                clock,
+            ),
+        )
+    }
+
+    @Test
+    fun `given a user requested run over a future timestamp then running is shown`() {
+        val future = now.plus(Duration.ofHours(3))
+        assertTrue(
+            QuietRefreshPolicy.showRunning(
+                SyncStatus.Running(future, emptySet(), userRequested = true),
+                cache(lastSuccessAt = future),
+                clock,
+            ),
+        )
+    }
+
+    @Test
+    fun `given a user requested run exactly seven days old then running is shown`() {
+        val atSevenDays = at(Duration.ofDays(7))
+        assertTrue(
+            QuietRefreshPolicy.showRunning(
+                SyncStatus.Running(atSevenDays, emptySet(), userRequested = true),
+                cache(lastSuccessAt = atSevenDays),
+                clock,
+            ),
+        )
+    }
+
+    @Test
+    fun `given a status that is not running then userRequested stays false`() {
+        // Only Running carries the flag; the other states are not a running presentation at all.
+        assertFalse(showRunning(SyncStatus.Idle(now)))
+        assertFalse(showRunning(SyncStatus.Failed(now, SyncFailure.Transient)))
+    }
+
     // The dashboard aggregates: it is recent only when every permitted type it represents is recent.
     @Test
     fun `given the dashboard with one recent and one exactly 7 day old type then running stays visible`() {

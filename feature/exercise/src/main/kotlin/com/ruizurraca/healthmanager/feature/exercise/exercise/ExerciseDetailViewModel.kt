@@ -12,6 +12,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardMapper
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
+import com.ruizurraca.healthmanager.core.ui.hasCachedContent
 import com.ruizurraca.healthmanager.core.ui.requestManualSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,7 +37,7 @@ class ExerciseDetailViewModel
         dates: DateFormatters,
         rowLabels: ExerciseDetailRowLabels,
         private val heartRateMapper: HeartRateChartCardMapper,
-        private val observeTypeState: com.ruizurraca.healthmanager.core.domain.usecase.ObserveTypeStateUseCase,
+        private val syncDeps: com.ruizurraca.healthmanager.core.ui.DetailSyncDeps,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val sessionId: String = savedState.get<String>("sessionId").orEmpty()
@@ -56,7 +57,7 @@ class ExerciseDetailViewModel
                 }.let { content ->
                     com.ruizurraca.healthmanager.core.ui.detailStateFlow(
                         content = content,
-                        typeState = observeTypeState(com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE),
+                        typeState = syncDeps.state(com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE),
                     )
                 }.stateIn(
                     scope = viewModelScope,
@@ -85,6 +86,21 @@ class ExerciseDetailViewModel
                     scope = viewModelScope,
                     started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
                     initialValue = null,
+                )
+
+        /**
+         * P17-02: the shared progress line. Automatic runs stay silent over a recent cache (P17-01);
+         * a sync the user started from this screen's refresh or retry always shows it.
+         */
+        val progress: StateFlow<Boolean> =
+            syncDeps
+                .running(
+                    com.ruizurraca.healthmanager.core.model.HealthDataType.EXERCISE,
+                    state.map { it.hasCachedContent },
+                ).stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+                    initialValue = false,
                 )
 
         fun refresh() {

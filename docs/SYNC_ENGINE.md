@@ -260,5 +260,12 @@ steps detail and the calories list. Nothing in the UI or in a repository ever su
   matters is WorkManager's, driven by the attempt count.
 - **Status (P6-01).** `SyncCoordinator` owns one status flow that every trigger updates, and a type
   that failed inside the report ends the run as `Failed`, not `Idle`.
+- **User-requested runs (P17-02).** `sync(trigger, userRequested = false)` takes the flag from the
+  caller, never from the trigger: `SyncRepositoryImpl` marks `MANUAL` calls from a control as
+  `userRequested = true`, while the coordinator's own triggers (`FOREGROUND`, `PERIODIC`,
+  `PERMISSIONS_GRANTED`) and `HistoryRepositoryImpl`'s "Load more" (a direct `MANUAL` call) leave it
+  false. Every running update of such a run carries the flag, a request that joins a run in flight
+  republishes the running status with it, and the flag resets when no run is left. It is
+  presentation only: scheduling, throttling, the engine and Room are unchanged.
 - **`runExclusive`.** A wipe and a source-priority recompute take a second mutex held for a whole
   run, so neither can write into a database a sync is filling.

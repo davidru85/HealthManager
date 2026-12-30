@@ -7,6 +7,7 @@ import com.ruizurraca.healthmanager.core.model.SyncFailure
 import com.ruizurraca.healthmanager.core.model.SyncStatus
 import com.ruizurraca.healthmanager.core.model.TypePhase
 import com.ruizurraca.healthmanager.core.model.TypeSyncState
+import com.ruizurraca.healthmanager.core.testing.FakeClock
 import com.ruizurraca.healthmanager.core.testing.TestDates
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSyncRepository
 import kotlinx.coroutines.test.runTest
@@ -23,7 +24,7 @@ import kotlin.test.assertTrue
  */
 class ObserveSyncOverviewUseCaseTest {
     private val repository = FakeSyncRepository()
-    private val useCase = ObserveSyncOverviewUseCase(repository)
+    private val useCase = ObserveSyncOverviewUseCase(repository, FakeClock(TestDates.NOW))
 
     private fun state(
         type: HealthDataType,
@@ -90,7 +91,7 @@ class ObserveSyncOverviewUseCaseTest {
             repository.typeStates.value =
                 mapOf(
                     HealthDataType.STEPS to state(HealthDataType.STEPS),
-                    HealthDataType.SLEEP to state(HealthDataType.SLEEP),
+                    HealthDataType.SLEEP to state(HealthDataType.SLEEP, lastSuccessAt = null),
                 )
             repository.status.value = SyncStatus.Running(TestDates.NOW, pending = setOf(HealthDataType.SLEEP))
 
@@ -125,6 +126,73 @@ class ObserveSyncOverviewUseCaseTest {
             useCase().test {
                 // IMPORTING is a stored phase, not a live signal: inferring running from it lies.
                 assertFalse(awaitItem().single { it.type == HealthDataType.STEPS }.isRunning)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given an automatic run over a type that never succeeded then its row is running`() =
+        runTest {
+            // A stored row without a success is not a cache: the row keeps its visible running state.
+            repository.typeStates.value =
+                mapOf(HealthDataType.SLEEP to state(HealthDataType.SLEEP, lastSuccessAt = null))
+            repository.status.value = SyncStatus.Running(null, pending = setOf(HealthDataType.SLEEP))
+
+            useCase().test {
+                assertTrue(awaitItem().single { it.type == HealthDataType.SLEEP }.isRunning)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given a user requested run then every pending row is running even over a recent cache`() =
+        runTest {
+            repository.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to state(HealthDataType.STEPS),
+                    HealthDataType.SLEEP to state(HealthDataType.SLEEP),
+                )
+            repository.status.value =
+                SyncStatus.Running(TestDates.NOW, pending = setOf(HealthDataType.SLEEP), userRequested = true)
+
+            useCase().test {
+                val rows = awaitItem()
+                // A control the user pressed is always shown, whatever the cache age.
+                assertTrue(rows.single { it.type == HealthDataType.SLEEP }.isRunning)
+                assertFalse(rows.single { it.type == HealthDataType.STEPS }.isRunning)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given an automatic run over a recent cache then no row claims to be syncing`() =
+        runTest {
+            repository.typeStates.value =
+                mapOf(
+                    HealthDataType.STEPS to state(HealthDataType.STEPS),
+                    HealthDataType.SLEEP to state(HealthDataType.SLEEP),
+                )
+            repository.status.value = SyncStatus.Running(TestDates.NOW, pending = setOf(HealthDataType.SLEEP))
+
+            useCase().test {
+                // P17-01 applies to Settings too: a quiet run must not say "Syncing…" on its rows.
+                assertTrue(awaitItem().none { it.isRunning })
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given an automatic run over an exactly seven day old type then its row is running`() =
+        runTest {
+            repository.typeStates.value =
+                mapOf(
+                    HealthDataType.SLEEP to
+                        state(HealthDataType.SLEEP, lastSuccessAt = TestDates.NOW.minus(java.time.Duration.ofDays(7))),
+                )
+            repository.status.value = SyncStatus.Running(TestDates.NOW, pending = setOf(HealthDataType.SLEEP))
+
+            useCase().test {
+                assertTrue(awaitItem().single { it.type == HealthDataType.SLEEP }.isRunning)
                 cancelAndIgnoreRemainingEvents()
             }
         }

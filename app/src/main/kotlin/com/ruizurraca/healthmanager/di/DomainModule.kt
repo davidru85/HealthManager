@@ -89,7 +89,8 @@ object DomainModule {
     @Provides
     fun observeSyncOverview(
         syncRepository: SyncRepository,
+        clock: java.time.Clock,
     ): com.ruizurraca.healthmanager.core.domain.usecase.ObserveSyncOverviewUseCase =
         com.ruizurraca.healthmanager.core.domain.usecase
-            .ObserveSyncOverviewUseCase(syncRepository)
+            .ObserveSyncOverviewUseCase(syncRepository, clock)
 }

@@ -16,9 +16,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * P17-01 covers "the existing detail screens": they render no running visual today, and this guard
- * keeps it that way. A detail that later grows a progress line must route it through
- * `QuietRefreshPolicy` and update this test with a positive case, not delete it.
+ * P17-01: an automatic sync never shows a running visual on a detail. P17-02 added the shared progress
+ * line for a sync the user started; `DetailUserRequestedSyncTest` owns the positive cases, and this
+ * guard keeps the automatic one silent at the default (`progress = false`).
  */
 @RunWith(RobolectricTestRunner::class)
 class DetailNoRunningVisualTest {

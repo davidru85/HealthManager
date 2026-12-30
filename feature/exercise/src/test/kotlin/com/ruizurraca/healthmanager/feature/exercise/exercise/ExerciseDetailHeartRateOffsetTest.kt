@@ -11,6 +11,7 @@ import com.ruizurraca.healthmanager.core.domain.usecase.RequestSyncUseCase
 import com.ruizurraca.healthmanager.core.model.ExerciseSession
 import com.ruizurraca.healthmanager.core.model.HeartRatePoint
 import com.ruizurraca.healthmanager.core.model.HeartRateRange
+import com.ruizurraca.healthmanager.core.testing.FakeClock
 import com.ruizurraca.healthmanager.core.testing.TestDates
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeExerciseRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeHeartRateRepository
@@ -116,9 +117,17 @@ class ExerciseDetailHeartRateOffsetTest {
                                 ): String = ""
                             },
                         ),
-                    observeTypeState =
-                        com.ruizurraca.healthmanager.core.domain.usecase
-                            .ObserveTypeStateUseCase(FakeSyncRepository()),
+                    syncDeps =
+
+                        com.ruizurraca.healthmanager.core.ui.DetailSyncDeps(
+                            com.ruizurraca.healthmanager.core.domain.usecase
+                                .ObserveTypeStateUseCase(FakeSyncRepository()),
+                            com.ruizurraca.healthmanager.core.ui.SurfaceRunning(
+                                FakeSyncRepository(),
+                                FakeClock(TestDates.NOW),
+                                kotlinx.coroutines.flow.emptyFlow(),
+                            ),
+                        ),
                     savedState = SavedStateHandle(mapOf("sessionId" to "e1")),
                 )
 
