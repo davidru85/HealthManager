@@ -4,6 +4,7 @@
 
 - **Revision 2026-12-24 (Material 3 alignment), approved by David Ruiz.** Adds sections 3.7-3.9 and 11 and amends 3.5, 3.6, 5.3, 5.4, 6 and 7. Section 11 is the implementation brief. Numbers of earlier sections are unchanged because code and task files cite them.
 - **Revision 2026-12-24 (warm visual language, ADR-029, phase 13), approved with ADR-029 accepted on 2026-12-24.** Rewrites sections 3 and 5.1-5.2, amends 6, and adds 12 (charts) and 13 (reference mapping). Sections 2 and 11 are history: their colour values and fonts are superseded. Implementation brief: `docs/tasks/P13.md`.
+- **Revision 2026-12-30 (Material 3 Expressive, ADR-036, phase 18), approved with ADR-036 accepted on 2026-12-30.** Adds section 14. **Precedence: from phase 18, section 14 wins over every earlier section it differs from** (3.1-3.5, 3.7-3.9, 5.1, 5.2, 9, 12). Those sections describe the app as built before phase 18. Implementation brief: `docs/tasks/P18.md`.
 - The reference screenshot is **not** in this repository. The review was **text-only** and approved by the user; nothing below reconstructs its pixels.
 - Light mode is defined here from scratch (section 3.2).
 - Every contrast pair below was **measured** with the WCAG 2.1 relative-luminance formula, not estimated (section 3.2.1).
@@ -47,6 +48,8 @@ Dashboard, dark mode, Spanish UI, no data yet:
 | 9 | Light mode missing | Section 3.2 |
 
 ## 3. Foundations
+
+> **Phase 18:** where this section differs from [section 14](#14-material-3-expressive-adr-036), section 14 wins.
 
 ### 3.1 Colour tokens, dark theme
 
@@ -219,6 +222,8 @@ The styles of 3.4 map onto `MaterialTheme.typography`, and no role keeps the lib
 
 ### 3.9 Shared components and screen frame
 
+> **Phase 18:** where this section differs from [section 14](#14-material-3-expressive-adr-036), section 14 wins.
+
 - **`HmScreenHeader`**: optional round back button, gold eyebrow, serif title on its own full-width row, round action buttons. Used by the dashboard, lists, details and Settings.
 - **`HmHeroCard`**: the hero wash and accent border. Used by the dashboard steps card and the hero of each detail screen.
 - **`HmCard`** (`:core:designsystem`) is the card under all of these: `extraLarge` shape, 1 dp border, `surface` fill, no elevation. The border is the **accent** on the dashboard and on heroes, and **neutral** (`outline`) on lists, detail sections and Settings. A clickable card uses `Card(onClick = ...)` so the ripple follows the corners; an inert card exposes no click action. Every clickable dashboard card except the steps hero shows the forward arrow; a clickable list row shows a chevron.
@@ -247,6 +252,8 @@ Onboarding (first run / permissions missing) ──► Dashboard ──► Setti
 
 ### 5.1 Layout (portrait, scrollable column)
 
+> **Phase 18:** where this section differs from [section 14](#14-material-3-expressive-adr-036), section 14 wins.
+
 ```
 ┌──────────────────────────────────────┐
 │ MY HEALTH TODAY            (⚙) (↻)   │  eyebrow + round buttons
@@ -273,6 +280,8 @@ Onboarding (first run / permissions missing) ──► Dashboard ──► Setti
 Order of cards is fixed: Steps (hero), Heart rate, Sleep, Weight, Calories, Exercise. A type the user has not permitted still appears (5.3). Column rules are in section 9; an odd last card spans the row.
 
 ### 5.2 Card content (one card use case per type, ADR-020)
+
+> **Phase 18:** where this section differs from [section 14](#14-material-3-expressive-adr-036), section 14 wins.
 
 | Card | Value | Unit | Caption | Secondary line (optional, caption style) |
 | --- | --- | --- | --- | --- |
@@ -538,6 +547,8 @@ Shared look-and-feel lives in `:core:designsystem` (tokens, theme, `HmCard`, `Hm
 
 ## 9. Responsive behaviour, artwork and motion
 
+> **Phase 18:** where this section differs from [section 14](#14-material-3-expressive-adr-036), section 14 wins.
+
 - **Breakpoints (phones, tablets, foldables, landscape).** Width < 600 dp: one column for the hero and a two-column card grid; width >= 600 dp: hero full width and a three-column card grid; width >= 840 dp: three-column grid with a 720 dp content max width, centred. Landscape phones use the same rules and scroll vertically; no separate landscape layout. Foldables follow the width at each moment (no fixed orientation assumption).
 - **Artwork.** No illustrations or raster art: onboarding and empty states are text plus the Material Symbols vectors of section 3.6. This keeps the APK small and the visual language consistent.
 - **Motion.** The loading skeleton is static (no shimmer). Content appears without a transition on its first emission. The refresh icon rotates only while a sync runs and stops immediately when it ends; with the system "remove animations" setting the rotation is disabled and only the text changes.
@@ -589,6 +600,8 @@ Per-type icon badges on cards, the onboarding step indicator and a back button i
 
 ## 12. Charts
 
+> **Phase 18:** where this section differs from [section 14](#14-material-3-expressive-adr-036), section 14 wins.
+
 All charts are drawn with `Canvas`; no chart dependency is added. Common rules:
 
 - Height from 3.5; full card width. Labels are `caption` text measured and drawn with the current font scale, `onSurfaceVariant`, 8 dp from the plot.
@@ -625,3 +638,288 @@ The owner's reference (screen captures and a Google Stitch export) guides the lo
 | Calories per record | Per clock hour | P11-17 |
 | Hard-coded strings and colours, `Icons.Rounded` | Resources, tokens, vendored vectors | ADR-021; section 3.6 |
 
+## 14. Material 3 Expressive (ADR-036)
+
+This section is the complete list of values for phase 18. **Implementers use these values and no others.** A value
+that is missing here is not to be guessed: stop and ask the owner. Anything this section does not mention keeps
+what sections 1-13 say (copy, states, accessibility, routes, data rules).
+
+### 14.1 Colour
+
+The palette, the gold eyebrow, the type accents (3.3), the stage colours (3.3), dynamic colour and the extended
+`warning` colours do not change. What changes is that surfaces get **four tones**, so hierarchy is carried by
+tone instead of by borders.
+
+| Token (`HmLightColors` / `HmDarkColors`) | Light | Dark | Used by |
+| --- | --- | --- | --- |
+| `background` (the screen) | `#F3ECE1` | `#141210` | every screen; window background |
+| `card` (replaces the token named `surface`) | `#FFFCF8` | `#211E1A` | cards, hero base, list rows, AI pill, skeleton cards |
+| `inner` (new) | `#F6F0E6` | `#2B2722` | a tinted area inside a card; the "Not granted" chip |
+| `control` (new) | `#F1E9DC` | `#37322B` | round icon buttons, tonal buttons, dialogs |
+
+`outline`, `onSurface`, `onSurfaceVariant`, `eyebrow`, `primary`, `surfaceHeroStart`, `warning`, `onWarning`,
+`error`, `onError` keep the values of 3.1 and 3.2.
+
+**`ColorScheme` roles** (replaces the surface rows of 3.7; rows not listed here keep 3.7):
+
+| Role | Token |
+| --- | --- |
+| `background`, `surface`, `surfaceDim`, `surfaceTint` | `background` |
+| `surfaceBright`, `surfaceContainerLowest`, `surfaceContainerLow` | `card` |
+| `surfaceContainer`, `surfaceVariant` | `inner` |
+| `surfaceContainerHigh`, `surfaceContainerHighest` | `control` |
+| `secondaryContainer` / `onSecondaryContainer` | `control` / `onSurface` |
+| `inverseSurface` / `inverseOnSurface` | the other theme's `card` / the other theme's `onSurface` |
+
+Code reads a card's fill from `colorScheme.surfaceContainerLow`, **never** from `colorScheme.surface` (which is
+now the screen).
+
+**Window background.** `app/src/main/res/values/colors.xml` `window_background` = `#F3ECE1` and
+`app/src/main/res/values-night/colors.xml` = `#141210`. They still hold the pre-ADR-029 values (`#F6F5F1`,
+`#0A0B12`), which would show behind a fading screen.
+
+**Composites** (accent or colour drawn with alpha over `card`):
+
+| Composite | Light | Dark |
+| --- | --- | --- |
+| Hero gradient, top-left to bottom-right | accent 12 % → accent 6 % | accent 12 % → accent 6 % |
+| Icon badge fill | accent 14 % | accent 14 % |
+| "Granted" chip fill | weight accent 10 % | weight accent 16 % |
+| Week strip, days that are not today | accent 30 % | accent 30 % |
+
+**Measured contrast** (WCAG 2.1 relative luminance, computed 2026-12-30). Text needs >= 4.5:1; icons, bars and
+other graphics >= 3:1. Ratios are on `background` / `card` / `inner` / `control`.
+
+| Foreground | Light | Dark |
+| --- | --- | --- |
+| `onSurface` | 14.90 / 17.10 / 15.43 / 14.51 | 16.46 / 14.62 / 13.06 / 11.19 |
+| `onSurfaceVariant` | 5.44 / 6.24 / 5.63 / 5.30 | 8.43 / 7.49 / 6.69 / 5.73 |
+| `eyebrow`, static `primary` | 5.14 / 5.90 / 5.32 / 5.01 | 9.39 / 8.34 / 7.45 / 6.38 |
+| `warning` | 5.39 / 6.19 / 5.58 / 5.25 | 11.19 / 9.94 / 8.88 / 7.61 |
+| `error` as text | 5.57 / 6.39 / 5.77 / 5.43 | 10.94 / 9.72 / 8.69 / 7.44 |
+| steps | 5.06 / 5.80 / 5.23 / 4.92 | 8.72 / 7.75 / 6.92 / 5.93 |
+| heart rate | 4.89 / 5.61 / 5.06 / 4.76 | 6.76 / 6.00 / 5.36 / 4.59 |
+| sleep | 5.36 / 6.15 / 5.55 / 5.22 | 7.67 / 6.81 / 6.09 / 5.21 |
+| weight | 4.67 / 5.36 / 4.84 / 4.55 | 9.72 / 8.63 / 7.71 / 6.61 |
+| calories | 4.73 / 5.43 / 4.90 / 4.61 | 11.19 / 9.94 / 8.88 / 7.61 |
+| exercise | 5.15 / 5.90 / 5.33 / 5.01 | 7.06 / 6.27 / 5.60 / 4.80 |
+
+| Accent on its composite | Light: hero 12 % (text) / badge 14 % (icon) | Dark: hero / badge |
+| --- | --- | --- |
+| steps | 4.87 / 4.72 | 6.26 / 6.01 |
+| heart rate | 4.61 / 4.46 | 5.02 / 4.85 |
+| sleep | 5.14 / 4.98 | 5.54 / 5.33 |
+| weight | 4.53 / 4.40 | 6.87 / 6.57 |
+| calories | 4.59 / 4.46 | 7.63 / 7.26 |
+| exercise | 4.84 / 4.68 | 5.20 / 5.02 |
+
+On the hero wash `onSurface` is at least 11.23 and `onSurfaceVariant` at least 5.12. "Granted" chip text:
+4.66 light, 6.28 dark (a 14 % fill would give 4.40 in light, which fails, hence 10 %). Stage colours on `card`:
+light 3.16 / 4.29 / 6.07 / 10.37, dark 12.05 / 8.47 / 5.73 / 3.57.
+
+### 14.2 Typography
+
+System families as in 3.4 (`serif` = `FontFamily.Serif`, `sans` = `FontFamily.SansSerif`). No line height is set.
+Serif roles keep `fontFeatureSettings = "lnum, tnum"` where they show numbers. Sizes do not get a manual cap at
+200 % font scale: Android 14's non-linear font scaling handles large text.
+
+| Material role | Family | Size | Baseline weight | Emphasized weight |
+| --- | --- | --- | --- | --- |
+| `displayLarge`, `displayMedium` | serif | 52 sp | Bold | Bold |
+| `displaySmall` | serif | 36 sp | Bold | Bold |
+| `headlineLarge`, `headlineMedium` | serif | 32 sp | Bold | Bold |
+| `headlineSmall` | sans | 24 sp | SemiBold | Bold |
+| `titleLarge` | sans | 22 sp | SemiBold | Bold |
+| `titleMedium` | sans | 16 sp | Medium | Bold |
+| `titleSmall` | sans | 14 sp | Medium | Bold |
+| `bodyLarge` | sans | 16 sp | Normal | Medium |
+| `bodyMedium` | sans | 13 sp | Normal | Medium |
+| `bodySmall` | sans | 12 sp | Normal | Medium |
+| `labelLarge` | sans | 14 sp | SemiBold | Bold |
+| `labelMedium` | sans | 14 sp | Medium | Bold |
+| `labelSmall` (+0.8 sp tracking) | sans | 11 sp | Bold | Bold |
+
+| `HmType` style | Change from 3.4 | Material role |
+| --- | --- | --- |
+| `eyebrow` | none (11 sp, SemiBold, +1.2 sp) | none |
+| `title` | 30 → 32 sp | `headlineLarge` |
+| `heroValue` | 44 → 52 sp | `displayLarge`, `displayMedium` |
+| `cardValue` | 28 → 32 sp | `headlineMedium` |
+| `listValue` | 20 → 22 sp | none |
+| `statValue` | none | none |
+| `unit` | none | `labelMedium` |
+| `cardLabel` | SemiBold → Bold | `labelSmall` |
+| `rowLabel`, `caption`, `body` | none | `caption` = `bodyMedium`, `body` = `bodyLarge` |
+| `buttonLabel` (new) | 14 sp SemiBold sans | `labelLarge` |
+
+Serif roles that are already Bold have identical emphasized styles: the system serif has no heavier cut.
+
+**Where an emphasized style is used** (nowhere else):
+
+| Use | Style |
+| --- | --- |
+| Label of every button | `labelLargeEmphasized` |
+| Label of the **selected** radio row in Settings | `bodyLargeEmphasized` |
+| Dashboard and metrics freshness line **when stale** (older than 24 h) | `bodyMediumEmphasized` |
+| Dialog title | `headlineSmallEmphasized` |
+
+### 14.3 Shape
+
+`MaterialTheme.shapes`, the ten-step scale (`full` is `CircleShape`, `none` is `RectangleShape`):
+
+| Role | dp | Assigned to |
+| --- | --- | --- |
+| `extraSmall` | 4 | stage proportion segments |
+| `small` | 8 | inner corners of a list group |
+| `medium` | 12 | pressed state of every button |
+| `large` | 16 | banners, snackbar, status chip |
+| `largeIncreased` | 20 | every card that is not a hero or a grouped row; skeleton card |
+| `extraLarge` | 28 | dialogs (library default) |
+| `extraLargeIncreased` | 32 | hero card |
+| `extraExtraLarge` | 48 | unused |
+
+Component constants that are deliberately off the scale (in `HmShape`): `iconBadgeCorner` 14 dp,
+`groupOuterCorner` 24 dp. Chart constants: week strip and sleep-list bars 8 dp on **all four** corners; hourly
+bars 3 dp rounded tops (unchanged); night-progression blocks 6 dp; stage proportion bar 12 dp.
+
+### 14.4 Spacing and elevation
+
+| Token (`HmSpacing`) | dp |
+| --- | --- |
+| `halfStep` / `grid` / `cardGap` / `sectionGap` / `screenMargin` | 4 / 8 / 12 / 16 / 20 (unchanged) |
+| `cardPadding` | 18 (unchanged) |
+| `heroPadding` (new) | 22 |
+| `groupGap` (new) | 3 |
+
+`HmElevation.flat` = 0 dp: every card, hero, row, banner and pill, with `tonalElevation` and `shadowElevation`
+both flat. `HmElevation.floating` = 3 dp: snackbar and dialog, which keep the library default. No shadow is
+added anywhere.
+
+### 14.5 Motion
+
+The theme is `MaterialExpressiveTheme` with `MotionScheme.expressive()`. Springs (values of `material3` 1.5.0;
+code reads them from `MaterialTheme.motionScheme`, it never writes these numbers):
+
+| Spring | Damping | Stiffness | Used for |
+| --- | --- | --- | --- |
+| `fastSpatialSpec` | 0.6 | 800 | button shape morph (library) |
+| `fastEffectsSpec` | 1.0 | 3800 | button colour (library) |
+| `defaultSpatialSpec` | 0.8 | 380 | shared-axis slide; list row ↔ detail bounds |
+| `defaultEffectsSpec` | 1.0 | 1600 | container-transform cross-fade |
+| `slowSpatialSpec` | 0.8 | 200 | dashboard card ↔ list bounds |
+| `slowEffectsSpec` | 1.0 | 800 | unused |
+
+A fade that must happen **after** another one cannot be a spring (springs have no start delay). Those two
+values live in `:core:designsystem` `HmMotion` and are this project's own choice:
+
+| `HmMotion` | Value |
+| --- | --- |
+| `FADE_OUT_MILLIS` | 90, `LinearEasing` |
+| `FADE_IN_MILLIS` | 210, delayed by `FADE_OUT_MILLIS`, `LinearEasing` |
+| `AXIS_OFFSET` | 30 dp |
+| `FADE_THROUGH_INITIAL_SCALE` | 0.92 |
+
+**Remove animations** (system setting): Compose scales every animation by the system animator scale, so all of
+the above collapse to an immediate change. Nothing extra is coded. The refresh-icon rotation keeps its own
+check (9).
+
+No other motion is added: charts do not animate, the skeleton is static, content does not animate on its first
+emission, lists do not animate item placement.
+
+### 14.6 Components
+
+| Component | Specification |
+| --- | --- |
+| `HmCard` | fill `surfaceContainerLow`, **no border**, shape `largeIncreased`, padding `cardPadding`, children spaced `halfStep`, flat. It no longer takes an accent or a border choice; `HmCardBorder` is deleted |
+| `HmHeroCard` | gradient of 14.1 over `surfaceContainerLow`, **no border**, shape `extraLargeIncreased`, padding `heroPadding`, flat |
+| `HmIconBadge` | 40 dp, shape `RoundedCornerShape(iconBadgeCorner)`, fill accent 14 %, **no ring**, 20 dp icon in the accent |
+| `HmRoundIconButton` | 48 dp, fill `surfaceContainerHigh`, **no ring**, icon 20 dp in `onSurface`; round at rest, `medium` while pressed. Disabled: same fill, `onSurfaceVariant` icon, no click action |
+| Buttons (`HmButton`, `HmTonalButton`, `HmOutlinedButton`, `HmTextButton`) | the Material button of that kind with `shapes(shape = CircleShape, pressedShape = medium)`, at least 48 dp high, label `labelLargeEmphasized`. Colours are the library defaults |
+| List group | consecutive rows of one list, gap `groupGap`. Outer corners `groupOuterCorner` (24), corners between rows `small` (8). A group of one has 24 on all four corners |
+| List row (`MetricsListRow`) | as 6.3 (`rowLabel` accent, `listValue`, captions, 20 dp chevron when clickable), inside a group shape |
+| Banner | `error`/`onError` or `warning`/`onWarning` fill as today, shape `large`, **no border** |
+| Snackbar | library `Snackbar` with shape `large` |
+| Dialog | library `AlertDialog` (shape `extraLarge`, fill `surfaceContainerHigh`); title `headlineSmallEmphasized`; actions are `HmTextButton` |
+| Skeleton card | 96 dp high, fill `surfaceContainerLow`, shape `largeIncreased`; bars 14 dp high, fully rounded, `outline` |
+| AI pill | fill `surfaceContainerLow`, 1 dp `outline` border (kept), `CircleShape` |
+| Status chip (`HmStatusChip`) | shape `large`, padding 10 dp × 6 dp, text `unit`. Granted: fill of 14.1, text and `ic_check` in the weight accent. Not granted: fill `surfaceContainer`, text `onSurface` |
+| Load-older footer | `NEEDS_ACCESS`: `HmOutlinedButton`; `AVAILABLE`: `HmTonalButton`; `LOADING`: 24 dp spinner (6.3) |
+| Progress indicators | unchanged. No wavy indicator, no `LoadingIndicator`, no `MaterialShapes`, no chips component |
+
+### 14.7 Screens
+
+**Dashboard.** Header: eyebrow, round buttons, 32 sp title; freshness; degraded line; banners; hero; `Your data`
+eyebrow; card grid. **Card order: Heart rate, Sleep, Weight, Calories, Exercise** (5.1; the code currently
+shows Heart rate, Weight, Calories, Sleep, Exercise, which is a defect). Columns:
+
+| Width | Font scale < 1.5 | Font scale >= 1.5 |
+| --- | --- | --- |
+| < 600 dp | 2 | **1** |
+| >= 600 dp | 3 | 2 |
+
+The odd last card still spans the row; the 720 dp maximum from 840 dp is unchanged. The hero's value and unit
+wrap (the unit moves below the number) instead of clipping.
+
+**Lists.** Header, freshness and captions as today; chart card (`HmCard`); then **all rows of the list as one
+group**; then the footer. Vertical space: `groupGap` between rows of the group, `cardGap` between everything
+else. Calories rows (not clickable) are grouped too.
+
+**Details.** `HmHeroCard` and `HmCard` as above, `cardGap` between them (unchanged). Sleep night: stage
+proportion bar 24 dp high, outer radius 12, segments radius 4 with a 3 dp gap; night-progression lanes 16 dp
+high with 12 dp blocks of radius 6; breakdown swatches are 10 dp circles. The label/value rows of the exercise
+summary and weight entry stay inside one card (not a group).
+
+**Settings.** Under each section eyebrow, rows are **groups** instead of one card with dividers
+(`HorizontalDivider` disappears):
+
+| Section (top to bottom) | Content |
+| --- | --- |
+| eyebrow `Sync` | label `settings_status_title`; group of six sync rows (type icon 20 dp in the type accent, name `body`, detail `caption`); `HmButton` `Sync now`, full width, **outside** any card |
+| eyebrow `Sync frequency` (new heading, string `settings_frequency`) | the disabled caption when it applies; group of four radio rows |
+| eyebrow `Data` | label `Units`; group of three radio rows; for each priority type: its label and a group of source rows (one row holding the "no sources" caption when empty) |
+| revocation prompt (when present) | one `HmCard`, not grouped |
+| eyebrow `Access` | group of one row: unlink |
+| eyebrow `Privacy` | group of two rows: privacy policy, delete all local data |
+
+**Onboarding.** Permissions: the six rows are one group; each row is badge, name, status chip. Background and
+history: two separate `HmCard`s (two different choices, not a group). Availability and rationale: text and
+buttons only. No step indicator or new button is added.
+
+### 14.8 Navigation transitions
+
+Three patterns, chosen from the **unordered** pair of route templates:
+
+| Pair | Pattern |
+| --- | --- |
+| either side is `onboarding` | Fade through |
+| `dashboard` ↔ `steps`, `heartrate`, `sleep`, `weight`, `calories`, `exercise` | Container transform |
+| `steps` ↔ `steps/{date}`; `sleep` ↔ `sleep/{sessionId}`; `weight` ↔ `weight/{weightId}`; `exercise` ↔ `exercise/{sessionId}`; `heartrate` ↔ `heartrate/{date}` | Container transform |
+| every other pair (today: `dashboard` ↔ `settings`) | Horizontal shared axis |
+
+| Pattern | Forward (enter / exit) | Back and predictive back (enter / exit) |
+| --- | --- | --- |
+| Shared axis | slide in from +30 dp and fade in after / slide out to −30 dp and fade out first | slide in from −30 dp and fade in after / slide out to +30 dp and fade out first. Mirrored in right-to-left |
+| Fade through | fade in after and scale 0.92 → 1 / fade out first | the same |
+| Container transform | the screen cross-fades (`defaultEffectsSpec`) while the source card or row grows into the destination screen | the reverse: the screen shrinks into the card or row |
+
+Slides use `defaultSpatialSpec`. Fades "first/after" use `HmMotion` (14.5).
+
+**Container transform details.** The source card or row and the **whole destination screen** share bounds
+through `sharedBounds`, scaled to the width and aligned top centre, clipped to the source's shape. Bounds spring:
+`slowSpatialSpec` for dashboard card ↔ list, `defaultSpatialSpec` for list row ↔ detail. Keys are typed: the
+data type for a card; the data type plus the route argument (date or record id) for a row. **If the source is
+not on screen** (the row was scrolled away, or the key has no match), the pair shows its cross-fade only, with no
+error. The source screen is not dimmed (the prototype's 12 % dim is deliberately left out).
+
+**Predictive back.** `android:enableOnBackInvokedCallback="true"`. The gesture seeks the "back" column above.
+The library's own predictive defaults (fade plus scale to 0.7) are replaced.
+
+### 14.9 Sources and limits
+
+- The official pages `m3.material.io/styles/motion/transitions/transition-patterns` and
+  `applying-transitions` returned only a page title on 2026-12-30 (they render in the browser). **The pattern
+  assignment, the 30 dp offset, the 0.92 scale and the 90/210 ms fades are this project's own choice**, not
+  quoted guidance.
+- Shape steps, emphasized type and the two motion schemes follow the official pages listed in
+  `docs/tasks/P18.md`. The surface tones, figure sizes and group corners were chosen by the owner from mockup
+  option B (2026-12-30).
