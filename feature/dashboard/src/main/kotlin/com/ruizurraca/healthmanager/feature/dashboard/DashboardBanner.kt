@@ -53,7 +53,7 @@ internal fun DashboardBannerRow(
                 .padding(vertical = HmSpacing.grid)
                 .heightIn(min = HmShape.minTouchTarget)
                 .testTag("dashboard.banner.${banner.kind.name.lowercase()}"),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         color = colors.background,
         border = BorderStroke(HmShape.cardBorder, colors.border),
     ) {

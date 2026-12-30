@@ -99,18 +99,25 @@ class HmThemeRolesTest {
                         MaterialTheme.shapes.medium,
                         MaterialTheme.shapes.large,
                         MaterialTheme.shapes.extraLarge,
+                        MaterialTheme.shapes.largeIncreased,
+                        MaterialTheme.shapes.extraLargeIncreased,
+                        MaterialTheme.shapes.extraExtraLarge,
                     )
             }
         }
         composeRule.waitForIdle()
 
+        // DESIGN §14.3: 28 dp is now a dialog, not a card; the three new roles carry the cards.
         assertEquals(
             listOf(
                 RoundedCornerShape(4.dp),
                 RoundedCornerShape(8.dp),
                 RoundedCornerShape(12.dp),
                 RoundedCornerShape(16.dp),
-                RoundedCornerShape(24.dp),
+                RoundedCornerShape(28.dp),
+                RoundedCornerShape(20.dp),
+                RoundedCornerShape(32.dp),
+                RoundedCornerShape(48.dp),
             ),
             requireNotNull(shapes),
         )

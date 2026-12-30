@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.model.LoadOlderState
@@ -52,7 +52,7 @@ internal fun MetricsLoadOlder(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp).testTag("metrics.older.spinner"),
+                        modifier = Modifier.size(HmShape.progressSize).testTag("metrics.older.spinner"),
                     )
                     Text(
                         text = stringResource(R.string.metrics_load_older_loading),

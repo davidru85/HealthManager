@@ -116,13 +116,28 @@ class HmTokensTest {
         assertEquals(200.dp, HmShape.chartHeightHourly)
     }
 
+    /** DESIGN §14.3: the ten-step scale, eight of them Material roles plus `full` and `none`. */
     @Test
-    fun `given the shape scale then the corners are the design radii`() {
+    fun `given the shape scale then it has the ten steps`() {
         assertEquals(RoundedCornerShape(4.dp), HmShapes.extraSmall)
         assertEquals(RoundedCornerShape(8.dp), HmShapes.small)
         assertEquals(RoundedCornerShape(12.dp), HmShapes.medium)
         assertEquals(RoundedCornerShape(16.dp), HmShapes.large)
-        assertEquals(RoundedCornerShape(24.dp), HmShapes.extraLarge)
+        assertEquals(RoundedCornerShape(20.dp), HmShapes.largeIncreased)
+        assertEquals(RoundedCornerShape(28.dp), HmShapes.extraLarge)
+        assertEquals(RoundedCornerShape(32.dp), HmShapes.extraLargeIncreased)
+        assertEquals(RoundedCornerShape(48.dp), HmShapes.extraExtraLarge)
+    }
+
+    /** DESIGN §14.3: the two component corners and the progress size are deliberately off the scale. */
+    @Test
+    fun `given the component tokens then they match the design`() {
+        assertEquals(14.dp, HmShape.iconBadgeCorner)
+        assertEquals(24.dp, HmShape.groupOuterCorner)
+        assertEquals(24.dp, HmShape.progressSize)
+        assertEquals(22.dp, HmSpacing.heroPadding)
+        assertEquals(3.dp, HmSpacing.groupGap)
+        assertEquals(0.dp, HmElevation.flat)
     }
 
     @Test

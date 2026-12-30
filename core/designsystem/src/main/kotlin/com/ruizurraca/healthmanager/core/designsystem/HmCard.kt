@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 
 /** DESIGN §3.9: the card's border: accent on the dashboard and heroes, neutral on lists, details and Settings. */
 enum class HmCardBorder { ACCENT, NEUTRAL }
@@ -23,7 +22,7 @@ enum class HmCardBorder { ACCENT, NEUTRAL }
 /**
  * DESIGN §3.9: the only card, for the dashboard, the lists and the details.
  *
- * A clickable card is a Material `Card(onClick = …)`, so the ripple follows the 24 dp corners and the
+ * A clickable card is a Material `Card(onClick = …)`, so the ripple follows the card's corners and the
  * card is one node with one click action. An inert card is the overload with no `onClick`, so it
  * exposes **no** click action: a screen reader never announces an action that goes nowhere.
  *
@@ -43,7 +42,7 @@ fun HmCard(
     val outline = MaterialTheme.colorScheme.outline
     val stroke = BorderStroke(HmShape.cardBorder, HmCard.borderColor(border, hmAccent(accent), outline))
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    val shape = MaterialTheme.shapes.extraLarge
+    val shape = MaterialTheme.shapes.largeIncreased
     val body: @Composable ColumnScope.() -> Unit = {
         Column(
             modifier = Modifier.padding(HmSpacing.cardPadding),
@@ -56,7 +55,7 @@ fun HmCard(
             modifier = modifier.fillMaxWidth().testTag(tag),
             shape = shape,
             colors = colors,
-            elevation = CardDefaults.cardElevation(defaultElevation = NO_ELEVATION),
+            elevation = CardDefaults.cardElevation(defaultElevation = HmElevation.flat),
             border = stroke,
             content = body,
         )
@@ -66,7 +65,7 @@ fun HmCard(
             modifier = modifier.fillMaxWidth().testTag(tag),
             shape = shape,
             colors = colors,
-            elevation = CardDefaults.cardElevation(defaultElevation = NO_ELEVATION),
+            elevation = CardDefaults.cardElevation(defaultElevation = HmElevation.flat),
             border = stroke,
             content = body,
         )
@@ -89,8 +88,6 @@ object HmCard {
             HmCardBorder.NEUTRAL -> outline
         }
 }
-
-private val NO_ELEVATION = 0.dp
 
 @Preview(name = "Card, light", showBackground = true)
 @Composable

@@ -512,7 +512,7 @@ specification is `docs/tasks/P17.md`.
 ### 18.2 Design tokens
 
 - [x] **P18-02** Expressive motion scheme in `HmTheme`; custom animations read it. **Done when:** tested, and "remove animations" still stops them.
-- [ ] **P18-03** Ten-step shape scale, spacing and elevation tokens; literals replaced. **Done when:** every remaining literal is listed with its reason.
+- [x] **P18-03** Ten-step shape scale, spacing and elevation tokens; literals replaced. **Done when:** every remaining literal is listed with its reason.
 - [ ] **P18-04** The 15 emphasized type styles, defined and applied. **Done when:** no library default remains and 200 % font scale is checked.
 - [ ] **P18-05** Distinct warm surface tones for hierarchy; card borders removed. **Done when:** every new pair is measured and meets WCAG in both themes.
 - [ ] **P18-06** Stable Expressive components, connected list groups and the screen layouts of `docs/DESIGN.md` §14. **Done when:** 48 dp targets, tags and semantics hold.

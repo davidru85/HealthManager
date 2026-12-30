@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmRoundIconButton
 import com.ruizurraca.healthmanager.core.designsystem.HmScreenHeader
@@ -42,7 +41,7 @@ private fun SyncIndicator() {
         modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.grid),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(modifier = Modifier.size(24.dp).testTag("metrics.progress"))
+        CircularProgressIndicator(modifier = Modifier.size(HmShape.progressSize).testTag("metrics.progress"))
     }
 }
 

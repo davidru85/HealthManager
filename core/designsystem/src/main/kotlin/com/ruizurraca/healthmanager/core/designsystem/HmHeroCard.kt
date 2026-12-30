@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +17,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 
 /**
  * DESIGN §3.9: the hero of the dashboard and of every detail screen: the type accent border, and the
@@ -39,7 +37,7 @@ fun HmHeroCard(
     val surface = MaterialTheme.colorScheme.surface
     val accentColor = hmAccent(accent)
     val stroke = BorderStroke(HmShape.cardBorder, accentColor.copy(alpha = HmAccents.CARD_BORDER_ALPHA))
-    val shape = MaterialTheme.shapes.extraLarge
+    val shape = MaterialTheme.shapes.extraLargeIncreased
     val brush = Brush.verticalGradient(HmAccents.heroStops(accentColor, surface))
     val colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     val body: @Composable ColumnScope.() -> Unit = {
@@ -47,8 +45,8 @@ fun HmHeroCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .background(brush, RoundedCornerShape(HERO_CORNER))
-                    .padding(HmSpacing.cardPadding),
+                    .background(brush, shape)
+                    .padding(HmSpacing.heroPadding),
             verticalArrangement = Arrangement.spacedBy(HmSpacing.halfStep),
             content = content,
         )
@@ -59,7 +57,7 @@ fun HmHeroCard(
             shape = shape,
             colors = colors,
             border = stroke,
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = HmElevation.flat),
             content = body,
         )
     } else {
@@ -69,14 +67,11 @@ fun HmHeroCard(
             shape = shape,
             colors = colors,
             border = stroke,
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = HmElevation.flat),
             content = body,
         )
     }
 }
-
-/** Matches `HmShapes.extraLarge`, so a hero and a card cannot show two radii side by side. */
-private val HERO_CORNER = 24.dp
 
 @Preview(name = "Hero, light", showBackground = true)
 @Composable

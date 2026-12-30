@@ -21,7 +21,7 @@ import kotlin.test.assertEquals
 
 /**
  * DESIGN §3.9: `HmCard` is the only card. What must hold for every screen at once is that a clickable
- * card is a real `Card(onClick)` — the ripple follows the 28 dp corners, one node with one click
+ * card is a real `Card(onClick)` — the ripple follows the 20 dp corners, one node with one click
  * action — and that an inert card exposes no action at all, so a screen reader never announces one.
  */
 @RunWith(RobolectricTestRunner::class)

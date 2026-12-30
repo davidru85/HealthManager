@@ -161,9 +161,34 @@ object HmSpacing {
     val cardGap: Dp = 12.dp
     val sectionGap: Dp = 16.dp
     val cardPadding: Dp = 18.dp
+
+    /** §14.4: the hero's padding, deeper than a card's so the gradient has air around the figure. */
+    val heroPadding: Dp = 22.dp
+
+    /** §14.4: between the rows of one list group; `cardGap` separates groups. */
+    val groupGap: Dp = 3.dp
 }
 
-/** §3.5 sizes that are not corners: icon, badge, border, touch target, chart plots. */
+/**
+ * §14.4: every card, hero, row, banner and pill is flat; only the snackbar and the dialog float, and
+ * they keep the library's own elevation. One object, so no call site writes a `0.dp` or a `3.dp`.
+ */
+object HmElevation {
+    val flat: Dp = 0.dp
+    val floating: Dp = 3.dp
+}
+
+/**
+ * §3.5 and §14.3 sizes that are not corners: icon, badge, touch target, progress, chart plots.
+ *
+ * Literals that deliberately stay outside this file, each a named `private val`/`const val` beside the
+ * drawing it belongs to (§14.3 says chart constants are component constants, not layout tokens):
+ * `MetricsHourlyChart` (3 dp bar top, 1 dp hash, 2 dp line), `MetricsTrendChart` (1 dp hash, 2 dp line,
+ * 3 dp dot), `MetricsLabeledBarChart` (`LABELED_BAR_MAX` 26 dp, 6 dp bar top), `StepsWeekChart`
+ * (`BAR_TOP_RADIUS` 6 dp), `ChartDrawing` (8 dp plot gap, 4 dp dashes), `MetricsStates`
+ * (`SKELETON_HEIGHT` 96, `BAR_HEIGHT` 14), `DashboardGridPolicy` (600/840/720 dp breakpoints).
+ * P18-06 moves the week strip, the labeled bars and the sleep detail onto their §14.3 radii.
+ */
 object HmShape {
     val iconBadgeSize: Dp = 40.dp
     val iconSize: Dp = 20.dp
@@ -171,6 +196,15 @@ object HmShape {
     val roundButtonSize: Dp = 48.dp
     val minTouchTarget: Dp = 48.dp
     val legendSwatch: Dp = 8.dp
+
+    /** §14.3: the badge's corner, deliberately off the ten-step scale. */
+    val iconBadgeCorner: Dp = 14.dp
+
+    /** §14.3: a list group's outer corner, off the scale like the badge. */
+    val groupOuterCorner: Dp = 24.dp
+
+    /** §14.6: the footer spinner and the sync indicator, one size so the two never differ. */
+    val progressSize: Dp = 24.dp
     val chartHeightHero: Dp = 64.dp
     val chartHeightTrend: Dp = 160.dp
     val chartHeightBars: Dp = 170.dp
@@ -178,15 +212,20 @@ object HmShape {
 }
 
 /**
- * §3.8: the five Material shape roles, `extraLarge` the card radius. Cards read
- * `MaterialTheme.shapes.extraLarge`, so a dialog, a sheet or a card cannot drift apart.
+ * §14.3: the ten-step scale as the eight Material roles (`full` is `CircleShape` and `none` is
+ * `RectangleShape`, both used as themselves). Cards read `largeIncreased`, heroes
+ * `extraLargeIncreased`, and `extraLarge` is the dialog the library already draws, so no call site
+ * writes a corner radius.
  */
 object HmShapes {
     val extraSmall = RoundedCornerShape(4.dp)
     val small = RoundedCornerShape(8.dp)
     val medium = RoundedCornerShape(12.dp)
     val large = RoundedCornerShape(16.dp)
-    val extraLarge = RoundedCornerShape(24.dp)
+    val largeIncreased = RoundedCornerShape(20.dp)
+    val extraLarge = RoundedCornerShape(28.dp)
+    val extraLargeIncreased = RoundedCornerShape(32.dp)
+    val extraExtraLarge = RoundedCornerShape(48.dp)
 
     /** The [Shapes] handed to `MaterialTheme`. */
     val material: Shapes =
@@ -196,5 +235,8 @@ object HmShapes {
             medium = medium,
             large = large,
             extraLarge = extraLarge,
+            largeIncreased = largeIncreased,
+            extraLargeIncreased = extraLargeIncreased,
+            extraExtraLarge = extraExtraLarge,
         )
 }
