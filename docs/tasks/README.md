@@ -6,7 +6,7 @@ Step-by-step specs for every item in `BACKLOG.md`. They are written so that an a
 - `docs/tasks/P<n>.md` = how, for each item. Ticking a step inside a task file is progress inside the item, not item status.
 - Sources of truth, in order: `docs/HealthManager_definition.md`, `docs/adr/*`, `AGENTS.md`, then `docs/ARCHITECTURE.md`, `docs/SYNC_ENGINE.md`, `docs/TESTING.md`, then this folder. If this folder contradicts a higher source, the higher source wins and you must report the contradiction.
 
-Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11 (lists and detail screens)](P11.md) · [P12 (Material 3)](P12.md) · [P13 (warm visual language)](P13.md) · [P14 (two-tier history sync)](P14.md), [executor prompt](P14-prompt.md) · [P15 (today first, load on demand)](P15.md), [executor prompt](P15-prompt.md) · [P16 (owner decisions of 2026-12-29)](P16.md) · [P17 (Play release)](P17.md) · [X (post-MVP)](X.md)
+Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) · [P5](P5.md) · [P6](P6.md) · [P7](P7.md) · [P8](P8.md) · [P9](P9.md) · [P10](P10.md) · [P11 (lists and detail screens)](P11.md) · [P12 (Material 3)](P12.md) · [P13 (warm visual language)](P13.md) · [P14 (two-tier history sync)](P14.md), [executor prompt](P14-prompt.md) · [P15 (today first, load on demand)](P15.md), [executor prompt](P15-prompt.md) · [P16 (owner decisions of 2026-12-29)](P16.md) · [P17 (quiet refresh for recent Room data)](P17.md) · [P18 (Play release)](P18.md) · [X (post-MVP)](X.md)
 
 ---
 
@@ -67,7 +67,7 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 14. Never commit: `local.properties`, keystores (`*.jks`, `*.keystore`), passwords, API keys, `google-services.json`.
 15. Never add the `INTERNET` permission (no health data leaves the device in v1; see SC-08).
 16. Never create files under `docs/es/` or translated docs.
-17. Never rename an item ID, reuse a removed ID, or renumber.
+17. Never rename an item ID or reuse a removed ID. Phase renumbering requires an explicit owner request and a recorded SC entry that maps old and new phase, item IDs and task file; the latest recorded mapping governs current references.
 18. Never edit an Accepted ADR to change its decision. Supersede it with a new ADR and ask the user first.
 
 ## 4. Canonical names (use exactly these)
@@ -181,7 +181,7 @@ Rows SC-26 onwards record contradictions found during refinement passes and the 
 | D-07 | Charts library | Vico, as the evaluation policy: P8-02 records it in an ADR and may only deviate with a superseding ADR. No chart dependency is added before P8-02 | P8-02 | Decided 2026-12-13 |
 | D-08 | SQLCipher artifact/driver that works with Room 3 `SQLiteDriver` | verify in P3-05 and P9-06; record in `docs/VERIFICATION_LOG.md` as V-07 | P3-05, P9-06 | Open |
 | D-09 | Non-functional requirements (P0-04): UI languages, dark theme, accessibility baseline | Languages: English (default) + Spanish (`values-es`). Dark theme: follows system. Dynamic color: enabled on Android 12+. Accessibility: every interactive element >= 48 dp, every icon has a `contentDescription` or is decorative, contrast AA, layouts survive 200 % font scale, TalkBack reads each card as one logical unit | P0-04, P7 | Decided 2026-12-13 |
-| D-10 | Public URL where the privacy policy is hosted | user decides | P9-05, P17-02 | Open |
+| D-10 | Public URL where the privacy policy is hosted | user decides | P9-05, P18-02 | Open |
 | D-11 | Which `.idea` files stay in git | none (`.idea/` fully ignored; remove tracked files from the index) | P0-06 | Decided 2026-12-13 |
 | D-12 | One feature module per data type; how the Dashboard composes the cards; fate of `:feature:metrics` | App composes via slots; `:feature:metrics` kept (post-MVP detail). Recorded as ADR-020 | P1-05, P8-01 | Decided 2026-12-13 |
 
@@ -295,6 +295,7 @@ Phase 11 adds lists per type and details. These rows resolve the spec-only gaps 
 | SC-78 | The owner added a phase (2026-12-27) and asked for the phases to be renumbered so that they are sequential, which §3 rule 17 forbids without a recorded exception | A **recorded renumbering**. Old → new: phase 13 → 12, 14 → 13, 15 → 14, the new phase (planned as 16) → 15, 12 (Play release) → 16; item IDs, sub-phases and task files moved with their phase (`P15-prompt.md` → `P14-prompt.md`). **Commits and pull requests before 2026-12-27 use the old numbers**: their `P12-NN` is now `P16-NN`, and their `P13-NN`, `P14-NN`, `P15-NN` are now `P12-NN`, `P13-NN`, `P14-NN`. SC-75, SC-77 and the renumbering record of `mockup-screens-decisions.md` keep the numbers of their day. Branch names are not rewritten | Resolved 2026-12-27 |
 | SC-79 | The owner's manual review of 2026-12-27 changed three behaviours at once (ADR-031, ADR-032): the background sync defaults to **4 hours** instead of 1, the Settings **history range** setting is removed, and **opening a list no longer imports a year** — every list shows 30 days and loads 3 months and then a year from a button at its end | ADR-030 is superseded by ADR-032 and ADR-006 in part by ADR-031; ADR-009 is amended. The definition's decision rows No. 6 and No. 9, its decision log, `docs/DESIGN.md` §6.2/§6.3/§7, `docs/SYNC_ENGINE.md` and the phase-15 task file carry the new behaviour. The owner answered D1-D7 in `docs/tasks/P15.md` §0.4: today on every open, the previous 30 days once per local day, no preemption, the depth remembered per type, the button asking for the history permission, the setting gone, the button shown even when the stretch may be empty, and charts reading only what Room holds | Resolved 2026-12-27 |
 | SC-80 | The owner asked (2026-12-29) for a new phase with the decisions on the analysis run `20261228T161529Z`, placed before the Play release, and for the phases to stay sequential | A **recorded renumbering**. Old → new: phase 16 (Play release) → 17; `P16-NN` → `P17-NN` and `docs/tasks/P16.md` → `P17.md`. The **new** phase 16 reuses the `P16-NN` ids, so a `P16-NN` in a commit or pull request dated before 2026-12-29 means today's `P17-NN`. Rows SC-1..SC-79 keep the numbers that were true when written | Resolved 2026-12-29 |
+| SC-82 | The owner requested a new quiet-refresh phase before Play release on 2026-12-30 | A **recorded renumbering**. Old → new: Phase 17 (Google Play release) → Phase 18; release item IDs `P17-NN` → `P18-NN`; release spec `docs/tasks/P17.md` → `docs/tasks/P18.md`. New Phase 17 owns `P17-01` and `docs/tasks/P17.md`. SC-80 and documents written before this date retain their historical numbering; current references to release work use Phase 18 / `P18-NN`. | Resolved 2026-12-30 |
 | SC-81 | ADR-025 kept every list and detail in `:feature:metrics`, and ADR-020 kept the cards in the per-type modules; the owner moved the screens (2026-12-29, D15) | ADR-034 supersedes ADR-025: each list and detail lives in its type's module, the shared chrome in the new `:core:ui`, and each type module owns its card ViewModel. `:feature:metrics` is deleted; its tests and strings move with their screens | Resolved 2026-12-29 |
 
 ## 6. Verifying library facts (do this, never guess)
@@ -337,7 +338,7 @@ M2 exit: the 14 scenarios pass for all six types.
 
 **Pass 3, milestone M4 (lists and detail screens):** P11-01 (answers and ADRs; nothing else starts before it) → P11-02 → P11-03 → P11-04 → P11-05 → P11-06 → P11-07 → P11-08 → P11-09 → P11-10 → P11-11 → P11-15 (may run in parallel with P11-11) → P11-12 → P11-13 → P11-14 → P11-16 → P11-17 → P11-18 → P11-19 → P11-20. P11-04 depends on P11-01 only; P11-05..P11-08 are the data work; P11-09..P11-17 are the eight screens the requirement defined plus the shared heart-rate card (P11-15, which P11-12 and P11-14 reuse); P11-18 is the first item that edits `:app` navigation; P11-19 and P11-20 are the two screens the owner's answers added (Q4=B, Q5=B) and run after it as one pull request.
 
-**Pass 4, milestone M5 (Play release):** P17-01 → P17-05 → P17-02 → P17-06 → P17-03 → P17-04. It runs after the screens (SC-75) and the two phases were renumbered to match that order (SC-77). Post-MVP: the remaining X-*.
+**Pass 4, milestone M5 (Play release):** P18-01 → P18-05 → P18-02 → P18-06 → P18-03 → P18-04. It runs after the screens (SC-75) and the phases were renumbered to match that order (SC-77, SC-82). Phase 17's quiet-refresh work now precedes it. Post-MVP: the remaining X-*.
 
 **Pass 5 (owner review of 2026-12-26):** P14-01 → P14-09 in one pull request, then P14-10 on a device. It runs before the remaining Play-release items.
 
