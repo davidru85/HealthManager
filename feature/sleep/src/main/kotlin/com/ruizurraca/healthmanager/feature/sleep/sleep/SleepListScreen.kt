@@ -107,7 +107,7 @@ fun SleepListScreen(
 /** The week's bars: one slot per wake date, then the average and the best (DESIGN §6.3, §12). */
 @Composable
 private fun SleepChartCard(chart: SleepListChart) {
-    MetricsStaticCard(accent = AccentKey.SLEEP, modifier = Modifier.testTag("sleep.list.chart")) {
+    MetricsStaticCard(modifier = Modifier.testTag("sleep.list.chart")) {
         Text(
             text = stringResource(R.string.sleep_week_title),
             style = HmType.cardLabel,

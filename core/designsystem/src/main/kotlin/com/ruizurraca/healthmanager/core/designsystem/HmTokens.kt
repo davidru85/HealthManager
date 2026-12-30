@@ -7,12 +7,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The palette from `docs/DESIGN.md` §3.1-3.2, measured there for WCAG contrast. Values are declared
- * once here; the theme maps them onto Material's roles and nothing else defines a colour.
+ * The palette from `docs/DESIGN.md` §3.1-3.2 and the four surface tones of §14.1, measured there for
+ * WCAG contrast. Values are declared once here; the theme maps them onto Material's roles and nothing
+ * else defines a colour.
+ *
+ * `background` is the screen, `card` what sits on it, `inner` a tinted area inside a card and `control`
+ * the buttons and dialogs: hierarchy is the difference between the four, not a border.
  */
 object HmDarkColors {
     val background = Color(0xFF141210)
-    val surface = Color(0xFF1F1C19)
+    val card = Color(0xFF211E1A)
+    val inner = Color(0xFF2B2722)
+    val control = Color(0xFF37322B)
     val surfaceHeroStart = Color(0xFF2C2619)
     val outline = Color(0xFF3A352F)
     val onSurface = Color(0xFFF4F0EA)
@@ -26,8 +32,10 @@ object HmDarkColors {
 }
 
 object HmLightColors {
-    val background = Color(0xFFF7F3ED)
-    val surface = Color(0xFFFFFFFF)
+    val background = Color(0xFFF3ECE1)
+    val card = Color(0xFFFFFCF8)
+    val inner = Color(0xFFF6F0E6)
+    val control = Color(0xFFF1E9DC)
     val surfaceHeroStart = Color(0xFFF1EADB)
     val outline = Color(0xFFE9E2D8)
     val onSurface = Color(0xFF1C1917)
@@ -47,21 +55,26 @@ object HmLightColors {
 enum class AccentKey { STEPS, HEART_RATE, SLEEP, WEIGHT, CALORIES, EXERCISE }
 
 object HmAccents {
-    /** Card border = accent at 30 % alpha; badge fill 16 % dark / 10 % light; badge ring 45 %. */
-    private const val BORDER_PERCENT = 30
-    private const val BADGE_DARK_PERCENT = 16
-    private const val BADGE_LIGHT_PERCENT = 10
-    private const val RING_PERCENT = 45
-    private const val WASH_PERCENT = 8
+    /**
+     * DESIGN §14.1: the hero runs 12 % to 6 %, the badge fills at 14 % with no ring, and the status
+     * chip differs per theme (10 % light, 16 % dark) because 14 % would put its text at 4.40:1 on the
+     * light card.
+     */
+    private const val WASH_START_PERCENT = 12
+    private const val WASH_END_PERCENT = 6
+    private const val BADGE_PERCENT = 14
+    private const val CHIP_LIGHT_PERCENT = 10
+    private const val CHIP_DARK_PERCENT = 16
     private const val PERCENT = 100f
 
-    const val CARD_BORDER_ALPHA: Float = BORDER_PERCENT / PERCENT
-    const val BADGE_FILL_ALPHA_DARK: Float = BADGE_DARK_PERCENT / PERCENT
-    const val BADGE_FILL_ALPHA_LIGHT: Float = BADGE_LIGHT_PERCENT / PERCENT
-    const val BADGE_RING_ALPHA: Float = RING_PERCENT / PERCENT
+    const val HERO_WASH_ALPHA_START: Float = WASH_START_PERCENT / PERCENT
+    const val HERO_WASH_ALPHA_END: Float = WASH_END_PERCENT / PERCENT
+    const val BADGE_FILL_ALPHA: Float = BADGE_PERCENT / PERCENT
+    const val STATUS_CHIP_ALPHA_LIGHT: Float = CHIP_LIGHT_PERCENT / PERCENT
+    const val STATUS_CHIP_ALPHA_DARK: Float = CHIP_DARK_PERCENT / PERCENT
 
-    /** The hero wash: the accent composited at 8 % over `surface` (§3.3). */
-    const val HERO_WASH_ALPHA: Float = WASH_PERCENT / PERCENT
+    /** The "Granted" chip's fill alpha for the theme it is drawn in (§14.1). */
+    fun statusChipAlpha(dark: Boolean): Float = if (dark) STATUS_CHIP_ALPHA_DARK else STATUS_CHIP_ALPHA_LIGHT
 
     fun dark(key: AccentKey): Color =
         when (key) {
@@ -84,25 +97,30 @@ object HmAccents {
         }
 
     /**
-     * DESIGN §3.3: the hero wash, "top-left `surface` to bottom-right accent composited at 8 % over
-     * `surface`". Pure, so the rule is asserted as two values and not as captured pixels.
+     * DESIGN §14.1: one stop of the hero gradient, the accent composited at [alpha] over the card.
+     * Pure, so the rule is asserted as two values and not as captured pixels.
      */
     fun wash(
         accent: Color,
         surface: Color,
+        alpha: Float,
     ): Color =
         Color(
-            red = accent.red * HERO_WASH_ALPHA + surface.red * (1 - HERO_WASH_ALPHA),
-            green = accent.green * HERO_WASH_ALPHA + surface.green * (1 - HERO_WASH_ALPHA),
-            blue = accent.blue * HERO_WASH_ALPHA + surface.blue * (1 - HERO_WASH_ALPHA),
+            red = accent.red * alpha + surface.red * (1 - alpha),
+            green = accent.green * alpha + surface.green * (1 - alpha),
+            blue = accent.blue * alpha + surface.blue * (1 - alpha),
             alpha = 1f,
         )
 
-    /** The two stops of the hero gradient: `surface` first, the [wash] second. */
+    /** DESIGN §14.1: the two stops of the hero gradient, accent 12 % then accent 6 % over the card. */
     fun heroStops(
         accent: Color,
         surface: Color,
-    ): List<Color> = listOf(surface, wash(accent, surface))
+    ): List<Color> =
+        listOf(
+            wash(accent, surface, HERO_WASH_ALPHA_START),
+            wash(accent, surface, HERO_WASH_ALPHA_END),
+        )
 
     /** The six accents, named so a value has one home and detekt does not read it as a magic number. */
     internal val STEPS_DARK = Color(0xFF38BDF8)

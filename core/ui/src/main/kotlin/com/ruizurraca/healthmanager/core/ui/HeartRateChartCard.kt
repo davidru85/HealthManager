@@ -29,7 +29,7 @@ fun HeartRateChartCard(
     modifier: Modifier = Modifier,
 ) {
     if (ui == null) return
-    MetricsStaticCard(accent = AccentKey.HEART_RATE, modifier = modifier.testTag("hr.card")) {
+    MetricsStaticCard(modifier = modifier.testTag("hr.card")) {
         Text(
             text = stringResource(R.string.heart_label),
             style = HmType.cardLabel,

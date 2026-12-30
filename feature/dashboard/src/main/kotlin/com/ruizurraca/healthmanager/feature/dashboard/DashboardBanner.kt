@@ -1,6 +1,5 @@
 package com.ruizurraca.healthmanager.feature.dashboard
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +29,6 @@ import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 /** The tone and background of one banner, resolved once so the screen never branches on the kind. */
 private data class BannerPalette(
     val foreground: androidx.compose.ui.graphics.Color,
-    val border: androidx.compose.ui.graphics.Color,
     val background: androidx.compose.ui.graphics.Color,
     val icon: Int,
 )
@@ -55,7 +53,6 @@ internal fun DashboardBannerRow(
                 .testTag("dashboard.banner.${banner.kind.name.lowercase()}"),
         shape = MaterialTheme.shapes.large,
         color = colors.background,
-        border = BorderStroke(HmShape.cardBorder, colors.border),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = HmSpacing.cardGap, vertical = HmSpacing.grid),
@@ -102,7 +99,6 @@ private fun bannerPalette(
         BannerTone.ERROR ->
             BannerPalette(
                 foreground = MaterialTheme.colorScheme.onError,
-                border = MaterialTheme.colorScheme.error,
                 background = MaterialTheme.colorScheme.error,
                 icon = DsR.drawable.ic_error,
             )
@@ -112,7 +108,6 @@ private fun bannerPalette(
                 // The design measured onWarning on warning, not warning on surface: a 12 % tint would
                 // drop it under 4.5:1, which is the whole reason the pair exists.
                 foreground = extended.onWarning,
-                border = extended.warning,
                 background = extended.warning,
                 icon = DsR.drawable.ic_warning,
             )

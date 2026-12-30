@@ -81,7 +81,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.weightItems(
             ui.chart?.let { chart ->
                 item(key = "weight_chart") {
                     MetricsStaticCard(
-                        accent = AccentKey.WEIGHT,
                         modifier = Modifier.testTag("weight.detail.chart"),
                     ) {
                         Text(
@@ -146,7 +145,7 @@ private fun WeightHero(ui: WeightDetailUi) {
 
 @Composable
 private fun WeightRows(ui: WeightDetailUi) {
-    MetricsStaticCard(accent = AccentKey.WEIGHT) {
+    MetricsStaticCard {
         ui.rows.forEach { row ->
             Row(
                 modifier =

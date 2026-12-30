@@ -12,7 +12,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
-import com.ruizurraca.healthmanager.core.designsystem.HmCardBorder
 import com.ruizurraca.healthmanager.core.designsystem.HmShape
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
@@ -27,21 +26,19 @@ import com.ruizurraca.healthmanager.core.designsystem.hmAccent
  */
 @Composable
 fun MetricsCard(
-    accent: AccentKey,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    HmCard(accent = accent, onClick = onClick, modifier = modifier, content = content)
+    HmCard(onClick = onClick, modifier = modifier, content = content)
 }
 
 /** An inert card: the weight list rows and any card with no destination. */
 @Composable
 fun MetricsStaticCard(
-    accent: AccentKey,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
-) = HmCard(accent = accent, onClick = null, modifier = modifier, content = content)
+) = HmCard(onClick = null, modifier = modifier, content = content)
 
 @Preview(name = "Card, light", showBackground = true)
 @Composable
@@ -56,11 +53,11 @@ private fun MetricsCardBoard(dark: Boolean) {
     HmTheme(darkTheme = dark, dynamicColor = false) {
         androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
             androidx.compose.foundation.layout.Column {
-                MetricsCard(accent = AccentKey.STEPS, onClick = {}) {
+                MetricsCard(onClick = {}) {
                     Text("TODAY", style = HmType.cardLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("12,345", style = HmType.cardValue, color = MaterialTheme.colorScheme.onSurface)
                 }
-                MetricsStaticCard(accent = AccentKey.WEIGHT) {
+                MetricsStaticCard {
                     Text("72.4 kg", style = HmType.cardValue, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
@@ -87,11 +84,9 @@ fun MetricsListRow(
     chevronTag: String? = null,
 ) {
     HmCard(
-        accent = accent,
         onClick = onClick,
         modifier = modifier,
         tag = tag,
-        border = HmCardBorder.NEUTRAL,
     ) {
         androidx.compose.foundation.layout.Row(
             modifier = Modifier.fillMaxWidth(),

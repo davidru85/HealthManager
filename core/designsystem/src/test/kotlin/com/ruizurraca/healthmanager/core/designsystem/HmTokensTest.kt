@@ -17,7 +17,9 @@ class HmTokensTest {
     @Test
     fun `given the dark palette then every value matches the design`() {
         assertEquals(Color(0xFF141210), HmDarkColors.background)
-        assertEquals(Color(0xFF1F1C19), HmDarkColors.surface)
+        assertEquals(Color(0xFF211E1A), HmDarkColors.card)
+        assertEquals(Color(0xFF2B2722), HmDarkColors.inner)
+        assertEquals(Color(0xFF37322B), HmDarkColors.control)
         assertEquals(Color(0xFF2C2619), HmDarkColors.surfaceHeroStart)
         assertEquals(Color(0xFF3A352F), HmDarkColors.outline)
         assertEquals(Color(0xFFF4F0EA), HmDarkColors.onSurface)
@@ -32,8 +34,10 @@ class HmTokensTest {
 
     @Test
     fun `given the light palette then every value matches the design`() {
-        assertEquals(Color(0xFFF7F3ED), HmLightColors.background)
-        assertEquals(Color(0xFFFFFFFF), HmLightColors.surface)
+        assertEquals(Color(0xFFF3ECE1), HmLightColors.background)
+        assertEquals(Color(0xFFFFFCF8), HmLightColors.card)
+        assertEquals(Color(0xFFF6F0E6), HmLightColors.inner)
+        assertEquals(Color(0xFFF1E9DC), HmLightColors.control)
         assertEquals(Color(0xFFF1EADB), HmLightColors.surfaceHeroStart)
         assertEquals(Color(0xFFE9E2D8), HmLightColors.outline)
         assertEquals(Color(0xFF1C1917), HmLightColors.onSurface)
@@ -85,12 +89,12 @@ class HmTokensTest {
 
     @Test
     fun `given a type accent then the derived tints keep the design alpha`() {
-        // 30 % border, 16 % badge fill, 45 % badge ring, 8 % hero wash, from the design table.
-        assertEquals(0.30f, HmAccents.CARD_BORDER_ALPHA)
-        assertEquals(0.16f, HmAccents.BADGE_FILL_ALPHA_DARK)
-        assertEquals(0.10f, HmAccents.BADGE_FILL_ALPHA_LIGHT)
-        assertEquals(0.45f, HmAccents.BADGE_RING_ALPHA)
-        assertEquals(0.08f, HmAccents.HERO_WASH_ALPHA)
+        // DESIGN §14.1: 12 % hero start, 6 % hero end, 14 % badge fill, and the two chip alphas.
+        assertEquals(0.12f, HmAccents.HERO_WASH_ALPHA_START)
+        assertEquals(0.06f, HmAccents.HERO_WASH_ALPHA_END)
+        assertEquals(0.14f, HmAccents.BADGE_FILL_ALPHA)
+        assertEquals(0.10f, HmAccents.STATUS_CHIP_ALPHA_LIGHT)
+        assertEquals(0.16f, HmAccents.STATUS_CHIP_ALPHA_DARK)
     }
 
     @Test

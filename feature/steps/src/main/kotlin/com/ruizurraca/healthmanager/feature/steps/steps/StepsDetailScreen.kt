@@ -145,7 +145,7 @@ private fun hourlyAxisLabels(): List<String> = stringArrayResource(R.array.steps
 
 @Composable
 private fun ChartCard(chart: StepsDayChart) {
-    MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = Modifier.testTag("steps.detail.chart")) {
+    MetricsCard(onClick = null, modifier = Modifier.testTag("steps.detail.chart")) {
         Text(
             text = stringResource(R.string.steps_distribution),
             style = HmType.cardLabel,
@@ -277,7 +277,7 @@ private fun PeakCard(
     modifier: Modifier = Modifier,
     softWrap: Boolean = true,
 ) {
-    MetricsCard(accent = AccentKey.STEPS, onClick = null, modifier = modifier) {
+    MetricsCard(onClick = null, modifier = modifier) {
         Text(
             text = stringResource(labelRes),
             style = HmType.cardLabel,

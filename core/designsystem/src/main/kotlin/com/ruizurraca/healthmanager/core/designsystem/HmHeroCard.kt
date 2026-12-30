@@ -1,6 +1,5 @@
 package com.ruizurraca.healthmanager.core.designsystem
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,12 +18,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 
 /**
- * DESIGN §3.9: the hero of the dashboard and of every detail screen: the type accent border, and the
- * wash of §3.3 painted over `surface`.
+ * DESIGN §14.6: the hero of the dashboard and of every detail screen: the gradient of §14.1 painted over
+ * `surfaceContainerLow`, no border, `extraLargeIncreased` and `heroPadding`.
  *
- * The gradient is `surface` at the top-left and the accent composited at 8 % over it at the
- * bottom-right. In left-to-right text a vertical gradient only reads as the diagonal the design asks
- * for when the two stops differ by 8 %; the visual verification of P13-08 is where that is judged.
+ * The gradient is the accent at 12 % over the card at the top-left and at 6 % at the bottom-right. In
+ * left-to-right text a vertical gradient only reads as the diagonal the design asks for when the two
+ * stops differ by 6 %; the visual verification of P18-10 is where that is judged.
  */
 @Composable
 fun HmHeroCard(
@@ -34,9 +33,8 @@ fun HmHeroCard(
     tag: String = "hm.hero",
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val accentColor = hmAccent(accent)
-    val stroke = BorderStroke(HmShape.cardBorder, accentColor.copy(alpha = HmAccents.CARD_BORDER_ALPHA))
     val shape = MaterialTheme.shapes.extraLargeIncreased
     val brush = Brush.verticalGradient(HmAccents.heroStops(accentColor, surface))
     val colors = CardDefaults.cardColors(containerColor = Color.Transparent)
@@ -56,7 +54,6 @@ fun HmHeroCard(
             modifier = modifier.fillMaxWidth().testTag(tag),
             shape = shape,
             colors = colors,
-            border = stroke,
             elevation = CardDefaults.cardElevation(defaultElevation = HmElevation.flat),
             content = body,
         )
@@ -66,7 +63,6 @@ fun HmHeroCard(
             modifier = modifier.fillMaxWidth().testTag(tag),
             shape = shape,
             colors = colors,
-            border = stroke,
             elevation = CardDefaults.cardElevation(defaultElevation = HmElevation.flat),
             content = body,
         )

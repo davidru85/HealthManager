@@ -96,7 +96,7 @@ fun WeightListScreen(
 
 @Composable
 private fun WeightChartCard(ui: WeightListUi) {
-    MetricsStaticCard(accent = AccentKey.WEIGHT, modifier = Modifier.testTag("weight.list.chart")) {
+    MetricsStaticCard(modifier = Modifier.testTag("weight.list.chart")) {
         Text(
             text = stringResource(R.string.weight_chart_title),
             style = HmType.cardLabel,

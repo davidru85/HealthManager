@@ -144,7 +144,7 @@ private fun SleepDetailHeader(detail: SleepDetailUi) {
 /** The proportion bar: one coloured segment per group, widths from the groups' own denominator. */
 @Composable
 private fun SleepProportionCard(detail: SleepDetailUi) {
-    MetricsStaticCard(accent = AccentKey.SLEEP, modifier = Modifier.testTag("sleep.detail.proportion")) {
+    MetricsStaticCard(modifier = Modifier.testTag("sleep.detail.proportion")) {
         Text(
             text = stringResource(R.string.sleep_proportion),
             style = HmType.cardLabel,
@@ -209,7 +209,7 @@ private fun SleepProgression(detail: SleepDetailUi) {
 
 @Composable
 private fun SleepBreakdownCard(detail: SleepDetailUi) {
-    MetricsStaticCard(accent = AccentKey.SLEEP) {
+    MetricsStaticCard {
         Text(
             text = stringResource(R.string.sleep_breakdown),
             style = HmType.cardLabel,

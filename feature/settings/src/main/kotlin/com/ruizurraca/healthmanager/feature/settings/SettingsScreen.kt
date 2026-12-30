@@ -26,10 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
-import com.ruizurraca.healthmanager.core.designsystem.HmCardBorder
 import com.ruizurraca.healthmanager.core.designsystem.HmEyebrow
 import com.ruizurraca.healthmanager.core.designsystem.HmRoundIconButton
 import com.ruizurraca.healthmanager.core.designsystem.HmScreenHeader
@@ -193,9 +191,10 @@ internal data class SettingsCallbacks(
 )
 
 /**
- * DESIGN §6.2: one section is a gold eyebrow marked as a heading, followed by **one** neutral-border
- * card holding its rows. One item, so the card and its heading scroll together and cannot interleave
- * with the next section.
+ * DESIGN §6.2: one section is a gold eyebrow marked as a heading, followed by **one** card holding its
+ * rows. One item, so the card and its heading scroll together and cannot interleave with the next
+ * section. §14.7 replaces the single card with a group per section in P18-06; here the card keeps only
+ * its tone, with no border.
  */
 private fun androidx.compose.foundation.lazy.LazyListScope.section(
     tag: String,
@@ -209,8 +208,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
                 modifier = Modifier.semantics { heading() }.testTag(tag),
             )
             HmCard(
-                accent = AccentKey.STEPS,
-                border = HmCardBorder.NEUTRAL,
                 tag = "settings.card.$tag",
                 modifier = Modifier.padding(top = HmSpacing.halfStep),
             ) {

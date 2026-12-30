@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.EdgeToEdgeContent
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
@@ -117,7 +116,6 @@ private fun BackgroundCard(
     // A card with its own tonal buttons (DESIGN §6.1): the two optional permissions are choices, and a
     // card is what says so. `Finish` stays the screen's only filled button.
     HmCard(
-        accent = AccentKey.SLEEP,
         tag = "onboarding.background.card",
         modifier = Modifier.padding(top = HmSpacing.cardGap),
     ) {
@@ -165,7 +163,6 @@ private fun HistoryCard(
     onAllowHistory: () -> Unit,
 ) {
     HmCard(
-        accent = AccentKey.STEPS,
         tag = "onboarding.history.card",
         modifier = Modifier.padding(top = HmSpacing.cardGap),
     ) {

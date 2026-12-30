@@ -224,7 +224,7 @@ private fun MetricsScreenPreview(dark: Boolean) {
             pill = { AiPill() },
         ) {
             item(key = "one") {
-                MetricsStaticCard(accent = com.ruizurraca.healthmanager.core.designsystem.AccentKey.STEPS) {
+                MetricsStaticCard {
                     Text("12,345", style = HmType.cardValue)
                 }
             }

@@ -122,7 +122,7 @@ private fun ExerciseDetailHeader(ui: ExerciseDetailUi) {
 
 @Composable
 private fun ExerciseSummaryCard(ui: ExerciseDetailUi) {
-    MetricsStaticCard(accent = AccentKey.EXERCISE, modifier = Modifier.testTag("exercise.detail.summary")) {
+    MetricsStaticCard(modifier = Modifier.testTag("exercise.detail.summary")) {
         Text(
             text = stringResource(R.string.exercise_summary),
             style = HmType.cardLabel,
@@ -146,7 +146,7 @@ private fun ExerciseSummaryCard(ui: ExerciseDetailUi) {
 
 @Composable
 private fun ExerciseOrigin(origin: String) {
-    MetricsStaticCard(accent = AccentKey.EXERCISE, modifier = Modifier.testTag("exercise.detail.origin")) {
+    MetricsStaticCard(modifier = Modifier.testTag("exercise.detail.origin")) {
         Text(
             text = stringResource(R.string.exercise_origin),
             style = HmType.cardLabel,

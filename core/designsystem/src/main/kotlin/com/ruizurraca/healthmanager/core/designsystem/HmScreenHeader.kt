@@ -185,16 +185,16 @@ fun HmRoundIconButton(
 }
 
 object HmRoundIconButton {
-    /** §3.5: `surface` fill. */
-    fun fillColor(scheme: androidx.compose.material3.ColorScheme): Color = scheme.surface
+    /** §14.6: `surfaceContainerHigh` fill, the control tone. */
+    fun fillColor(scheme: androidx.compose.material3.ColorScheme): Color = scheme.surfaceContainerHigh
 
     /** §3.5: the 1 dp `outline` ring. */
     fun ringColor(scheme: androidx.compose.material3.ColorScheme): Color = scheme.outline
 }
 
 /**
- * DESIGN §3.5: a 40 dp circle, accent at 16 % (dark) / 10 % (light), a 1 dp ring at 45 %. Decorative:
- * the card's own text carries the meaning, so the badge has no description.
+ * DESIGN §14.6: a 40 dp rounded square, accent at 14 %, no ring. Decorative: the card's own text carries
+ * the meaning, so the badge has no description.
  */
 @Composable
 fun HmIconBadge(
@@ -203,13 +203,11 @@ fun HmIconBadge(
     modifier: Modifier = Modifier,
 ) {
     val color = hmAccent(accent)
-    val tones = HmIconBadge.tones(color, LocalHmExtendedColors.current.dark)
     Box(
         modifier =
             modifier
                 .size(HmShape.iconBadgeSize)
-                .background(tones.fill, CircleShape)
-                .border(HmShape.cardBorder, tones.ring, CircleShape),
+                .background(HmIconBadge.tones(color), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -222,19 +220,8 @@ fun HmIconBadge(
 }
 
 object HmIconBadge {
-    fun tones(
-        accent: Color,
-        dark: Boolean,
-    ): Tones =
-        Tones(
-            fill = accent.copy(alpha = if (dark) HmAccents.BADGE_FILL_ALPHA_DARK else HmAccents.BADGE_FILL_ALPHA_LIGHT),
-            ring = accent.copy(alpha = HmAccents.BADGE_RING_ALPHA),
-        )
-
-    data class Tones(
-        val fill: Color,
-        val ring: Color,
-    )
+    /** DESIGN §14.1: the badge is the accent at 14 %, with no ring, in both themes. */
+    fun tones(accent: Color): Color = accent.copy(alpha = HmAccents.BADGE_FILL_ALPHA)
 }
 
 /**

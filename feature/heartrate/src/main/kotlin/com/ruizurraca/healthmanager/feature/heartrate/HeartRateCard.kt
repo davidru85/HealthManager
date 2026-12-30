@@ -34,7 +34,7 @@ fun HeartRateCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.HEART_RATE)
-    HmCard(accent = AccentKey.HEART_RATE, onClick = onOpen, modifier = modifier, tag = "heartrate.card") {
+    HmCard(onClick = onOpen, modifier = modifier, tag = "heartrate.card") {
         HmCardHeader(
             label = stringResource(R.string.heart_caption),
             accent = AccentKey.HEART_RATE,

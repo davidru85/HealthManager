@@ -31,7 +31,7 @@ fun WeightCard(
     onOpen: (() -> Unit)? = null,
 ) {
     val accent = hmAccent(AccentKey.WEIGHT)
-    HmCard(accent = AccentKey.WEIGHT, onClick = onOpen, modifier = modifier, tag = "weight.card") {
+    HmCard(onClick = onOpen, modifier = modifier, tag = "weight.card") {
         HmCardHeader(
             label = stringResource(R.string.weight_caption),
             accent = AccentKey.WEIGHT,
