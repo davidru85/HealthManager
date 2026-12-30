@@ -233,3 +233,14 @@ snapshot through `StartDestinationPolicy`; the screen holds one blank frame whil
 failure reading either input resolves to the onboarding, which can retry, rather than to a blank
 screen. `HealthConnectClientProvider.availability()` answers "unavailable" instead of throwing when
 the device publishes no Health Connect service.
+
+## Navigation transitions
+
+The transition policy lives in `:app/navigation`, not in a screen and not in a feature. `NavTransitions.kt`
+maps the **unordered** route pair to one of the three patterns of `docs/DESIGN.md` §14.8 (`navPattern`,
+pure and unit-tested in both directions), and `HmNavTransitions` turns a pattern into the four `NavHost`
+transitions: shared axis, fade through and container cross-fade. The spatial springs come from
+`MaterialTheme.motionScheme`; the two sequential fades come from `HmMotion` in `:core:designsystem`, since
+a spring cannot wait. `HmApp` builds the transitions once and hands them to `NavHost`, so no
+`composable` sets its own. Features never import the policy: a feature knows its own screen, never the
+route that reached it.

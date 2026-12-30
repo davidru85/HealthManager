@@ -44,6 +44,11 @@ fun WeightListScreen(
     loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
         com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
     onLoadOlder: () -> Unit = {},
+    /**
+     * DESIGN §14.8: the shared-container modifier of one row, keyed by the row's **route argument**.
+     * `:app` supplies it, so this feature never imports the navigation scope.
+     */
+    rowModifier: @Composable (String) -> Modifier = { Modifier },
 ) {
     MetricsScreen(
         eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
@@ -79,7 +84,12 @@ fun WeightListScreen(
                 state.cached?.let { ui ->
                     hmSection(key = "chart") { WeightChartCard(ui) }
                     hmGroup(ui.rows, key = { it.id }) { row, position ->
-                        WeightRowCard(row = row, position = position, onClick = { onOpenEntry(row.id) })
+                        WeightRowCard(
+                            row = row,
+                            position = position,
+                            modifier = rowModifier(row.id),
+                            onClick = { onOpenEntry(row.id) },
+                        )
                     }
                 }
             }
@@ -89,7 +99,12 @@ fun WeightListScreen(
                 val ui = state.value
                 hmSection(key = "chart") { WeightChartCard(ui) }
                 hmGroup(ui.rows, key = { it.id }) { row, position ->
-                    WeightRowCard(row = row, position = position, onClick = { onOpenEntry(row.id) })
+                    WeightRowCard(
+                        row = row,
+                        position = position,
+                        modifier = rowModifier(row.id),
+                        onClick = { onOpenEntry(row.id) },
+                    )
                 }
             }
         }
@@ -145,9 +160,11 @@ private fun WeightChartCard(ui: WeightListUi) {
 private fun WeightRowCard(
     row: WeightRow,
     position: HmGroupPosition,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     MetricsListRow(
+        modifier = modifier,
         accent = AccentKey.WEIGHT,
         label = stringResource(R.string.weight_entry),
         headline = row.value,

@@ -70,6 +70,8 @@ fun DashboardScreen(
     hero: @Composable () -> Unit,
     cards: List<@Composable () -> Unit>,
     modifier: Modifier = Modifier,
+    /** The shared-container modifier of one card, by its index; the hero is index -1. */
+    slotModifier: @Composable (Int) -> Modifier = { Modifier },
     /**
      * The last failure worth a transient message, or null. A parameter rather than the ViewModel's
      * event flow, so the screen stays stateless and previewable and the copy keeps coming from
@@ -136,6 +138,7 @@ fun DashboardScreen(
                         onRefresh = onRefresh,
                         hero = hero,
                         cards = cards,
+                        slotModifier = slotModifier,
                     )
                 }
             }
@@ -203,6 +206,7 @@ private fun PullToRefresh(
     onRefresh: () -> Unit,
     hero: @Composable () -> Unit,
     cards: List<@Composable () -> Unit>,
+    slotModifier: @Composable (Int) -> Modifier,
 ) {
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -225,7 +229,7 @@ private fun PullToRefresh(
                 verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Column(modifier = Modifier.testTag("dashboard.hero_slot")) { hero() }
+                    Column(modifier = slotModifier(HERO_INDEX).testTag("dashboard.hero_slot")) { hero() }
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     HmEyebrow(
@@ -237,7 +241,12 @@ private fun PullToRefresh(
                 // The span comes from the policy: the last card of a count that leaves a cell empty takes
                 // the whole row, and without passing it here that decision never reached the grid.
                 itemsIndexed(cards, span = { index, _ -> GridItemSpan(spans.getOrElse(index) { 1 }) }) { index, card ->
-                    Column(modifier = Modifier.fillMaxWidth().testTag("dashboard.card_slot.$index")) {
+                    Column(
+                        modifier =
+                            slotModifier(index)
+                                .fillMaxWidth()
+                                .testTag("dashboard.card_slot.$index"),
+                    ) {
                         card()
                     }
                 }
@@ -245,6 +254,9 @@ private fun PullToRefresh(
         }
     }
 }
+
+/** The hero is not one of `cards`, so its slot has its own index in [DashboardScreen.slotModifier]. */
+const val HERO_INDEX = -1
 
 @Composable
 private fun DashboardTopBar(

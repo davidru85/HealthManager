@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.feature.steps.steps
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 
@@ -17,6 +18,8 @@ fun StepsListRoute(
     onOpenDay: (LocalDate) -> Unit,
     onGrant: () -> Unit,
     onRequestHistory: () -> Unit,
+    /** DESIGN §14.8: the shared-container modifier of one row, supplied by `:app`. */
+    rowModifier: @Composable (String) -> Modifier = { Modifier },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
@@ -40,6 +43,7 @@ fun StepsListRoute(
                 )
             },
         historyProgress = history,
+        rowModifier = rowModifier,
         loadOlder = loadOlder,
         onLoadOlder = {
             if (loadOlder == com.ruizurraca.healthmanager.core.model.LoadOlderState.NEEDS_ACCESS) {

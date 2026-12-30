@@ -32,6 +32,11 @@ fun ExerciseListScreen(
     loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
         com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
     onLoadOlder: () -> Unit = {},
+    /**
+     * DESIGN §14.8: the shared-container modifier of one row, keyed by the row's **route argument**.
+     * `:app` supplies it, so this feature never imports the navigation scope.
+     */
+    rowModifier: @Composable (String) -> Modifier = { Modifier },
 ) {
     MetricsScreen(
         eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
@@ -66,7 +71,12 @@ fun ExerciseListScreen(
                 hmSection(key = "permission") { MetricsPermission(onGrant = onGrant) }
                 state.cached?.let { rows ->
                     hmGroup(rows, key = { it.id }) { row, position ->
-                        ExerciseRowCard(row = row, position = position, onClick = { onOpenSession(row.id) })
+                        ExerciseRowCard(
+                            row = row,
+                            position = position,
+                            modifier = rowModifier(row.id),
+                            onClick = { onOpenSession(row.id) },
+                        )
                     }
                 }
             }
@@ -74,7 +84,12 @@ fun ExerciseListScreen(
             is MetricsUiState.Failed -> hmSection(key = "empty") { MetricsNoRecords() }
             is MetricsUiState.Content -> {
                 hmGroup(state.value, key = { it.id }) { row, position ->
-                    ExerciseRowCard(row = row, position = position, onClick = { onOpenSession(row.id) })
+                    ExerciseRowCard(
+                        row = row,
+                        position = position,
+                        modifier = rowModifier(row.id),
+                        onClick = { onOpenSession(row.id) },
+                    )
                 }
             }
         }
@@ -85,11 +100,13 @@ fun ExerciseListScreen(
 private fun ExerciseRowCard(
     row: ExerciseListRow,
     position: HmGroupPosition,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     // DESIGN §6.3: the row's label is "Recorded activity", the headline the type; the title becomes a
     // caption and exists only when it adds something the type label does not say.
     MetricsListRow(
+        modifier = modifier,
         accent = AccentKey.EXERCISE,
         label = stringResource(R.string.exercise_recorded),
         headline = row.typeLabel,

@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.feature.exercise.exercise
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
@@ -15,6 +16,8 @@ fun ExerciseListRoute(
     onOpenSession: (String) -> Unit,
     onGrant: () -> Unit,
     onRequestHistory: () -> Unit,
+    /** DESIGN §14.8: the shared-container modifier of one row, supplied by `:app`. */
+    rowModifier: @Composable (String) -> Modifier = { Modifier },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
@@ -29,6 +32,7 @@ fun ExerciseListRoute(
         onGrant = onGrant,
         onOpenSession = onOpenSession,
         historyProgress = history,
+        rowModifier = rowModifier,
         loadOlder = loadOlder,
         progress = running,
         freshness =
