@@ -153,8 +153,21 @@ ADR-025 decides where they live and ADR-024 what they read.
   `SYNC_ENGINE.md`), never computed at render time and never summed from `steps_record`/`calories_record`.
 - **Shared components.** `MetricsScreen` (header, progress, freshness, body), `MetricsCard`, `MetricsBarChart`,
   `MetricsLineChart`, `MetricsSkeletonCard`, `MetricsNoRecords`, `MetricsPermission`, `MetricsBanner` and
-  `AiPill` (disabled). The dashboard keeps its own freshness line and banners; the metrics module copies the
+  `AiPill` (two labels; disabled without an action, ADR-039; colours in `AiPillTones`). The dashboard keeps its own freshness line and banners; the metrics module copies the
   visual language, not the code.
+
+## AI payloads (phase 19)
+
+`:core:domain` package `...core.domain.ai`. `BuildAiPayloadUseCase(scope, budget)` reads Room once through the
+repositories grouped in `AiDataSources` and returns an `AiPayload` (`:core:model`, package `ai`), which lists every
+field a request may carry: a value with no field there cannot be sent (ADR-040). Windows are in `AiWindows`; a
+`FULL` trend sends the last 90 days as daily rows and older days as weekly rows. It never syncs, imports history or
+queries Health Connect. The contract is in `docs/tasks/P19.md` §3.
+
+`GenerateAiReportUseCase` picks the writer (ADR-037) behind three ports: `AiProvider` (availability, generation,
+download), `AiConsentRepository` and, inside the providers, `AiKeyProvider`. It tries the providers in the order
+of `AiProviderId`, or only the picked one, and never calls a cloud provider without a consent of the current
+`AI_CONSENT_VERSION`.
 
 ## Presentation
 

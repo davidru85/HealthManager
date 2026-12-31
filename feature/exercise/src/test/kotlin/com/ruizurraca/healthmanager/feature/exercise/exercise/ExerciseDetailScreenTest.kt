@@ -1,5 +1,8 @@
 package com.ruizurraca.healthmanager.feature.exercise.exercise
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -132,5 +135,24 @@ class ExerciseDetailScreenTest {
 
         composeRule.onNodeWithText("No records").assertIsDisplayed()
         composeRule.onNodeWithTag("exercise.detail.summary").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given the exercise detail then the disabled AI pill is shown`() {
+        composeRule.setContent {
+            HmTheme {
+                ExerciseDetailScreen(
+                    state = MetricsUiState.Loading,
+                    onBack = {},
+                    onRefresh = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("metrics.ai_pill").assertIsDisplayed()
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Ask the AI")),
+        )
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
     }
 }

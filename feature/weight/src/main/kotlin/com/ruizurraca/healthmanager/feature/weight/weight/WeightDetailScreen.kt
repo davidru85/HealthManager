@@ -18,6 +18,8 @@ import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.designsystem.hmSection
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.AiPillKind
 import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.MetricsStaticCard
@@ -45,6 +47,7 @@ fun WeightDetailScreen(
         title = stringResource(R.string.weight_detail_title),
         progress = progress,
         onBack = onBack,
+        pill = { AiPill(kind = AiPillKind.ASK) },
         modifier = modifier,
     ) {
         weightItems(state, onGrant, onRetry)

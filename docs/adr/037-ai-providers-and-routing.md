@@ -1,6 +1,6 @@
 # ADR-037: AI reports use an on-device model and cloud providers
 
-- **Status:** Proposed — accepted when the owner merges the Phase 19 specification
+- **Status:** Accepted — the owner merged the Phase 19 specification (PR #206) on 2026-12-31
 - **Date:** 2026-12-31
 - **Deciders:** project owner
 - **Context task:** P19-01

@@ -37,6 +37,8 @@ import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.AiPillKind
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
@@ -66,6 +68,7 @@ fun SleepDetailScreen(
         title = stringResource(R.string.sleep_detail_title),
         progress = progress,
         onBack = onBack,
+        pill = { AiPill(kind = AiPillKind.ASK) },
         modifier = modifier,
         refresh = onRefresh,
     ) {

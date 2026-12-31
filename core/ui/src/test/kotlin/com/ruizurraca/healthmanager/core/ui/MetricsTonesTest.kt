@@ -39,9 +39,9 @@ class MetricsTonesTest {
                         content = MetricsTones.screenContent(scheme),
                         skeletonBar = MetricsTones.skeletonBar(scheme),
                         skeletonCard = MetricsTones.skeletonCard(scheme),
-                        pillFill = MetricsTones.aiPillFill(scheme),
-                        pillBorder = MetricsTones.aiPillBorder(scheme),
-                        pillContent = MetricsTones.aiPillContent(scheme),
+                        pillFill = AiPillTones.aiPillFill(scheme),
+                        pillBorder = AiPillTones.aiPillBorder(scheme),
+                        pillContent = AiPillTones.aiPillContent(scheme),
                         stale = MetricsTones.staleFreshness(extended),
                         fresh = MetricsTones.freshFreshness(scheme),
                     )

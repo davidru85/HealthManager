@@ -198,7 +198,8 @@ private fun FreshnessLine(freshness: MetricsFreshness) {
     }
 }
 
-private val PILL_CLEARANCE = HmSpacing.screenMargin + HmShape.minTouchTarget + HmSpacing.cardGap
+/** Bottom content padding a scrolling screen needs so the floating AI pill never covers its last item. */
+val PILL_CLEARANCE = HmSpacing.screenMargin + HmShape.minTouchTarget + HmSpacing.cardGap
 
 @Preview(name = "MetricsScreen light", showBackground = true)
 @Composable

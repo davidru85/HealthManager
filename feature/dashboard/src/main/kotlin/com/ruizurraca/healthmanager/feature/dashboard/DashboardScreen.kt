@@ -50,6 +50,8 @@ import com.ruizurraca.healthmanager.core.designsystem.LocalHmExtendedColors
 import com.ruizurraca.healthmanager.core.domain.Freshness
 import com.ruizurraca.healthmanager.core.domain.toAgeBucket
 import com.ruizurraca.healthmanager.core.domain.usecase.DegradedMode
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.PILL_CLEARANCE
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
@@ -101,9 +103,12 @@ fun DashboardScreen(
                     androidx.compose.material3.Snackbar(
                         snackbarData = data,
                         shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.testTag("dashboard.snackbar"),
                     )
                 }
             },
+            // The FAB slot, so the snackbar rises above the pill instead of hiding under it.
+            floatingActionButton = { AiPill() },
             containerColor = MaterialTheme.colorScheme.background,
         ) { padding ->
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -223,8 +228,14 @@ private fun PullToRefresh(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
                 state = rememberLazyGridState(),
-                modifier = cap?.let { Modifier.widthIn(max = it) } ?: Modifier,
-                contentPadding = PaddingValues(HmSpacing.screenMargin),
+                modifier = (cap?.let { Modifier.widthIn(max = it) } ?: Modifier).testTag("dashboard.grid"),
+                contentPadding =
+                    PaddingValues(
+                        start = HmSpacing.screenMargin,
+                        top = HmSpacing.screenMargin,
+                        end = HmSpacing.screenMargin,
+                        bottom = PILL_CLEARANCE,
+                    ),
                 horizontalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
                 verticalArrangement = Arrangement.spacedBy(HmSpacing.cardGap),
             ) {
