@@ -544,7 +544,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [x] **P19-04** Disabled pill on the dashboard and the five details (twelve screens in total). Screenshots on a device are left to P19-19.
 - [x] **P19-05** AI models in `:core:model`.
 - [x] **P19-06** Payload builder: dashboard and type trends.
-- [ ] **P19-07** Payload builder: days, sessions and entries.
+- [x] **P19-07** Payload builder: days, sessions and entries.
 - [ ] **P19-08** Provider, key and consent ports; routing use case.
 
 ### 19.2 Providers, consent and report

@@ -31,9 +31,18 @@ class BuildAiPayloadUseCase(
         return when (scope) {
             AiScope.Dashboard -> dashboard(AiWindows.dashboard(today, budget), unit)
             is AiScope.TypeTrend -> trend(scope, AiWindows.trend(today, budget), unit)
-            else -> AiPayload(scope, AiPeriod(today, today), unit)
-        }
+            is AiScope.StepsDay -> items(unit, budget).stepsDay(scope)
+            is AiScope.SleepNight -> items(unit, budget).sleepNight(scope)
+            is AiScope.ExerciseSessionScope -> items(unit, budget).exerciseSession(scope)
+            is AiScope.HeartRateDayScope -> items(unit, budget).heartRateDay(scope)
+            is AiScope.WeightEntryScope -> items(unit, budget).weightEntry(scope)
+        } ?: AiPayload(scope, AiPeriod(today, today), unit)
     }
+
+    private fun items(
+        unit: UnitSystem,
+        budget: AiBudget,
+    ) = AiItemPayloads(data, zone(), unit, budget)
 
     private suspend fun dashboard(
         period: AiPeriod,

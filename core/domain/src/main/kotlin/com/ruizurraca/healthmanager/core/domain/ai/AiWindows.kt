@@ -9,6 +9,9 @@ import java.time.LocalDate
 internal object AiWindows {
     /** Days sent one row each; a trend sends anything older as weekly rows. */
     const val DAILY_DAYS = 90
+
+    /** Weight readings a COMPACT entry request carries, the entry itself included. */
+    const val COMPACT_ENTRIES = 10
     private const val TREND_DAYS = 365
     private const val COMPACT_DASHBOARD_DAYS = 14
     private const val COMPACT_TREND_DAYS = 30
