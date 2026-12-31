@@ -342,3 +342,7 @@ stored.
 | V-22 on-device | Pending: needs the owner's phone |
 
 Whether the Gemini key's project has billing enabled cannot be read from a call; the owner has not stated it.
+
+**Recurring check, 2026-12-31** (`tools/check-ai-models.py`): no stable Flash-Lite newer than
+`gemini-3.5-flash-lite`; no free OpenRouter model answers under both restrictions (2 listed, HTTP 400 and 429).
+Next check due 2027-01-02.
