@@ -549,14 +549,14 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 
 ### 19.2 Providers, consent and report
 
-- [ ] **P19-09** Module `:core:ai`, dependencies and `INTERNET`.
-- [ ] **P19-10** Prompts and payload serialization.
-- [ ] **P19-11** Gemini, OpenAI and OpenRouter clients.
-- [ ] **P19-12** On-device provider.
-- [ ] **P19-13** Build-time keys and Hilt wiring.
-- [ ] **P19-14** Cloud consent storage and Settings section.
-- [ ] **P19-15** Module `:feature:insights` and report ViewModel.
-- [ ] **P19-16** Report screen and Markdown subset.
+- [x] **P19-09** Module `:core:ai`, dependencies and `INTERNET`.
+- [x] **P19-10** Prompts and payload serialization.
+- [x] **P19-11** Gemini, OpenAI and OpenRouter clients. Gemini and OpenAI built; OpenRouter deferred until a free private model answers (`docs/tasks/P19.md` §2).
+- [x] **P19-12** On-device provider.
+- [x] **P19-13** Build-time keys and Hilt wiring.
+- [x] **P19-14** Cloud consent storage and Settings section.
+- [x] **P19-15** Module `:feature:insights` and report ViewModel.
+- [x] **P19-16** Report screen and Markdown subset.
 
 ### 19.3 Activation and production readiness
 
@@ -680,6 +680,7 @@ Fixes from the run `20261231_090351` (a screen recording and a screenshot), on `
 ### Tooling follow-up (2026-12-31)
 
 - [x] **FIX-031** [LOW] detekt 1.23.8 (Kotlin 2.0) reports `RedundantSuspendModifier` on functions that do suspend, because it cannot resolve calls compiled with Kotlin 2.3; four files in `core/domain/.../ai/` suppress the rule. Checked with the CLI on `:core:domain`: 2.0.0-alpha.3 and alpha.8 report none of the 13 false positives and still report a really redundant one. Own PR, after sub-phase 19.1 merges (owner, 2026-12-31). **Done when:** detekt 2.0 runs through Gradle with the project rules, the four suppressions are gone, `docs/VERSIONS.md` is updated and `./gradlew check` passes. **State:** closed 2026-12-31 on 2.0.0-alpha.3. `detekt.yml` now holds only the eight project settings, with limits converted to the 2.0 meaning. 2.0 also registers a task per Android variant and source set: they are disabled, so `check` runs the same three tasks as before. **Not done:** enabling them reports findings in Android modules (generated code excluded), including `RedundantSuspendModifier` ones not yet checked; that would be a new, wider gate and needs its own item.
+- [x] **FIX-032** [LOW] `HistoryRepositoryImplTest` opened a Room database without Robolectric: the open failed on a background thread with `not mocked`, and the test broke only when that happened before it ended (seen in the CI `coverage` job of PR #210). Fixed by running the class under Robolectric.
 
 ---
 

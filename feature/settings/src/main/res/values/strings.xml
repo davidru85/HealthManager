@@ -82,4 +82,6 @@
     <string name="settings_status_title">Status</string>
     <string name="settings_data_section">Data</string>
     <string name="settings_access_section">Access</string>
+    <string name="ai_settings_title">AI analysis</string>
+    <string name="ai_cloud_switch">Allow cloud AI</string>
 </resources>

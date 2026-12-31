@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_report_title_general">Informe de salud</string>
+    <string name="ai_report_title_trend">Informe de tendencia</string>
+    <string name="ai_report_title_day">Informe del día</string>
+    <string name="ai_report_title_session">Informe de la sesión</string>
+    <string name="ai_choose_provider">Elige una IA</string>
+    <string name="ai_provider_auto">Automático</string>
+    <string name="ai_provider_local_hint">Se ejecuta en este móvil</string>
+    <string name="ai_provider_cloud_hint">Envía datos por internet</string>
+    <string name="ai_generating">Redactando tu informe…</string>
+    <string name="ai_download_model">Descargar el modelo del móvil</string>
+    <string name="ai_generate">Generar informe</string>
+    <string name="ai_no_data">Aún no hay datos que analizar.</string>
+    <string name="ai_no_provider">No hay ninguna IA disponible. Activa la IA en la nube en Ajustes o usa un móvil compatible.</string>
+    <string name="ai_error_offline">Sin conexión a internet.</string>
+    <string name="ai_error_key">La clave de API no es válida.</string>
+    <string name="ai_error_quota">Se ha alcanzado el límite del proveedor. Inténtalo más tarde.</string>
+    <string name="ai_error_generic">No se ha podido generar el informe.</string>
+    <string name="ai_retry">Reintentar</string>
+</resources>

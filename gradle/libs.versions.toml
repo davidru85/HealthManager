@@ -24,6 +24,9 @@ startup = "1.2.0"
 health-connect-client = "1.1.0"
 health-connect-testing = "1.0.0-alpha03"
 coroutines = "1.11.0"
+ktor = "3.6.3"
+serialization-json = "1.11.0"
+genai-prompt = "1.0.0"
 # Tests
 junit4 = "4.13.2"
 kotlin-test = "2.3.21"
@@ -46,6 +49,14 @@ baselineprofile = "1.5.0"
 
 [libraries]
 vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico" }
+# AI providers (:core:ai)
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization-json" }
+mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "genai-prompt" }
+kotlin-serialization-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
+
 # Kotlin and coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }

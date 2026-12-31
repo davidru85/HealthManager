@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("healthmanager.android.application")
     // P10-01: the consumer side of the baseline-profile plugin; it writes the profile into
@@ -11,8 +13,28 @@ baselineProfile {
     saveInSrc = true
 }
 
+// AI provider keys (ADR-038): `local.properties` first, then the environment, empty when absent. They are
+// compiled into the app, so they are only fit for builds that do not leave the owner. Never print them.
+val localProperties =
+    Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.isFile) file.inputStream().use(::load)
+    }
+
+fun aiKey(name: String): String {
+    val value = localProperties.getProperty(name)?.takeIf { it.isNotBlank() } ?: System.getenv(name).orEmpty()
+    val key = value.trim().takeUnless { it.startsWith("REPLACE") }.orEmpty()
+    return "\"" + key.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+}
+
 android {
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
+        buildConfigField("String", "GEMINI_API_KEY", aiKey("GEMINI_API_KEY"))
+        buildConfigField("String", "OPENAI_API_KEY", aiKey("CHATGPT_API_KEY"))
         applicationId = "com.ruizurraca.healthmanager"
         // ADR-035: 3 is the first code the last v1 build cannot outrank. v1 ended at versionCode 2
         // (v1 app/build.gradle.kts, commit fcc8466), and nothing was ever uploaded to Play, so 3 clears
@@ -32,6 +54,7 @@ dependencies {
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:dashboard"))
     implementation(project(":core:ui"))
+    implementation(project(":core:ai"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:steps"))
     implementation(project(":feature:heartrate"))
@@ -39,6 +62,7 @@ dependencies {
     implementation(project(":feature:weight"))
     implementation(project(":feature:calories"))
     implementation(project(":feature:exercise"))
+    implementation(project(":feature:insights"))
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.room3.runtime)

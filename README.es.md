@@ -54,6 +54,12 @@ Herramientas: AGP 9.5.3, Gradle 9.6.1, Kotlin 2.3.21, `compileSdk 37`, `minSdk 3
 
 Pruebas: JUnit 4 + kotlin-test + AssertK + Turbine + Robolectric. Calidad: detekt, Spotless/ktlint, lint de Android (los avisos son errores) y Kover con umbrales del 90 % en dominio y motor.
 
+## Claves de los proveedores de IA
+
+El análisis con IA en desarrollo lee `GEMINI_API_KEY` y `CHATGPT_API_KEY` de `local.properties` o del entorno.
+Sin ellas la app compila y los proveedores en la nube no están disponibles. **Las claves quedan compiladas dentro de
+la app** (ADR-038): no compartas una compilación hecha con las tuyas.
+
 ## Compilar y verificar
 
 ```bash
@@ -86,7 +92,7 @@ Toda la documentación está en inglés y vive en [`docs/`](docs/):
 
 ## Privacidad
 
-Acceso de solo lectura a Health Connect, sin permiso `INTERNET`, base de datos y ajustes excluidos de las copias de seguridad, y la base de datos cifrada con SQLCipher bajo una clave custodiada por el Android Keystore (utilizable con el dispositivo bloqueado, para que la sincronización en segundo plano siga funcionando). Los valores de salud nunca se escriben en el log.
+Acceso de solo lectura a Health Connect; el permiso `INTERNET` se declara solo para el análisis con IA en desarrollo (fase 19), que enviará datos únicamente con tu consentimiento y todavía no está activo; base de datos y ajustes excluidos de las copias de seguridad, y la base de datos cifrada con SQLCipher bajo una clave custodiada por el Android Keystore (utilizable con el dispositivo bloqueado, para que la sincronización en segundo plano siga funcionando). Los valores de salud nunca se escriben en el log.
 
 ## Cómo contribuir
 

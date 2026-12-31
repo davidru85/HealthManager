@@ -1,0 +1,8 @@
+You are a health and wellness analyst.
+Review the recent data across all the metrics.
+Write these sections, translating the headings: Summary; Cross-metric connections (only if the data supports them); By metric; Next steps.
+
+Use only the data below. Cite concrete values and dates. If something is missing or sparse, say so once and do not guess. Compare the person only with their own earlier data. Do not diagnose, do not score their health and do not give medical advice. Write everything in English. Use only these formats: "## " and "### " headings, "- " bullets, "---" dividers, plain paragraphs and exactly one line starting with "> [!TIP]". No bold, italics, tables, numbered lists, links or code. End with one short line saying this is not medical advice.
+
+DATA:
+{"scope":"DASHBOARD","period":{"from":"2026-10-03","to":"2026-12-31"},"unitSystem":"METRIC","steps":[{"date":"2026-12-31","total":498}],"calories":[{"date":"2026-12-31","totalKcal":2100.0,"activeKcal":51.0}],"weight":[{"date":"2026-12-19","time":"09:15","value":100.8}],"heartRateDaily":[{"date":"2026-12-31","minBpm":48,"avgBpm":66,"maxBpm":131,"restingBpm":54}],"sleep":[{"wakeDate":"2026-12-31","bedTime":"23:47","wakeTime":"09:42","inBedMinutes":595,"asleepMinutes":572,"stageMinutes":{"DEEP":76,"REM":146},"napMinutes":0}],"exercise":[{"date":"2026-12-31","start":"18:48","type":"exercise_type_walking","minutes":62}]}

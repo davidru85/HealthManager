@@ -98,6 +98,7 @@ private val ALLOWED_PROJECT_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     ":core:data" to setOf(":core:model", ":core:domain", ":core:database", ":core:healthconnect"),
     ":core:designsystem" to emptySet(),
     ":core:testing" to setOf(":core:model", ":core:domain"),
+    ":core:ai" to setOf(":core:model", ":core:domain"),
     ":core:ui" to setOf(":core:model", ":core:domain", ":core:designsystem"),
     ":feature:dashboard" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:onboarding" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
@@ -108,6 +109,7 @@ private val ALLOWED_PROJECT_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     ":feature:weight" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:calories" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:exercise" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
+    ":feature:insights" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
 )
 
 /**
@@ -198,6 +200,9 @@ private fun checkVersionTable(root: java.io.File): List<String> {
             "connect-client" to "health-connect-client",
             "connect-testing" to "health-connect-testing",
             "kotlinx-coroutines" to "coroutines",
+            "Ktor" to "ktor",
+            "kotlinx-serialization-json" to "serialization-json",
+            "ML Kit GenAI Prompt" to "genai-prompt",
             "AssertK" to "assertk",
             "Turbine" to "turbine",
             "Robolectric" to "robolectric",

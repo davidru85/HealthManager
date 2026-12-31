@@ -19,9 +19,11 @@ Runtime data flow: Health Connect → SyncEngine → Room → Flow → ViewModel
 | `:core:data` | Android lib | Repositories, `SyncEngine`, per-type syncers, `SyncCoordinator`, workers, settings, legacy cleanup | `:core:domain`, `:core:database`, `:core:healthconnect` |
 | `:core:designsystem` | Android lib | Material 3 theme, components and layout primitives; no domain/model dependency; no chart dependency (ADR-029: every chart is `Canvas`) | none |
 | `:core:testing` | Kotlin JVM | Fakes, `MainDispatcherRule`, `FakeClock`, `TestDates`, builders | `:core:domain` |
+| `:core:ai` | Android lib | The AI providers (cloud through Ktor, on-device through ML Kit), prompts and serialization; declares `INTERNET` (ADR-037) | `:core:model`, `:core:domain` |
 | `:core:ui` | Android lib | The list and detail components several features share: charts, scaffold, states, tones, the heart-rate chart card and its mapper (ADR-034) | `:core:model`, `:core:domain`, `:core:designsystem` |
 | `:feature:onboarding`, `:feature:dashboard`, `:feature:settings` | Android libs | Screens + ViewModels. `:feature:dashboard` is the layout with slots and owns `PermissionViewModel` (the grant request every screen shares) | `:core:model`, `:core:domain`, `:core:designsystem`, `:core:ui` |
 | `:feature:steps`, `:feature:heartrate`, `:feature:sleep`, `:feature:weight`, `:feature:calories`, `:feature:exercise` | Android libs | One per data type (ADR-020, ADR-034): the type's dashboard card, list and detail (composable + ViewModel) | `:core:model`, `:core:domain`, `:core:designsystem`, `:core:ui` |
+| `:feature:insights` | Android lib | The AI report screen and its ViewModel (phase 19) | `:core:model`, `:core:domain`, `:core:designsystem`, `:core:ui` |
 
 ## Rules
 
@@ -168,6 +170,9 @@ queries Health Connect. The contract is in `docs/tasks/P19.md` §3.
 download), `AiConsentRepository` and, inside the providers, `AiKeyProvider`. It tries the providers in the order
 of `AiProviderId`, or only the picked one, and never calls a cloud provider without a consent of the current
 `AI_CONSENT_VERSION`.
+
+`AiConsentRepositoryImpl` (`:core:data`) keeps the consent in the `settings` DataStore, so wiping local data
+revokes it. Settings asks for it with `AiConsentDialog` (`:core:ui`) through `AiSettingsViewModel`.
 
 ## Presentation
 

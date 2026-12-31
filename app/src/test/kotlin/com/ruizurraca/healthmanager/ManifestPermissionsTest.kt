@@ -37,7 +37,8 @@ class ManifestPermissionsTest {
     }
 
     @Test
-    fun `given the manifest then the internet permission is absent`() {
-        assertThat(requested().contains("android.permission.INTERNET")).isEqualTo(false)
+    fun `given the manifest then INTERNET is declared for the consented AI path`() {
+        // ADR-037: the only reason the app may declare it.
+        assertThat(requested().contains("android.permission.INTERNET")).isTrue()
     }
 }

@@ -54,6 +54,12 @@ Toolchain: AGP 9.5.3, Gradle 9.6.1, Kotlin 2.3.21, `compileSdk 37`, `minSdk 34`,
 
 Tests: JUnit 4 + kotlin-test + AssertK + Turbine + Robolectric. Quality: detekt, Spotless/ktlint, Android lint (warnings are errors), Kover with 90 % gates on domain and engine.
 
+## AI provider keys
+
+The AI analysis being built reads `GEMINI_API_KEY` and `CHATGPT_API_KEY` from `local.properties` or the
+environment. Without them the app builds and the cloud providers are unavailable. **The keys are compiled into the
+app** (ADR-038): do not share a build made with yours.
+
 ## Build and verify
 
 ```bash
@@ -84,7 +90,7 @@ CI runs the same work as independent jobs — `rules`, `format`, `detekt`, `lint
 
 ## Privacy
 
-Read-only access to Health Connect, no `INTERNET` permission, database and settings excluded from backups, and the database encrypted with SQLCipher under a key held by the Android Keystore (usable while the device is locked, so background sync keeps working). Health values are never logged.
+Read-only access to Health Connect; the `INTERNET` permission is declared only for the AI analysis being built (phase 19), which will send data only with your consent and is not active yet; database and settings excluded from backups, and the database encrypted with SQLCipher under a key held by the Android Keystore (usable while the device is locked, so background sync keeps working). Health values are never logged.
 
 ## Contributing
 

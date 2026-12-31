@@ -12,15 +12,15 @@ KEEP_GOING=0
 
 # name|gradle command — mirrors .github/workflows/ci.yml. `test (…)` is the matrix.
 JOBS=(
-  "warm caches|:app:assembleDebug :app:testDebugUnitTest :core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest :core:ui:testDebugUnitTest :core:data:testDebugUnitTest :core:model:test :core:domain:test :core:testing:test :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest :baselineprofile:compileBenchmarkReleaseKotlin detekt"
+  "warm caches|:app:assembleDebug :app:testDebugUnitTest :core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest :core:ai:testDebugUnitTest :core:ui:testDebugUnitTest :core:data:testDebugUnitTest :core:model:test :core:domain:test :core:testing:test :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest :feature:insights:testDebugUnitTest :baselineprofile:compileBenchmarkReleaseKotlin detekt"
   "rules|verifyProjectRules"
   "format|spotlessCheck"
   "detekt|detekt"
   "lint|lintDebug"
   "test (jvm)|:core:model:test :core:domain:test :core:testing:test"
-  "test (core-android)|:core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest"
+  "test (core-android)|:core:database:testDebugUnitTest :core:healthconnect:testDebugUnitTest :core:designsystem:testDebugUnitTest :core:ai:testDebugUnitTest"
   "test (data)|:core:data:testDebugUnitTest"
-  "test (features)|:core:ui:testDebugUnitTest :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest"
+  "test (features)|:core:ui:testDebugUnitTest :feature:onboarding:testDebugUnitTest :feature:dashboard:testDebugUnitTest :feature:settings:testDebugUnitTest :feature:steps:testDebugUnitTest :feature:heartrate:testDebugUnitTest :feature:sleep:testDebugUnitTest :feature:weight:testDebugUnitTest :feature:calories:testDebugUnitTest :feature:exercise:testDebugUnitTest :feature:insights:testDebugUnitTest"
   # The instrumentation sources never run here (no device), so they are compiled in this same job:
   # a test that stops compiling would otherwise stay invisible until someone attaches a phone. It
   # rides on an existing job because a new job name is not a required status check on main.
