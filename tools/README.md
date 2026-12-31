@@ -13,5 +13,6 @@ The lesson behind them: a PR whose `baseRefName` points at the wrong branch stil
 
 ## AI provider check
 
-`check-ai-models.py` is run every two days while phase 19 is being built (`docs/tasks/P19.md` section 2). It needs
+`check-ai-models.py` is run every two days during development (`docs/tasks/P19.md` section 2). No scheduler runs
+it: the AI agent in use reminds the owner at the start of a session (`AGENTS.md`). It needs
 the keys in `local.properties`, sends only invented text and prints no key.

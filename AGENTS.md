@@ -347,6 +347,11 @@ is also deleted locally after `git fetch --prune`.
 
 ## Working agreement for agents
 
+- **Remind the owner of the AI provider check.** While development uses free or cheap models, the agent in use is
+  responsible for this reminder; nothing is installed or scheduled on the owner's machine (owner, 2026-12-31).
+  **At the start of every session**, read the date of the last "Recurring check" in `docs/VERIFICATION_LOG.md`; if
+  two days or more have passed, tell the owner it is due, run `python3 tools/check-ai-models.py` if they agree,
+  report the result and record the date there. What the check decides is in `docs/tasks/P19.md` section 2.
 - **Before starting an item**, read `docs/tasks/README.md` (protocol, hard stops, canonical names, Definition of Ready) and the item's section in `docs/tasks/P<n>.md`.
 - **Pick work from `BACKLOG.md`**, in the order its sections appear. Phase numbers follow that order, except that phases 2-8 are first done for **steps only** (vertical slice), then repeated for the other types. Item and phase numbers are renumbered only when the owner asks for it, and the mapping is recorded as an `SC` row in `docs/tasks/README.md`.
 - Update the item's status in `BACKLOG.md` when you start and finish it.
