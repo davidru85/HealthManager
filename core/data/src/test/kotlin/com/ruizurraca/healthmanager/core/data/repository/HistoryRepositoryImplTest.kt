@@ -28,6 +28,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import kotlin.test.assertEquals
 
 /**
@@ -35,6 +37,7 @@ import kotlin.test.assertEquals
  * only that type's import.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
 class HistoryRepositoryImplTest {
     private companion object {
         val LOAD_TIMEOUT = kotlin.time.Duration.parse("5s")

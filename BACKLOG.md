@@ -680,6 +680,7 @@ Fixes from the run `20261231_090351` (a screen recording and a screenshot), on `
 ### Tooling follow-up (2026-12-31)
 
 - [x] **FIX-031** [LOW] detekt 1.23.8 (Kotlin 2.0) reports `RedundantSuspendModifier` on functions that do suspend, because it cannot resolve calls compiled with Kotlin 2.3; four files in `core/domain/.../ai/` suppress the rule. Checked with the CLI on `:core:domain`: 2.0.0-alpha.3 and alpha.8 report none of the 13 false positives and still report a really redundant one. Own PR, after sub-phase 19.1 merges (owner, 2026-12-31). **Done when:** detekt 2.0 runs through Gradle with the project rules, the four suppressions are gone, `docs/VERSIONS.md` is updated and `./gradlew check` passes. **State:** closed 2026-12-31 on 2.0.0-alpha.3. `detekt.yml` now holds only the eight project settings, with limits converted to the 2.0 meaning. 2.0 also registers a task per Android variant and source set: they are disabled, so `check` runs the same three tasks as before. **Not done:** enabling them reports findings in Android modules (generated code excluded), including `RedundantSuspendModifier` ones not yet checked; that would be a new, wider gate and needs its own item.
+- [x] **FIX-032** [LOW] `HistoryRepositoryImplTest` opened a Room database without Robolectric: the open failed on a background thread with `not mocked`, and the test broke only when that happened before it ended (seen in the CI `coverage` job of PR #210). Fixed by running the class under Robolectric.
 
 ---
 
