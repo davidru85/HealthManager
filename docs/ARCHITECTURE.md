@@ -156,6 +156,14 @@ ADR-025 decides where they live and ADR-024 what they read.
   `AiPill` (two labels; disabled without an action, ADR-039; colours in `AiPillTones`). The dashboard keeps its own freshness line and banners; the metrics module copies the
   visual language, not the code.
 
+## AI payloads (phase 19)
+
+`:core:domain` package `...core.domain.ai`. `BuildAiPayloadUseCase(scope, budget)` reads Room once through the
+repositories grouped in `AiDataSources` and returns an `AiPayload` (`:core:model`, package `ai`), which lists every
+field a request may carry: a value with no field there cannot be sent (ADR-040). Windows are in `AiWindows`; a
+`FULL` trend sends the last 90 days as daily rows and older days as weekly rows. It never syncs, imports history or
+queries Health Connect. The contract is in `docs/tasks/P19.md` §3.
+
 ## Presentation
 
 - Each screen subscribes to Room and `SyncStatus`; first value comes from disk.
