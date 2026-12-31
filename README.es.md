@@ -54,6 +54,12 @@ Herramientas: AGP 9.5.3, Gradle 9.6.1, Kotlin 2.3.21, `compileSdk 37`, `minSdk 3
 
 Pruebas: JUnit 4 + kotlin-test + AssertK + Turbine + Robolectric. Calidad: detekt, Spotless/ktlint, lint de Android (los avisos son errores) y Kover con umbrales del 90 % en dominio y motor.
 
+## Claves de los proveedores de IA
+
+El análisis con IA en desarrollo lee `GEMINI_API_KEY` y `CHATGPT_API_KEY` de `local.properties` o del entorno.
+Sin ellas la app compila y los proveedores en la nube no están disponibles. **Las claves quedan compiladas dentro de
+la app** (ADR-038): no compartas una compilación hecha con las tuyas.
+
 ## Compilar y verificar
 
 ```bash

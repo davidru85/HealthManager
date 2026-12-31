@@ -54,6 +54,12 @@ Toolchain: AGP 9.5.3, Gradle 9.6.1, Kotlin 2.3.21, `compileSdk 37`, `minSdk 34`,
 
 Tests: JUnit 4 + kotlin-test + AssertK + Turbine + Robolectric. Quality: detekt, Spotless/ktlint, Android lint (warnings are errors), Kover with 90 % gates on domain and engine.
 
+## AI provider keys
+
+The AI analysis being built reads `GEMINI_API_KEY` and `CHATGPT_API_KEY` from `local.properties` or the
+environment. Without them the app builds and the cloud providers are unavailable. **The keys are compiled into the
+app** (ADR-038): do not share a build made with yours.
+
 ## Build and verify
 
 ```bash
