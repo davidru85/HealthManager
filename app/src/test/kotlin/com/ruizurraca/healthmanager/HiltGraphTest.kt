@@ -45,6 +45,7 @@ class HiltGraphTest {
                 com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel::class.java,
                 com.ruizurraca.healthmanager.feature.settings.SettingsViewModel::class.java,
                 com.ruizurraca.healthmanager.feature.settings.AiSettingsViewModel::class.java,
+                com.ruizurraca.healthmanager.feature.insights.AiReportViewModel::class.java,
             )
 
         viewModels.forEach { type ->

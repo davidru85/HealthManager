@@ -62,6 +62,7 @@ dependencies {
     implementation(project(":feature:weight"))
     implementation(project(":feature:calories"))
     implementation(project(":feature:exercise"))
+    implementation(project(":feature:insights"))
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.room3.runtime)

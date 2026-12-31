@@ -5,13 +5,26 @@ import com.ruizurraca.healthmanager.ai.BuildConfigAiKeyProvider
 import com.ruizurraca.healthmanager.core.ai.aiProviders
 import com.ruizurraca.healthmanager.core.data.ai.AiConsentRepositoryImpl
 import com.ruizurraca.healthmanager.core.domain.ai.AiConsentRepository
+import com.ruizurraca.healthmanager.core.domain.ai.AiDataSources
 import com.ruizurraca.healthmanager.core.domain.ai.AiKeyProvider
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
+import com.ruizurraca.healthmanager.core.domain.ai.BuildAiPayloadUseCase
+import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
+import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
+import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
+import com.ruizurraca.healthmanager.core.domain.repository.CaloriesRepository
+import com.ruizurraca.healthmanager.core.domain.repository.ExerciseRepository
+import com.ruizurraca.healthmanager.core.domain.repository.HeartRateRepository
+import com.ruizurraca.healthmanager.core.domain.repository.SettingsRepository
+import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
+import com.ruizurraca.healthmanager.core.domain.repository.StepsRepository
+import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
+import java.time.ZoneId
 import javax.inject.Singleton
 
 @Module
@@ -20,6 +33,33 @@ object AiModule {
     @Provides
     @Singleton
     fun consent(impl: AiConsentRepositoryImpl): AiConsentRepository = impl
+
+    @Provides
+    fun dataSources(
+        steps: StepsRepository,
+        calories: CaloriesRepository,
+        weight: WeightRepository,
+        heartRate: HeartRateRepository,
+        sleep: SleepRepository,
+        exercise: ExerciseRepository,
+    ): AiDataSources = AiDataSources(steps, calories, weight, heartRate, sleep, exercise)
+
+    @Provides
+    fun buildPayload(
+        data: AiDataSources,
+        settings: SettingsRepository,
+        units: UnitSystemResolver,
+        locale: LocaleProvider,
+        clock: Clock,
+        deviceZone: @JvmSuppressWildcards () -> ZoneId,
+    ): BuildAiPayloadUseCase = BuildAiPayloadUseCase(data, settings, units, locale, clock, deviceZone)
+
+    @Provides
+    fun generateReport(
+        providers: List<@JvmSuppressWildcards AiProvider>,
+        build: BuildAiPayloadUseCase,
+        consent: AiConsentRepository,
+    ): GenerateAiReportUseCase = GenerateAiReportUseCase(providers, build, consent)
 
     @Provides
     @Singleton

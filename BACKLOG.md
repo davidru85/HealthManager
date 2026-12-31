@@ -555,8 +555,8 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [x] **P19-12** On-device provider.
 - [x] **P19-13** Build-time keys and Hilt wiring.
 - [x] **P19-14** Cloud consent storage and Settings section.
-- [~] **P19-15** Module `:feature:insights` and report ViewModel.
-- [ ] **P19-16** Report screen and Markdown subset.
+- [x] **P19-15** Module `:feature:insights` and report ViewModel.
+- [~] **P19-16** Report screen and Markdown subset.
 
 ### 19.3 Activation and production readiness
 

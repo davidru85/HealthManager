@@ -35,4 +35,5 @@ include(
     ":feature:weight",
     ":feature:calories",
     ":feature:exercise",
+    ":feature:insights",
 )

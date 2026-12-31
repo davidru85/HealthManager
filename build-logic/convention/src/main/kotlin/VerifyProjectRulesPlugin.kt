@@ -109,6 +109,7 @@ private val ALLOWED_PROJECT_DEPENDENCIES: Map<String, Set<String>> = mapOf(
     ":feature:weight" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:calories" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
     ":feature:exercise" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
+    ":feature:insights" to setOf(":core:model", ":core:domain", ":core:designsystem", ":core:ui"),
 )
 
 /**

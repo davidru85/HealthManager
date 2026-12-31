@@ -79,6 +79,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 :app  :build-logic
 :core:model  :core:domain  :core:database  :core:healthconnect  :core:data
 :core:designsystem  :core:testing  :core:ui  :core:ai
+:feature:insights   (the AI report, P19-15)
 :feature:onboarding  :feature:dashboard  :feature:settings
 :feature:steps  :feature:heartrate  :feature:sleep  :feature:weight  :feature:calories  :feature:exercise   (one per data type, ADR-020)
 :baselineprofile   (com.android.test, depends on :app only; P10-01)
