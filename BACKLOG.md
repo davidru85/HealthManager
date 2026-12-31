@@ -630,6 +630,13 @@ REC-001 to REC-005 are not approved and are marked SKIPPED. IDs continue per typ
 - [x] **POT-007** [POTENTIAL, MEDIUM] The day resolver loaded up to 30 days of samples at once. **Confirmed** with a seeded 1 Hz fixture: 3 days grew the heap by 99 MB and 30 days died with `OutOfMemoryError` (rule: 64 MB). **Done when:** each call resolves one day and the year-long chunk test pins 365 single-day passes. **State:** closed 2026-12-27; `SYNC_ENGINE.md` rule 5 updated.
 - [x] **POT-008** [POTENTIAL, LOW] Settings' back button popped the back stack with no `RESUMED` guard, unlike the metric routes. **Confirmed** by driving two pops before recomposition: the back stack emptied (`route=null size=0`). **Done when:** the guard is the same one the metric routes use. **State:** closed 2026-12-27; the visual double-tap was not reproduced on a device (none attached), the deterministic two-pop path was.
 
+### Fourth analysis run (2026-12-31, `20261231_090351`)
+
+Fixes from the run `20261231_090351` (a screen recording and a screenshot), on `5e53ad6d`. One PR for both, one commit each. Step-by-step specification: [`docs/tasks/FIX4.md`](docs/tasks/FIX4.md). IDs continue from FIX-028.
+
+- [ ] **FIX-029** [HIGH] A tap right after Back opens a step-day detail instead of the tapped section: the leaving list is drawn above the dashboard, invisible, and its rows still navigate for about 1.2 s. **Done when:** a navigation from a screen that is no longer current is ignored and the leaving screen is gone within 900 ms (`SourceGuardedNavigationTest`, `NavSourceWiringTest`). The owner chose (2026-12-31) to keep the container transform, so a tap inside the remaining window is ignored.
+- [ ] **FIX-030** [MEDIUM] The night-progression names on the sleep detail break mid-word ("Despiert/o", "Profund/o") in a fixed 44 dp column. **Done when:** the four names stay on one line in Spanish at font scales 1, 1.5 and 2 and the lanes stay aligned (`SleepProgressionLabelTest`).
+
 ---
 
 ## Cross-cutting risks to track
