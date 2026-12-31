@@ -25,6 +25,7 @@ Source of truth for the design: `docs/HealthManager_definition.md`. If code and 
 | `docs/VERIFICATION_LOG.md` | Open questions to verify on a real device, with results |
 | `docs/INCIDENTS.md` | Process failures that reached `main`, what they cost, and the guard that prevents them |
 | `docs/VERSIONS.md` | Approved version table per artifact, with the source checked |
+| `docs/AI_DECISIONS.md` | Phase 19: choices open to review, consequences of the phase order and provider risks |
 | `README.md` / `README.es.md` | Repository entry point (English / Peninsular Spanish); keep both in sync |
 | `docs/REPLACING_V1.md` | Steps to replace the old HealthManager as an update |
 | `docs/PLAY_RELEASE.md` | Play Console declarations and release checklist |
