@@ -549,7 +549,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 
 ### 19.2 Providers, consent and report
 
-- [ ] **P19-09** Module `:core:ai`, dependencies and `INTERNET`.
+- [x] **P19-09** Module `:core:ai`, dependencies and `INTERNET`.
 - [ ] **P19-10** Prompts and payload serialization.
 - [ ] **P19-11** Gemini, OpenAI and OpenRouter clients.
 - [ ] **P19-12** On-device provider.

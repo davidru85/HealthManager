@@ -20,6 +20,8 @@ APP_ID = 'com.ruizurraca.healthmanager'
 VERSION_CODE = 3
 VERSION_NAME = '1.0.0'
 HEALTH_PERMISSIONS = 10
+# Declared by :core:ai for the consented AI path (ADR-037).
+INTERNET = 'android.permission.INTERNET'
 EXPECTED_HEALTH = %w[
   android.permission.health.READ_STEPS
   android.permission.health.READ_EXERCISE
@@ -60,6 +62,23 @@ rescue REXML::ParseException => e
   raise InspectionFailed, "manifest is not XML: #{e.message.lines.first&.strip}"
 end
 
+# Returns the health permissions when the set is exactly what the app declares.
+def check_permissions(permissions)
+  raise InspectionFailed, 'INTERNET is absent from the artifact manifest' unless permissions.include?(INTERNET)
+
+  writes = permissions.select { |p| p.start_with?('android.permission.health.WRITE_') }
+  raise InspectionFailed, "write health permissions in the artifact: #{writes.join(', ')}" unless writes.empty?
+
+  health = permissions.select { |p| p.start_with?('android.permission.health.') }
+  raise InspectionFailed, "health permissions: #{health.size}, expected #{HEALTH_PERMISSIONS}" unless health.size == HEALTH_PERMISSIONS
+
+  missing = EXPECTED_HEALTH - health
+  extra = health - EXPECTED_HEALTH
+  raise InspectionFailed, "health permission differences: missing=#{missing.inspect} extra=#{extra.inspect}" unless missing.empty? && extra.empty?
+
+  health
+end
+
 def check(artifact:, expected_app_id:)
   raise InspectionFailed, "missing #{artifact}: run ./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true" unless File.file?(artifact)
 
@@ -72,17 +91,7 @@ def check(artifact:, expected_app_id:)
   raise InspectionFailed, "applicationId #{app_id} is not #{expected_app_id}" unless app_id == expected_app_id
   raise InspectionFailed, "versionCode #{version} is not #{VERSION_CODE}" unless version == VERSION_CODE.to_s
   raise InspectionFailed, "versionName #{version_name} is not #{VERSION_NAME}" unless version_name == VERSION_NAME
-  raise InspectionFailed, 'INTERNET is in the artifact manifest' if permissions.include?('android.permission.INTERNET')
-
-  writes = permissions.select { |p| p.start_with?('android.permission.health.WRITE_') }
-  raise InspectionFailed, "write health permissions in the artifact: #{writes.join(', ')}" unless writes.empty?
-
-  health = permissions.select { |p| p.start_with?('android.permission.health.') }
-  raise InspectionFailed, "health permissions: #{health.size}, expected #{HEALTH_PERMISSIONS}" unless health.size == HEALTH_PERMISSIONS
-
-  missing = EXPECTED_HEALTH - health
-  extra = health - EXPECTED_HEALTH
-  raise InspectionFailed, "health permission differences: missing=#{missing.inspect} extra=#{extra.inspect}" unless missing.empty? && extra.empty?
+  health = check_permissions(permissions)
 
   # The attribute alone does not prove the exclusions, so the artifact's own rules file is read.
   app = doc.root.elements['application']
@@ -113,7 +122,7 @@ def report(result)
   puts "applicationId: #{result[:application_id]}"
   puts "versionCode: #{result[:version_code]}"
   puts "versionName: #{result[:version_name]}"
-  puts 'INTERNET absent'
+  puts 'INTERNET present'
   puts 'write health permissions: none'
   puts "health permissions: #{result[:health_permissions]}"
   puts 'health permission differences: none'
@@ -133,12 +142,19 @@ if ARGV.first == '--self-test'
   raise 'allowBackup check is blind' unless app.attributes['android:allowBackup'] == 'true'
   raise 'dataExtractionRules check is blind' if app.attributes['android:dataExtractionRules'].nil?
 
-  # INTERNET and a missing health permission must be rejected by the set comparison itself.
-  perms = (EXPECTED_HEALTH - ['android.permission.health.READ_STEPS']) + ['android.permission.INTERNET']
-  raise 'INTERNET check is blind' unless perms.include?('android.permission.INTERNET')
-  missing = EXPECTED_HEALTH - perms
-  raise 'missing-permission check is blind' unless missing == ['android.permission.health.READ_STEPS']
-  raise 'write check is blind' unless ['android.permission.health.WRITE_STEPS'].any? { |p| p.start_with?('android.permission.health.WRITE_') }
+  # The same function the artifact goes through: it must accept the declared set and reject the rest.
+  good = EXPECTED_HEALTH + [INTERNET]
+  check_permissions(good)
+  {
+    'missing INTERNET' => good - [INTERNET],
+    'missing health permission' => good - ['android.permission.health.READ_STEPS'],
+    'write permission' => good + ['android.permission.health.WRITE_STEPS'],
+  }.each do |name, permissions|
+    check_permissions(permissions)
+    raise "#{name} is not rejected"
+  rescue InspectionFailed
+    next
+  end
 
   puts 'self-test: PASS'
   exit 0

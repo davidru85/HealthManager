@@ -65,6 +65,7 @@ dependencies {
     implementation(libs.kotlin.gradlePlugin)
     implementation(libs.ksp.gradlePlugin)
     implementation(libs.detekt.gradlePlugin)
+    implementation(libs.kotlin.serialization.gradlePlugin)
     implementation(libs.spotless.gradlePlugin)
     implementation(libs.kover.gradlePlugin)
     implementation(libs.hilt.gradlePlugin)

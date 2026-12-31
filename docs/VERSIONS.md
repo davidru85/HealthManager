@@ -28,6 +28,9 @@ Gradle wrapper on every build, so a version bumped in the catalog without this t
 | connect-client | 1.1.0 | `dl.google.com/.../androidx/health/connect/connect-client/maven-metadata.xml` | Exactly 1.1.0 (ADR-005) |
 | connect-testing | 1.0.0-alpha03 | `dl.google.com/.../androidx/health/connect/connect-testing/maven-metadata.xml` | Newest fake client that does not force `connect-client 1.2.0-alpha05` (ADR-005 keeps the client on 1.1.0; alpha04 resolves to 1.2.0-alpha05) |
 | kotlinx-coroutines | 1.11.0 | `repo1.maven.org/.../kotlinx-coroutines-core/maven-metadata.xml` | core/android/test |
+| Ktor | 3.6.3 | `repo1.maven.org/maven2/io/ktor/ktor-client-core/maven-metadata.xml` (2026-12-31) | `:core:ai` cloud clients, P19-09 |
+| kotlinx-serialization-json | 1.11.0 | `repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json/maven-metadata.xml` (2026-12-31) | Newest one built with Kotlin 2.3; plugin at the Kotlin version |
+| ML Kit GenAI Prompt | 1.0.0 | `dl.google.com/android/maven2/com/google/mlkit/genai-prompt/maven-metadata.xml` (2026-12-31) | On-device model, P19-12 |
 | JUnit 4 | 4.13.2 | `repo1.maven.org/.../junit/junit/maven-metadata.xml` | D-04 (no JUnit 5) |
 | kotlin-test | 2.2.21 | Same as Kotlin | `kotlin-test` + `kotlin-test-junit` |
 | AssertK | 0.28.1 | `repo1.maven.org/.../assertk/assertk/maven-metadata.xml` | Assertions |

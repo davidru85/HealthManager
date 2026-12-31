@@ -54,7 +54,7 @@ The spec expects `POST_NOTIFICATIONS` to be the only non-health entry. The merge
 | `RECEIVE_BOOT_COMPLETED` | `androidx.work:work-runtime:2.12.0` | WorkManager reschedules after reboot |
 | `ACCESS_NETWORK_STATE` | `androidx.work:work-runtime:2.12.0` | WorkManager's own constraint checks |
 
-`INTERNET` is **absent** (`grep -c` returns 0), and there is no network client in the source: no
+**Superseded from P19-09 on:** `:core:ai` declares `INTERNET` and the ML Kit library adds `com.google.android.apps.aicore.service.BIND_SERVICE`; the answers below describe the earlier artifact and are redone in P19-18. At the time, `INTERNET` was **absent** (`grep -c` returned 0), and there is no network client in the source: no
 `HttpURLConnection`, OkHttp, Retrofit or `URL(`, verified by search across `app`, `core` and `feature`.
 `ACCESS_NETWORK_STATE` is a read-only connectivity query, not a socket, and it arrives from the
 WorkManager dependency rather than from this app's manifest.
@@ -179,7 +179,7 @@ console state the agent has not read.
 `tools/inspect-release-aab.rb` reads the artifact's own manifest through `apkanalyzer` (positional
 arguments, XML output; the interface was verified against cmdline-tools 37.0.0, and `apkanalyzer` is not
 on `PATH` here, so the script looks in the SDK first and honours `APKANALYZER`). It fails on a missing
-artifact, a wrong `applicationId`, `versionCode` or `versionName`, any `INTERNET`, any `health.WRITE_*`,
+artifact, a wrong `applicationId`, `versionCode` or `versionName`, a missing `INTERNET` (from P19-09), any `health.WRITE_*`,
 a health-permission count other than ten, a set difference in either direction, `allowBackup` not
 `"true"`, a `fullBackupContent`, or a missing `dataExtractionRules`.
 

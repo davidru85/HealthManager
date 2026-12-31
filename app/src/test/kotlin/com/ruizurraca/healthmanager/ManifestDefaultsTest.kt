@@ -8,7 +8,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -47,18 +46,5 @@ class ManifestDefaultsTest {
 
         assertTrue(excludes.any { it == "database" to "." })
         assertTrue(excludes.any { it == "file" to "datastore" })
-    }
-
-    @Test
-    fun `given the merged manifest when listing permissions then the internet permission is never declared`() {
-        val permissions =
-            context.packageManager
-                .getPackageInfo(
-                    context.packageName,
-                    PackageManager.GET_PERMISSIONS,
-                ).requestedPermissions
-                .orEmpty()
-
-        assertFalse(permissions.any { it == "android.permission.INTERNET" })
     }
 }
