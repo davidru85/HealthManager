@@ -164,7 +164,8 @@ Do not claim a task is done without running the relevant tests. Report failures 
 - Never log health data values. Logs may contain counts, types and error classes only.
 - **Secrets and API keys** (future LLM providers, signing, Play) are read from `local.properties` or environment variables, exposed to code through `BuildConfig` fields or injected config, and are **never hardcoded, committed or logged**, not even partially. A provider with no configured key is a no-op, not a crash. `local.properties`, keystores and `google-services.json`-style files stay in `.gitignore`.
 - No health data leaves the device, with one exception from P19-09 on: the consented AI path of ADR-037 and
-  ADR-040, the only reason the app may declare `INTERNET`. Nothing else is sent anywhere.
+  ADR-040, the only reason the app may declare `INTERNET`, and the diagnostics the on-device library sends on its
+  own, which carry no health value (ADR-041). Nothing else is sent anywhere.
 
 ## Commands
 

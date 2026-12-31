@@ -45,6 +45,8 @@ ADR-001..ADR-020 were reviewed decision by decision against `docs/HealthManager_
 
 ADR-037..ADR-040 (Phase 19, AI analysis): [037 providers](037-ai-providers-and-routing.md), [038 keys](038-ai-api-keys.md), [039 entry points](039-ai-entry-points.md), [040 data and consent](040-ai-data-and-consent.md).
 
+[ADR-041](041-ml-kit-diagnostics.md): the on-device library's own diagnostics are accepted and declared.
+
 ## Template
 
 Copy any ADR above. Sections: Context, Decision, Rationale, Consequences. Statuses: Proposed, Accepted, Superseded by ADR-NNN.
