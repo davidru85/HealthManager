@@ -1,7 +1,7 @@
 package com.ruizurraca.healthmanager.buildlogic
 
-import io.gitlab.arturbosch.detekt.Detekt
-import io.gitlab.arturbosch.detekt.extensions.DetektExtension
+import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.extensions.DetektExtension
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -12,26 +12,32 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.withType
 
+private val GATED_DETEKT_TASKS = setOf("detekt", "detektMain", "detektTest")
+
 class QualityConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
-        pluginManager.apply("io.gitlab.arturbosch.detekt")
+        pluginManager.apply("dev.detekt")
         pluginManager.apply("com.diffplug.spotless")
         pluginManager.apply("org.jetbrains.kotlinx.kover")
 
         val rootDir = rootProject.layout.projectDirectory.asFile.absolutePath
         extensions.configure<DetektExtension> {
-            buildUponDefaultConfig = true
+            buildUponDefaultConfig.set(true)
             config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
-            parallel = true
+            parallel.set(true)
             source.setFrom(files("src/main/kotlin", "src/test/kotlin", "src/androidTest/kotlin"))
         }
         tasks.withType<Detekt>().configureEach {
+            // detekt 2.0 also registers a task per Android variant and source set. Only the three that ran before
+            // the migration stay on: `detekt` everywhere, and the type-resolution pair of the JVM modules.
+            enabled = name in GATED_DETEKT_TASKS
+            // Generated sources (Room, Hilt) are not ours to fix.
+            exclude { it.file.path.contains("/build/generated/") }
             reports {
                 html.required.set(true)
-                xml.required.set(false)
-                txt.required.set(false)
+                checkstyle.required.set(false)
                 sarif.required.set(false)
-                md.required.set(false)
+                markdown.required.set(false)
             }
         }
 

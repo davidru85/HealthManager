@@ -34,7 +34,7 @@ Gradle wrapper on every build, so a version bumped in the catalog without this t
 | Turbine | 1.2.1 | `repo1.maven.org/.../turbine/turbine/maven-metadata.xml` | Flow tests |
 | Robolectric | 4.18.1 | `repo1.maven.org/.../robolectric/robolectric/maven-metadata.xml` | JVM Android tests |
 | androidx.test core / ext.junit / runner | 1.7.0 / 1.3.0 / 1.7.0 | `dl.google.com/.../androidx/test/*/maven-metadata.xml` | Instrumented and Robolectric support |
-| detekt | 1.23.8 | `repo1.maven.org/.../detekt-gradle-plugin/maven-metadata.xml` | D-05 |
+| detekt | 2.0.0-alpha.3 | `repo1.maven.org/maven2/dev/detekt/detekt-gradle-plugin/maven-metadata.xml` (2026-12-31) | D-05; alpha built with Kotlin 2.3.21, FIX-031 |
 | Spotless | 8.12.0 | `repo1.maven.org/.../spotless-plugin-gradle/maven-metadata.xml` | D-05 |
 | ktlint (engine used by Spotless) | 1.7.1 | `repo1.maven.org/.../ktlint/ktlint-cli/maven-metadata.xml` | Formatting rules |
 | SQLCipher for Android | 4.22.0 | `repo1.maven.org/.../sqlcipher-android/maven-metadata.xml`; `javap` on the cached AAR | ADR-010/D-08, approved in P9-06 (V-07): `net.zetetic.database.sqlcipher.driver.SQLCipherDriver` implements `androidx.sqlite.SQLiteDriver` for Room 3 |

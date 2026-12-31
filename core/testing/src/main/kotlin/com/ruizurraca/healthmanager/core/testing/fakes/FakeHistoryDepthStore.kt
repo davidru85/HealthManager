@@ -43,6 +43,6 @@ open class FakeHistoryDepthStore : HistoryDepthStore {
     }
 
     override suspend fun clear(type: HealthDataType) {
-        states.remove(type)
+        states -= type
     }
 }
