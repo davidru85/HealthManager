@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_report_title_general">Health report</string>
+    <string name="ai_report_title_trend">Trend report</string>
+    <string name="ai_report_title_day">Day report</string>
+    <string name="ai_report_title_session">Session report</string>
+    <string name="ai_choose_provider">Choose an AI</string>
+    <string name="ai_provider_auto">Automatic</string>
+    <string name="ai_provider_local_hint">Runs on this phone</string>
+    <string name="ai_provider_cloud_hint">Sends data over the internet</string>
+    <string name="ai_generating">Writing your report…</string>
+    <string name="ai_download_model">Download the on-device model</string>
+    <string name="ai_generate">Generate report</string>
+    <string name="ai_no_data">There is no data to analyse yet.</string>
+    <string name="ai_no_provider">No AI is available. Turn on cloud AI in Settings or use a compatible phone.</string>
+    <string name="ai_error_offline">No internet connection.</string>
+    <string name="ai_error_key">The API key was rejected.</string>
+    <string name="ai_error_quota">The provider\'s limit was reached. Try again later.</string>
+    <string name="ai_error_generic">The report could not be generated.</string>
+    <string name="ai_retry">Try again</string>
+</resources>

@@ -1,0 +1,175 @@
+package com.ruizurraca.healthmanager.feature.insights
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.Density
+import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
+import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.Instant
+import kotlin.test.assertEquals
+
+@RunWith(RobolectricTestRunner::class)
+class AiReportScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val events = mutableListOf<String>()
+
+    private fun render(
+        state: AiReportUiState,
+        title: AiReportTitle = AiReportTitle.GENERAL,
+        fontScale: Float = 1f,
+        dark: Boolean = false,
+    ) {
+        composeRule.setContent {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+                HmTheme(darkTheme = dark) {
+                    AiReportScreen(
+                        title = title,
+                        state = state,
+                        actions =
+                            AiReportActions(
+                                back = { events += "back" },
+                                allowCloud = { events += "allow" },
+                                declineCloud = { events += "decline" },
+                                generate = { events += "generate $it" },
+                                download = { events += "download" },
+                                retry = { events += "retry" },
+                            ),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun scrollTo(tag: String) {
+        composeRule.onNodeWithTag("metrics.list").performScrollToNode(hasTestTag(tag))
+    }
+
+    private val isHeading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+
+    @Test
+    fun `given checking then it says nothing was sent by showing only progress`() {
+        render(AiReportUiState.Checking, title = AiReportTitle.TREND)
+
+        composeRule.onNodeWithText("Trend report").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai.report.progress").assertIsDisplayed()
+        composeRule.onNodeWithTag("metrics.ai_pill").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given consent is needed then the dialog answers back`() {
+        render(AiReportUiState.NeedsConsent)
+
+        composeRule.onNodeWithTag("ai.consent.accept").performClick()
+        composeRule.onNodeWithTag("ai.consent.decline").performClick()
+
+        assertEquals(listOf("allow", "decline"), events)
+    }
+
+    @Test
+    fun `given a choice then Automatic is selected first and nothing is sent until the tap`() {
+        render(AiReportUiState.Choose(listOf(AiProviderId.ON_DEVICE, AiProviderId.GEMINI), canDownload = false))
+
+        composeRule.onNodeWithTag("ai.report.provider.auto").assertIsSelected()
+        composeRule.onNodeWithTag("ai.report.provider.GEMINI").assertIsNotSelected()
+        composeRule.onNodeWithText("Runs on this phone").assertIsDisplayed()
+        composeRule.onNodeWithText("Sends data over the internet").assertIsDisplayed()
+        assertEquals(emptyList(), events)
+
+        scrollTo("ai.report.generate")
+        composeRule.onNodeWithTag("ai.report.generate").performClick()
+
+        assertEquals(listOf("generate null"), events)
+    }
+
+    @Test
+    fun `given a picked provider then the request names it`() {
+        render(AiReportUiState.Choose(listOf(AiProviderId.GEMINI, AiProviderId.OPENAI), canDownload = false))
+
+        composeRule.onNodeWithTag("ai.report.provider.OPENAI").performClick().assertIsSelected()
+        scrollTo("ai.report.generate")
+        composeRule.onNodeWithTag("ai.report.generate").performClick()
+
+        assertEquals(listOf("generate OPENAI"), events)
+    }
+
+    @Test
+    fun `given only a downloadable model then only the download is offered`() {
+        render(AiReportUiState.Choose(emptyList(), canDownload = true))
+
+        composeRule.onNodeWithTag("ai.report.generate").assertDoesNotExist()
+        composeRule.onNodeWithTag("ai.report.download").performClick()
+
+        assertEquals(listOf("download"), events)
+    }
+
+    @Test
+    fun `given downloading then progress`() {
+        render(AiReportUiState.Downloading)
+
+        composeRule.onNodeWithTag("ai.report.progress").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given generating then progress and its text`() {
+        render(AiReportUiState.Generating, title = AiReportTitle.DAY)
+
+        composeRule.onNodeWithText("Day report").assertIsDisplayed()
+        composeRule.onNodeWithText("Writing your report…").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a report at font scale 2 in the dark then headings are headings and the writer is named`() {
+        val report =
+            AiReport("## Summary\n- one\n---\n> [!TIP] Rest.", AiProviderId.GEMINI, "gemini-x", Instant.EPOCH)
+        render(AiReportUiState.Report(report), title = AiReportTitle.SESSION, fontScale = 2f, dark = true)
+
+        composeRule.onNodeWithText("Session report").assertIsDisplayed()
+        composeRule.onNodeWithText("Summary").performScrollTo().assert(isHeading)
+        composeRule.onNodeWithText("Rest.").performScrollTo().assertIsDisplayed()
+        scrollTo("ai.report.writer")
+        composeRule.onNodeWithText("Gemini · gemini-x").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a failure then its reason and Try again`() {
+        render(AiReportUiState.Failed(AiFailure.QuotaExceeded))
+
+        composeRule.onNodeWithText("The provider's limit was reached. Try again later.").assertIsDisplayed()
+        composeRule.onNodeWithTag("ai.report.retry").performClick()
+        composeRule.onNodeWithTag("metrics.back").performClick()
+
+        assertEquals(listOf("retry", "back"), events)
+    }
+
+    @Test
+    fun `given each failure then its own words`() {
+        assertEquals(R.string.ai_no_data, AiFailure.NoData.message())
+        assertEquals(R.string.ai_no_provider, AiFailure.NoProvider.message())
+        assertEquals(R.string.ai_error_offline, AiFailure.Offline.message())
+        assertEquals(R.string.ai_error_key, AiFailure.KeyRejected.message())
+        listOf(AiFailure.TooLarge, AiFailure.EmptyResponse, AiFailure.ConsentMissing, AiFailure.Unknown("X"))
+            .forEach { assertEquals(R.string.ai_error_generic, it.message()) }
+    }
+}

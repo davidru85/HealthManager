@@ -929,3 +929,21 @@ The library's own predictive defaults (fade plus scale to 0.7) are replaced.
 - Shape steps, emphasized type and the two motion schemes follow the official pages listed in
   `docs/tasks/P18.md`. The surface tones, figure sizes and group corners were chosen by the owner from mockup
   option B (2026-12-30).
+
+## 15. AI report screen (phase 19)
+
+The metrics frame (§6.3) without the AI pill: eyebrow "AI analysis", a title by what was asked about (health,
+trend, day or session) and one body.
+
+| State | Body |
+| --- | --- |
+| Checking | Indeterminate bar |
+| Consent needed | The consent dialog over the frame |
+| Choose | Radio rows, "Automatic" first and selected, each provider with its local or cloud hint; "Generate report"; "Download the on-device model" when it can be fetched |
+| Downloading, generating | Indeterminate bar and one line saying which |
+| Report | The text, then the provider and model in caption style |
+| Failed | The reason in the error colour and "Try again" |
+
+The report renders only `##`, `###`, `- `, `---`, `> [!TIP]` (as a card) and paragraphs; anything else is shown
+as written. Headings are headings for a screen reader, and bullet dots are not read.
+

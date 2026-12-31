@@ -38,6 +38,8 @@ class AiReportViewModel
     ) : ViewModel() {
         private val scope: AiScope? = aiScopeOf(savedState[AiScopeArgs.KIND], savedState[AiScopeArgs.KEY])
 
+        val title: AiReportTitle = titleOf(scope)
+
         private val mutableState = MutableStateFlow<AiReportUiState>(AiReportUiState.Checking)
 
         val state: StateFlow<AiReportUiState> = mutableState.asStateFlow()
@@ -144,4 +146,13 @@ class AiReportViewModel
                 }
             }
         }
+    }
+
+private fun titleOf(scope: AiScope?): AiReportTitle =
+    when (scope) {
+        null, AiScope.Dashboard -> AiReportTitle.GENERAL
+        is AiScope.TypeTrend -> AiReportTitle.TREND
+        is AiScope.StepsDay, is AiScope.SleepNight, is AiScope.HeartRateDayScope, is AiScope.WeightEntryScope ->
+            AiReportTitle.DAY
+        is AiScope.ExerciseSessionScope -> AiReportTitle.SESSION
     }
