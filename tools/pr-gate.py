@@ -66,6 +66,18 @@ for p in prs:
     if conc:
         fails.append(f'#{p["number"]} {p["headRefName"]}: CI not green on {head[:8]} ({conc})')
 
+# 6b) no AI credit anywhere: not in a commit message of the PR, not in its title or body.
+#     AGENTS.md makes this a standing rule, so it is a gate and not a review note.
+import re as _re
+CREDIT = _re.compile(r"co-authored-by:|signed-off-by:|generated with|written by (an? )?(ai|claude|assistant|model|tool)", _re.I)
+for p in prs:
+    msgs = sh("gh","api",f"repos/{{owner}}/{{repo}}/pulls/{p['number']}/commits","--jq",".[].commit.message")
+    body = json.loads(sh("gh","pr","view",str(p["number"]),"--json","title,body"))
+    text = (msgs or "") + "\n" + body.get("title","") + "\n" + (body.get("body") or "")
+    hit = CREDIT.search(text)
+    if hit:
+        fails.append(f'#{p["number"]} {p["headRefName"]}: AI credit "{hit.group(0)}" (AGENTS.md forbids attribution)')
+
 # 7) local CI proof: every job must have passed locally for the current HEAD
 import os
 stamp = "/tmp/ci-local.result"

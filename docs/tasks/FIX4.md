@@ -12,7 +12,7 @@ commit, where the new tests failed as described and `./gradlew check` then passe
 1. Read `AGENTS.md` and `docs/tasks/README.md` sections 1-3 first.
 2. **One branch, two commits, one pull request.** Before the first edit, on an up-to-date `main`:
    `git checkout -b task/fix4-1-navigation-and-sleep-labels`. Commit 1 is FIX-029, commit 2 is FIX-030.
-3. Commit messages carry **no** `Co-Authored-By` or other AI trailer (`AGENTS.md`).
+3. Commit messages carry **no** `Co-Authored-By` or any other AI credit (`AGENTS.md`, standing rule).
 4. Do the steps in order. Do not merge steps, and do not "improve" nearby code.
 5. If a block you must replace is not in the file exactly as written here, **STOP** and report the difference.
 6. If a test does not fail (RED) or pass (GREEN) as stated, **STOP** and report the output verbatim. Never change

@@ -866,8 +866,9 @@ else. Calories rows (not clickable) are grouped too.
 
 **Details.** `HmHeroCard` and `HmCard` as above, `cardGap` between them (unchanged). Sleep night: stage
 proportion bar 24 dp high, outer radius 12, segments radius 4 with a 3 dp gap; night-progression lanes 16 dp
-high with 12 dp blocks of radius 6; breakdown swatches are 10 dp circles. The label/value rows of the exercise
-summary and weight entry stay inside one card (not a group).
+high with 12 dp blocks of radius 6; the stage-name column is as wide as the widest name (measured, never
+wrapped) with an 8 dp gap before the lane; breakdown swatches are 10 dp circles. The label/value rows of the
+exercise summary and weight entry stay inside one card (not a group).
 
 **Settings.** Under each section eyebrow, rows are **groups** instead of one card with dividers
 (`HorizontalDivider` disappears):
@@ -910,6 +911,11 @@ through `sharedBounds`, scaled to the width and aligned top centre, clipped to t
 data type for a card; the data type plus the route argument (date or record id) for a row. **If the source is
 not on screen** (the row was scrolled away, or the key has no match), the pair shows its cross-fade only, with no
 error. The source screen is not dimmed (the prototype's 12 % dim is deliberately left out).
+
+**While a transition runs.** On a pop the library draws the leaving screen above the entering one, so its
+invisible rows still receive touches. Every navigation therefore names the screen it comes from and is ignored
+unless that screen is still the current destination (`openFrom`). The bounds springs finish at a one-pixel
+visibility threshold, which keeps that window to about 0.75 s; a tap inside it is ignored (owner, 2026-12-31).
 
 **Predictive back.** `android:enableOnBackInvokedCallback="true"`. The gesture seeks the "back" column above.
 The library's own predictive defaults (fade plus scale to 0.7) are replaced.

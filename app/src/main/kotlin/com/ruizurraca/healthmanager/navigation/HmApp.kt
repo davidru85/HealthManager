@@ -40,6 +40,19 @@ internal fun NavHostController.openSingleTop(route: String) {
     navigate(route) { launchSingleTop = true }
 }
 
+/**
+ * FIX-029: navigate only if [source] is still the screen on top. A screen leaving on Back stays drawn
+ * above the dashboard, and keeps receiving touches, until its transition ends; without this a tap meant
+ * for a dashboard card opened the detail of the invisible row under the finger. The check is on the
+ * current route and not on `RESUMED`, so the dashboard can navigate while it is still animating in.
+ */
+internal fun NavHostController.openFrom(
+    source: String,
+    route: String,
+) {
+    if (currentBackStackEntry?.destination?.route == source) openSingleTop(route)
+}
+
 @Composable
 fun HmApp(
     navController: NavHostController = rememberNavController(),
@@ -109,23 +122,23 @@ private fun HmGraph(
             // DESIGN §14.8: the dashboard's own scope is the source of every container transform.
             val dashboardScope = this
             com.ruizurraca.healthmanager.dashboard.AppDashboardRoute(
-                onOpenSettings = { navController.openSingleTop(Routes.SETTINGS) },
-                onOpenSteps = { navController.openSingleTop(Routes.STEPS) },
-                onOpenSleep = { navController.openSingleTop(Routes.SLEEP) },
-                onOpenWeight = { navController.openSingleTop(Routes.WEIGHT) },
-                onOpenCalories = { navController.openSingleTop(Routes.CALORIES) },
-                onOpenExercise = { navController.openSingleTop(Routes.EXERCISE) },
-                onOpenHeartRate = { navController.openSingleTop(Routes.HEART_RATE) },
+                onOpenSettings = { navController.openFrom(Routes.DASHBOARD, Routes.SETTINGS) },
+                onOpenSteps = { navController.openFrom(Routes.DASHBOARD, Routes.STEPS) },
+                onOpenSleep = { navController.openFrom(Routes.DASHBOARD, Routes.SLEEP) },
+                onOpenWeight = { navController.openFrom(Routes.DASHBOARD, Routes.WEIGHT) },
+                onOpenCalories = { navController.openFrom(Routes.DASHBOARD, Routes.CALORIES) },
+                onOpenExercise = { navController.openFrom(Routes.DASHBOARD, Routes.EXERCISE) },
+                onOpenHeartRate = { navController.openFrom(Routes.DASHBOARD, Routes.HEART_RATE) },
                 visibility = dashboardScope,
             )
         }
         metricRoutes(
             onBack = navController::popIfResumed,
-            onOpenSession = { navController.openSingleTop(Routes.sleepDetail(it)) },
-            onOpenDay = { navController.openSingleTop(Routes.stepsDay(it)) },
-            onOpenExercise = { navController.openSingleTop(Routes.exerciseDetail(it)) },
-            onOpenHeartRateDay = { navController.openSingleTop(Routes.heartRateDay(it)) },
-            onOpenWeightEntry = { navController.openSingleTop(Routes.weightDetail(it)) },
+            onOpenSession = { navController.openFrom(Routes.SLEEP, Routes.sleepDetail(it)) },
+            onOpenDay = { navController.openFrom(Routes.STEPS, Routes.stepsDay(it)) },
+            onOpenExercise = { navController.openFrom(Routes.EXERCISE, Routes.exerciseDetail(it)) },
+            onOpenHeartRateDay = { navController.openFrom(Routes.HEART_RATE, Routes.heartRateDay(it)) },
+            onOpenWeightEntry = { navController.openFrom(Routes.WEIGHT, Routes.weightDetail(it)) },
         )
         composable(Routes.SETTINGS) {
             com.ruizurraca.healthmanager.settings.AppSettingsRoute(

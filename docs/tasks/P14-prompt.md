@@ -29,7 +29,7 @@ HOW TO WORK
 - For each item: set it to [~] in BACKLOG.md; read its section and the files it names; follow its numbered
   Steps exactly; write the test first and show me the failure output; write the code; run its Verify command;
   set it to [x]; commit only the files you edited, by name, with the message "P14-NN: <summary>".
-- No Co-Authored-By line or any other AI trailer in commit messages.
+- No AI credit of any kind: no Co-Authored-By or Signed-off-by trailer, no "Generated with" line, no agent or tool named in the message, the code or the docs (AGENTS.md, standing rule).
 - After P14-09: run ./gradlew check, then tools/ci-local.sh (all twelve jobs must say PASS), then push the
   branch, open ONE pull request listing each commit and its item, run tools/pr-gate.py, and watch the pull
   request until it is merged, as AGENTS.md "Mandatory delivery workflow" describes. Never approve or merge it.

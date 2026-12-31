@@ -12,7 +12,7 @@ tools/ci-local.sh → __/12 PASS
 
 - [ ] The branch was created **before** the first edit, and `main` is untouched.
 - [ ] One commit per backlog item, each compiling on its own.
-- [ ] No `Co-Authored-By` trailer.
+- [ ] No AI credit anywhere: no `Co-Authored-By`/`Signed-off-by` trailer, no "Generated with" line, no agent or tool named in the commits, the code or the docs.
 - [ ] `README.md` **and** `README.es.md` updated if user-visible behaviour changed.
 - [ ] The affected documents under `docs/` are updated in the same commits.
 

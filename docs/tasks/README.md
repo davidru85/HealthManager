@@ -26,9 +26,8 @@ Files: [P0](P0.md) · [P1](P1.md) · [P2](P2.md) · [P3](P3.md) · [P4](P4.md) �
    <ITEM-ID>: <imperative summary under 72 chars>
 
    <what and why, 1-4 lines>
-
-   Co-Authored-By: <the attribution line given in the session>
    ```
+   **No trailer and no credit of any kind**: no `Co-Authored-By`, no `Signed-off-by`, no "Generated with" line, no reference to an AI agent, assistant or tool, in the message or anywhere in the artifacts (code, comments, documentation, PR body). Commits carry only the human author (`AGENTS.md`).
 11. **Never push** unless the user asks in the current conversation. Never open PRs, never touch Play Console.
 12. Report in Spanish (Peninsular) using the template of section 11.
 
