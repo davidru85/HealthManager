@@ -1,9 +1,9 @@
 # ADR-040: What an AI request carries, consent, and no stored reports
 
-- **Status:** Proposed — accepted when the owner merges the Phase 20 specification
+- **Status:** Proposed — accepted when the owner merges the Phase 19 specification
 - **Date:** 2026-12-31
 - **Deciders:** project owner
-- **Context task:** P20-01
+- **Context task:** P19-01
 
 ## Context
 
@@ -12,7 +12,7 @@ explicit, informed consent. The previous app asked for none and sent exercise ti
 
 ## Decision
 
-1. A request carries only the fields listed in `docs/tasks/P20.md` section 3. Never: record ids, origin
+1. A request carries only the fields listed in `docs/tasks/P19.md` section 3. Never: record ids, origin
    packages, device or account identifiers, the time-zone id, exercise titles or notes.
 2. Cloud use needs a separate, unbundled, revocable consent that names the providers. It is versioned: a new
    provider or a new field raises the version and asks again. The on-device path needs no consent.

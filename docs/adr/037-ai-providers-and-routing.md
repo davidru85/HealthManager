@@ -1,15 +1,15 @@
 # ADR-037: AI reports use an on-device model and cloud providers
 
-- **Status:** Proposed — accepted when the owner merges the Phase 20 specification
+- **Status:** Proposed — accepted when the owner merges the Phase 19 specification
 - **Date:** 2026-12-31
 - **Deciders:** project owner
-- **Context task:** P20-01
+- **Context task:** P19-01
 
 ## Context
 
 The definition always placed LLM analysis after the MVP, "integrating several LLMs as in the previous app".
 The previous app (commit `fcc8466`) tried Gemini Nano on the device and then Gemini, OpenAI and OpenRouter.
-On 2026-12-31 the owner chose to keep that shape for Phase 20.
+On 2026-12-31 the owner chose to keep that shape for Phase 19.
 
 ## Decision
 
@@ -21,7 +21,7 @@ On 2026-12-31 the owner chose to keep that shape for Phase 20.
    on `:core:model` and `:core:domain`, plus `:core:designsystem` and `:core:ui` for the feature.
 6. The app gains the `INTERNET` permission. This ends the v1 invariant "no health data leaves the device" for
    the consented cloud path only.
-7. AI reports do not wait for the product questions (X-02) or for closed testing (P19-03).
+7. AI reports do not wait for the product questions (X-02) and are built before the Google Play release (SC-85).
 
 ## Rationale
 
@@ -30,6 +30,6 @@ long histories, since the on-device context is about 4,000 tokens.
 
 ## Consequences
 
-- New dependencies (Ktor, kotlinx.serialization, ML Kit GenAI Prompt), added in P20-09 with `docs/VERSIONS.md`.
+- New dependencies (Ktor, kotlinx.serialization, ML Kit GenAI Prompt), added in P19-09 with `docs/VERSIONS.md`.
 - `tools/inspect-release-aab.rb`, the privacy policy, the Data safety form and `AGENTS.md` change.
-- Model ids are configuration, verified on a date and recorded (P20-02), because providers retire them.
+- Model ids are configuration, verified on a date and recorded (P19-02), because providers retire them.

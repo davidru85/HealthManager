@@ -1,9 +1,9 @@
 # ADR-039: Twelve AI entry points, on the dashboard, the lists and the details
 
-- **Status:** Proposed — accepted when the owner merges the Phase 20 specification
+- **Status:** Proposed — accepted when the owner merges the Phase 19 specification
 - **Date:** 2026-12-31
 - **Deciders:** project owner
-- **Context task:** P20-01
+- **Context task:** P19-01
 
 ## Context
 
@@ -16,9 +16,9 @@ button on the dashboard, lists and details.
    lists; steps, sleep, exercise, heart-rate and weight details. Calories has no detail. Onboarding, the
    report screen and Settings have none.
 2. Label: "AI analysis" on the dashboard and lists, "Ask the AI" on details.
-3. It stays disabled until the report screen works (P20-17).
+3. It stays disabled until the report screen works (P19-17).
 4. Supersedes Q8=B in `docs/tasks/mockup-screens-decisions.md`.
 
 ## Consequences
 
-The tests that assert the pill is absent from a detail are inverted in P20-04.
+The tests that assert the pill is absent from a detail are inverted in P19-04.
