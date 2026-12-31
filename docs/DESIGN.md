@@ -841,7 +841,7 @@ emission, lists do not animate item placement.
 | Snackbar | library `Snackbar` with shape `large` |
 | Dialog | library `AlertDialog` (shape `extraLarge`, fill `surfaceContainerHigh`); title `headlineSmallEmphasized`; actions are `HmTextButton` |
 | Skeleton card | 96 dp high, fill `surfaceContainerLow`, shape `largeIncreased`; bars 14 dp high, fully rounded, `outline` |
-| AI pill | fill `surfaceContainerLow`, 1 dp `outline` border (kept), `CircleShape` |
+| AI pill | disabled: fill `surfaceContainerLow`, 1 dp `outline` border; enabled (ADR-039): fill `primary`, content `onPrimary`, no border, 48 dp minimum height; `CircleShape`; labels `ai_analysis` and `ai_ask` |
 | Status chip (`HmStatusChip`) | shape `large`, padding 10 dp × 6 dp, text `unit`. Granted: fill of 14.1, text and `ic_check` in the weight accent. Not granted: fill `surfaceContainer`, text `onSurface` |
 | Load-older footer | `NEEDS_ACCESS`: `HmOutlinedButton`; `AVAILABLE`: `HmTonalButton`; `LOADING`: 24 dp spinner (6.3) |
 | Progress indicators | unchanged. No wavy indicator, no `LoadingIndicator`, no `MaterialShapes`, no chips component |

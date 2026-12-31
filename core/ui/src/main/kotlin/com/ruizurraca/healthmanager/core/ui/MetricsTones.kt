@@ -25,13 +25,6 @@ object MetricsTones {
     /** DESIGN §14.1: the skeleton is a card, so it takes the card tone. */
     fun skeletonCard(scheme: ColorScheme): Color = scheme.surfaceContainerLow
 
-    /** The AI pill is disabled: the card tone, an `outline` border, `onSurfaceVariant` content. */
-    fun aiPillFill(scheme: ColorScheme): Color = scheme.surfaceContainerLow
-
-    fun aiPillBorder(scheme: ColorScheme): Color = scheme.outline
-
-    fun aiPillContent(scheme: ColorScheme): Color = scheme.onSurfaceVariant
-
     /** A stale freshness line is a warning, not an error. */
     fun staleFreshness(extended: HmExtendedColors): Color = extended.warning
 
