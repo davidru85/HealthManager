@@ -677,6 +677,10 @@ Fixes from the run `20261231_090351` (a screen recording and a screenshot), on `
 - [x] **FIX-029** [HIGH] A tap right after Back opens a step-day detail instead of the tapped section: the leaving list is drawn above the dashboard, invisible, and its rows still navigate for about 1.2 s. **Done when:** a navigation from a screen that is no longer current is ignored and the leaving screen is gone within 900 ms (`SourceGuardedNavigationTest`, `NavSourceWiringTest`). The owner chose (2026-12-31) to keep the container transform, so a tap inside the remaining window is ignored. **State:** closed 2026-12-31; `openFrom` guards every navigation on the current route and the bounds springs settle at one pixel (`DESIGN.md` §14.8). The device run (tap after Back, button and gesture) is still pending.
 - [x] **FIX-030** [MEDIUM] The night-progression names on the sleep detail break mid-word ("Despiert/o", "Profund/o") in a fixed 44 dp column. **Done when:** the four names stay on one line in Spanish at font scales 1, 1.5 and 2 and the lanes stay aligned (`SleepProgressionLabelTest`). **State:** closed 2026-12-31; the column is measured with the drawn style, never wrapped, and the lane keeps an 8 dp gap (`DESIGN.md` §14.7). The phone check of the sleep detail in Spanish is still pending.
 
+### Tooling follow-up (2026-12-31)
+
+- [ ] **FIX-031** [LOW] detekt 1.23.8 (Kotlin 2.0) reports `RedundantSuspendModifier` on functions that do suspend, because it cannot resolve calls compiled with Kotlin 2.3; four files in `core/domain/.../ai/` suppress the rule. Checked with the CLI on `:core:domain`: 2.0.0-alpha.3 and alpha.8 report none of the 13 false positives and still report a really redundant one. Own PR, after sub-phase 19.1 merges (owner, 2026-12-31). **Done when:** detekt 2.0 runs through Gradle with the project rules, the four suppressions are gone, `docs/VERSIONS.md` is updated and `./gradlew check` passes.
+
 ---
 
 ## Cross-cutting risks to track

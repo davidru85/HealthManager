@@ -1,3 +1,7 @@
+// detekt 1.23.8 (Kotlin 2.0) cannot resolve suspend calls compiled with Kotlin 2.3 and reports every function
+// whose only suspension point is one of them. detekt 2.0 does not; remove this with that migration.
+@file:Suppress("RedundantSuspendModifier")
+
 package com.ruizurraca.healthmanager.core.domain.ai
 
 import com.ruizurraca.healthmanager.core.model.UnitSystem
