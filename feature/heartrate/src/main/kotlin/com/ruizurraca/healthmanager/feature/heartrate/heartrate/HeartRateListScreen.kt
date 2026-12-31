@@ -41,6 +41,8 @@ fun HeartRateListScreen(
      * `:app` supplies it, so this feature never imports the navigation scope.
      */
     rowModifier: @Composable (String) -> Modifier = { Modifier },
+    /** P19-17: opens the AI report about what this screen shows. */
+    onAskAi: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
@@ -49,7 +51,7 @@ fun HeartRateListScreen(
         modifier = modifier,
         progress = progress,
         freshness = freshness,
-        pill = { AiPill() },
+        pill = { AiPill(onClick = onAskAi) },
         historyProgress = historyProgress,
         loadOlder = loadOlderForState(state is MetricsUiState.Content || state is MetricsUiState.NoData, loadOlder),
         onLoadOlder = onLoadOlder,

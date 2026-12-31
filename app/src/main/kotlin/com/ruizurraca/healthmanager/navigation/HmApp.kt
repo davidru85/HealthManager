@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -20,6 +21,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmMotion
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.domain.PrivacyPolicyLink
 import com.ruizurraca.healthmanager.core.domain.navigation.StartDestination
+import com.ruizurraca.healthmanager.core.model.ai.AiScope
 
 /**
  * Pop only while the top entry is resumed. A back tap that arrives while the screen is already leaving
@@ -118,6 +120,7 @@ private fun HmGraph(
                 privacyLink = privacyLink,
             )
         }
+        val askAi = { source: String, scope: AiScope -> navController.openFrom(source, Routes.insights(scope)) }
         composable(Routes.DASHBOARD) {
             // DESIGN §14.8: the dashboard's own scope is the source of every container transform.
             val dashboardScope = this
@@ -130,6 +133,7 @@ private fun HmGraph(
                 onOpenExercise = { navController.openFrom(Routes.DASHBOARD, Routes.EXERCISE) },
                 onOpenHeartRate = { navController.openFrom(Routes.DASHBOARD, Routes.HEART_RATE) },
                 visibility = dashboardScope,
+                onAskAi = { askAi(Routes.DASHBOARD, AiScope.Dashboard) },
             )
         }
         metricRoutes(
@@ -139,22 +143,31 @@ private fun HmGraph(
             onOpenExercise = { navController.openFrom(Routes.EXERCISE, Routes.exerciseDetail(it)) },
             onOpenHeartRateDay = { navController.openFrom(Routes.HEART_RATE, Routes.heartRateDay(it)) },
             onOpenWeightEntry = { navController.openFrom(Routes.WEIGHT, Routes.weightDetail(it)) },
+            onAskAi = askAi,
         )
-        composable(Routes.SETTINGS) {
-            com.ruizurraca.healthmanager.settings.AppSettingsRoute(
-                privacyLink = privacyLink,
-                // DESIGN §6.2: the round back button returns to the dashboard.
-                onBack = navController::popIfResumed,
-                // A wipe returns to onboarding and clears the whole back stack: the deleted
-                // dashboard must not be reachable with Back.
-                onWiped = {
-                    navController.navigate(Routes.ONBOARDING) {
-                        popUpTo(0) { inclusive = true }
-                        launchSingleTop = true
-                    }
-                },
-            )
-        }
+        insightsRoute(onBack = navController::popIfResumed)
+        settingsRoute(navController, privacyLink)
+    }
+}
+
+private fun NavGraphBuilder.settingsRoute(
+    navController: NavHostController,
+    privacyLink: PrivacyPolicyLink,
+) {
+    composable(Routes.SETTINGS) {
+        com.ruizurraca.healthmanager.settings.AppSettingsRoute(
+            privacyLink = privacyLink,
+            // DESIGN §6.2: the round back button returns to the dashboard.
+            onBack = navController::popIfResumed,
+            // A wipe returns to onboarding and clears the whole back stack: the deleted
+            // dashboard must not be reachable with Back.
+            onWiped = {
+                navController.navigate(Routes.ONBOARDING) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+            },
+        )
     }
 }
 

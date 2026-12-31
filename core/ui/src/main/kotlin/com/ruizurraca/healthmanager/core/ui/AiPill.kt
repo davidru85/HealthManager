@@ -35,7 +35,7 @@ import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
  * The mockup's floating AI pill. Without [onClick] it is inert: not a button, no click action, announced as
- * disabled. With it, it is a filled button. Call sites do not change when the action arrives.
+ * disabled. With it, it is a filled button. Every screen of the app passes one (P19-17).
  */
 @Composable
 fun AiPill(

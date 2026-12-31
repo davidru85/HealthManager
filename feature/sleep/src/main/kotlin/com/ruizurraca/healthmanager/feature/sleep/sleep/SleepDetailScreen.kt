@@ -62,13 +62,15 @@ fun SleepDetailScreen(
     heartRate: HeartRateChartCardUi? = null,
     onGrant: () -> Unit = {},
     onRetry: () -> Unit = {},
+    /** P19-17: opens the AI report about what this screen shows. */
+    onAskAi: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = eyebrowOf(state) ?: stringResource(CoreStrings.string.metrics_eyebrow),
         title = stringResource(R.string.sleep_detail_title),
         progress = progress,
         onBack = onBack,
-        pill = { AiPill(kind = AiPillKind.ASK) },
+        pill = { AiPill(kind = AiPillKind.ASK, onClick = onAskAi) },
         modifier = modifier,
         refresh = onRefresh,
     ) {

@@ -1,8 +1,5 @@
 package com.ruizurraca.healthmanager.feature.calories.calories
 
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -16,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
 
 /** `calories`: rows, the `--` main, no chevron, no chart, and every state. */
 @RunWith(RobolectricTestRunner::class)
@@ -143,20 +141,24 @@ class CaloriesListScreenTest {
     }
 
     @Test
-    fun `given the list then the disabled AI pill sits at the bottom end`() {
+    fun `given the list when the AI pill is tapped then it asks`() {
+        var asked = 0
         composeRule.setContent {
             HmTheme {
                 CaloriesListScreen(
                     state = MetricsUiState.Content(rows()),
                     onBack = {},
+                    onAskAi = { asked++ },
                     onRefresh = {},
                     onGrant = {},
                 )
             }
         }
 
-        // DESIGN §6.3: every list carries the pill; details do not. It stays disabled (Q8=B).
+        // DESIGN §6.3: every list carries the pill.
         composeRule.onNodeWithTag("metrics.ai_pill").assertExists()
-        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
+        composeRule.onNodeWithTag("metrics.ai_pill").performClick()
+
+        assertEquals(1, asked)
     }
 }

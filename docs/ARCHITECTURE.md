@@ -155,7 +155,7 @@ ADR-025 decides where they live and ADR-024 what they read.
   `SYNC_ENGINE.md`), never computed at render time and never summed from `steps_record`/`calories_record`.
 - **Shared components.** `MetricsScreen` (header, progress, freshness, body), `MetricsCard`, `MetricsBarChart`,
   `MetricsLineChart`, `MetricsSkeletonCard`, `MetricsNoRecords`, `MetricsPermission`, `MetricsBanner` and
-  `AiPill` (two labels; disabled without an action, ADR-039; colours in `AiPillTones`). The dashboard keeps its own freshness line and banners; the metrics module copies the
+  `AiPill` (two labels; every screen gives it an action that opens the report, ADR-039; colours in `AiPillTones`). The dashboard keeps its own freshness line and banners; the metrics module copies the
   visual language, not the code.
 
 ## AI payloads (phase 19)

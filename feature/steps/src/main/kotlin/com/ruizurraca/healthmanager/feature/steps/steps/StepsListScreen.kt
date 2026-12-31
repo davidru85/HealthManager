@@ -49,6 +49,8 @@ fun StepsListScreen(
      * `:app` supplies it, so this feature never imports the navigation scope.
      */
     rowModifier: @Composable (String) -> Modifier = { Modifier },
+    /** P19-17: opens the AI report about what this screen shows. */
+    onAskAi: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = stringResource(com.ruizurraca.healthmanager.core.ui.R.string.metrics_eyebrow),
@@ -58,7 +60,7 @@ fun StepsListScreen(
         refresh = onRefresh,
         progress = progress,
         freshness = freshness,
-        pill = { AiPill() },
+        pill = { AiPill(onClick = onAskAi) },
         historyProgress = historyProgress,
         loadOlder = loadOlderForState(state is MetricsUiState.Content || state is MetricsUiState.NoData, loadOlder),
         onLoadOlder = onLoadOlder,

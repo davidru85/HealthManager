@@ -3,7 +3,6 @@ package com.ruizurraca.healthmanager.feature.dashboard
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
@@ -48,10 +47,12 @@ class DashboardScreenTest {
         onOpenSettings: () -> Unit = {},
         onBannerAction: (BannerAction) -> Unit = {},
         cards: List<@androidx.compose.runtime.Composable () -> Unit> = emptyList(),
+        onAskAi: () -> Unit = {},
     ) {
         composeRule.setContent {
             HmTheme {
                 DashboardScreen(
+                    onAskAi = onAskAi,
                     state = state,
                     onRefresh = onRefresh,
                     onOpenSettings = onOpenSettings,
@@ -330,15 +331,14 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun `given the dashboard then the disabled AI pill is shown`() {
-        render()
+    fun `given the dashboard when the AI pill is tapped then it asks`() {
+        var asked = 0
+        render(onAskAi = { asked++ })
 
         composeRule.onNodeWithTag("metrics.ai_pill").assertIsDisplayed()
-        composeRule.onNodeWithTag("metrics.ai_pill").assert(
-            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(
-                androidx.compose.ui.semantics.SemanticsProperties.Disabled,
-            ),
-        )
+        composeRule.onNodeWithTag("metrics.ai_pill").performClick()
+
+        assertEquals(1, asked)
     }
 
     @Test

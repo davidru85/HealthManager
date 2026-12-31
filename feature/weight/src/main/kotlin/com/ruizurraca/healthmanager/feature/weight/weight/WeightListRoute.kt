@@ -18,6 +18,7 @@ fun WeightListRoute(
     onRequestHistory: () -> Unit,
     /** DESIGN §14.8: the shared-container modifier of one row, supplied by `:app`. */
     rowModifier: @Composable (String) -> Modifier = { Modifier },
+    onAskAi: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
@@ -28,6 +29,7 @@ fun WeightListRoute(
     WeightListScreen(
         state = state,
         onBack = onBack,
+        onAskAi = onAskAi,
         onRefresh = viewModel::refresh,
         onGrant = onGrant,
         onOpenEntry = onOpenEntry,
