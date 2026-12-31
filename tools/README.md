@@ -10,3 +10,9 @@ Scripts that keep the stacked pull requests honest. Run them **before** asking f
 Both need `gh` authenticated and the `origin/*` refs fetched (`git fetch origin`).
 
 The lesson behind them: a PR whose `baseRefName` points at the wrong branch still reports `MERGEABLE`, so it can be merged *outside* `main` without any warning. A green `./gradlew check` proves the code compiles, never that the pull request lands where it should.
+
+## AI provider check
+
+`check-ai-models.py` is run every two days during development (`docs/tasks/P19.md` section 2). No scheduler runs
+it: the AI agent in use reminds the owner at the start of a session (`AGENTS.md`). It needs
+the keys in `local.properties`, sends only invented text and prints no key.

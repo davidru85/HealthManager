@@ -229,6 +229,13 @@ spending limit where the provider offers one.
 
 ---
 
+**Update, 2026-12-31.** The calls of P19-02 are recorded in `VERIFICATION_LOG.md` and the owner's choices in
+`P19.md` section 2: cheap or free models only, `gpt-6-luna`, `gemini-3.5-flash-lite` instead of
+`gemini-3.8-flash`, and OpenRouter left out until a free private model answers. Sections 3.1 and 3.4 above
+describe the situation before those calls.
+
+---
+
 ## Summary of what you may want to decide
 
 | # | Question | Default today | Decide before |
@@ -239,7 +246,7 @@ spending limit where the provider offers one.
 | 1.4 | Move production items to phase 20? | No | before 19.3 |
 | 2.1 | Keys in the closed-test build? | Whatever is in `local.properties` | P20-03 |
 | 2.2 | Data safety and declaration answers | To be redone | P19-18 |
-| 3.1 | Which model names | `gemini-3.8-flash`; others open | P19-02 |
+| 3.1 | Which model names | Decided 2026-12-31: `gemini-3.5-flash-lite`, `gpt-6-luna` | review every two days |
 | 3.2 | Gemini billing and distribution | Undecided | P20-03 and P19-21 |
 | 3.3 | On-device windows | 14 and 30 days | P19-06 |
-| 3.4 | Pay for OpenAI or OpenRouter? | Undecided | P19-02 |
+| 3.4 | Pay for OpenAI or OpenRouter? | Decided 2026-12-31: cheap OpenAI model; OpenRouter free only, left out for now | recurring check |

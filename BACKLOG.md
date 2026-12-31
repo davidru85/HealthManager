@@ -539,7 +539,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 ### 19.1 Decisions, entry points and domain
 
 - [x] **P19-01** Accept ADR-037..040 and annotate the v1 invariants they replace. **Accepted 2026-12-31** by the merge of PR #206.
-- [ ] **P19-02** Verify providers, model ids and on-device availability with real calls (V-19..V-22). **Needs the owner:** real calls with their keys and a check on their phone; it blocks P19-09 only.
+- [x] **P19-02** Verify providers, model ids and on-device availability with real calls (V-19..V-22). **Closed 2026-12-31:** OpenAI `gpt-6-luna` and `gemini-3.5-flash-lite` answered; OpenRouter is deferred, no free private model answered. **V-22 was not run:** the owner postponed device testing and assumes on-device support (`docs/VERIFICATION_LOG.md`); P19-19 checks it.
 - [x] **P19-03** `AiPill`: analysis and ask labels, optional action.
 - [x] **P19-04** Disabled pill on the dashboard and the five details (twelve screens in total). Screenshots on a device are left to P19-19.
 - [x] **P19-05** AI models in `:core:model`.
