@@ -339,10 +339,19 @@ stored.
 | V-19 Gemini, `gemini-3.5-flash-lite` | HTTP 200 in 1 s; text at `candidates[0].content.parts[*].text` |
 | V-20 OpenAI, `gpt-6-luna` | HTTP 200 on `/v1/chat/completions`; text at `choices[0].message.content`. Cheapest model on the [pricing page](https://developers.openai.com/api/docs/pricing): $0.10 input and $0.50 output per million tokens |
 | V-21 OpenRouter, `data_collection: deny` + `zdr: true` | **No model answered.** The two free zero-retention candidates failed (400, the model only calls tools; 429). Paid models returned 402: the account has no credit |
-| V-22 on-device | Pending: needs the owner's phone |
+| V-22 on-device | **Not tested; deferred** (owner, 2026-12-31). See below |
 
 Whether the Gemini key's project has billing enabled cannot be read from a call; the owner has not stated it.
 
 **Recurring check, 2026-12-31** (`tools/check-ai-models.py`): no stable Flash-Lite newer than
 `gemini-3.5-flash-lite`; no free OpenRouter model answers under both restrictions (2 listed, HTTP 400 and 429).
 Next check due 2027-01-02.
+
+**Owner's assumptions, 2026-12-31 (not observations).**
+
+- A cloud call that works from the computer is assumed to work from the app once the manifest declares
+  `INTERNET` (P19-09). The owner's manual testing is what would show otherwise.
+- The on-device model is built on the assumption that it works on Pixel 10, 10a, 10 Pro, 11, 11a and 11 Pro,
+  including their Fold variants. Physical testing is postponed. The
+  [ML Kit device list](https://developers.google.com/ml-kit/genai), read the same day, names the Pixel 10, 10 Pro,
+  10 Pro Fold, 11, 11 Pro and 11 Pro Fold for the Prompt API; it **does not name the 10a or the 11a**.
