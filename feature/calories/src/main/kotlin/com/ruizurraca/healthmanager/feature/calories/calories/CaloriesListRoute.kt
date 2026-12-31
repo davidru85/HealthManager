@@ -15,6 +15,7 @@ fun CaloriesListRoute(
     onBack: () -> Unit,
     onGrant: () -> Unit,
     onRequestHistory: () -> Unit,
+    onAskAi: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
@@ -25,6 +26,7 @@ fun CaloriesListRoute(
     CaloriesListScreen(
         state = state,
         onBack = onBack,
+        onAskAi = onAskAi,
         onRefresh = viewModel::refresh,
         onGrant = onGrant,
         historyProgress = history,

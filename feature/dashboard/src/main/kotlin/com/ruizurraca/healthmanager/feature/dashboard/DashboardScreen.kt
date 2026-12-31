@@ -81,6 +81,8 @@ fun DashboardScreen(
      */
     snackbarMessage: DashboardBannerMessage? = null,
     onSnackbarShown: () -> Unit = {},
+    /** P19-17: opens the AI report about what this screen shows. */
+    onAskAi: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val message = snackbarMessage?.let { stringResource(it.stringRes()) }
@@ -108,7 +110,7 @@ fun DashboardScreen(
                 }
             },
             // The FAB slot, so the snackbar rises above the pill instead of hiding under it.
-            floatingActionButton = { AiPill() },
+            floatingActionButton = { AiPill(onClick = onAskAi) },
             containerColor = MaterialTheme.colorScheme.background,
         ) { padding ->
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

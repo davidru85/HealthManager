@@ -355,3 +355,33 @@ Next check due 2027-01-02.
   including their Fold variants. Physical testing is postponed. The
   [ML Kit device list](https://developers.google.com/ml-kit/genai), read the same day, names the Pixel 10, 10 Pro,
   10 Pro Fold, 11, 11 Pro and 11 Pro Fold for the Prompt API; it **does not name the 10a or the 11a**.
+
+## P19-19: AI report on the owner's phone (pending)
+
+Debug build on the phone. One row per check: date, pass or fail, and what was seen. No health values.
+
+| Check | Date | Result |
+| --- | --- | --- |
+| Pill on the dashboard opens its report | | |
+| Pill on the steps list | | |
+| Pill on the steps day | | |
+| Pill on the heart-rate list | | |
+| Pill on a heart-rate day | | |
+| Pill on the sleep list | | |
+| Pill on a night | | |
+| Pill on the weight list | | |
+| Pill on a weight entry | | |
+| Pill on the calories list | | |
+| Pill on the exercise list | | |
+| Pill on an exercise session | | |
+| Consent: "Not now" sends nothing and offers only the phone | | |
+| Consent: "Allow" offers the cloud providers | | |
+| Consent: turning the switch off in Settings asks again | | |
+| On-device report in airplane mode | | |
+| Gemini report | | |
+| OpenAI report | | |
+| A wrong key shows the key error (build with an invalid key) | | |
+| Offline, cloud provider picked: offline error | | |
+| Rotation while the report is being written | | |
+| Report in Spanish with the phone in Spanish | | |
+| Report in English with the phone in English | | |

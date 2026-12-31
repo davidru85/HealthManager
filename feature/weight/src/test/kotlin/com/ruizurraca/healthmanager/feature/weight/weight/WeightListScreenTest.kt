@@ -1,8 +1,5 @@
 package com.ruizurraca.healthmanager.feature.weight.weight
 
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -116,12 +113,14 @@ class WeightListScreenTest {
     }
 
     @Test
-    fun `given the list then the disabled AI pill sits at the bottom end`() {
+    fun `given the list when the AI pill is tapped then it asks`() {
+        var asked = 0
         composeRule.setContent {
             HmTheme {
                 WeightListScreen(
                     state = MetricsUiState.Content(ui()),
                     onBack = {},
+                    onAskAi = { asked++ },
                     onOpenEntry = {},
                     onRefresh = {},
                     onGrant = {},
@@ -129,8 +128,10 @@ class WeightListScreenTest {
             }
         }
 
-        // DESIGN §6.3: every list carries the pill; details do not. It stays disabled (Q8=B).
+        // DESIGN §6.3: every list carries the pill.
         composeRule.onNodeWithTag("metrics.ai_pill").assertExists()
-        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
+        composeRule.onNodeWithTag("metrics.ai_pill").performClick()
+
+        assertEquals(1, asked)
     }
 }

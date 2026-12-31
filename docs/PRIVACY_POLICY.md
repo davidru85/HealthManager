@@ -5,6 +5,10 @@ authoritative text. This file is the repository copy of the same document, kept 
 checked without network access and so a change to the policy is a reviewable diff rather than an
 edit to a page nobody sees.
 
+> **Not published yet (P19-18).** The text below describes a build with AI analysis. The page at the URL above
+> still shows the text of 22 December 2026 until the owner publishes this one, which must happen before any
+> such build is distributed (`docs/user_actions.md`, item 17).
+
 Source of truth for the URL: `PrivacyPolicyLinkImpl` in `:app`. Both the onboarding rationale and
 Settings open that exact value.
 
@@ -12,11 +16,11 @@ Settings open that exact value.
 
 # HealthManager Privacy Policy
 
-Last updated: 22 December 2026
+Last updated: 31 December 2026
 
 HealthManager is an Android app developed by David Ruiz ("we", "us"). It shows you a summary of the health and fitness data you keep in Android's Health Connect. This policy explains what the app reads, how it uses and stores that data, and the choices you have.
 
-In short: HealthManager only reads from Health Connect, keeps what it reads on your device, and does not send it to us or to anyone else. The app has no internet permission, no accounts, no advertising and no analytics. It asks Android for one network-related permission, which only reports whether a connection exists (see section 3).
+In short: HealthManager only reads from Health Connect and keeps what it reads on your device. We have no server, and we never receive your data. Your health data leaves your device in one case only: you allow cloud AI and ask for an AI report, and then the data for that report is sent to Google (Gemini) or OpenAI (section 3). The on-device AI library also sends Google technical diagnostics that contain no health values. The app has no accounts and no advertising.
 
 ## 1. Data the app reads
 
@@ -47,23 +51,69 @@ Two further permissions are optional:
 The data is used only to provide the app's features to you: displaying your dashboard, calculating daily summaries, handling data that several sources record in duplicate, and keeping the local copy in step with Health Connect.
 The app never writes to, changes or deletes data in Health Connect.
 
-## 3. Storage and security
+## 3. AI reports
+
+An AI report is written only when you open one with the AI button and tap to generate it. Nothing is sent or generated in the background.
+
+### Who writes it
+
+- **On your phone**, with the Gemini Nano model that some Android devices include, through Google's ML Kit library. Your health data does not leave the device. The app may first ask Android to download the model, only when you tap the download button.
+- **In the cloud**, by Google (Gemini API) or OpenAI. This happens only after you allow cloud AI, either when the app asks you or in Settings.
+
+With "Automatic" selected, the app tries your phone first. If the phone cannot write the report, or fails to, and you have allowed cloud AI, the data is sent to Google and, if that also fails, to OpenAI. You can choose one provider instead; then only that one is used. The report names the provider that wrote it.
+
+### What is sent
+
+Only the data for the report you asked for, taken from what the app already holds:
+
+| Report | Data |
+| --- | --- |
+| Dashboard | The last 90 days of all six types |
+| A category's list | Up to 365 days of that category; older than 90 days as weekly averages |
+| A day of steps or heart rate | That day's totals or statistics and hourly values |
+| A night of sleep | The night, its stages and heart rate during it |
+| An exercise session | Its date, time, type and duration, and heart rate during it |
+| A weight entry | That entry and the entries of the 90 days before it |
+
+The request also contains dates and local times, your unit system and the language of the report. It never contains record identifiers, the names of the apps that wrote the data, your time zone name, titles or notes, the app version or your device model. It does not contain your name or email address; the provider receives your network (IP) address, as with any internet request. Health data is nevertheless sensitive, and dates and values may be enough to relate it to you.
+
+The app sends the request directly to the provider, over an encrypted connection (HTTPS). The legal basis is your explicit consent (GDPR article 9(2)(a)).
+
+### What the providers do with it
+
+Each provider handles the request under its own terms, keeps it for as long as those terms allow, and may process it outside your country, including in the United States.
+
+- Google: [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms). For users in the European Economic Area, Switzerland and the United Kingdom, Google states that it does not use this data to improve its products and logs it for a limited time to detect abuse. Elsewhere this depends on whether the Gemini project used is a paid one; with an unpaid one, Google may use the data to improve its products and people may review it.
+- OpenAI: [data controls](https://developers.openai.com/api/docs/guides/your-data). OpenAI states that it does not train on API data by default and keeps abuse monitoring logs for up to 30 days, or longer where the law requires it.
+
+### Stopping it
+
+Turn off "Allow cloud AI" in Settings. Nothing more is sent. The app cannot recall or delete what a provider has already received; to exercise your rights over it, contact us or the provider. The app does not store reports: a report is gone when you leave its screen.
+
+AI reports are not medical advice and may be wrong. They are intended for people aged 18 or over.
+
+## 4. Diagnostics sent by the on-device AI library
+
+Google's ML Kit library, which the app uses to run the on-device model, sends Google diagnostics and usage data on its own: per-installation identifiers, device and app information, configured languages, performance figures, the size of inputs and outputs, and error codes. Google states that it is used for diagnostics and usage analytics, is encrypted in transit and is not passed to third parties. It contains no health values. The library offers no setting to turn it off. See the [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
+
+## 5. Storage and security
 
 - Data is stored in a database in the app's private storage on your device, protected by Android's app sandbox and your device's own security features. The app also encrypts that database with SQLCipher, using a random key that Android's Keystore holds; the key does not require you to unlock your device, so background updates keep working.
 
 - The database and the app's settings are excluded from Android cloud backup and device-to-device transfer.
 
-- Health values are not written to application logs.
-- The app has no internet permission and makes no network requests. It does declare one network-related permission, `ACCESS_NETWORK_STATE`, which the app inherits from the WorkManager library it uses to schedule background updates; that permission only reports whether a connection exists, and no data is sent or received.
+- Health values, AI requests and AI reports are not written to application logs.
+
+- The app has internet permission for the AI features described above. It also declares `ACCESS_NETWORK_STATE`, inherited from the WorkManager library that schedules background updates, which only reports whether a connection exists.
 
 No storage method is completely secure. Keep your device updated and protected with a screen lock.
 
-## 4. Sharing
+## 6. Sharing
 
-We do not collect, receive, sell, rent or share your data. It is not transferred off your device by the app, and it is not used for advertising, profiling, credit assessment or any similar purpose. We have no access to it.
+We do not receive, sell or rent your data, and it is not used for advertising, profiling, credit assessment or any similar purpose. It is transferred off your device only as described in sections 3 and 4.
 HealthManager's use of information received from Health Connect adheres to the [Health Connect Permissions policy](https://support.google.com/googleplay/android-developer/answer/9888170), including the Limited Use requirements.
 
-## 5. Retention
+## 7. Retention
 
 - Data stays on your device until you delete it or uninstall the app.
 
@@ -71,32 +121,34 @@ HealthManager's use of information received from Health Connect adheres to the [
 
 - When a record is deleted in Health Connect, the app removes its copy the next time it synchronises that type of data. For older heart rate data that was already summarised, the app reads that day again and rebuilds the summary when a record is deleted or edited, provided you have granted access to history. Without that access, the previous summary may remain until you delete it in the app.
 
-## 6. Your choices: revoking access and deleting data
+- What a provider received for a report is kept according to its terms (section 3).
+
+## 8. Your choices: revoking access and deleting data
 
 - Revoke permissions at any time in Health Connect settings. The app stops reading that data. Data already saved in the app is not deleted automatically: the app asks you whether to keep it or delete it, and keeps it until you answer.
 
 - Unlink from Health Connect in the app's Settings. This removes all of the app's Health Connect permissions. Data already saved in the app is kept until you delete it.
 
-- Delete all local data in the app's Settings. This removes the data saved by the app and does not affect your data in Health Connect.
+- Delete all local data in the app's Settings. This removes the data saved by the app, including your cloud AI consent, and does not affect your data in Health Connect.
 
 - Uninstall the app, which removes its stored data from your device.
 
-## 7. Notifications
+## 9. Notifications
 
 If you allow notifications, the app may remind you that your data has not synchronised for a while. Notifications never contain health values.
 
-## 8. Your rights
+## 10. Your rights
 
-Data protection laws, including the EU General Data Protection Regulation (GDPR), may give you rights to access, correct, delete, restrict or port your personal data, and to object to its processing. Because your data stays on your device and we do not hold a copy, you exercise control over it directly, using the options above. You can contact us with any question, and you have the right to complain to your data protection authority (in Spain, the [Agencia Española de Protección de Datos](https://www.aepd.es)).
+Data protection laws, including the EU General Data Protection Regulation (GDPR), may give you rights to access, correct, delete, restrict or port your personal data, and to object to its processing. We do not hold a copy of your data, so you exercise control over what is on your device directly, using the options above. You can contact us with any question, and you have the right to complain to your data protection authority (in Spain, the [Agencia Española de Protección de Datos](https://www.aepd.es)).
 
-## 9. Children
+## 11. Children
 
 HealthManager is not directed at children under 16, and we do not knowingly collect data from them.
 
-## 10. Changes to this policy
+## 12. Changes to this policy
 
-If the app's handling of data changes, we will update this page and the date above. If a future feature would send data off your device, we will ask for your consent first.
+If the app's handling of data changes, we will update this page and the date above. If a change would send your health data somewhere new, we will ask for your consent again first.
 
-## 11. Contact
+## 13. Contact
 
 David Ruiz[david@ruizurraca.com](mailto:david@ruizurraca.com)

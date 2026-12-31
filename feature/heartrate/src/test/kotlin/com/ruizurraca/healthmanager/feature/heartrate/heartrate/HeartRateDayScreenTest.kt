@@ -1,12 +1,11 @@
 package com.ruizurraca.healthmanager.feature.heartrate.heartrate
 
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsUiState
@@ -15,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
 
 /** `heartrate/{date}`: the hero, the shared card, the no-samples line and the missing day. */
 @RunWith(RobolectricTestRunner::class)
@@ -131,21 +131,23 @@ class HeartRateDayScreenTest {
     }
 
     @Test
-    fun `given the heart rate detail then the disabled AI pill is shown`() {
+    fun `given the heart rate detail when the AI pill is tapped then it asks`() {
+        var asked = 0
         composeRule.setContent {
             HmTheme {
                 HeartRateDayScreen(
                     state = MetricsUiState.Loading,
                     onBack = {},
+                    onAskAi = { asked++ },
                     onRefresh = {},
                 )
             }
         }
 
         composeRule.onNodeWithTag("metrics.ai_pill").assertIsDisplayed()
-        composeRule.onNodeWithTag("metrics.ai_pill").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Ask the AI")),
-        )
-        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
+        composeRule.onNodeWithTag("metrics.ai_pill").assertTextEquals("Ask the AI")
+        composeRule.onNodeWithTag("metrics.ai_pill").performClick()
+
+        assertEquals(1, asked)
     }
 }

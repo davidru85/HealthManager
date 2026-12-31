@@ -376,7 +376,7 @@ Confirmation dialogs use plain language and name the consequence (`Your data in 
 
 Six lists (steps, sleep, weight, calories, exercise, heart rate) and five details (steps day, sleep night, exercise session, heart-rate day, weight entry), each in its type's module (ADR-034; supersedes ADR-025), with the shared chrome in `:core:ui`. There is **no** range selector: every list covers **30 days** (today plus the 30 previous local days) or the depth that type already holds, and opening a list imports nothing (ADR-032). The depth grows from the list footer. While that type imports, the frame shows the caption `metrics_history_importing` (`Loading history: 3 of 53 weeks` / `Cargando el historial: 3 de 53 semanas`) under the header, and nothing when the type is not importing. Data rules come from `docs/tasks/P11.md`; layout, colour, type and copy come from this document and `docs/tasks/P13.md`, which win over P11 where they differ.
 
-**Frame.** `HmScreenHeader`: round back button; on lists a round refresh button. Lists: eyebrow `Telemetry and metrics`. Details: eyebrow = the long date of the item. The header scrolls with the content. The dashboard, the lists and the details carry the AI pill at the bottom end (ADR-039), disabled until P19-17: `ai_analysis` on the dashboard and lists, `ai_ask` on details. Scrolling content reserves its height, and on the dashboard the snackbar sits above it.
+**Frame.** `HmScreenHeader`: round back button; on lists a round refresh button. Lists: eyebrow `Telemetry and metrics`. Details: eyebrow = the long date of the item. The header scrolls with the content. The dashboard, the lists and the details carry the AI pill at the bottom end (ADR-039): `ai_analysis` on the dashboard and lists, `ai_ask` on details. Each one opens the report about its own screen (P19-17). Scrolling content reserves its height, and on the dashboard the snackbar sits above it.
 
 **List row** (neutral card): a column with `rowLabel` in the accent, `listValue` headline, optional caption line, caption timestamp; a chevron centred at the end when the row opens something.
 
@@ -629,7 +629,7 @@ The owner's reference (screen captures and a Google Stitch export) guides the lo
 | Cream canvas, white cards, gold, per-type colours, serif titles and figures | Adopted, contrast corrected | the requested look; its gold and muted grey were below AA |
 | Playfair Display, Hanken Grotesk | System serif and sans | owner, 2026-12-24 |
 | Fixed gold buttons, light theme only | Dynamic colour kept; dark theme derived | owner; ADR-021 |
-| Gold "AI" floating button | Disabled neutral pill, lists only | AI is post-MVP (Q8); a filled button would look enabled |
+| Gold "AI" floating button | A pill in the primary colour that opens the report, on the dashboard, lists and details | ADR-039; it was a disabled neutral pill while AI was post-MVP (Q8) |
 | `Mi Salud Hoy` three times; unit written twice | Once | section 2; Q13 |
 | Dashboard averages, all-time session count, active calories | Today, last night, total calories | Q12, ADR-014 |
 | 44 dp buttons; back button beside the title | 48 dp; title on its own row | 3.9; 200 % font scale (QA-015) |
@@ -841,7 +841,7 @@ emission, lists do not animate item placement.
 | Snackbar | library `Snackbar` with shape `large` |
 | Dialog | library `AlertDialog` (shape `extraLarge`, fill `surfaceContainerHigh`); title `headlineSmallEmphasized`; actions are `HmTextButton` |
 | Skeleton card | 96 dp high, fill `surfaceContainerLow`, shape `largeIncreased`; bars 14 dp high, fully rounded, `outline` |
-| AI pill | disabled: fill `surfaceContainerLow`, 1 dp `outline` border; enabled (ADR-039): fill `primary`, content `onPrimary`, no border, 48 dp minimum height; `CircleShape`; labels `ai_analysis` and `ai_ask` |
+| AI pill | on every screen that carries it (ADR-039): fill `primary`, content `onPrimary`, no border, 48 dp minimum height; `CircleShape`; labels `ai_analysis` and `ai_ask`. The component keeps an inert look, fill `surfaceContainerLow` and 1 dp `outline` border, for a call without an action |
 | Status chip (`HmStatusChip`) | shape `large`, padding 10 dp × 6 dp, text `unit`. Granted: fill of 14.1, text and `ic_check` in the weight accent. Not granted: fill `surfaceContainer`, text `onSurface` |
 | Load-older footer | `NEEDS_ACCESS`: `HmOutlinedButton`; `AVAILABLE`: `HmTonalButton`; `LOADING`: 24 dp spinner (6.3) |
 | Progress indicators | unchanged. No wavy indicator, no `LoadingIndicator`, no `MaterialShapes`, no chips component |

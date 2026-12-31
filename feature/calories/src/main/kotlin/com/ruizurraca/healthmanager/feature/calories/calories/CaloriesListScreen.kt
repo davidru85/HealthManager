@@ -33,6 +33,8 @@ fun CaloriesListScreen(
     loadOlder: com.ruizurraca.healthmanager.core.model.LoadOlderState =
         com.ruizurraca.healthmanager.core.model.LoadOlderState.HIDDEN,
     onLoadOlder: () -> Unit = {},
+    /** P19-17: opens the AI report about what this screen shows. */
+    onAskAi: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
@@ -41,7 +43,7 @@ fun CaloriesListScreen(
         modifier = modifier,
         progress = progress,
         freshness = freshness,
-        pill = { AiPill() },
+        pill = { AiPill(onClick = onAskAi) },
         historyProgress = historyProgress,
         // Only a list with rows to grow offers more; a spinner, a failure or a missing grant does not.
         loadOlder =

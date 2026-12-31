@@ -29,6 +29,8 @@ unblocks**. Items are ordered by when they block the project: the first ones are
 | 8 | POT-004 — confirm the `versionCode` on your phone | Device check | Nothing (see note) | 2 min |
 | 9 | ~~Publish the corrected privacy policy~~ **done 2026-12-22, verified live** | External edit | Unblocks P20-05, P20-06 | — |
 | 10 | ~~P20-06 — submit the Data safety form~~ **submitted 2026-12-23** | Play Console | Now: P20-05 (row 7) | — |
+| 17 | P19-18 — publish the new privacy policy and redo the two Play forms | External edit + Play Console | Distributing any build with AI analysis | 45 min |
+| 18 | P19-19 — check the AI feature on your phone | Device | Closing phase 19 | 1 h |
 
 ---
 
@@ -415,3 +417,26 @@ the debug build (`./gradlew :app:installDebug`) and, with the system gesture nav
    back gesture following a finger, or where TalkBack puts focus. The emulator run of 2026-12-30 covered
    the screens, both font scales, both themes and the three animator scales at 0; it is recorded in
    `docs/VERIFICATION_LOG.md`.
+
+---
+
+## 17. P19-18 — publish the new policy and redo the Play forms (added 2026-12-31)
+
+**Do not give a build with AI analysis to anyone before finishing this.** The published page still says the app has
+no internet permission, and the Data safety form says nothing is collected. Both are now false.
+
+1. Read `docs/PRIVACY_POLICY.md` and publish it at `https://davidru85.github.io/privacy/healthmanager/`. It sets the
+   AI reports at age 18 and over; tell me if you want something else.
+2. Check that the Gemini key belongs to a Google Cloud project with **active billing**. Google's terms allow only
+   paid services for users in the EEA, Switzerland and the UK.
+3. In Play Console: resubmit **Data safety** with the answers in `docs/PLAY_RELEASE.md`, replace the permission
+   purposes in the **Health apps declaration**, and set the target audience to 18 and over.
+4. Remember that your Gemini and OpenAI keys are inside the build (ADR-038): anyone you give it to can extract and
+   spend them. Set a spending limit, or wait for P19-20 before sharing.
+
+Then tell me, with the console's status text. I check the published page and close P19-18.
+
+## 18. P19-19 — check the AI feature on your phone
+
+Install the debug build and fill in the table in `docs/VERIFICATION_LOG.md` ("P19-19"). Write pass or fail and what
+you saw, never a health value.

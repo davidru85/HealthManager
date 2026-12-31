@@ -22,7 +22,7 @@
     <string name="onboarding_rationale_title">Your data stays yours</string>
     <string name="onboarding_rationale_read_only">HealthManager only reads from Health Connect. It never writes to it.</string>
     <string name="onboarding_rationale_on_device">Everything it reads stays in a database on this device.</string>
-    <string name="onboarding_rationale_no_internet">The app has no internet permission, so it cannot send your data anywhere.</string>
+    <string name="onboarding_rationale_ai">Your health data is only sent to an AI provider if you allow cloud AI and ask for a report.</string>
     <string name="onboarding_rationale_revocable">You can revoke access at any time in Health Connect settings.</string>
     <string name="onboarding_privacy_policy">Privacy policy</string>
     <string name="onboarding_background_title">A couple of optional permissions</string>

@@ -55,6 +55,8 @@ fun SleepListScreen(
      * `:app` supplies it, so this feature never imports the navigation scope.
      */
     rowModifier: @Composable (String) -> Modifier = { Modifier },
+    /** P19-17: opens the AI report about what this screen shows. */
+    onAskAi: () -> Unit = {},
 ) {
     MetricsScreen(
         eyebrow = stringResource(CoreStrings.string.metrics_eyebrow),
@@ -64,7 +66,7 @@ fun SleepListScreen(
         freshness = freshness,
         modifier = modifier,
         progress = progress,
-        pill = { AiPill() },
+        pill = { AiPill(onClick = onAskAi) },
         historyProgress = historyProgress,
         // Only a list with rows to grow offers more; a spinner, a failure or a missing grant does not.
         loadOlder =

@@ -82,6 +82,7 @@ fun AppDashboardRoute(
     onOpenHeartRate: () -> Unit = {},
     /** DESIGN §14.8: the scope the container transforms animate in, supplied by `HmApp`. */
     visibility: androidx.compose.animation.AnimatedVisibilityScope? = null,
+    onAskAi: () -> Unit = {},
 ) {
     val header: com.ruizurraca.healthmanager.feature.dashboard.DashboardViewModel = hiltViewModel()
     // One ViewModel per card, each owned by its type module (ADR-034). `:app` only fills the slots.
@@ -131,6 +132,7 @@ fun AppDashboardRoute(
         onSnackbarShown = header::onSnackbarShown,
         onRefresh = header::onRefresh,
         onOpenSettings = onOpenSettings,
+        onAskAi = onAskAi,
         onBannerAction = { action ->
             when (action) {
                 BannerAction.RETRY -> header.onBannerAction(action)

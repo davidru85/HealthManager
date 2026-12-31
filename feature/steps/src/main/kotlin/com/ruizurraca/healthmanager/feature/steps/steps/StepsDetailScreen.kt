@@ -48,6 +48,8 @@ fun StepsDetailScreen(
     /** P17-02: the shared running line, true only for a sync the user started. */
     progress: Boolean = false,
     onRetry: () -> Unit = {},
+    /** P19-17: opens the AI report about what this screen shows. */
+    onAskAi: () -> Unit = {},
 ) {
     // P13-06: the eyebrow is the item's long date, and the eyebrow is all the header shows above the
     // title. The loading and empty states have no date yet, so they keep the section eyebrow.
@@ -56,7 +58,7 @@ fun StepsDetailScreen(
         title = stringResource(R.string.steps_detail_title),
         progress = progress,
         onBack = onBack,
-        pill = { AiPill(kind = AiPillKind.ASK) },
+        pill = { AiPill(kind = AiPillKind.ASK, onClick = onAskAi) },
         modifier = modifier,
     ) {
         when (state) {

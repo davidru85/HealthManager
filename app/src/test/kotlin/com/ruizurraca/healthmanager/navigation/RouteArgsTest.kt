@@ -1,5 +1,7 @@
 package com.ruizurraca.healthmanager.navigation
 
+import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,5 +42,18 @@ class RouteArgsTest {
         assertEquals("exercise/{sessionId}", Routes.EXERCISE_DETAIL)
         assertEquals("heartrate/{date}", Routes.HEART_RATE_DAY)
         assertEquals("weight/{weightId}", Routes.WEIGHT_DETAIL)
+    }
+
+    @Test
+    fun `given a scope then the report route names it`() {
+        val date = LocalDate.of(2026, 12, 15)
+
+        assertEquals("insights/dashboard", Routes.insights(AiScope.Dashboard))
+        assertEquals("insights/trend?key=STEPS", Routes.insights(AiScope.TypeTrend(HealthDataType.STEPS)))
+        assertEquals("insights/steps?key=2026-12-15", Routes.insights(AiScope.StepsDay(date)))
+        assertEquals("insights/heartrate?key=2026-12-15", Routes.insights(AiScope.HeartRateDayScope(date)))
+        assertEquals("insights/sleep?key=a%20b%2Fc", Routes.insights(AiScope.SleepNight("a b/c")))
+        assertEquals("insights/exercise?key=a%26b", Routes.insights(AiScope.ExerciseSessionScope("a&b")))
+        assertEquals("insights/weight?key=a%23b", Routes.insights(AiScope.WeightEntryScope("a#b")))
     }
 }

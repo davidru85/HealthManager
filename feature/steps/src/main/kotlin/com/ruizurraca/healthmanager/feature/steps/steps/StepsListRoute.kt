@@ -20,6 +20,7 @@ fun StepsListRoute(
     onRequestHistory: () -> Unit,
     /** DESIGN §14.8: the shared-container modifier of one row, supplied by `:app`. */
     rowModifier: @Composable (String) -> Modifier = { Modifier },
+    onAskAi: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
@@ -30,6 +31,7 @@ fun StepsListRoute(
     StepsListScreen(
         state = state,
         onBack = onBack,
+        onAskAi = onAskAi,
         onRefresh = viewModel::refresh,
         onGrant = onGrant,
         onOpenDay = onOpenDay,
