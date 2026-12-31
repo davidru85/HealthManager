@@ -43,6 +43,8 @@ All decisions are closed (decided 2026-12-13; ADR-020 added 2026-12-13; ADR-021 
 
 ADR-001..ADR-020 were reviewed decision by decision against `docs/HealthManager_definition.md` (P0-01, 2026-12-14); each Decision section matches its row in the definition's Decisions table. ADR-021 (non-functional requirements) is added by P0-04 and ADR-022 (charts) by P8-02.
 
+ADR-037..ADR-040 (Phase 19, AI analysis): [037 providers](037-ai-providers-and-routing.md), [038 keys](038-ai-api-keys.md), [039 entry points](039-ai-entry-points.md), [040 data and consent](040-ai-data-and-consent.md).
+
 ## Template
 
 Copy any ADR above. Sections: Context, Decision, Rationale, Consequences. Statuses: Proposed, Accepted, Superseded by ADR-NNN.

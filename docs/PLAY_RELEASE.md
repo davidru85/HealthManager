@@ -1,6 +1,6 @@
 # Google Play release checklist
 
-**Ordering:** this release is phase 19 and follows phase 11 (the list and detail screens) since 2026-12-19, so the build submitted to contacts carries them. Phase 17 is the quiet-refresh work. See `BACKLOG.md` and SC-75/SC-77/SC-82/SC-83 in `docs/tasks/README.md`.
+**Ordering:** this release is phase 20 and follows phase 11 (the list and detail screens) since 2026-12-19, so the build submitted to contacts carries them. Phase 17 is the quiet-refresh work. See `BACKLOG.md` and SC-75/SC-77/SC-82/SC-83 in `docs/tasks/README.md`.
 
 Distribution plan (ADR-001): portfolio plus contacts via Play testing tracks; production later, not a priority. The developer account is personal and predates November 2023, so the "12 testers for 14 days" rule does not apply. A closed test already requires the Health apps declaration.
 
@@ -65,7 +65,7 @@ off the device, and a permission that collects nothing is not declared. So the p
 `ACCESS_NETWORK_STATE` and the Data safety form answers `No` to collection; the two tell the same story
 from different sides.
 
-- [x] Data safety answers submitted (P19-06) **2026-12-23**, recorded by the owner as submitted; Google review pending. The answers and their evidence are in "Data safety: question, answer, evidence" below. The console's own status text has not been read back by the agent, so this records the submission, not an approval.
+- [x] Data safety answers submitted (P20-06) **2026-12-23**, recorded by the owner as submitted; Google review pending. The answers and their evidence are in "Data safety: question, answer, evidence" below. The console's own status text has not been read back by the agent, so this records the submission, not an approval.
   The full table is in "Data safety: question, answer, evidence" below.
 
   **The collection answer is `No`, and Play's own guidance settles why.** The definition (Play Console
@@ -156,7 +156,7 @@ definition of collection covers data transmitted by *libraries and SDKs* as well
 safety, answer per the table, read the store-listing preview, submit. Then record the console's own status
 text and submission date in this section; an empty console status means the item is `[~]`, never `[x]`.
 
-### Closed testing artifact (P19-03): local checklist
+### Closed testing artifact (P20-03): local checklist
 
 Prepared 2026-12-28. Every row is either observed locally or waiting for you; no row is ticked from a
 console state the agent has not read.

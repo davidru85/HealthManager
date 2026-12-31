@@ -24,8 +24,9 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. They change on
 | M2 All six types | 2-8 (remaining types) | 14 engine scenarios pass for all six types |
 | M3 MVP complete | 9-10 | 500 ms start goal met; manual matrix passes; SQLCipher on |
 | M4 Screens complete | 11 | Six lists and five details (P11-09..P11-20) merged and verified on the Pixel; hourly tables survive the migration and a DST day |
-| M5 Contacts release | 19 | Google approves health apps declaration |
-| M6 Post-MVP | After MVP | Product questions (phase X-02), LLM analysis (X-03), production (X-04) |
+| M5 AI analysis | 19 | Twelve entry points open a report; no key in a production artifact |
+| M6 Contacts release | 20 | Google approves health apps declaration |
+| M7 Deferred | Deferred after the MVP | Product questions (X-02), production (X-04), connect-client 1.2.0 (X-05) |
 
 ---
 
@@ -355,7 +356,7 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ## Phase 12. Material 3 alignment (P1)
 
-*(added 2026-12-24)* Specs: `docs/tasks/P12.md`; the design is `docs/DESIGN.md` §11 and the sections it cites. This section sits before phase 19 on purpose: the UI pass lands before the build is handed to contacts. No item changes business logic, navigation routes, ViewModels or state contracts.
+*(added 2026-12-24)* Specs: `docs/tasks/P12.md`; the design is `docs/DESIGN.md` §11 and the sections it cites. This section sits before phase 20 on purpose: the UI pass lands before the build is handed to contacts. No item changes business logic, navigation routes, ViewModels or state contracts.
 
 ### 12.1 Material 3 pass
 
@@ -372,7 +373,7 @@ The owner answered Q4=B and Q5=B: heart rate and weight get screens the requirem
 
 ## Phase 13. Warm visual language (P1)
 
-*(added 2026-12-24)* Specs: `docs/tasks/P13.md`; the design is `docs/DESIGN.md` §3, §5, §6, §12 and §13; the decision is ADR-029. Like phase 12 it sits before phase 19 so the build handed to contacts carries it. No item changes navigation routes, use cases, repositories or the schema.
+*(added 2026-12-24)* Specs: `docs/tasks/P13.md`; the design is `docs/DESIGN.md` §3, §5, §6, §12 and §13; the decision is ADR-029. Like phase 12 it sits before phase 20 so the build handed to contacts carries it. No item changes navigation routes, use cases, repositories or the schema.
 
 ### 13.0 Design
 
@@ -531,32 +532,71 @@ specification is `docs/tasks/P17.md`.
 
 ---
 
-## Phase 19. Google Play release (P1)
+## Phase 19. AI analysis (P2)
+
+Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..040.
+
+### 19.1 Decisions, entry points and domain
+
+- [ ] **P19-01** Accept ADR-037..040 and annotate the v1 invariants they replace.
+- [ ] **P19-02** Verify providers, model ids and on-device availability with real calls (V-19..V-22).
+- [ ] **P19-03** `AiPill`: analysis and ask labels, optional action.
+- [ ] **P19-04** Disabled pill on the dashboard and the five details (twelve screens in total).
+- [ ] **P19-05** AI models in `:core:model`.
+- [ ] **P19-06** Payload builder: dashboard and type trends.
+- [ ] **P19-07** Payload builder: days, sessions and entries.
+- [ ] **P19-08** Provider, key and consent ports; routing use case.
+
+### 19.2 Providers, consent and report
+
+- [ ] **P19-09** Module `:core:ai`, dependencies and `INTERNET`.
+- [ ] **P19-10** Prompts and payload serialization.
+- [ ] **P19-11** Gemini, OpenAI and OpenRouter clients.
+- [ ] **P19-12** On-device provider.
+- [ ] **P19-13** Build-time keys and Hilt wiring.
+- [ ] **P19-14** Cloud consent storage and Settings section.
+- [ ] **P19-15** Module `:feature:insights` and report ViewModel.
+- [ ] **P19-16** Report screen and Markdown subset.
+
+### 19.3 Activation and production readiness
+
+- [ ] **P19-17** Navigation and live pills.
+- [ ] **P19-18** Privacy policy, Data safety and documents.
+- [ ] **P19-19** Device verification.
+- [ ] **P19-20** User-supplied keys; no key in the artifact.
+- [ ] **P19-21** Compliance gates for production.
+
+**Done when:** every pill opens a report, cloud use needs consent, and no production artifact carries a key.
+
+---
+
+## Phase 20. Google Play release (P1)
+
+**Runs after phase 19 (SC-85):** the build handed to contacts carries AI analysis. The declarations and Data safety answers recorded here were made for a manifest without `INTERNET` and must be revalidated after P19-18; no new artifact is uploaded before phase 19 is verified (P19-19).
 
 **Why this phase comes last:** the owner put the screens (phase 11) ahead of the Play handoff on 2026-12-19, so the first build that reaches contacts carries them, and the later phases (12-15) were placed before the release for the same reason.
 
-### 19.1 Play declarations
+### 20.1 Play declarations
 
-- [~] **P19-01** Health apps declaration in Play Console, consistent with the manifest permissions. **Drafted and verified locally; the console submission is the owner's.** `tools/check-health-permissions.rb` parses the actual merged release manifest with REXML and prints `health permissions: 10; table differences: none`; it exits 2 when the manifest is missing, proven by moving the file aside. Ten justifications measured at 101–140 chars, all under 500. **A finding the spec did not predict:** the merged manifest carries five non-health permissions, not one — `FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `ACCESS_NETWORK_STATE` arrive from `androidx.work:work-runtime:2.12.0`. `INTERNET` is absent and there is no network client in the source, but `ACCESS_NETWORK_STATE` is a network permission and must be declared honestly in the Data safety form. Recorded in `PLAY_RELEASE.md` for the owner's review; not decided here.
-- [~] **P19-05** Submit the Health apps declaration in Play Console. *(split out of P19-01, which is drafted and verified locally)* The ten-permission table matches the merged manifest (`health permissions: 10; table differences: none`) and every justification is measured at 101–140 chars, under the 500 limit. **Not yet confirmed as submitted:** the owner reported the Data safety form (P19-06) and not this declaration, so it stays `[~]` rather than being closed on an assumption. **Done when:** the console shows the declaration submitted, with its date and status text recorded in `PLAY_RELEASE.md`.
-- [x] **P19-02** Data safety form and published privacy policy. **Closed 2026-12-23:** the policy is live and verified, the answer table and its evidence are in `docs/PLAY_RELEASE.md`, the local checks in `docs/VERIFICATION_LOG.md`, and the form was submitted by the owner (P19-06). The `ACCESS_NETWORK_STATE` discrepancy was resolved by describing the permission in the policy rather than stripping it, and `docs/PRIVACY_POLICY.md` was re-verified line by line against the published page.
-- [x] **P19-06** Submit Data safety, after settling `ACCESS_NETWORK_STATE`. *(split out of P19-02)* **Submitted 2026-12-23; recorded as submitted by the owner, Google review pending.** The mismatch was settled by option B (the policy names the permission) and Play's own guidance made the collection answer `No`: "Collect" means transmitting data off the device, and a permission without collection is not declared (`answer/10787469`). Evidence for every answer: `INTERNET` absent from the merged release manifest, zero network clients in `app`/`core`/`feature`, a release runtime classpath with no analytics, crash or ads SDK, `health permissions: 10; table differences: none`, and a policy re-verified line by line against the live HTML. Eight-row answer table in `docs/PLAY_RELEASE.md`; local checks in `docs/VERIFICATION_LOG.md` ("P11 data safety").
-- [~] **P19-03** Closed testing track with contacts. *(started 2026-12-28: local artifact preparation only)* **Blocked on the upload keystore and on your console actions.** `./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true` stops with `Release signing is not configured. Missing keys: RELEASE_KEYSTORE_PATH, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD`; all four `local.properties` slots are blank and no `healthmanager-upload.jks` exists. The release gate cannot run before it, so no signed AAB, hash or baseline-profile inspection exists. **Ready for you:** `tools/inspect-release-aab.rb` reads an artifact's own manifest through `apkanalyzer` and fails on a missing artifact, wrong ids, `INTERNET`, `health.WRITE_*`, a health-permission set difference, or a broken backup attribute, with `--self-test` for the logic; it is proven end to end on the debug APK (`health permissions: 10; health permission differences: none; INTERNET absent`). The checklist, the script's observed output and the English release-note draft are in `docs/PLAY_RELEASE.md` ("Closed testing artifact"). `bundletool` is not installed, so reading the three exclusions out of the AAB's compiled `data_extraction_rules.xml` still needs it. **Done when:** you create the keystore and fill the four slots, the signed gate passes, the script reports PASS on that AAB, and you confirm the upload, submission and track status with dates. It stays `[~]` until then, never `[x]`.
+- [~] **P20-01** Health apps declaration in Play Console, consistent with the manifest permissions. **Drafted and verified locally; the console submission is the owner's.** `tools/check-health-permissions.rb` parses the actual merged release manifest with REXML and prints `health permissions: 10; table differences: none`; it exits 2 when the manifest is missing, proven by moving the file aside. Ten justifications measured at 101–140 chars, all under 500. **A finding the spec did not predict:** the merged manifest carries five non-health permissions, not one — `FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `ACCESS_NETWORK_STATE` arrive from `androidx.work:work-runtime:2.12.0`. `INTERNET` is absent and there is no network client in the source, but `ACCESS_NETWORK_STATE` is a network permission and must be declared honestly in the Data safety form. Recorded in `PLAY_RELEASE.md` for the owner's review; not decided here.
+- [~] **P20-05** Submit the Health apps declaration in Play Console. *(split out of P20-01, which is drafted and verified locally)* The ten-permission table matches the merged manifest (`health permissions: 10; table differences: none`) and every justification is measured at 101–140 chars, under the 500 limit. **Not yet confirmed as submitted:** the owner reported the Data safety form (P20-06) and not this declaration, so it stays `[~]` rather than being closed on an assumption. **Done when:** the console shows the declaration submitted, with its date and status text recorded in `PLAY_RELEASE.md`.
+- [x] **P20-02** Data safety form and published privacy policy. **Closed 2026-12-23:** the policy is live and verified, the answer table and its evidence are in `docs/PLAY_RELEASE.md`, the local checks in `docs/VERIFICATION_LOG.md`, and the form was submitted by the owner (P20-06). The `ACCESS_NETWORK_STATE` discrepancy was resolved by describing the permission in the policy rather than stripping it, and `docs/PRIVACY_POLICY.md` was re-verified line by line against the published page.
+- [x] **P20-06** Submit Data safety, after settling `ACCESS_NETWORK_STATE`. *(split out of P20-02)* **Submitted 2026-12-23; recorded as submitted by the owner, Google review pending.** The mismatch was settled by option B (the policy names the permission) and Play's own guidance made the collection answer `No`: "Collect" means transmitting data off the device, and a permission without collection is not declared (`answer/10787469`). Evidence for every answer: `INTERNET` absent from the merged release manifest, zero network clients in `app`/`core`/`feature`, a release runtime classpath with no analytics, crash or ads SDK, `health permissions: 10; table differences: none`, and a policy re-verified line by line against the live HTML. Eight-row answer table in `docs/PLAY_RELEASE.md`; local checks in `docs/VERIFICATION_LOG.md` ("P11 data safety").
+- [~] **P20-03** Closed testing track with contacts. *(started 2026-12-28: local artifact preparation only)* **Blocked on the upload keystore and on your console actions.** `./gradlew :app:bundleRelease -Phm.release=true -Phm.migrations=true` stops with `Release signing is not configured. Missing keys: RELEASE_KEYSTORE_PATH, RELEASE_KEYSTORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD`; all four `local.properties` slots are blank and no `healthmanager-upload.jks` exists. The release gate cannot run before it, so no signed AAB, hash or baseline-profile inspection exists. **Ready for you:** `tools/inspect-release-aab.rb` reads an artifact's own manifest through `apkanalyzer` and fails on a missing artifact, wrong ids, `INTERNET`, `health.WRITE_*`, a health-permission set difference, or a broken backup attribute, with `--self-test` for the logic; it is proven end to end on the debug APK (`health permissions: 10; health permission differences: none; INTERNET absent`). The checklist, the script's observed output and the English release-note draft are in `docs/PLAY_RELEASE.md` ("Closed testing artifact"). `bundletool` is not installed, so reading the three exclusions out of the AAB's compiled `data_extraction_rules.xml` still needs it. **Done when:** you create the keystore and fill the four slots, the signed gate passes, the script reports PASS on that AAB, and you confirm the upload, submission and track status with dates. It stays `[~]` until then, never `[x]`.
 
-### 19.3 Release checks
+### 20.3 Release checks
 
-- [ ] **P19-04** Verify the release checklist end to end on the Play track before production promotion. *(added 2026-12-15: the release phase needs a close-out check of its own; the post-MVP X items are not release work)*
+- [ ] **P20-04** Verify the release checklist end to end on the Play track before production promotion. *(added 2026-12-15: the release phase needs a close-out check of its own; the post-MVP X items are not release work)*
 
 **Done when:** The Play declarations are approved and the release is verified.
 
 ---
 
-## After the MVP (P2)
+## Deferred after the MVP (P2)
 
 - [ ] **X-00** Write the detailed task spec for an X item (prerequisites, exact contracts, tests, verification) and get the user's review **before** any code. X items are not executable until this is done (SC-40).
 - [x] **X-01** Per-type detail screens: 7/30/90 day history with chart and list. **Scope moved:** the list and detail screens are delivered by phase 11 (P11-09..P11-20) without a 7/30/90 selector; this item stays `[ ]` until they are merged and then closes as delivered by that phase, or is re-scoped to the range selector alone. **State:** closed 2026-12-20, delivered by phase 11: six lists (`steps`, `sleep`, `exercise`, `weight`, `calories`, `heartrate`) and five details (`steps/{date}`, `sleep/{sessionId}`, `exercise/{sessionId}`, `heartrate/{date}`, `weight/{weightId}`), all merged. The 7/30/90 selector was explicitly out of scope, so no range control exists and this item does not become one.
 - [ ] **X-02** Product questions (sleep enough? moving enough? weight trend?) via personal baseline; no health scores or medical advice.
-- [ ] **X-03** `:core:ai` and `:feature:insights` with a common LLM provider interface; reads domain use cases only. Requires explicit consent, Play data-safety update, review of Health Connect third-party sharing policy.
 - [ ] **X-04** Google Play production release.
 - [ ] **X-05** Migrate to `connect-client` 1.2.0 once beta/stable.
 

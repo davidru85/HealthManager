@@ -59,7 +59,7 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 - Exercise routes (they require per-route consent).
 - Medical records, nutrition, hydration and any other unlisted type.
 - Cloud sync, widgets and a Wear OS app.
-- AI analysis: it arrives after the MVP, integrating several LLMs as in the previous app, through AI and insights modules built on top of this database.
+- AI analysis: not part of v1; it is Phase 19 (ADR-037..040, `docs/tasks/P19.md`), built on top of this database.
 - Product questions: they arrive after the MVP.
 - A 7/30/90 range selector: the phase-11 screens use one fixed window per type; a selector is a separate item (X-01).
 
@@ -641,7 +641,7 @@ The new app installs as an update of the old one (same applicationId), so the fi
 
 ### Phase 11. Lists and detail screens
 
-Follows phase 10 and precedes the Play release (now phase 19): the screens ship in the build handed to contacts. At the time of the 2026-12-19 renumbering, Play was phase 17 (SC-77); the 2026-12-30 renumberings are recorded in SC-82 and SC-83.
+Follows phase 10 and precedes the Play release (now phase 20): the screens ship in the build handed to contacts. At the time of the 2026-12-19 renumbering, Play was phase 17 (SC-77); the 2026-12-30 renumberings are recorded in SC-82 and SC-83.
 
 1. A list per data type: steps (one card per day), sleep (seven-day duration chart, one card per recorded session), weight (trend chart and clickable entries), calories (one card per local clock hour), exercise (one card per session), heart rate (one card per day with the daily summary).
 2. A detail screen for steps (hourly distribution with the cumulative and total lines, peak hour), sleep (stage proportion, night progression and breakdown), exercise (summary, origin app and heart-rate chart), a heart-rate day (sample chart with min, average and max) and a weight entry (value, signed change, trend and origin).
@@ -710,7 +710,7 @@ axis, fade through and predictive back. No change to data, sync or contracts. P1
 
 **Done when:** the items of `docs/tasks/P18.md` are merged and the owner has accepted them on a device.
 
-### Phase 19. Google Play release (testing with contacts and, later, production)
+### Phase 20. Google Play release (testing with contacts and, later, production)
 
 1. Health apps declaration in Play Console, consistent with the manifest permissions.
 2. Data safety form and published privacy policy.
@@ -720,7 +720,7 @@ axis, fade through and predictive back. No change to data, sync or contracts. P1
 ### After the MVP
 
 1. **Product questions (general health focus):** am I sleeping enough this week?, am I moving enough?, how is my weight trending? They are answered with comparisons against the personal baseline, with no health scores or medical advice.
-2. **LLM analysis:** `:core:ai` and `:feature:insights` modules with a common provider interface to integrate several LLMs, as in the previous app. They read from the domain use cases, never from Health Connect. If any provider processes data off-device, explicit consent will be required, it must be reflected in Play's data safety section, and the Health Connect policy on sharing data with third parties must be reviewed beforehand.
+2. **LLM analysis (Phase 19):** `:core:ai` and `:feature:insights`, an on-device model plus Gemini, OpenAI and OpenRouter, reading domain use cases only. Cloud use needs explicit consent, the `INTERNET` permission, updated Data safety and privacy policy (ADR-037..040).
 3. **Google Play production release.**
 4. **Optional range selector:** the 7/30/90 control the original detail plan mentioned; the phase-11 screens use one fixed window per type (design question Q7) and a selector would be a separate item (X-01).
 
@@ -803,6 +803,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **`versionCode` and deployment (21 December 2026):** `versionCode` moves only when a build is deployed through Google Play or Firebase App Distribution; the bump is part of the deployment change and must be strictly greater than the highest code already published (ADR-028).
 - **`versionCode` starts at 3 (29 December 2026):** the previous app's last build declared `versionCode = 2` (v1 `app/build.gradle.kts` at `fcc8466`), so the app starts at `3` to install over any device carrying v1; nothing was ever uploaded to Play, so no published code is skipped (ADR-035). Supersedes ADR-028's starting value only; the deployment-time bump stays.
 - **Specification decisions (13 December 2026):** D-01, D-04..D-07, D-09 and D-11 are recorded in docs/tasks/README.md section 5. D-02 is also closed: nothing was ever uploaded to Play, so v2 starts at `versionCode = 3` / `versionName = 1.0.0` (ADR-035 raised the original `1` above v1's last build). D-03 (version table) is delegated to the agent and recorded in `docs/VERSIONS.md`; D-08 and D-10 remain owned by their named tasks.
+- **AI analysis as Phase 19, ADR-037..040 (31 December 2026):** on-device and cloud providers; keys built in while the owner is the only user and user-supplied before production; twelve entry points; consent before any cloud request; reports are not stored.
 - **Module per data section, ADR-020 (13 December 2026):** each data type has its own feature module holding its dashboard card; `:feature:dashboard` is a layout with slots composed by `:app`; `:feature:metrics` is kept for post-MVP detail. Supersedes the four-feature layout above.
 
 - **Duplicates across sources (13 December 2026):** repeated data is never summed or shown. Steps and calories use the Health Connect aggregate; sleep, exercise, heart rate and weight use our own deduplication, with the method set in No. 8.
@@ -827,7 +828,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Data after revoking permissions, No. 15 (13 December 2026):** when a permission is revoked, syncing that type stops. On the next app open, the app asks whether to also delete that type's local data; until the user answers, it is kept. Settings includes "Unlink from Health Connect" (revokes every permission from within the app, as the official test cases require) with the same question. The privacy policy explains this retention and deletion behaviour.
 - **Product questions and MVP scope, No. 17 (13 December 2026):** the MVP is only a dashboard with all the data, plus the essential onboarding and Settings. After the MVP come the per-type detail, general health questions (sleep, activity and weight) and integration with several LLMs to help analyse the data, as in the previous app.
 - **Mockup screens, answers (19 December 2026):** the thirteen design questions are answered in `docs/tasks/mockup-screens-decisions.md`: sleep duration is time **asleep**; the sleep detail header keeps the **wake date** (ADR-012 unchanged); total calories stay primary (ADR-014 unchanged); heart rate **gets a list and a day detail** and weight **gets a detail screen**, both added as P11-19 and P11-20 because the requirement had no mockup for them; the weight axis runs from the first to the last entry; calories lists 30 days and the rest 365; the AI buttons render **disabled**; the sleep list shows **recorded sessions** (ADR-026 supersedes ADR-013's presentation sentence, the merge rule stands); `SLEEPING`/`UNKNOWN` count as **Light**; the Settings button stays; dashboard card content is unchanged; the steps unit is shown once.
-- **Screens before the Play release (19 December 2026):** the lists and detail screens run before the Play handoff, so the build handed to contacts carries them. Recorded as SC-75 (the order) and SC-77 (the renumbering: screens are phase 11, the release was phase 17 at that time; it was phase 18 after SC-82 and has been phase 19 since SC-83). ADR-001's distribution plan is untouched.
+- **Screens before the Play release (19 December 2026):** the lists and detail screens run before the Play handoff, so the build handed to contacts carries them. Recorded as SC-75 (the order) and SC-77 (the renumbering: screens are phase 11, the release was phase 17 at that time; it was phase 18 after SC-82 and has been phase 20 since SC-83). ADR-001's distribution plan is untouched.
 - **List and detail screens planned (19 December 2026):** a requirement document and a mockup set define lists per data type and detail screens, with hourly steps and calories aggregates stored in Room. They are phase 11 (`BACKLOG.md`, `docs/tasks/P11.md`). The structural decisions are written as ADR-024 (hourly aggregates in Room), ADR-025 (screens in `:feature:metrics`, routes in `:app`) and ADR-026 (sleep list of recorded sessions), and the thirteen answers are in `docs/tasks/mockup-screens-decisions.md`.
 - **Phase 11 decisions accepted (20 December 2026):** the owner accepted ADR-024, ADR-025 and ADR-026 in P11-01. Hourly steps and calories are stored in Room and read only from the Health Connect aggregate; every list and detail screen lives in `:feature:metrics` with routes and arguments in `:app`; the sleep list presents recorded sessions while the night aggregate keeps ADR-013's merge. The phase-11 items are unblocked from this date.
 - **Charts decision superseded, ADR-029 (24 December 2026):** ADR-022 chose Vico, and no module ever added it. ADR-029 draws the charts of `docs/DESIGN.md` §12 with `Canvas` and adds no dependency, which supersedes ADR-022's decision; the ADR stays as history.

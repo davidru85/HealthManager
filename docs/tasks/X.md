@@ -25,7 +25,7 @@
 7/30/90 selector. This item stays `[ ]` until those items are merged; it then closes as delivered by that phase,
 or is re-scoped to the range selector alone. Do not plan the screens twice.
 
-**Planning prerequisites:** P19-03 (MVP distributed), all P2-07 pass-through/card use cases, P8-02 ADR-022, P8-08/P8-09, P9-02 units/source behavior, P10-04 accessibility, and **phase 19 merged** (`P11-09..P11-18`): the lists and details exist and DESIGN §6.3 is now specified in `docs/tasks/P11.md`, so X-00 plans only what the fixed-window lists leave out, namely the 7/30/90 selector and any extra per-type visualisation. M2 alone is not a sufficient item dependency.
+**Planning prerequisites:** P20-03 (MVP distributed), all P2-07 pass-through/card use cases, P8-02 ADR-022, P8-08/P8-09, P9-02 units/source behavior, P10-04 accessibility, and **phase 11 merged** (`P11-09..P11-18`): the lists and details exist and DESIGN §6.3 is now specified in `docs/tasks/P11.md`, so X-00 plans only what the fixed-window lists leave out, namely the 7/30/90 selector and any extra per-type visualisation. M2 alone is not a sufficient item dependency.
 
 **Required deliverables in `docs/tasks/X-01.md`:**
 - Exact route/state/module/navigation file list, chart mappers/components, EN/ES strings, app navigation bindings and test files. If `:feature:metrics` is selected, explain its shared UI without feature-to-feature dependencies; if per-type modules are selected, identify each changed module and any superseding ADR-020 change requiring approval. The user chooses; the agent does not default silently.
@@ -44,7 +44,7 @@ or is re-scoped to the range selector alone. Do not plan the screens twice.
 
 ## X-02 Product questions using a personal baseline (no scores or medical advice)
 
-**Planning prerequisites:** P19-03; P2-07 and P5-13 complete for every type used; ADR-017. X-01 is **not** a mandatory dependency: X-02 consumes domain aggregates and may ship before detail screens if its approved presentation needs no X-01 route. If its chosen UX embeds X-01 screens, add X-01 explicitly at specification time.
+**Planning prerequisites:** P20-03; P2-07 and P5-13 complete for every type used; ADR-017. X-01 is **not** a mandatory dependency: X-02 consumes domain aggregates and may ship before detail screens if its approved presentation needs no X-01 route. If its chosen UX embeds X-01 screens, add X-01 explicitly at specification time.
 
 **Required deliverables in `docs/tasks/X-02.md`:**
 - User-approved finite question list (for example only at planning stage: sleep duration regularity, activity compared with the user's own baseline, weight trend). For each: exact domain input use case, eligible days, baseline window, minimum data days, comparison direction/tolerance, missing/partial-day handling, timezone/DST behavior, units and deterministic example outputs.
@@ -60,34 +60,21 @@ or is re-scoped to the range selector alone. Do not plan the screens twice.
 
 ---
 
-## X-03 Optional LLM insights (`:core:ai` + `:feature:insights`)
+## X-03 (retired)
 
-**Planning prerequisites:** X-02 approved deterministic question/baseline semantics; P19-03; explicit user request to plan off-device processing. Before execution, the user must approve new modules/dependencies, provider, exact payload, consent UX and updated Play/Health Connect disclosures. Planning research may compare providers without keys or transmission.
-
-**Required deliverables in `docs/tasks/X-03.md`:**
-- Exact module/file/dependency allow-list and API signatures: provider-neutral request/response/error types, domain-only input from X-02 use cases, consent repository, invocation/cancellation/offline behavior, redaction and retention. Features still cannot import `:core:data` or HC SDK types.
-- A byte-level data inventory: every health value/date/unit/locale/timezone/device/app field that could leave the device, why necessary, aggregation/minimization, endpoint/host, transport, retention and whether provider training/logging applies. No raw record ids, Health Connect tokens, contacts, free text or signing/provider secrets in logs. User must approve the inventory and provider terms.
-- Explicit consent state machine: never consented, explanation, granted, revoked, request running, unavailable/offline, failure; revocation stops future sends and defines deletion of any local remote-response cache. Consent is separate from Health Connect permission and is never bundled/preselected.
-- Provider configuration uses `local.properties`/environment only; missing key produces a real disabled/unavailable UI state, not a fake insight or crash. X-00 must define whether missing-key behavior is a repository returning `Unavailable` or no provider binding; no silent no-op success. Keys are never committed or printed. No live provider call in routine tests.
-- Networking is a new capability requiring explicit manifest/dependency approval and supersedes v1's no-`INTERNET` invariant only for the approved build/scope. Update AGENTS/SC-08, Data safety, privacy policy and Health Connect third-party-sharing review before any release. Legal/compliance approval is a hard external gate.
-
-**Questions requiring explicit user/provider/legal decisions:** provider/model/region and terms; paid account/key ownership; exact payload and retention; training opt-out; consent copy and withdrawal/deletion; offline copy; rate limits/cost; whether responses are stored; Play Data safety answers; Health Connect policy eligibility; output disclaimer and prohibited advice; crash/reporting behavior. Do not select any of these by convention.
-
-**Required test plan:** consent transitions/persistence/revocation; payload allow-list and no-extra-field serialization; no token/id/log leakage; missing key disabled state; cancellation/timeouts/offline/server errors/malformed output; domain-only input and no HC reads from the provider; UI every state; contract tests with a local fake server only, no real external call. Live provider smoke test is separately user-authorized, uses synthetic non-health fixtures, and is not a release verification substitute.
-
-**Acceptance:** approved modules/provider/data inventory/consent/legal disclosures; exact APIs/files/tests; real failure/offline behavior; no secret or health value logged; no external call until explicit user authorization and consent. X-03 cannot be marked ready while any legal/data-sharing question is open.
+Moved to Phase 19 by SC-84: see [P19](P19.md).
 
 ---
 
 ## X-04 Google Play production release
 
-**Planning prerequisites:** P19-03 approved closed track with actual dates/status; closed-test crash/feedback evidence supplied by the user; P10-02/P10-01 still green for the exact candidate or rerun under a new release item. Production is not implied by closed testing.
+**Planning prerequisites:** P20-03 approved closed track with actual dates/status; closed-test crash/feedback evidence supplied by the user; P10-02/P10-01 still green for the exact candidate or rerun under a new release item. Production is not implied by closed testing.
 
 **Required deliverables in `docs/tasks/X-04.md`:**
 - Candidate version/AAB hash and changes since closed test; exact local verification commands, artifact inspections, upgrade matrix from the last distributed version(s), migration tests and rollback limitations. Schema version is already frozen from first distribution.
 - User-approved rollout plan: track, countries, percentages, halt criteria, observation windows, reviewer/contact owner, support policy and release notes. Dates/percentages are inputs, never invented.
 - Explicit crash/ANR reporting decision. Play Console's built-in reports versus a third-party SDK have different privacy/dependency implications; neither is silently added. Any SDK requires a new privacy/Data safety/consent review.
-- Separate agent artifact-preparation checklist and user-only console steps, as in P19-03. External staged-rollout percentages/status come only from user confirmation.
+- Separate agent artifact-preparation checklist and user-only console steps, as in P20-03. External staged-rollout percentages/status come only from user confirmation.
 
 **Questions requiring explicit user/legal/product decisions:** production timing/countries/rollout percentages; support/contact and content rating/questionnaire updates; crash reporting/privacy; whether feedback issues block; rollback/halt action and user communications; pricing/distribution changes if any. Google review/policy outcomes cannot be predeclared.
 
@@ -99,7 +86,7 @@ or is re-scoped to the range selector alone. Do not plan the screens twice.
 
 ## X-05 Upgrade to `connect-client` 1.2.0
 
-**Planning prerequisites:** an actual 1.2.0 beta/stable release approved by the user; official release notes/API diff and migration guide; P19-03 distributed baseline; V-01..V-07 closed for 1.1.0; P10-02/P10-05 baseline evidence. Do not use an alpha or assume 1.2.0 APIs from current documentation.
+**Planning prerequisites:** an actual 1.2.0 beta/stable release approved by the user; official release notes/API diff and migration guide; P20-03 distributed baseline; V-01..V-07 closed for 1.1.0; P10-02/P10-05 baseline evidence. Do not use an alpha or assume 1.2.0 APIs from current documentation.
 
 **Required deliverables in `docs/tasks/X-05.md`:**
 - Evidence table `API/behavior | 1.1.0 | verified 1.2.0 | source | affected file/test`: permissions, feature availability, changes tokens/paging/deletions, record DTOs/metadata, aggregate period behavior, expiry/errors, fake client/testing artifact compatibility and manifest/rationale actions.
