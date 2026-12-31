@@ -5,6 +5,8 @@ import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.material3.MaterialTheme
@@ -39,16 +41,25 @@ internal fun Modifier.hmSharedContainer(
     val scope = LocalSharedTransitionScope.current
     if (scope == null || visibility == null) return this
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val settled = spec.settlingAtOnePixel()
     return with(scope) {
         this@hmSharedContainer.sharedBounds(
             sharedContentState = rememberSharedContentState(key),
             animatedVisibilityScope = visibility,
             enter = fadeIn(effects),
             exit = fadeOut(effects),
-            boundsTransform = BoundsTransform { _, _ -> spec },
+            boundsTransform = BoundsTransform { _, _ -> settled },
             // The source card is not dimmed: the prototype's 12 % dim is deliberately out (§14.8).
             resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
             clipInOverlayDuringTransition = OverlayClip(shape),
         )
     }
 }
+
+/**
+ * FIX-029: the theme's bounds springs carry no visibility threshold, so they run until they are within a
+ * hundredth of a pixel, long after they look still, and the leaving screen keeps taking touches all that
+ * time. Same damping and stiffness, finished at one pixel.
+ */
+private fun FiniteAnimationSpec<Rect>.settlingAtOnePixel(): FiniteAnimationSpec<Rect> =
+    if (this is SpringSpec<Rect>) spring(dampingRatio, stiffness, Rect(1f, 1f, 1f, 1f)) else this

@@ -911,6 +911,11 @@ data type for a card; the data type plus the route argument (date or record id) 
 not on screen** (the row was scrolled away, or the key has no match), the pair shows its cross-fade only, with no
 error. The source screen is not dimmed (the prototype's 12 % dim is deliberately left out).
 
+**While a transition runs.** On a pop the library draws the leaving screen above the entering one, so its
+invisible rows still receive touches. Every navigation therefore names the screen it comes from and is ignored
+unless that screen is still the current destination (`openFrom`). The bounds springs finish at a one-pixel
+visibility threshold, which keeps that window to about 0.75 s; a tap inside it is ignored (owner, 2026-12-31).
+
 **Predictive back.** `android:enableOnBackInvokedCallback="true"`. The gesture seeks the "back" column above.
 The library's own predictive defaults (fade plus scale to 0.7) are replaced.
 
