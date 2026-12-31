@@ -1,0 +1,39 @@
+package com.ruizurraca.healthmanager.core.testing.fakes
+
+import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
+import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
+import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
+import com.ruizurraca.healthmanager.core.model.ai.AiBudget
+import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiPayload
+import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
+import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
+import java.time.Instant
+
+/** Answers with a report unless [failure] or [thrown] is set, and records what it was asked. */
+class FakeAiProvider(
+    override val id: AiProviderId,
+    override val budget: AiBudget = AiBudget.FULL,
+) : AiProvider {
+    var status = AiAvailability.AVAILABLE
+    var failure: AiFailure? = null
+    var thrown: Throwable? = null
+    var downloads: List<AiAvailability> = emptyList()
+    val payloads = mutableListOf<AiPayload>()
+
+    override suspend fun availability(): AiAvailability = status
+
+    override suspend fun generate(
+        payload: AiPayload,
+        language: String,
+    ): AiOutcome {
+        payloads += payload
+        thrown?.let { throw it }
+        return failure?.let(AiOutcome::Failure)
+            ?: AiOutcome.Success(AiReport("## $language", id, "fake", Instant.EPOCH))
+    }
+
+    override fun download(): Flow<AiAvailability> = downloads.asFlow()
+}

@@ -164,6 +164,11 @@ field a request may carry: a value with no field there cannot be sent (ADR-040).
 `FULL` trend sends the last 90 days as daily rows and older days as weekly rows. It never syncs, imports history or
 queries Health Connect. The contract is in `docs/tasks/P19.md` §3.
 
+`GenerateAiReportUseCase` picks the writer (ADR-037) behind three ports: `AiProvider` (availability, generation,
+download), `AiConsentRepository` and, inside the providers, `AiKeyProvider`. It tries the providers in the order
+of `AiProviderId`, or only the picked one, and never calls a cloud provider without a consent of the current
+`AI_CONSENT_VERSION`.
+
 ## Presentation
 
 - Each screen subscribes to Room and `SyncStatus`; first value comes from disk.
