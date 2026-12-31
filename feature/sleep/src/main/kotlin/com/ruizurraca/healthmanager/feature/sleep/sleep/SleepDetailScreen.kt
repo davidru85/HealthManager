@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +23,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
@@ -180,20 +183,41 @@ private fun SleepProportionCard(detail: SleepDetailUi) {
 /** Four rows, one per group, each block positioned across the night. */
 @Composable
 private fun SleepProgression(detail: SleepDetailUi) {
+    // FIX-030: one column as wide as the longest name, measured, so no language or font scale breaks a
+    // word and the four lanes still start at the same x.
+    val labelStyle = LocalTextStyle.current.merge(HmType.caption)
+    val labels = detail.progression.map { stringResource(it.group.label()) }
+    val measurer = rememberTextMeasurer()
+    val widest = labels.maxOfOrNull { measurer.measure(it, labelStyle, maxLines = 1).size.width } ?: 0
+    val labelWidth = with(LocalDensity.current) { widest.toDp() }
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = HmSpacing.cardGap).testTag("sleep.detail.progression"),
         verticalArrangement = Arrangement.spacedBy(HmSpacing.grid),
     ) {
         detail.progression.forEach { row ->
             val color = stageColor(row.group, LocalHmExtendedColors.current.stages)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(HmSpacing.grid),
+            ) {
                 Text(
                     text = stringResource(row.group.label()),
                     style = HmType.caption,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(LABEL_WIDTH.dp),
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier =
+                        Modifier
+                            .width(labelWidth)
+                            .testTag("sleep.detail.progression.label.${row.group.name.lowercase()}"),
                 )
-                Canvas(modifier = Modifier.fillMaxWidth().height(BLOCK_HEIGHT.dp)) {
+                Canvas(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .height(BLOCK_HEIGHT.dp)
+                            .testTag("sleep.detail.progression.lane.${row.group.name.lowercase()}"),
+                ) {
                     // DESIGN §14.7: 12 dp blocks of radius 6, drawn as rounded rectangles so a block
                     // reads as a stage and not as a stripe.
                     val thickness = BLOCK_THICKNESS.toPx()
@@ -313,7 +337,6 @@ private const val BLOCK_HEIGHT = 16
 private val BLOCK_THICKNESS = 12.dp
 private val BLOCK_RADIUS = 6.dp
 private const val MIN_BLOCK = 0.002f
-private const val LABEL_WIDTH = 44
 private const val SWATCH = 10
 private const val PREVIEW_LIGHT = 0.6f
 private const val PREVIEW_DEEP = 0.3f

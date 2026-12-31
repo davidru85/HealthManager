@@ -866,8 +866,9 @@ else. Calories rows (not clickable) are grouped too.
 
 **Details.** `HmHeroCard` and `HmCard` as above, `cardGap` between them (unchanged). Sleep night: stage
 proportion bar 24 dp high, outer radius 12, segments radius 4 with a 3 dp gap; night-progression lanes 16 dp
-high with 12 dp blocks of radius 6; breakdown swatches are 10 dp circles. The label/value rows of the exercise
-summary and weight entry stay inside one card (not a group).
+high with 12 dp blocks of radius 6; the stage-name column is as wide as the widest name (measured, never
+wrapped) with an 8 dp gap before the lane; breakdown swatches are 10 dp circles. The label/value rows of the
+exercise summary and weight entry stay inside one card (not a group).
 
 **Settings.** Under each section eyebrow, rows are **groups** instead of one card with dividers
 (`HorizontalDivider` disappears):

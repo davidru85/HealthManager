@@ -41,9 +41,15 @@ gh pr create --fill                    # the PR template asks for what a reviewe
 
 ## Commit messages
 
-Imperative subject, a body that says **why** rather than restating the diff, and no
-`Co-Authored-By` trailer. If a decision was reversed during the work, say so: a reviewer reading
-the history later needs to know which version was wrong and why.
+Imperative subject, a body that says **why** rather than restating the diff. If a decision was
+reversed during the work, say so: a reviewer reading the history later needs to know which
+version was wrong and why.
+
+**No attribution credit of any kind is added to any artifact of this repository**: no
+`Co-Authored-By` or `Signed-off-by` trailer, no `Generated with` line, no note naming an AI agent,
+assistant or tool, in commit messages, pull requests, code, comments, documentation or reports.
+Commits carry only the human author. This is a standing requirement, not a per-task one
+(`AGENTS.md`, working agreement).
 
 ## What will be declined
 
