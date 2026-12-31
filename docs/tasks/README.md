@@ -64,7 +64,8 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 12. Never use `GlobalScope`, `runBlocking` in production, `Thread.sleep`, `lateinit` for injected test doubles in domain code.
 13. Never suppress a lint/detekt finding (`@Suppress`, baseline) to get green. Fix it or STOP.
 14. Never commit: `local.properties`, keystores (`*.jks`, `*.keystore`), passwords, API keys, `google-services.json`.
-15. Never add the `INTERNET` permission (no health data leaves the device in v1; see SC-08).
+15. Never add the `INTERNET` permission or send data off the device, except for the consented AI path of ADR-037
+    and ADR-040 from P19-09 on (SC-08).
 16. Never create files under `docs/es/` or translated docs.
 17. Never rename an item ID or reuse a removed ID. Phase renumbering requires an explicit owner request and a recorded SC entry that maps old and new phase, item IDs and task file; the latest recorded mapping governs current references.
 18. Never edit an Accepted ADR to change its decision. Supersede it with a new ADR and ask the user first.
