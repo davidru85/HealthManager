@@ -327,3 +327,18 @@ existing `app/src/main/baselineProfiles` is unchanged by this task. The emulator
 run.
 
 Emulator stopped after the run.
+
+## AI cloud providers, 2026-12-31 (P19-02, V-19..V-21)
+
+One request per model with invented step counts, using the owner's keys. No key, account data or response body is
+stored.
+
+| Check | Result |
+| --- | --- |
+| V-19 Gemini, `gemini-3.8-flash` | **Not confirmed.** One HTTP 503 ("experiencing high demand") and then three client timeouts at 60 s. The key is valid and the model list includes it |
+| V-19 Gemini, `gemini-3.5-flash-lite` | HTTP 200 in 1 s; text at `candidates[0].content.parts[*].text` |
+| V-20 OpenAI, `gpt-6-luna` | HTTP 200 on `/v1/chat/completions`; text at `choices[0].message.content`. Cheapest model on the [pricing page](https://developers.openai.com/api/docs/pricing): $0.10 input and $0.50 output per million tokens |
+| V-21 OpenRouter, `data_collection: deny` + `zdr: true` | **No model answered.** The two free zero-retention candidates failed (400, the model only calls tools; 429). Paid models returned 402: the account has no credit |
+| V-22 on-device | Pending: needs the owner's phone |
+
+Whether the Gemini key's project has billing enabled cannot be read from a call; the owner has not stated it.
