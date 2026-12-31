@@ -16,6 +16,8 @@ import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.designsystem.hmSection
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.AiPillKind
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsNoRecords
@@ -45,6 +47,7 @@ fun HeartRateDayScreen(
         title = stringResource(R.string.heart_detail_title),
         progress = progress,
         onBack = onBack,
+        pill = { AiPill(kind = AiPillKind.ASK) },
         modifier = modifier,
         refresh = onRefresh,
     ) {

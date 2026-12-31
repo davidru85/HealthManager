@@ -1,5 +1,8 @@
 package com.ruizurraca.healthmanager.feature.steps.steps
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -139,5 +142,24 @@ class StepsDetailScreenTest {
         render(MetricsUiState.Loading)
 
         composeRule.onNodeWithTag("metrics.skeleton").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given the steps detail then the disabled AI pill is shown`() {
+        composeRule.setContent {
+            HmTheme {
+                StepsDetailScreen(
+                    state = MetricsUiState.Loading,
+                    onBack = {},
+                    onGrant = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("metrics.ai_pill").assertIsDisplayed()
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Ask the AI")),
+        )
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
     }
 }

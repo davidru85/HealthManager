@@ -1,14 +1,21 @@
 package com.ruizurraca.healthmanager.feature.dashboard
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -320,5 +327,56 @@ class DashboardScreenTest {
         render(DashboardUiState(degradedMode = DegradedMode.NONE))
 
         composeRule.onNodeWithTag("dashboard.degraded").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given the dashboard then the disabled AI pill is shown`() {
+        render()
+
+        composeRule.onNodeWithTag("metrics.ai_pill").assertIsDisplayed()
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(
+            androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(
+                androidx.compose.ui.semantics.SemanticsProperties.Disabled,
+            ),
+        )
+    }
+
+    @Test
+    fun `given the last card when scrolled to the end then the pill does not cover it`() {
+        render(cards = List(6) { index -> { Text("card-$index", modifier = Modifier.height(200.dp)) } })
+
+        composeRule.onNodeWithTag("dashboard.grid").performScrollToNode(hasText("card-5"))
+        composeRule.onNodeWithTag("dashboard.grid").performTouchInput { repeat(3) { swipeUp() } }
+
+        val card = composeRule.onNodeWithTag("dashboard.card_slot.5").getUnclippedBoundsInRoot()
+        val pill = composeRule.onNodeWithTag("metrics.ai_pill").getUnclippedBoundsInRoot()
+        assertTrue(card.bottom <= pill.top, "card bottom ${card.bottom} overlaps pill top ${pill.top}")
+    }
+
+    @Test
+    fun `given a snackbar then it does not overlap the pill`() {
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            HmTheme {
+                DashboardScreen(
+                    state = DashboardUiState(),
+                    onRefresh = {},
+                    onOpenSettings = {},
+                    onBannerAction = {},
+                    hero = { Text("hero-content") },
+                    cards = emptyList(),
+                    snackbarMessage = DashboardBannerMessage.entries.first(),
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeBy(SNACKBAR_ENTER_MS)
+
+        val snackbar = composeRule.onNodeWithTag("dashboard.snackbar").getUnclippedBoundsInRoot()
+        val pill = composeRule.onNodeWithTag("metrics.ai_pill").getUnclippedBoundsInRoot()
+        assertTrue(snackbar.bottom <= pill.top, "snackbar ${snackbar.bottom} overlaps pill ${pill.top}")
+    }
+
+    private companion object {
+        const val SNACKBAR_ENTER_MS = 1_000L
     }
 }

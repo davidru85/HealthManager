@@ -17,6 +17,8 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.domain.usecase.ExerciseDetailPhase
+import com.ruizurraca.healthmanager.core.ui.AiPill
+import com.ruizurraca.healthmanager.core.ui.AiPillKind
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCard
 import com.ruizurraca.healthmanager.core.ui.HeartRateChartCardUi
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
@@ -46,6 +48,7 @@ fun ExerciseDetailScreen(
         title = stringResource(R.string.exercise_detail_title),
         progress = progress,
         onBack = onBack,
+        pill = { AiPill(kind = AiPillKind.ASK) },
         modifier = modifier,
         refresh = onRefresh,
     ) {

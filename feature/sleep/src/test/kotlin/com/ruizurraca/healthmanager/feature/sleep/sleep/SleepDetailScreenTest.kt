@@ -1,5 +1,8 @@
 package com.ruizurraca.healthmanager.feature.sleep.sleep
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -124,5 +127,24 @@ class SleepDetailScreenTest {
         composeRule
             .onNodeWithTag("sleep.detail.proportion.segment.light", useUnmergedTree = true)
             .assertHeightIsEqualTo(24.dp)
+    }
+
+    @Test
+    fun `given the sleep detail then the disabled AI pill is shown`() {
+        composeRule.setContent {
+            HmTheme {
+                SleepDetailScreen(
+                    state = MetricsUiState.Loading,
+                    onBack = {},
+                    onRefresh = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("metrics.ai_pill").assertIsDisplayed()
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Ask the AI")),
+        )
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
     }
 }

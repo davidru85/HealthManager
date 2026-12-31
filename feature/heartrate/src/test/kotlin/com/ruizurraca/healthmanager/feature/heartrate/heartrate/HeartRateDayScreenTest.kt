@@ -1,5 +1,8 @@
 package com.ruizurraca.healthmanager.feature.heartrate.heartrate
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -125,5 +128,24 @@ class HeartRateDayScreenTest {
 
         composeRule.onNodeWithText("No records").assertIsDisplayed()
         composeRule.onNodeWithTag("heartrate.detail.avg").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given the heart rate detail then the disabled AI pill is shown`() {
+        composeRule.setContent {
+            HmTheme {
+                HeartRateDayScreen(
+                    state = MetricsUiState.Loading,
+                    onBack = {},
+                    onRefresh = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("metrics.ai_pill").assertIsDisplayed()
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Ask the AI")),
+        )
+        composeRule.onNodeWithTag("metrics.ai_pill").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Disabled))
     }
 }
