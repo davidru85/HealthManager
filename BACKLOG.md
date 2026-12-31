@@ -561,7 +561,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 ### 19.3 Activation and production readiness
 
 - [x] **P19-17** Navigation and live pills. **State:** the twelve pills open `insights/{kind}?key={key}` on the real graph (`AiEntryPointsNavigationTest`, with an in-memory database because the JVM has no SQLCipher). Not seen on a device: P19-19.
-- [ ] **P19-18** Privacy policy, Data safety and documents.
+- [~] **P19-18** Privacy policy, Data safety and documents. **State:** texts, Data safety answers and the onboarding claim are updated in the repository. **Open, owner:** publish the policy and resubmit both Play forms (`docs/user_actions.md` item 17); no build with AI analysis is distributed before that.
 - [ ] **P19-19** Device verification.
 - [ ] **P19-20** User-supplied keys; no key in the artifact.
 - [ ] **P19-21** Compliance gates for production.

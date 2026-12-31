@@ -16,21 +16,21 @@ LIMIT = 500
 # The ten expected values come from P4-01. The draft texts are the ones recorded in PLAY_RELEASE.md.
 EXPECTED = {
   'android.permission.health.READ_STEPS' =>
-    'Reads step-count records so the Dashboard can show your daily total. Processed and stored on this device only.',
+    'Reads step-count records so the Dashboard can show your daily total. Stored on this device; sent to an AI provider only for a report you ask for with cloud AI allowed.',
   'android.permission.health.READ_EXERCISE' =>
-    'Reads exercise sessions to show today\'s sessions and the most recent one. Processed and stored on this device only.',
+    'Reads exercise sessions to show today\'s sessions and the most recent one. Stored on this device; sent to an AI provider only for a report you ask for with cloud AI allowed.',
   'android.permission.health.READ_SLEEP' =>
-    'Reads sleep sessions and stages to show last night\'s sleep. Processed and stored on this device only.',
+    'Reads sleep sessions and stages to show last night\'s sleep. Stored on this device; sent to an AI provider only for a report you ask for with cloud AI allowed.',
   'android.permission.health.READ_WEIGHT' =>
-    'Reads weight measurements to show the latest weight and its trend. Processed and stored on this device only.',
+    'Reads weight measurements to show the latest weight and its trend. Stored on this device; sent to an AI provider only for a report you ask for with cloud AI allowed.',
   'android.permission.health.READ_HEART_RATE' =>
-    'Reads heart-rate samples to show today\'s average, minimum and maximum. Processed and stored on this device only.',
+    'Reads heart-rate samples to show today\'s average, minimum and maximum. Stored on this device; sent to an AI provider only for a report you ask for with cloud AI allowed.',
   'android.permission.health.READ_RESTING_HEART_RATE' =>
-    'Optional. Reads resting heart rate and shows the day\'s mean resting value on the heart-rate card. Stored on this device only.',
+    'Optional. Reads resting heart rate and shows the day\'s mean resting value on the heart-rate card. Stored on this device; sent to an AI provider only for a report you ask for with cloud AI allowed.',
   'android.permission.health.READ_TOTAL_CALORIES_BURNED' =>
-    'Reads total calories burned to show today\'s energy total on the Dashboard and in local daily aggregates.',
+    'Reads total calories burned to show today\'s energy total on the Dashboard and in daily aggregates. Stored on this device; sent to an AI provider only for a report you ask for with cloud AI allowed.',
   'android.permission.health.READ_ACTIVE_CALORIES_BURNED' =>
-    'Optional. Reads active calories as a secondary line beside the total. Declining it keeps the total-calories feature working.',
+    'Optional. Reads active calories as a secondary line beside the total. Declining it keeps the total-calories feature working. Stored on this device; sent to an AI provider only for a report you ask for with cloud AI allowed.',
   'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND' =>
     'Optional. Refreshes the local copy periodically so the Dashboard is current when you open it. Declining it still syncs when the app is open.',
   'android.permission.health.READ_HEALTH_DATA_HISTORY' =>

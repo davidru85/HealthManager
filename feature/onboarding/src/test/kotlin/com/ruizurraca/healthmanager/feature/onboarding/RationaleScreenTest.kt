@@ -35,7 +35,7 @@ class RationaleScreenTest {
         composeRule.onNodeWithText("Everything it reads stays in a database on this device.").assertIsDisplayed()
         composeRule
             .onNodeWithText(
-                "The app has no internet permission, so it cannot send your data anywhere.",
+                "Your health data is only sent to an AI provider if you allow cloud AI and ask for a report.",
             ).assertIsDisplayed()
         composeRule.onNodeWithText("You can revoke access at any time in Health Connect settings.").assertIsDisplayed()
     }
@@ -64,7 +64,7 @@ class RationaleScreenTest {
                 com.ruizurraca.healthmanager.feature.onboarding.R.string.onboarding_rationale_title,
                 com.ruizurraca.healthmanager.feature.onboarding.R.string.onboarding_rationale_read_only,
                 com.ruizurraca.healthmanager.feature.onboarding.R.string.onboarding_rationale_on_device,
-                com.ruizurraca.healthmanager.feature.onboarding.R.string.onboarding_rationale_no_internet,
+                com.ruizurraca.healthmanager.feature.onboarding.R.string.onboarding_rationale_ai,
                 com.ruizurraca.healthmanager.feature.onboarding.R.string.onboarding_rationale_revocable,
             ).joinToString(" ") { context.getString(it) }
 

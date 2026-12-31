@@ -52,7 +52,7 @@ fun RationaleScreen(
                 listOf(
                     R.string.onboarding_rationale_read_only,
                     R.string.onboarding_rationale_on_device,
-                    R.string.onboarding_rationale_no_internet,
+                    R.string.onboarding_rationale_ai,
                     R.string.onboarding_rationale_revocable,
                 ).forEach { line ->
                     Text(
