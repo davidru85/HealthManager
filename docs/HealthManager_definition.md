@@ -59,7 +59,7 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 - Exercise routes (they require per-route consent).
 - Medical records, nutrition, hydration and any other unlisted type.
 - Cloud sync, widgets and a Wear OS app.
-- AI analysis: it arrives after the MVP, integrating several LLMs as in the previous app, through AI and insights modules built on top of this database.
+- AI analysis: not part of v1; it is Phase 20 (ADR-037..040, `docs/tasks/P20.md`), built on top of this database.
 - Product questions: they arrive after the MVP.
 - A 7/30/90 range selector: the phase-11 screens use one fixed window per type; a selector is a separate item (X-01).
 
@@ -720,7 +720,7 @@ axis, fade through and predictive back. No change to data, sync or contracts. P1
 ### After the MVP
 
 1. **Product questions (general health focus):** am I sleeping enough this week?, am I moving enough?, how is my weight trending? They are answered with comparisons against the personal baseline, with no health scores or medical advice.
-2. **LLM analysis:** `:core:ai` and `:feature:insights` modules with a common provider interface to integrate several LLMs, as in the previous app. They read from the domain use cases, never from Health Connect. If any provider processes data off-device, explicit consent will be required, it must be reflected in Play's data safety section, and the Health Connect policy on sharing data with third parties must be reviewed beforehand.
+2. **LLM analysis (Phase 20):** `:core:ai` and `:feature:insights`, an on-device model plus Gemini, OpenAI and OpenRouter, reading domain use cases only. Cloud use needs explicit consent, the `INTERNET` permission, updated Data safety and privacy policy (ADR-037..040).
 3. **Google Play production release.**
 4. **Optional range selector:** the 7/30/90 control the original detail plan mentioned; the phase-11 screens use one fixed window per type (design question Q7) and a selector would be a separate item (X-01).
 
@@ -803,6 +803,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **`versionCode` and deployment (21 December 2026):** `versionCode` moves only when a build is deployed through Google Play or Firebase App Distribution; the bump is part of the deployment change and must be strictly greater than the highest code already published (ADR-028).
 - **`versionCode` starts at 3 (29 December 2026):** the previous app's last build declared `versionCode = 2` (v1 `app/build.gradle.kts` at `fcc8466`), so the app starts at `3` to install over any device carrying v1; nothing was ever uploaded to Play, so no published code is skipped (ADR-035). Supersedes ADR-028's starting value only; the deployment-time bump stays.
 - **Specification decisions (13 December 2026):** D-01, D-04..D-07, D-09 and D-11 are recorded in docs/tasks/README.md section 5. D-02 is also closed: nothing was ever uploaded to Play, so v2 starts at `versionCode = 3` / `versionName = 1.0.0` (ADR-035 raised the original `1` above v1's last build). D-03 (version table) is delegated to the agent and recorded in `docs/VERSIONS.md`; D-08 and D-10 remain owned by their named tasks.
+- **AI analysis as Phase 20, ADR-037..040 (31 December 2026):** on-device and cloud providers; keys built in while the owner is the only user and user-supplied before production; twelve entry points; consent before any cloud request; reports are not stored.
 - **Module per data section, ADR-020 (13 December 2026):** each data type has its own feature module holding its dashboard card; `:feature:dashboard` is a layout with slots composed by `:app`; `:feature:metrics` is kept for post-MVP detail. Supersedes the four-feature layout above.
 
 - **Duplicates across sources (13 December 2026):** repeated data is never summed or shown. Steps and calories use the Health Connect aggregate; sleep, exercise, heart rate and weight use our own deduplication, with the method set in No. 8.

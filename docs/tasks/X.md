@@ -60,22 +60,9 @@ or is re-scoped to the range selector alone. Do not plan the screens twice.
 
 ---
 
-## X-03 Optional LLM insights (`:core:ai` + `:feature:insights`)
+## X-03 (retired)
 
-**Planning prerequisites:** X-02 approved deterministic question/baseline semantics; P19-03; explicit user request to plan off-device processing. Before execution, the user must approve new modules/dependencies, provider, exact payload, consent UX and updated Play/Health Connect disclosures. Planning research may compare providers without keys or transmission.
-
-**Required deliverables in `docs/tasks/X-03.md`:**
-- Exact module/file/dependency allow-list and API signatures: provider-neutral request/response/error types, domain-only input from X-02 use cases, consent repository, invocation/cancellation/offline behavior, redaction and retention. Features still cannot import `:core:data` or HC SDK types.
-- A byte-level data inventory: every health value/date/unit/locale/timezone/device/app field that could leave the device, why necessary, aggregation/minimization, endpoint/host, transport, retention and whether provider training/logging applies. No raw record ids, Health Connect tokens, contacts, free text or signing/provider secrets in logs. User must approve the inventory and provider terms.
-- Explicit consent state machine: never consented, explanation, granted, revoked, request running, unavailable/offline, failure; revocation stops future sends and defines deletion of any local remote-response cache. Consent is separate from Health Connect permission and is never bundled/preselected.
-- Provider configuration uses `local.properties`/environment only; missing key produces a real disabled/unavailable UI state, not a fake insight or crash. X-00 must define whether missing-key behavior is a repository returning `Unavailable` or no provider binding; no silent no-op success. Keys are never committed or printed. No live provider call in routine tests.
-- Networking is a new capability requiring explicit manifest/dependency approval and supersedes v1's no-`INTERNET` invariant only for the approved build/scope. Update AGENTS/SC-08, Data safety, privacy policy and Health Connect third-party-sharing review before any release. Legal/compliance approval is a hard external gate.
-
-**Questions requiring explicit user/provider/legal decisions:** provider/model/region and terms; paid account/key ownership; exact payload and retention; training opt-out; consent copy and withdrawal/deletion; offline copy; rate limits/cost; whether responses are stored; Play Data safety answers; Health Connect policy eligibility; output disclaimer and prohibited advice; crash/reporting behavior. Do not select any of these by convention.
-
-**Required test plan:** consent transitions/persistence/revocation; payload allow-list and no-extra-field serialization; no token/id/log leakage; missing key disabled state; cancellation/timeouts/offline/server errors/malformed output; domain-only input and no HC reads from the provider; UI every state; contract tests with a local fake server only, no real external call. Live provider smoke test is separately user-authorized, uses synthetic non-health fixtures, and is not a release verification substitute.
-
-**Acceptance:** approved modules/provider/data inventory/consent/legal disclosures; exact APIs/files/tests; real failure/offline behavior; no secret or health value logged; no external call until explicit user authorization and consent. X-03 cannot be marked ready while any legal/data-sharing question is open.
+Moved to Phase 20 by SC-84: see [P20](P20.md).
 
 ---
 

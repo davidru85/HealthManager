@@ -25,7 +25,8 @@ Item IDs are stable (`P3-02`); reference them in commits and PRs. They change on
 | M3 MVP complete | 9-10 | 500 ms start goal met; manual matrix passes; SQLCipher on |
 | M4 Screens complete | 11 | Six lists and five details (P11-09..P11-20) merged and verified on the Pixel; hourly tables survive the migration and a DST day |
 | M5 Contacts release | 19 | Google approves health apps declaration |
-| M6 Post-MVP | After MVP | Product questions (phase X-02), LLM analysis (X-03), production (X-04) |
+| M6 AI analysis | 20 | Twelve entry points open a report; no key in a production artifact |
+| M7 Deferred | Deferred after the MVP | Product questions (X-02), production (X-04), connect-client 1.2.0 (X-05) |
 
 ---
 
@@ -551,12 +552,49 @@ specification is `docs/tasks/P17.md`.
 
 ---
 
-## After the MVP (P2)
+## Phase 20. AI analysis (P2)
+
+Formerly `X-03` (SC-84). Specification: `docs/tasks/P20.md`; decisions ADR-037..040.
+
+### 20.1 Decisions, entry points and domain
+
+- [ ] **P20-01** Accept ADR-037..040 and annotate the v1 invariants they replace.
+- [ ] **P20-02** Verify providers, model ids and on-device availability with real calls (V-19..V-22).
+- [ ] **P20-03** `AiPill`: analysis and ask labels, optional action.
+- [ ] **P20-04** Disabled pill on the dashboard and the five details (twelve screens in total).
+- [ ] **P20-05** AI models in `:core:model`.
+- [ ] **P20-06** Payload builder: dashboard and type trends.
+- [ ] **P20-07** Payload builder: days, sessions and entries.
+- [ ] **P20-08** Provider, key and consent ports; routing use case.
+
+### 20.2 Providers, consent and report
+
+- [ ] **P20-09** Module `:core:ai`, dependencies and `INTERNET`.
+- [ ] **P20-10** Prompts and payload serialization.
+- [ ] **P20-11** Gemini, OpenAI and OpenRouter clients.
+- [ ] **P20-12** On-device provider.
+- [ ] **P20-13** Build-time keys and Hilt wiring.
+- [ ] **P20-14** Cloud consent storage and Settings section.
+- [ ] **P20-15** Module `:feature:insights` and report ViewModel.
+- [ ] **P20-16** Report screen and Markdown subset.
+
+### 20.3 Activation and production readiness
+
+- [ ] **P20-17** Navigation and live pills.
+- [ ] **P20-18** Privacy policy, Data safety and documents.
+- [ ] **P20-19** Device verification.
+- [ ] **P20-20** User-supplied keys; no key in the artifact.
+- [ ] **P20-21** Compliance gates for production.
+
+**Done when:** every pill opens a report, cloud use needs consent, and no production artifact carries a key.
+
+---
+
+## Deferred after the MVP (P2)
 
 - [ ] **X-00** Write the detailed task spec for an X item (prerequisites, exact contracts, tests, verification) and get the user's review **before** any code. X items are not executable until this is done (SC-40).
 - [x] **X-01** Per-type detail screens: 7/30/90 day history with chart and list. **Scope moved:** the list and detail screens are delivered by phase 11 (P11-09..P11-20) without a 7/30/90 selector; this item stays `[ ]` until they are merged and then closes as delivered by that phase, or is re-scoped to the range selector alone. **State:** closed 2026-12-20, delivered by phase 11: six lists (`steps`, `sleep`, `exercise`, `weight`, `calories`, `heartrate`) and five details (`steps/{date}`, `sleep/{sessionId}`, `exercise/{sessionId}`, `heartrate/{date}`, `weight/{weightId}`), all merged. The 7/30/90 selector was explicitly out of scope, so no range control exists and this item does not become one.
 - [ ] **X-02** Product questions (sleep enough? moving enough? weight trend?) via personal baseline; no health scores or medical advice.
-- [ ] **X-03** `:core:ai` and `:feature:insights` with a common LLM provider interface; reads domain use cases only. Requires explicit consent, Play data-safety update, review of Health Connect third-party sharing policy.
 - [ ] **X-04** Google Play production release.
 - [ ] **X-05** Migrate to `connect-client` 1.2.0 once beta/stable.
 
