@@ -33,6 +33,10 @@ object SettingsKeys {
     const val HOURLY_BACKFILL_CURSOR_CALORIES = "hourly_backfill_cursor_calories"
     const val HOURLY_BACKFILL_DONE = "hourly_backfill_done"
 
+    /** The cloud-AI consent (ADR-040): the text version accepted and when. */
+    const val AI_CONSENT_VERSION = "ai_consent_version"
+    const val AI_CONSENT_AT = "ai_consent_at"
+
     const val DEFAULT_SYNC_INTERVAL_MINUTES = 240L
     const val MIN_SYNC_INTERVAL_MINUTES = 15L
 }

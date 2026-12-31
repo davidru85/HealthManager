@@ -86,4 +86,6 @@
     <string name="settings_status_title">Estado</string>
     <string name="settings_data_section">Datos</string>
     <string name="settings_access_section">Acceso</string>
+    <string name="ai_settings_title">Análisis de IA</string>
+    <string name="ai_cloud_switch">Permitir IA en la nube</string>
 </resources>

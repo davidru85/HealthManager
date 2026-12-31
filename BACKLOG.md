@@ -554,8 +554,8 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [x] **P19-11** Gemini, OpenAI and OpenRouter clients. Gemini and OpenAI built; OpenRouter deferred until a free private model answers (`docs/tasks/P19.md` §2).
 - [x] **P19-12** On-device provider.
 - [x] **P19-13** Build-time keys and Hilt wiring.
-- [~] **P19-14** Cloud consent storage and Settings section.
-- [ ] **P19-15** Module `:feature:insights` and report ViewModel.
+- [x] **P19-14** Cloud consent storage and Settings section.
+- [~] **P19-15** Module `:feature:insights` and report ViewModel.
 - [ ] **P19-16** Report screen and Markdown subset.
 
 ### 19.3 Activation and production readiness

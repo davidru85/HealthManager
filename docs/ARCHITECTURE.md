@@ -170,6 +170,9 @@ download), `AiConsentRepository` and, inside the providers, `AiKeyProvider`. It 
 of `AiProviderId`, or only the picked one, and never calls a cloud provider without a consent of the current
 `AI_CONSENT_VERSION`.
 
+`AiConsentRepositoryImpl` (`:core:data`) keeps the consent in the `settings` DataStore, so wiping local data
+revokes it. Settings asks for it with `AiConsentDialog` (`:core:ui`) through `AiSettingsViewModel`.
+
 ## Presentation
 
 - Each screen subscribes to Room and `SyncStatus`; first value comes from disk.

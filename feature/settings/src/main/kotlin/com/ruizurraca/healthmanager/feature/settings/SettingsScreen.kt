@@ -36,6 +36,7 @@ import com.ruizurraca.healthmanager.core.designsystem.hmGroupPosition
 import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.designsystem.shape
 import com.ruizurraca.healthmanager.core.model.HealthDataType
+import com.ruizurraca.healthmanager.core.ui.AiConsentDialog
 import com.ruizurraca.healthmanager.core.designsystem.R as DsR
 
 /**
@@ -61,9 +62,12 @@ fun SettingsScreen(
     onOpenPrivacy: (String) -> Unit = {},
     /** P13-07: the design puts a round back button in Settings. `:app` pops the back stack. */
     onBack: () -> Unit = {},
+    ai: AiSettingsUiState = AiSettingsUiState(),
+    aiActions: AiSettingsActions = AiSettingsActions.NONE,
 ) {
     EdgeToEdgeContent(modifier = modifier) {
         DataDialogs(state, dataActions)
+        if (ai.dialogVisible) AiConsentDialog(onAllow = aiActions.allow, onDecline = aiActions.decline)
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().testTag("settings.list"),
@@ -102,6 +106,7 @@ fun SettingsScreen(
                     sources = sources,
                     dataActions = dataActions,
                     privacyUrl = privacyUrl,
+                    ai = ai to aiActions,
                 )
             }
         }
@@ -115,6 +120,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.sections(
     sources: Map<com.ruizurraca.healthmanager.core.model.HealthDataType, List<SourceRow>>,
     dataActions: DataActions,
     privacyUrl: String?,
+    ai: Pair<AiSettingsUiState, AiSettingsActions>,
 ) {
     section(tag = "settings.heading.sync", titleRes = R.string.settings_sync_section) {
         Text(
@@ -151,6 +157,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.sections(
             )
         }
     }
+    aiSection(ai.first, ai.second)
     dataControls(state, dataActions, privacyUrl, callbacks.onOpenPrivacy)
 }
 
