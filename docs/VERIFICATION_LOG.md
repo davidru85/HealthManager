@@ -347,6 +347,19 @@ Whether the Gemini key's project has billing enabled cannot be read from a call;
 `gemini-3.5-flash-lite`; no free OpenRouter model answers under both restrictions (2 listed, HTTP 400 and 429).
 Next check due 2027-01-02.
 
+**V-23, structured answers, 2027-01-01** (run at the owner's request, owner's keys, an invented night without
+`stages` or heart-rate segments, language `French (France)`, the v2 sleep texts of `docs/tasks/P19-prompts.md`).
+
+| Check | Observed |
+|---|---|
+| Gemini, `generationConfig.responseMimeType: application/json` + `responseJsonSchema` | HTTP 200, valid JSON of the schema, 2.0 s, 1504 in and 583 out. One `text` of 247 characters with `maxLength` 220. **French with no accents or apostrophes.** |
+| OpenAI, `response_format: {type: json_schema, json_schema: {name, strict: true, schema}}` | HTTP 200 with `maxLength`, `maxItems` and null unions, 9.6 s, 1583 in and 1169 out (736 reasoning), all limits kept, correct French. A first attempt got no answer within 90 s. |
+| On-device (ML Kit) | **Not run**: needs a supported phone. Its structured output is experimental and needs `genai-schema` and its KSP compiler, so it is not used: plain JSON asked in the prompt. |
+
+One call per provider, so none of this is a rate. Gemini also advised limiting screens and said the heart rate rose
+until waking, neither of which is in the data: the night screen text asks how the rate moved even without
+segments (P19-29).
+
 **Owner's assumptions, 2026-12-31 (not observations).**
 
 - A cloud call that works from the computer is assumed to work from the app once the manifest declares
