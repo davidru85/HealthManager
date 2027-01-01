@@ -24,7 +24,7 @@ PROMPTS = ROOT / "core/ai/src/main/resources/prompts"
 FIXTURES = ROOT / "tools/ai-fixtures"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 OPENAI_MODEL = "gpt-6-luna"
-OPENROUTER_MODEL = "z-ai/glm-5.3:free"
+OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1214"
 TOPICS = ["steps", "calories", "sleep", "stages", "heart_rate", "exercise", "weight", "routine", "connection"]
 LIMITS = {"headline": 80, "assessment": 700}
 ITEMS = {"wentWell": ("title", "text"), "toImprove": ("title", "text", "advice")}
@@ -200,12 +200,11 @@ def ask_gemini(secret, prompt):
     return status, "".join(part.get("text", "") for part in parts)
 
 
-def ask_chat(url, model, secret, prompt, routing=None):
+def ask_chat(url, model, secret, prompt, extra=None):
     body = {"model": model, "messages": [{"role": "user", "content": prompt}],
             "response_format": {"type": "json_schema", "json_schema":
                                 {"name": "health_report", "strict": True, "schema": schema(True)}}}
-    if routing:
-        body["provider"] = routing
+    body.update(extra or {})
     status, data = post(url, {"Authorization": f"Bearer {secret}"}, body)
     choices = data.get("choices") if status == 200 else None
     return status, (choices[0]["message"].get("content") or "") if choices else ""
@@ -217,7 +216,8 @@ def ask_openai(secret, prompt):
 
 def ask_openrouter(secret, prompt):
     return ask_chat("https://openrouter.ai/api/v1/chat/completions", OPENROUTER_MODEL, secret, prompt,
-                    {"data_collection": "deny", "zdr": True})
+                    {"provider": {"data_collection": "deny", "zdr": True, "require_parameters": True},
+                     "reasoning": {"effort": "low"}})
 
 
 PROVIDERS = {"gemini": ("GEMINI_API_KEY", ask_gemini), "openai": ("CHATGPT_API_KEY", ask_openai),

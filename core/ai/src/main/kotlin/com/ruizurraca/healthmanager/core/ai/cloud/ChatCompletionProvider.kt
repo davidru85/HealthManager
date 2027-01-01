@@ -20,13 +20,16 @@ abstract class ChatCompletionProvider(
     /** OpenRouter's rules for choosing who runs the model; null sends none. */
     protected open val routing: JsonObject? = null
 
+    /** How much the model thinks before answering; null leaves its default. */
+    protected open val reasoning: JsonObject? = null
+
     override fun HttpRequestBuilder.authorizedBody(
         key: String,
         prompt: String,
     ): String {
         bearerAuth(key)
         val messages = listOf(ChatMessage("user", prompt))
-        return aiJson.encodeToString(ChatRequest(model, messages, responseFormat(), routing))
+        return aiJson.encodeToString(ChatRequest(model, messages, responseFormat(), routing, reasoning))
     }
 
     override fun textOf(body: String): String =

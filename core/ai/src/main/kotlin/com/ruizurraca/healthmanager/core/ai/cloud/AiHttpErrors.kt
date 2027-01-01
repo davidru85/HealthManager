@@ -12,7 +12,8 @@ internal fun failureOf(
 ): AiFailure =
     when (status) {
         HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden -> AiFailure.KeyRejected
-        HttpStatusCode.TooManyRequests -> AiFailure.QuotaExceeded
+        // 402: the account has no credit left.
+        HttpStatusCode.TooManyRequests, HttpStatusCode.PaymentRequired -> AiFailure.QuotaExceeded
         HttpStatusCode.PayloadTooLarge -> AiFailure.TooLarge
         HttpStatusCode.BadRequest ->
             if (CONTEXT_TOO_LONG.any { it in body }) AiFailure.TooLarge else unknown(status)

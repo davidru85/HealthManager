@@ -19,6 +19,7 @@ internal data class ChatRequest(
     val messages: List<ChatMessage>,
     @SerialName("response_format") val responseFormat: JsonObject,
     val provider: JsonObject? = null,
+    val reasoning: JsonObject? = null,
 )
 
 @Serializable

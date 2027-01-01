@@ -467,5 +467,5 @@ Google's on-device translator (a new dependency and a download per language), wh
 ## 22. P19-11 — try OpenRouter
 
 Accept the new consent question (it now names OpenRouter), pick "OpenRouter" and write a few reports, in Spanish.
-Its free model has been asked one sentence so far: nothing is known about the quality of its reports or how often
-it refuses for its free limits.
+The model is paid (`deepseek/deepseek-v4.1-flash-1214`), so the account needs credit. No report has been written
+with it: nothing is known about its quality or how long it takes.

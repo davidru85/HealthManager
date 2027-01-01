@@ -131,8 +131,11 @@ class CloudProvidersTest {
             assertThat(request.url.toString()).isEqualTo("https://openrouter.ai/api/v1/chat/completions")
             assertThat(request.headers["Authorization"]).isEqualTo("Bearer r-key")
             val body = request.body.toByteArray().decodeToString()
-            assertThat(body).contains("\"model\":\"z-ai/glm-5.3:free\"")
-            assertThat(body).contains("\"provider\":{\"data_collection\":\"deny\",\"zdr\":true}")
+            assertThat(body).contains("\"model\":\"deepseek/deepseek-v4.1-flash-1214\"")
+            assertThat(body).contains(
+                "\"provider\":{\"data_collection\":\"deny\",\"zdr\":true,\"require_parameters\":true}",
+            )
+            assertThat(body).contains("\"reasoning\":{\"effort\":\"low\"}")
             assertThat(body).contains("\"response_format\":{\"type\":\"json_schema\"")
             assertThat(body).doesNotContain("r-key")
         }
@@ -142,13 +145,14 @@ class CloudProvidersTest {
         runTest {
             openAi(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
 
-            assertThat(
+            val body =
                 requests
                     .single()
                     .body
                     .toByteArray()
-                    .decodeToString(),
-            ).doesNotContain("\"provider\"")
+                    .decodeToString()
+            assertThat(body).doesNotContain("\"provider\"")
+            assertThat(body).doesNotContain("\"reasoning\"")
         }
 
     @Test
@@ -158,7 +162,13 @@ class CloudProvidersTest {
 
             assertThat(report).isEqualTo(
                 AiOutcome.Success(
-                    AiReport(content, payload, AiProviderId.OPENROUTER, "z-ai/glm-5.3:free", clock.instant()),
+                    AiReport(
+                        content,
+                        payload,
+                        AiProviderId.OPENROUTER,
+                        "deepseek/deepseek-v4.1-flash-1214",
+                        clock.instant(),
+                    ),
                 ),
             )
             assertThat(
@@ -202,6 +212,7 @@ class CloudProvidersTest {
                     (HttpStatusCode.Unauthorized to "{}") to AiFailure.KeyRejected,
                     (HttpStatusCode.Forbidden to "{}") to AiFailure.KeyRejected,
                     (HttpStatusCode.TooManyRequests to "{}") to AiFailure.QuotaExceeded,
+                    (HttpStatusCode.PaymentRequired to "{}") to AiFailure.QuotaExceeded,
                     (HttpStatusCode.PayloadTooLarge to "{}") to AiFailure.TooLarge,
                     (HttpStatusCode.BadRequest to """{"error":{"code":"context_length_exceeded"}}""")
                         to AiFailure.TooLarge,

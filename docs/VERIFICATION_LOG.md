@@ -352,6 +352,12 @@ with `data_collection: "deny"` and `zdr: true` (HTTP 200; `scaledown/toolcall:fr
 added. One request with an invented sentence: report quality, languages, structured output and rate limits of this
 model are **not verified**. Its only listed host that day: Decart. Next check due 2027-01-03.
 
+**V-25, OpenRouter model changed, 2027-01-01** (owner's choice, after problems with the free model). Public lists
+only, nothing sent: `deepseek/deepseek-v4.1-flash-1214` has dozens of zero-retention hosts, most honouring
+structured outputs; list price 0.15 / 0.60 USD per million tokens, higher in some weekday hours. Reasoning defaults
+to `high`, so the app asks for `low`. **Not verified:** that a request under `data_collection: "deny"`, `zdr` and
+`require_parameters` is served, report quality and duration.
+
 **V-23, structured answers, 2027-01-01** (run at the owner's request, owner's keys, an invented night without
 `stages` or heart-rate segments, language `French (France)`, the v2 sleep texts of `docs/tasks/P19-prompts.md`).
 

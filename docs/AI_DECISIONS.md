@@ -249,4 +249,4 @@ describe the situation before those calls.
 | 3.1 | Which model names | Decided 2026-12-31: `gemini-3.5-flash-lite`, `gpt-6-luna` | review every two days |
 | 3.2 | Gemini billing and distribution | Undecided | P20-03 and P19-21 |
 | 3.3 | On-device windows | 14 and 30 days | P19-06 |
-| 3.4 | Pay for OpenAI or OpenRouter? | Decided 2026-12-31: cheap OpenAI model; OpenRouter free only; added 2027-01-01 (V-24) | recurring check |
+| 3.4 | Pay for OpenAI or OpenRouter? | Decided 2026-12-31: cheap OpenAI model; OpenRouter added 2027-01-01 with a cheap paid model (V-25) | recurring check |

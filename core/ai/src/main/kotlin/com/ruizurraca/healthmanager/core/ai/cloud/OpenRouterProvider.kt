@@ -26,5 +26,10 @@ class OpenRouterProvider(
         buildJsonObject {
             put("data_collection", "deny")
             put("zdr", true)
+            // Only a host that honours the JSON schema and the reasoning effort.
+            put("require_parameters", true)
         }
+
+    /** The default, "high", can outlast the request's timeout. */
+    override val reasoning = buildJsonObject { put("effort", "low") }
 }
