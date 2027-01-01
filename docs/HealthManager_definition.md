@@ -796,6 +796,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 ### Decision log
 
 - **AI report quality, ADR-042 (1 January 2027):** reports carry app-computed summaries of the previous 30 days (consent version 2), may quote two sourced general figures for sleep and activity, come back as structured data that the app draws, and their prompts are replaceable resource files.
+- **Report assessment and export, ADR-043 (1 January 2027, proposed):** the report opens with a plain-language assessment with habit advice, and can be shared as PDF or Markdown.
 - **compileSdk 37, ADR-023 (14 December 2026):** the AndroidX releases the app needs require API 37 to compile; `compileSdk` moves to 37 while `targetSdk` stays 36 and `minSdk` 34 (ADR-003 unchanged).
 - **Toolchain versions (13 December 2026):** Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21 and the rest of the approved table are in `docs/VERSIONS.md`; `gradle/libs.versions.toml` is the source of truth. AGP 9.x is deferred because it switches to built-in Kotlin.
 - **Non-functional requirements, ADR-021 (13 December 2026):** English and Spanish UI, Material 3 light/dark following the system with dynamic colour on Android 12+, and an accessibility baseline of 48 dp targets, described icons, AA contrast, 200 % font scale and one merged semantics node per card.
