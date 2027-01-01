@@ -534,7 +534,7 @@ specification is `docs/tasks/P17.md`.
 
 ## Phase 19. AI analysis (P2)
 
-Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..040.
+Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..040 and ADR-042.
 
 ### 19.1 Decisions, entry points and domain
 
@@ -565,6 +565,18 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [~] **P19-19** Device verification. **State:** the checklist is in `docs/VERIFICATION_LOG.md`; **open, owner:** run it on the phone (`docs/user_actions.md` item 18).
 - [ ] **P19-20** User-supplied keys; no key in the artifact.
 - [ ] **P19-21** Compliance gates for production.
+
+### 19.4 Report quality (one-off fourth sub-phase, SC-86)
+
+- [ ] **P19-22** Accept ADR-042 and the prompt texts (`docs/tasks/P19-prompts.md`).
+- [ ] **P19-23** Verify how each provider returns structured answers (V-23).
+- [ ] **P19-24** Prompts as replaceable resource files, behaviour unchanged.
+- [ ] **P19-25** Consent version 2 and privacy policy.
+- [ ] **P19-26** App-computed comparison figures in the payload.
+- [ ] **P19-27** Structured report model and parser.
+- [ ] **P19-28** Visual report screen with the app's own figures.
+- [ ] **P19-29** The new prompts for the twelve screens.
+- [ ] **P19-30** Quality check on real providers and the phone.
 
 **Done when:** every pill opens a report, cloud use needs consent, and no production artifact carries a key.
 
