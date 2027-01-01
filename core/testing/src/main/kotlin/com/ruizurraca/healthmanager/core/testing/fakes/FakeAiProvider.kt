@@ -4,10 +4,15 @@ import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
+import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiFinding
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
+import com.ruizurraca.healthmanager.core.model.ai.AiTone
+import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import java.time.Instant
@@ -32,8 +37,18 @@ class FakeAiProvider(
         payloads += payload
         thrown?.let { throw it }
         return failure?.let(AiOutcome::Failure)
-            ?: AiOutcome.Success(AiReport("## $language", id, "fake", Instant.EPOCH))
+            ?: AiOutcome.Success(AiReport(content(language), payload, id, "fake", Instant.EPOCH))
     }
 
     override fun download(): Flow<AiAvailability> = downloads.asFlow()
+
+    private fun content(language: String) =
+        AiReportContent(
+            headline = "## $language",
+            summary = "",
+            findings = listOf(AiFinding(AiTopic.ROUTINE, "", "fake", AiComparison.UNKNOWN, AiTone.NEUTRAL)),
+            actions = emptyList(),
+            reference = null,
+            missing = null,
+        )
 }

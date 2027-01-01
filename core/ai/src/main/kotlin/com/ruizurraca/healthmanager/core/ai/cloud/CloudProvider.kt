@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.core.ai.cloud
 
+import com.ruizurraca.healthmanager.core.ai.answer.plainContent
 import com.ruizurraca.healthmanager.core.ai.prompt.AiPromptBuilder
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiKeyProvider
@@ -55,15 +56,17 @@ abstract class CloudProvider(
         language: String,
     ): AiOutcome {
         val key = key() ?: return AiOutcome.Failure(AiFailure.NoProvider)
-        return runCatching { send(key, prompts.build(payload, language)) }.getOrElse(::failed)
+        return runCatching { send(key, payload, language) }.getOrElse(::failed)
     }
 
     private fun key() = keys.key(id)?.takeIf { it.isNotBlank() }
 
     private suspend fun send(
         key: String,
-        prompt: String,
+        facts: AiPayload,
+        language: String,
     ): AiOutcome {
+        val prompt = prompts.build(facts, language)
         val response =
             client.post(url) {
                 contentType(ContentType.Application.Json)
@@ -75,7 +78,7 @@ abstract class CloudProvider(
         return if (text.isBlank()) {
             AiOutcome.Failure(AiFailure.EmptyResponse)
         } else {
-            AiOutcome.Success(AiReport(text, id, model, clock.instant()))
+            AiOutcome.Success(AiReport(plainContent(text), facts, id, model, clock.instant()))
         }
     }
 

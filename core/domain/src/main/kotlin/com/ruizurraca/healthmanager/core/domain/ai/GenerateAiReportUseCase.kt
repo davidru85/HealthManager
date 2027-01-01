@@ -69,8 +69,18 @@ class GenerateAiReportUseCase(
             outcome = provider.generate(payload, language)
             if (outcome is AiOutcome.Success) break
         }
-        return outcome
+        return withFullFacts(outcome, scope)
     }
+
+    /** The figures on screen do not depend on how much the chosen model could read. */
+    private suspend fun withFullFacts(
+        outcome: AiOutcome,
+        scope: AiScope,
+    ): AiOutcome =
+        when (outcome) {
+            is AiOutcome.Failure -> outcome
+            is AiOutcome.Success -> AiOutcome.Success(outcome.report.copy(facts = build(scope, AiBudget.FULL)))
+        }
 
     private val AiProviderId.needsConsent: Boolean
         get() = this != AiProviderId.ON_DEVICE

@@ -17,5 +17,6 @@
     <string name="ai_error_key">The API key was rejected.</string>
     <string name="ai_error_quota">The provider\'s limit was reached. Try again later.</string>
     <string name="ai_error_generic">The report could not be generated.</string>
+    <string name="ai_error_unreadable">The AI\'s answer could not be read. Try again.</string>
     <string name="ai_retry">Try again</string>
 </resources>

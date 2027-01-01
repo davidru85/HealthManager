@@ -17,5 +17,6 @@
     <string name="ai_error_key">La clave de API no es válida.</string>
     <string name="ai_error_quota">Se ha alcanzado el límite del proveedor. Inténtalo más tarde.</string>
     <string name="ai_error_generic">No se ha podido generar el informe.</string>
+    <string name="ai_error_unreadable">No se pudo leer la respuesta de la IA. Inténtalo de nuevo.</string>
     <string name="ai_retry">Reintentar</string>
 </resources>

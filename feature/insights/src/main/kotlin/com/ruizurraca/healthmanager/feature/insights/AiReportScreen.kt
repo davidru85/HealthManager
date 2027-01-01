@@ -166,7 +166,7 @@ private fun ProviderRow(
 
 @Composable
 private fun Report(report: AiReport) {
-    AiMarkdownView(report.markdown)
+    AiMarkdownView(report.content.findings.joinToString("\n\n") { it.text })
     Text(
         text = "${report.provider.displayName()} · ${report.model}",
         style = HmType.caption,

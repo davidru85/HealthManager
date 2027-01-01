@@ -5,6 +5,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
+import com.ruizurraca.healthmanager.core.ai.answer.plainContent
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
@@ -95,7 +96,15 @@ class OnDeviceProviderTest {
     fun `given room in the context then a report`() =
         runTest {
             assertThat(generate()).isEqualTo(
-                AiOutcome.Success(AiReport("## Report", AiProviderId.ON_DEVICE, "gemini-nano", clock.instant())),
+                AiOutcome.Success(
+                    AiReport(
+                        plainContent("## Report"),
+                        payload,
+                        AiProviderId.ON_DEVICE,
+                        "gemini-nano",
+                        clock.instant(),
+                    ),
+                ),
             )
         }
 

@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.core.ai.local
 
 import com.google.mlkit.genai.common.GenAiException
+import com.ruizurraca.healthmanager.core.ai.answer.plainContent
 import com.ruizurraca.healthmanager.core.ai.prompt.AiPromptBuilder
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
@@ -43,12 +44,16 @@ class OnDeviceProvider internal constructor(
         language: String,
     ): AiOutcome {
         if (availability() != AiAvailability.AVAILABLE) return AiOutcome.Failure(AiFailure.NoProvider)
-        return runCatching { answer(prompts.build(payload, language)) }.getOrElse(::failed)
+        return runCatching { answer(payload, language) }.getOrElse(::failed)
     }
 
     override fun download(): Flow<AiAvailability> = model.download()
 
-    private suspend fun answer(prompt: String): AiOutcome {
+    private suspend fun answer(
+        facts: AiPayload,
+        language: String,
+    ): AiOutcome {
+        val prompt = prompts.build(facts, language)
         if (model.countTokens(prompt) + MAX_OUTPUT_TOKENS > model.tokenLimit()) {
             return AiOutcome.Failure(AiFailure.TooLarge)
         }
@@ -56,7 +61,7 @@ class OnDeviceProvider internal constructor(
         return if (text.isBlank()) {
             AiOutcome.Failure(AiFailure.EmptyResponse)
         } else {
-            AiOutcome.Success(AiReport(text, id, MODEL_NAME, clock.instant()))
+            AiOutcome.Success(AiReport(plainContent(text), facts, id, MODEL_NAME, clock.instant()))
         }
     }
 

@@ -50,6 +50,26 @@ class GenerateAiReportUseCaseTest {
     private fun AiOutcome.failure() = (this as AiOutcome.Failure).failure
 
     @Test
+    fun `given an on-device report then its facts are the full payload`() =
+        runTest {
+            withData()
+
+            val facts = (report() as AiOutcome.Success).report.facts
+
+            assertThat(facts.steps.size).isEqualTo(30)
+        }
+
+    @Test
+    fun `given Unreadable in automatic mode then the next provider is tried`() =
+        runTest {
+            withData()
+            consent.grant()
+            device.failure = AiFailure.Unreadable
+
+            assertThat(report().provider()).isEqualTo(GEMINI)
+        }
+
+    @Test
     fun `given automatic mode then the on-device provider goes first with its budget`() =
         runTest {
             withData()

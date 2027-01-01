@@ -17,14 +17,23 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiPayload
+import com.ruizurraca.healthmanager.core.model.ai.AiPeriod
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
+import com.ruizurraca.healthmanager.core.model.ai.AiScope
+import com.ruizurraca.healthmanager.core.model.ai.AiTone
+import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.Instant
+import java.time.LocalDate
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
@@ -142,7 +151,30 @@ class AiReportScreenTest {
     @Test
     fun `given a report at font scale 2 in the dark then headings are headings and the writer is named`() {
         val report =
-            AiReport("## Summary\n- one\n---\n> [!TIP] Rest.", AiProviderId.GEMINI, "gemini-x", Instant.EPOCH)
+            AiReport(
+                content =
+                    AiReportContent(
+                        headline = "h",
+                        summary = "",
+                        findings =
+                            listOf(
+                                AiFinding(
+                                    AiTopic.ROUTINE,
+                                    "",
+                                    "## Summary\n- one\n---\n> [!TIP] Rest.",
+                                    AiComparison.UNKNOWN,
+                                    AiTone.NEUTRAL,
+                                ),
+                            ),
+                        actions = emptyList(),
+                        reference = null,
+                        missing = null,
+                    ),
+                facts = AiPayload(AiScope.Dashboard, AiPeriod(LocalDate.EPOCH, LocalDate.EPOCH)),
+                provider = AiProviderId.GEMINI,
+                model = "gemini-x",
+                createdAt = Instant.EPOCH,
+            )
         render(AiReportUiState.Report(report), title = AiReportTitle.SESSION, fontScale = 2f, dark = true)
 
         composeRule.onNodeWithText("Session report").assertIsDisplayed()

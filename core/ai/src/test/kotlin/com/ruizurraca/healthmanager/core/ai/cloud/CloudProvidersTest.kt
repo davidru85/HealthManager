@@ -5,6 +5,7 @@ import assertk.assertions.contains
 import assertk.assertions.doesNotContain
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import com.ruizurraca.healthmanager.core.ai.answer.plainContent
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
@@ -95,11 +96,19 @@ class CloudProvidersTest {
 
             assertThat(fromGemini).isEqualTo(
                 AiOutcome.Success(
-                    AiReport("## A\nB", AiProviderId.GEMINI, "gemini-3.5-flash-lite", clock.instant()),
+                    AiReport(
+                        plainContent("## A\nB"),
+                        payload,
+                        AiProviderId.GEMINI,
+                        "gemini-3.5-flash-lite",
+                        clock.instant(),
+                    ),
                 ),
             )
             assertThat(fromOpenAi).isEqualTo(
-                AiOutcome.Success(AiReport("## A\nB", AiProviderId.OPENAI, "gpt-6-luna", clock.instant())),
+                AiOutcome.Success(
+                    AiReport(plainContent("## A\nB"), payload, AiProviderId.OPENAI, "gpt-6-luna", clock.instant()),
+                ),
             )
         }
 
