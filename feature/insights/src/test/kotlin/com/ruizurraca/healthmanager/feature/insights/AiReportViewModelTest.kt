@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
 import com.ruizurraca.healthmanager.core.domain.ai.BuildAiPayloadUseCase
 import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
+import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.model.DailySteps
@@ -115,6 +116,7 @@ class AiReportViewModelTest {
             GenerateAiReportUseCase(providers, build, consent),
             consent,
             spanish,
+            Formatters(spanish) { ZoneOffset.UTC },
             SavedStateHandle(mapOf("kind" to kind)),
         )
     }

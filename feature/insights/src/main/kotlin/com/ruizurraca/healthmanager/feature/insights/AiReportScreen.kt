@@ -31,7 +31,6 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmSection
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
-import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.ui.AiConsentDialog
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
 import com.ruizurraca.healthmanager.core.ui.R as UiR
@@ -84,7 +83,7 @@ private fun Body(
             AiReportUiState.Downloading -> Progress(stringResource(R.string.ai_download_model))
             AiReportUiState.Generating -> Progress(stringResource(R.string.ai_generating))
             is AiReportUiState.Choose -> Choice(state, actions)
-            is AiReportUiState.Report -> Report(state.report)
+            is AiReportUiState.Report -> AiReportCards(state.report, state.figures)
             is AiReportUiState.Failed -> Failure(state.failure, actions.retry)
         }
     }
@@ -162,17 +161,6 @@ private fun ProviderRow(
             hint?.let { Text(it, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
-}
-
-@Composable
-private fun Report(report: AiReport) {
-    AiMarkdownView(report.content.findings.joinToString("\n\n") { it.text })
-    Text(
-        text = "${report.provider.displayName()} · ${report.model}",
-        style = HmType.caption,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag("ai.report.writer"),
-    )
 }
 
 @Composable

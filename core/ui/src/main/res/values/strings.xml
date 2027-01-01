@@ -45,4 +45,11 @@
     <string name="ai_consent_body">To write a report, the data shown on the screen you ask about and its period, with a summary of your previous 30 days to compare against, is sent to Google (Gemini) or OpenAI. It can include steps, sleep, weight, heart rate, calories and exercise. Those companies handle it under their own terms. Nothing is sent until you tap the AI button. You can turn this off in Settings.</string>
     <string name="ai_consent_accept">Allow</string>
     <string name="ai_consent_decline">Not now</string>
+    <string name="exercise_type_running">Running</string>
+    <string name="exercise_type_walking">Walking</string>
+    <string name="exercise_type_biking">Biking</string>
+    <string name="exercise_type_strength">Strength training</string>
+    <string name="exercise_type_swimming">Swimming</string>
+    <string name="exercise_type_yoga">Yoga</string>
+    <string name="exercise_type_other">Exercise</string>
 </resources>

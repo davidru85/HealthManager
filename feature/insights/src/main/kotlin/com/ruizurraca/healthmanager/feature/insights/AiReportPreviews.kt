@@ -2,9 +2,23 @@ package com.ruizurraca.healthmanager.feature.insights
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.model.SleepStageGroup
+import com.ruizurraca.healthmanager.core.model.ai.AiAction
+import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiPayload
+import com.ruizurraca.healthmanager.core.model.ai.AiPeriod
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
+import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
+import com.ruizurraca.healthmanager.core.model.ai.AiScope
+import com.ruizurraca.healthmanager.core.model.ai.AiTone
+import com.ruizurraca.healthmanager.core.model.ai.AiTopic
+import java.time.Instant
+import java.time.LocalDate
 
 @Composable
 private fun Sample(
@@ -31,3 +45,49 @@ private fun AiReportGeneratingPreview() {
 private fun AiReportFailedPreview() {
     Sample(AiReportUiState.Failed(AiFailure.Offline))
 }
+
+@Preview(name = "Report", showBackground = true, heightDp = 1400)
+@Composable
+private fun AiReportReportPreview() {
+    Sample(AiReportUiState.Report(PREVIEW_REPORT, PREVIEW_FIGURES))
+}
+
+@Preview(name = "Report, dark, large font", showBackground = true, fontScale = 2f, heightDp = 2400)
+@Composable
+private fun AiReportReportDarkPreview() {
+    Sample(AiReportUiState.Report(PREVIEW_REPORT, PREVIEW_FIGURES), dark = true)
+}
+
+private val PREVIEW_REPORT =
+    AiReport(
+        content =
+            AiReportContent(
+                headline = "You slept less than usual",
+                summary = "You went to bed later and woke up at your usual time.",
+                findings =
+                    listOf(
+                        AiFinding(AiTopic.SLEEP, "Later bedtime", "00:20.", AiComparison.LOWER, AiTone.IMPROVE),
+                    ),
+                actions = listOf(AiAction("Earlier to bed", "Try 23:30 tonight.")),
+                reference = "Adults are advised to sleep 7 hours or more.",
+                missing = null,
+            ),
+        facts = AiPayload(AiScope.Dashboard, AiPeriod(LocalDate.EPOCH, LocalDate.EPOCH)),
+        provider = AiProviderId.GEMINI,
+        model = "model",
+        createdAt = Instant.EPOCH,
+    )
+
+private val PREVIEW_FIGURES =
+    AiReportFigures(
+        accent = AccentKey.SLEEP,
+        tiles =
+            listOf(
+                AiTile(
+                    R.string.ai_tile_asleep,
+                    AiValue.Text("5 h 52 min"),
+                    AiDifference(false, R.string.ai_less_than_usual, "1 h 3 min"),
+                ),
+            ),
+        chart = AiChart.Stages(R.string.ai_chart_stages, listOf(AiStageShare(SleepStageGroup.DEEP, 16, 17))),
+    )
