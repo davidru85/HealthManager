@@ -1,0 +1,10 @@
+Screen: the home summary of everything tracked.
+Data: "stats" per metric (today, average of the last 7 days, average of the 30 days before those) and daily rows of
+recent days: steps, calories (totalKcal includes what the body burns at rest; activeKcal is movement only), sleep
+(by the morning the person woke up), heart rate (restingBpm is the rate at rest), weight, exercise.
+Write:
+1. headline: the single most useful thing about this week.
+2. findings: the 2 to 4 metrics that changed most or matter most, one finding each. Skip metrics with little data.
+3. One finding with topic "connection" only if the daily rows show two metrics moving together on at least 14 days
+   that have both. Otherwise none.
+4. actions: at most 3, small enough to do this week, each tied to a finding.

@@ -1,0 +1,21 @@
+Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
+the listed values in English. Use only the data below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
+score, no population values except under "General guidance".
+
+Screen: the list of daily steps.
+Data: daily totals (recent days), "weeks" (older weekly averages over the days with data) and "stats": average of
+the last 30 days and of the 30 before, best and lowest day, weekday and weekend averages.
+Write:
+1. headline: are you walking more, less or about the same as before, with the two averages.
+2. findings: the direction over time; weekdays against weekends; how steady the days are; the best day.
+3. actions: 1 or 2, based on the weekday or weekend pattern you found, as a small step above the recent average.
+Do not mention any step target.
+
+Answer with only this JSON, short texts:
+{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
+"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
+At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+
+DATA:
+{"scope":"TYPE_TREND","period":{"from":"2026-01-01","to":"2026-12-31"},"unitSystem":"METRIC","steps":[{"date":"2026-12-31","total":498}],"weeks":[{"weekStart":"2026-01-05","daysWithData":6,"average":8400.0}]}

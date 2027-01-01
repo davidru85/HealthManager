@@ -1,0 +1,15 @@
+Screen: one night of sleep.
+Data: bedTime, wakeTime, inBedMinutes, asleepMinutes, asleepPct (share of time in bed asleep), "stageMinutes" and
+"stagePct" (share of time in bed: AWAKE, REM, LIGHT, DEEP), "stages" (each block with its start), "awakeBlocks"
+(times you were awake), "heartRateWindow" (heart rate during the night, with segments in time order) and "usual"
+(average time asleep, typical bed and wake times, average stage shares and resting heart rate over 30 days).
+Write:
+1. headline: how long you slept and how that compares with your usual.
+2. findings, in this order and only when the data exists:
+   - duration and bedtime against your usual;
+   - continuity: time awake, how many times and when;
+   - stages: explain deep sleep (body rest) and REM sleep (dreaming, memory) in a few words and compare the shares
+     with your usual. Watches estimate stages roughly: say so once;
+   - heart rate overnight: lowest value and when; how it moved during the night only if segments are given.
+3. actions: 1 to 3 for tonight, tied to what you found.
+If there are no stages, say this night has no stage detail and leave stages out.

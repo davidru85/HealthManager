@@ -42,10 +42,11 @@ class AiPromptBuilderTest {
     private fun assertGolden(
         name: String,
         payload: AiPayload,
+        compact: Boolean = false,
     ) {
         val golden = checkNotNull(javaClass.getResource("/prompts/$name.txt")) { "missing golden $name" }.readText()
 
-        assertThat(builder.build(payload, "English") + "\n").isEqualTo(golden)
+        assertThat(builder.build(payload, "English", compact) + "\n").isEqualTo(golden)
     }
 
     private val window =
@@ -79,68 +80,100 @@ class AiPromptBuilderTest {
             exercise = listOf(AiExercise(day, time("18:48"), "exercise_type_walking", 62)),
         )
 
-    @Test
-    fun `given the dashboard scope then the prompt matches its golden file`() = assertGolden("dashboard", dashboard)
+    /** One payload per file under `screens/`. */
+    private val screens: Map<String, AiPayload> by lazy {
+        mapOf(
+            "dashboard" to dashboard,
+            "trend_steps" to
+                payload(AiScope.TypeTrend(HealthDataType.STEPS), LocalDate.of(2026, 1, 1)).copy(
+                    steps = listOf(AiSteps(day, 498)),
+                    weeks = listOf(AiWeek(LocalDate.of(2026, 1, 5), 6, 8_400.0)),
+                ),
+            "trend_calories" to
+                payload(
+                    AiScope.TypeTrend(HealthDataType.CALORIES),
+                    LocalDate.of(2026, 1, 1),
+                ).copy(calories = listOf(AiCalories(day, 2_100.0, 51.0))),
+            "trend_heart_rate" to
+                payload(
+                    AiScope.TypeTrend(HealthDataType.HEART_RATE),
+                    LocalDate.of(2026, 1, 1),
+                ).copy(heartRateDaily = listOf(AiHeartRateDay(day, 48, 66, 131, 54))),
+            "trend_sleep" to
+                payload(AiScope.TypeTrend(HealthDataType.SLEEP), LocalDate.of(2026, 1, 1)).copy(sleep = listOf(night)),
+            "trend_weight" to
+                payload(
+                    AiScope.TypeTrend(HealthDataType.WEIGHT),
+                    LocalDate.of(2026, 1, 1),
+                ).copy(weight = listOf(AiWeight(day, time("09:15"), 100.8))),
+            "trend_exercise" to
+                payload(
+                    AiScope.TypeTrend(HealthDataType.EXERCISE),
+                    LocalDate.of(2026, 1, 1),
+                ).copy(exercise = listOf(AiExercise(day, time("18:48"), "exercise_type_walking", 62))),
+            "steps_day" to
+                payload(AiScope.StepsDay(day)).copy(
+                    steps = listOf(AiSteps(day, 8_515)),
+                    stepsHourly = listOf(AiHourlySteps(15, 8_515)),
+                ),
+            "sleep_night" to
+                payload(AiScope.SleepNight("secret-id")).copy(
+                    sleep = listOf(night.copy(stageMinutes = emptyMap())),
+                    stages = listOf(AiSleepStageBlock(SleepStageGroup.DEEP, time("00:31"), 18)),
+                    heartRateWindow = window,
+                ),
+            "sleep_nap" to
+                payload(AiScope.SleepNight("secret-id")).copy(
+                    sleep = listOf(night.copy(stageMinutes = emptyMap(), isNap = true)),
+                ),
+            "exercise_session" to
+                payload(AiScope.ExerciseSessionScope("secret-id")).copy(
+                    exercise = listOf(AiExercise(day, time("13:05"), "exercise_type_running", 40)),
+                    heartRateWindow = window,
+                ),
+            "heart_rate_day" to
+                payload(AiScope.HeartRateDayScope(day)).copy(
+                    heartRateDaily = listOf(AiHeartRateDay(day, null, 66, null, null)),
+                    heartRateHourly = listOf(AiHeartRateHour(7, 50, 62, 88)),
+                ),
+            "weight_entry" to
+                payload(AiScope.WeightEntryScope("secret-id"), LocalDate.of(2026, 10, 2)).copy(
+                    weight = listOf(AiWeight(day, time("09:15"), 100.8)),
+                ),
+        )
+    }
 
     @Test
-    fun `given a type trend then the prompt matches its golden file`() =
-        assertGolden(
-            "type_trend",
-            payload(AiScope.TypeTrend(HealthDataType.STEPS), LocalDate.of(2026, 1, 1)).copy(
-                steps = listOf(AiSteps(day, 498)),
-                weeks = listOf(AiWeek(LocalDate.of(2026, 1, 5), 6, 8_400.0)),
-            ),
-        )
+    fun `given each screen then the prompt matches its golden file`() =
+        screens.forEach { (name, payload) -> assertGolden(name, payload) }
 
     @Test
-    fun `given a steps day then the prompt matches its golden file`() =
-        assertGolden(
-            "steps_day",
-            payload(AiScope.StepsDay(day)).copy(
-                steps = listOf(AiSteps(day, 8_515)),
-                stepsHourly = listOf(AiHourlySteps(15, 8_515)),
-            ),
-        )
+    fun `given each screen on the phone then the compact prompt matches its golden file`() =
+        screens.forEach { (name, payload) -> assertGolden("compact/$name", payload, compact = true) }
 
     @Test
-    fun `given a night then the prompt matches its golden file`() =
-        assertGolden(
-            "sleep_night",
-            payload(AiScope.SleepNight("secret-id")).copy(
-                sleep = listOf(night.copy(stageMinutes = emptyMap())),
-                stages = listOf(AiSleepStageBlock(SleepStageGroup.DEEP, time("00:31"), 18)),
-                heartRateWindow = window,
-            ),
-        )
+    fun `given a nap then the nap text is used`() {
+        val prompt = builder.build(screens.getValue("sleep_nap"), "English")
+
+        assertThat(prompt).contains("Screen: one nap.")
+        assertThat(prompt).doesNotContain("General guidance (")
+    }
 
     @Test
-    fun `given an exercise session then the prompt matches its golden file`() =
-        assertGolden(
-            "exercise_session",
-            payload(AiScope.ExerciseSessionScope("secret-id")).copy(
-                exercise = listOf(AiExercise(day, time("13:05"), "exercise_type_running", 40)),
-                heartRateWindow = window,
-            ),
-        )
+    fun `given heart-rate and weight scopes then no general guidance is included`() {
+        listOf("trend_heart_rate", "heart_rate_day", "trend_weight", "weight_entry").forEach {
+            assertThat(builder.build(screens.getValue(it), "English")).doesNotContain("General guidance (")
+        }
+    }
 
     @Test
-    fun `given a heart-rate day then nulls are omitted as in its golden file`() =
-        assertGolden(
-            "heart_rate_day",
-            payload(AiScope.HeartRateDayScope(day)).copy(
-                heartRateDaily = listOf(AiHeartRateDay(day, null, 66, null, null)),
-                heartRateHourly = listOf(AiHeartRateHour(7, 50, 62, 88)),
-            ),
-        )
-
-    @Test
-    fun `given a weight entry then the prompt matches its golden file`() =
-        assertGolden(
-            "weight_entry",
-            payload(AiScope.WeightEntryScope("secret-id"), LocalDate.of(2026, 10, 2)).copy(
-                weight = listOf(AiWeight(day, time("09:15"), 100.8)),
-            ),
-        )
+    fun `given any request then no placeholder is left`() {
+        screens.values.forEach {
+            listOf(false, true).forEach { compact ->
+                assertThat(builder.build(it, "English", compact)).doesNotContain("{language}")
+            }
+        }
+    }
 
     @Test
     fun `given a scope with an id then the id never appears`() {
@@ -151,14 +184,14 @@ class AiPromptBuilderTest {
 
     @Test
     fun `given another language then the rules ask for it`() {
-        assertThat(builder.build(dashboard, "Spanish")).contains("Write everything in Spanish.")
+        assertThat(builder.build(dashboard, "Spanish")).contains("Write every text of the answer in Spanish,")
     }
 
     @Test
     fun `given another source then its text is used`() {
         val other = AiPromptBuilder { name -> "text of $name" }
 
-        assertThat(other.build(dashboard, "English")).startsWith("text of dashboard.txt\n\ntext of base.txt")
+        assertThat(other.build(dashboard, "English")).startsWith("text of base.txt\n\ntext of screens/dashboard.txt")
     }
 
     @Test

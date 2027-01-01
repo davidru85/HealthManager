@@ -13,8 +13,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-private const val MAX_FINDINGS = 4
-private const val MAX_ACTIONS = 3
+internal const val MAX_FINDINGS = 4
+internal const val MAX_ACTIONS = 3
 
 /** A topic the app never colours as good or bad, whatever the model says (ADR-042). */
 private val NEUTRAL_TOPICS = setOf(AiTopic.HEART_RATE, AiTopic.WEIGHT, AiTopic.CALORIES)

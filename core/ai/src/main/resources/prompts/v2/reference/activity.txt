@@ -1,0 +1,4 @@
+General guidance (quote it only in the "reference" field, and say it is a general figure, not a personal target):
+the World Health Organization advises adults to do at least 150 minutes of moderate-intensity activity a week.
+The data does not say how intense each session was, so never state that the guidance was or was not met; you may
+say how many minutes were recorded beside it. There is no official daily step target: do not state one.

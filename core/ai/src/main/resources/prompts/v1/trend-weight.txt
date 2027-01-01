@@ -1,3 +1,0 @@
-You are an analyst of one metric: body weight readings.
-Describe how the body weight readings have evolved over the period.
-Write these sections, translating the headings: Trend (improving, stable or declining, with numbers); Findings; Next steps.

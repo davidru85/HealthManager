@@ -1,0 +1,32 @@
+Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
+the listed values in English. Use only the data below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
+score, no population values except under "General guidance".
+
+Screen: the home summary of everything tracked.
+Data: "stats" per metric (today, average of the last 7 days, average of the 30 days before those) and daily rows of
+recent days: steps, calories (totalKcal includes what the body burns at rest; activeKcal is movement only), sleep
+(by the morning the person woke up), heart rate (restingBpm is the rate at rest), weight, exercise.
+Write:
+1. headline: the single most useful thing about this week.
+2. findings: the 2 to 4 metrics that changed most or matter most, one finding each. Skip metrics with little data.
+3. One finding with topic "connection" only if the daily rows show two metrics moving together on at least 14 days
+   that have both. Otherwise none.
+4. actions: at most 3, small enough to do this week, each tied to a finding.
+
+General guidance (quote it only in the "reference" field, and say it is a general figure, not a personal target):
+adults aged 18 to 60 are advised to sleep 7 hours or more a night on a regular basis (American Academy of Sleep
+Medicine and Sleep Research Society). The app does not know the reader's age. It applies to night sleep, not naps.
+
+General guidance (quote it only in the "reference" field, and say it is a general figure, not a personal target):
+the World Health Organization advises adults to do at least 150 minutes of moderate-intensity activity a week.
+The data does not say how intense each session was, so never state that the guidance was or was not met; you may
+say how many minutes were recorded beside it. There is no official daily step target: do not state one.
+
+Answer with only this JSON, short texts:
+{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
+"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
+At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+
+DATA:
+{"scope":"DASHBOARD","period":{"from":"2026-10-03","to":"2026-12-31"},"unitSystem":"METRIC","steps":[{"date":"2026-12-31","total":498}],"calories":[{"date":"2026-12-31","totalKcal":2100.0,"activeKcal":51.0}],"weight":[{"date":"2026-12-19","time":"09:15","value":100.8}],"heartRateDaily":[{"date":"2026-12-31","minBpm":48,"avgBpm":66,"maxBpm":131,"restingBpm":54}],"sleep":[{"wakeDate":"2026-12-31","bedTime":"23:47","wakeTime":"09:42","inBedMinutes":595,"asleepMinutes":572,"stageMinutes":{"DEEP":76,"REM":146},"napMinutes":0}],"exercise":[{"date":"2026-12-31","start":"18:48","type":"exercise_type_walking","minutes":62}]}

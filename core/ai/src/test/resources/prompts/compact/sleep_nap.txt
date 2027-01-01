@@ -1,0 +1,19 @@
+Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
+the listed values in English. Use only the data below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
+score, no population values except under "General guidance".
+
+Screen: one nap.
+Data: start and end times, minutes asleep, stages when measured and "heartRateWindow".
+Write:
+1. headline: how long the nap was and when.
+2. findings: 1 or 2, about its length and time of day. Do not judge it as a night of sleep.
+3. actions: at most 1, only if a late or long nap may be related to the next bedtime, said as a possibility.
+
+Answer with only this JSON, short texts:
+{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
+"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
+At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+
+DATA:
+{"scope":"SLEEP_NIGHT","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","sleep":[{"wakeDate":"2026-12-31","bedTime":"23:47","wakeTime":"09:42","inBedMinutes":595,"asleepMinutes":572,"napMinutes":0,"isNap":true}]}

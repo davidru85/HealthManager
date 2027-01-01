@@ -1,0 +1,21 @@
+Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
+the listed values in English. Use only the data below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
+score, no population values except under "General guidance".
+
+Screen: one weight reading, which may or may not be the most recent one ("isLatest").
+Data: the readings of the 90 days up to this one, in the unit of "unitSystem", and "change": against the previous
+reading, against about 30 days earlier and against the oldest of the period.
+Write:
+1. headline: this reading and its change since about a month earlier.
+2. findings: change against the previous reading, noting that small jumps are normal; the direction over the period.
+3. actions: at most 2 about weighing consistently.
+You do not know the reader's height or goal: never call a change good or bad and never mention body mass index.
+
+Answer with only this JSON, short texts:
+{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
+"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
+At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+
+DATA:
+{"scope":"WEIGHT_ENTRY","period":{"from":"2026-10-02","to":"2026-12-31"},"unitSystem":"METRIC","weight":[{"date":"2026-12-31","time":"09:15","value":100.8}]}

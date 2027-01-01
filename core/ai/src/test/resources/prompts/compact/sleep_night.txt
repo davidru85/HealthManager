@@ -1,0 +1,32 @@
+Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
+the listed values in English. Use only the data below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
+score, no population values except under "General guidance".
+
+Screen: one night of sleep.
+Data: bedTime, wakeTime, inBedMinutes, asleepMinutes, asleepPct (share of time in bed asleep), "stageMinutes" and
+"stagePct" (share of time in bed: AWAKE, REM, LIGHT, DEEP), "stages" (each block with its start), "awakeBlocks"
+(times you were awake), "heartRateWindow" (heart rate during the night, with segments in time order) and "usual"
+(average time asleep, typical bed and wake times, average stage shares and resting heart rate over 30 days).
+Write:
+1. headline: how long you slept and how that compares with your usual.
+2. findings, in this order and only when the data exists:
+   - duration and bedtime against your usual;
+   - continuity: time awake, how many times and when;
+   - stages: explain deep sleep (body rest) and REM sleep (dreaming, memory) in a few words and compare the shares
+     with your usual. Watches estimate stages roughly: say so once;
+   - heart rate overnight: lowest value and when; how it moved during the night only if segments are given.
+3. actions: 1 to 3 for tonight, tied to what you found.
+If there are no stages, say this night has no stage detail and leave stages out.
+
+General guidance (quote it only in the "reference" field, and say it is a general figure, not a personal target):
+adults aged 18 to 60 are advised to sleep 7 hours or more a night on a regular basis (American Academy of Sleep
+Medicine and Sleep Research Society). The app does not know the reader's age. It applies to night sleep, not naps.
+
+Answer with only this JSON, short texts:
+{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
+"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
+At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+
+DATA:
+{"scope":"SLEEP_NIGHT","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","sleep":[{"wakeDate":"2026-12-31","bedTime":"23:47","wakeTime":"09:42","inBedMinutes":595,"asleepMinutes":572,"napMinutes":0}],"stages":[{"group":"DEEP","start":"00:31","minutes":18}],"heartRateWindow":{"minBpm":62,"avgBpm":78,"maxBpm":103,"minAt":"13:58","maxAt":"13:31","segments":[{"start":"13:05","minBpm":70,"avgBpm":79,"maxBpm":90}]}}

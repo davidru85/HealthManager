@@ -1,7 +1,7 @@
 package com.ruizurraca.healthmanager.core.ai.local
 
 import com.google.mlkit.genai.common.GenAiException
-import com.ruizurraca.healthmanager.core.ai.answer.plainContent
+import com.ruizurraca.healthmanager.core.ai.answer.AiAnswerParser
 import com.ruizurraca.healthmanager.core.ai.prompt.AiPromptBuilder
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
@@ -53,15 +53,23 @@ class OnDeviceProvider internal constructor(
         facts: AiPayload,
         language: String,
     ): AiOutcome {
-        val prompt = prompts.build(facts, language)
+        val prompt = prompts.build(facts, language, compact = true)
         if (model.countTokens(prompt) + MAX_OUTPUT_TOKENS > model.tokenLimit()) {
             return AiOutcome.Failure(AiFailure.TooLarge)
         }
-        val text = model.generate(prompt)
-        return if (text.isBlank()) {
-            AiOutcome.Failure(AiFailure.EmptyResponse)
+        return reportOf(model.generate(prompt), facts)
+    }
+
+    private fun reportOf(
+        text: String,
+        facts: AiPayload,
+    ): AiOutcome {
+        if (text.isBlank()) return AiOutcome.Failure(AiFailure.EmptyResponse)
+        val content = AiAnswerParser.parse(text)
+        return if (content == null) {
+            AiOutcome.Failure(AiFailure.Unreadable)
         } else {
-            AiOutcome.Success(AiReport(plainContent(text), facts, id, MODEL_NAME, clock.instant()))
+            AiOutcome.Success(AiReport(content, facts, id, MODEL_NAME, clock.instant()))
         }
     }
 

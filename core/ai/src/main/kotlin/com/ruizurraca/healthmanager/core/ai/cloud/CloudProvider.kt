@@ -1,6 +1,6 @@
 package com.ruizurraca.healthmanager.core.ai.cloud
 
-import com.ruizurraca.healthmanager.core.ai.answer.plainContent
+import com.ruizurraca.healthmanager.core.ai.answer.AiAnswerParser
 import com.ruizurraca.healthmanager.core.ai.prompt.AiPromptBuilder
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiKeyProvider
@@ -73,12 +73,23 @@ abstract class CloudProvider(
                 setBody(authorizedBody(key, prompt))
             }
         val body = response.bodyAsText()
-        if (!response.status.isSuccess()) return AiOutcome.Failure(failureOf(response.status, body))
-        val text = textOf(body)
-        return if (text.isBlank()) {
-            AiOutcome.Failure(AiFailure.EmptyResponse)
+        return if (response.status.isSuccess()) {
+            reportOf(textOf(body), facts)
         } else {
-            AiOutcome.Success(AiReport(plainContent(text), facts, id, model, clock.instant()))
+            AiOutcome.Failure(failureOf(response.status, body))
+        }
+    }
+
+    private fun reportOf(
+        text: String,
+        facts: AiPayload,
+    ): AiOutcome {
+        if (text.isBlank()) return AiOutcome.Failure(AiFailure.EmptyResponse)
+        val content = AiAnswerParser.parse(text)
+        return if (content == null) {
+            AiOutcome.Failure(AiFailure.Unreadable)
+        } else {
+            AiOutcome.Success(AiReport(content, facts, id, model, clock.instant()))
         }
     }
 

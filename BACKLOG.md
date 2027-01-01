@@ -575,7 +575,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [x] **P19-26** App-computed comparison figures in the payload.
 - [x] **P19-27** Structured report model and parser.
 - [x] **P19-28** Visual report screen with the app's own figures.
-- [ ] **P19-29** The new prompts for the twelve screens.
+- [x] **P19-29** The new prompts for the twelve screens.
 - [ ] **P19-30** Quality check on real providers and the phone.
 - [x] **P19-31** Report in the device's default language, with region and script (owner, 2027-01-01).
 
