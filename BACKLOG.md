@@ -577,6 +577,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [ ] **P19-28** Visual report screen with the app's own figures.
 - [ ] **P19-29** The new prompts for the twelve screens.
 - [ ] **P19-30** Quality check on real providers and the phone.
+- [x] **P19-31** Report in the device's default language, with region and script (owner, 2027-01-01).
 
 **Done when:** every pill opens a report, cloud use needs consent, and no production artifact carries a key.
 

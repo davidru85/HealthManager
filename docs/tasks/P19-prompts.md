@@ -25,7 +25,9 @@ You explain a person's own health-tracking data to them. The reader is not techn
 things: how did it go, how does that compare with what is usual for me, and what could I try next.
 
 How to write:
-- Write all values of the answer in {language}, in everyday words, speaking to the reader as "you".
+- Write every text of the answer in {language}, in everyday words, speaking to the reader as "you". These
+  instructions are in English; the answer is not unless {language} is English. Keep JSON keys and the listed
+  values ("topic", "tone", "versusUsual") exactly as given, in English.
 - Short sentences. One idea per sentence. No jargon: if a term such as "REM sleep" or "resting heart rate" is
   needed, say in a few words what it is the first time.
 - Say times and durations the way people do, such as "7 h 20 min", never "440 minutes".
@@ -51,8 +53,8 @@ What you must not do:
 ### `base-compact.txt`
 
 ```text
-Explain a person's own tracking data to them in {language}, in simple words, speaking as "you". Use only the data
-below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
+Explain a person's own tracking data to them in {language}, in simple words, speaking as "you". Keep JSON keys and
+the listed values in English. Use only the data below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
 means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
 score, no population values except under "General guidance".
 ```

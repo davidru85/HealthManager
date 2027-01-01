@@ -220,7 +220,7 @@ class AiReportViewModelTest {
             assertEquals(AiReportUiState.Generating, viewModel.now())
             advanceUntilIdle()
 
-            assertEquals("## Spanish", assertIs<AiReportUiState.Report>(viewModel.now()).report.markdown)
+            assertEquals("## Spanish (Spain)", assertIs<AiReportUiState.Report>(viewModel.now()).report.markdown)
         }
 
     @Test
