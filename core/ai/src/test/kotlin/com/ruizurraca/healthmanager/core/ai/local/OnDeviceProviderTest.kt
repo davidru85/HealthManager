@@ -8,13 +8,18 @@ import com.google.mlkit.genai.common.GenAiException
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
+import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiFinding
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiPeriod
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import com.ruizurraca.healthmanager.core.model.ai.AiSteps
+import com.ruizurraca.healthmanager.core.model.ai.AiTone
+import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -31,7 +36,8 @@ private class FakeOnDeviceModel : OnDeviceModel {
     var statusError: Throwable? = null
     var limit = 4_000
     var promptTokens = 1_000
-    var answer = "## Report"
+    var answer =
+        """{"headline":"H","summary":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same","tone":"neutral"}],"actions":[]}"""
     var error: Throwable? = null
     var generations = 0
     var downloads = 0
@@ -60,6 +66,15 @@ class OnDeviceProviderTest {
     private val day = LocalDate.of(2026, 12, 31)
     private val payload = AiPayload(AiScope.Dashboard, AiPeriod(day, day), steps = listOf(AiSteps(day, 498)))
     private val clock = Clock.fixed(Instant.parse("2026-12-31T12:00:00Z"), ZoneOffset.UTC)
+    private val content =
+        AiReportContent(
+            "H",
+            "S",
+            listOf(AiFinding(AiTopic.STEPS, "T", "X", AiComparison.SAME, AiTone.NEUTRAL)),
+            emptyList(),
+            null,
+            null,
+        )
     private val model = FakeOnDeviceModel()
     private val provider = OnDeviceProvider(model, clock)
 
@@ -95,8 +110,18 @@ class OnDeviceProviderTest {
     fun `given room in the context then a report`() =
         runTest {
             assertThat(generate()).isEqualTo(
-                AiOutcome.Success(AiReport("## Report", AiProviderId.ON_DEVICE, "gemini-nano", clock.instant())),
+                AiOutcome.Success(
+                    AiReport(content, payload, AiProviderId.ON_DEVICE, "gemini-nano", clock.instant()),
+                ),
             )
+        }
+
+    @Test
+    fun `given an answer that is not a report then Unreadable`() =
+        runTest {
+            model.answer = "You slept well."
+
+            assertThat(failure()).isEqualTo(AiFailure.Unreadable)
         }
 
     @Test

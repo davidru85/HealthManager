@@ -10,21 +10,34 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
+import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.model.SleepStageGroup
+import com.ruizurraca.healthmanager.core.model.ai.AiAction
+import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiPayload
+import com.ruizurraca.healthmanager.core.model.ai.AiPeriod
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
+import com.ruizurraca.healthmanager.core.model.ai.AiScope
+import com.ruizurraca.healthmanager.core.model.ai.AiTone
+import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.Instant
+import java.time.LocalDate
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
@@ -139,17 +152,78 @@ class AiReportScreenTest {
         composeRule.onNodeWithText("Writing your report…").assertIsDisplayed()
     }
 
-    @Test
-    fun `given a report at font scale 2 in the dark then headings are headings and the writer is named`() {
-        val report =
-            AiReport("## Summary\n- one\n---\n> [!TIP] Rest.", AiProviderId.GEMINI, "gemini-x", Instant.EPOCH)
-        render(AiReportUiState.Report(report), title = AiReportTitle.SESSION, fontScale = 2f, dark = true)
+    private val content =
+        AiReportContent(
+            headline = "You slept less",
+            summary = "Shorter than your usual night.",
+            findings =
+                listOf(AiFinding(AiTopic.SLEEP, "Later bedtime", "00:20.", AiComparison.LOWER, AiTone.IMPROVE)),
+            actions = listOf(AiAction("Earlier to bed", "Tonight.")),
+            reference = "7 hours or more.",
+            missing = "No stages.",
+        )
 
-        composeRule.onNodeWithText("Session report").assertIsDisplayed()
-        composeRule.onNodeWithText("Summary").performScrollTo().assert(isHeading)
-        composeRule.onNodeWithText("Rest.").performScrollTo().assertIsDisplayed()
-        scrollTo("ai.report.writer")
-        composeRule.onNodeWithText("Gemini · gemini-x").assertIsDisplayed()
+    private fun report(figures: AiReportFigures) =
+        AiReportUiState.Report(
+            AiReport(
+                content,
+                AiPayload(AiScope.Dashboard, AiPeriod(LocalDate.EPOCH, LocalDate.EPOCH)),
+                AiProviderId.GEMINI,
+                "gemini-x",
+                Instant.EPOCH,
+            ),
+            figures,
+        )
+
+    private val asleep =
+        AiTile(
+            R.string.ai_tile_asleep,
+            AiValue.Text("5 h 52 min"),
+            AiDifference(false, R.string.ai_less_than_usual, "45 min"),
+        )
+
+    private fun shows(text: String) {
+        composeRule.onNodeWithTag("metrics.list").performScrollToNode(hasTestTag("ai.report.writer"))
+        composeRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a report at font scale 2 in the dark then nothing is lost and headings are headings`() {
+        val chart = AiChart.Stages(R.string.ai_chart_stages, listOf(AiStageShare(SleepStageGroup.DEEP, 16, 17)))
+        render(
+            report(AiReportFigures(AccentKey.SLEEP, listOf(asleep), chart)),
+            title = AiReportTitle.SESSION,
+            fontScale = 2f,
+            dark = true,
+        )
+
+        composeRule.onNodeWithText("You slept less").performScrollTo().assert(isHeading)
+        shows("5 h 52 min")
+        shows("Deep: 16 % (usual 17 %)")
+        shows("Later bedtime")
+        shows("Lower than usual · Could improve")
+        shows("1. Earlier to bed")
+        shows("7 hours or more.")
+        shows("No stages.")
+        shows("Written by an AI from your data. It is not medical advice and may be wrong.")
+        shows("Gemini · gemini-x")
+    }
+
+    @Test
+    fun `given a comparison then it is announced in words`() {
+        render(report(AiReportFigures(tiles = listOf(asleep))))
+
+        composeRule.onNodeWithContentDescription("45 min less than usual").assertExists()
+        composeRule.onNodeWithText("▼ 45 min less than usual").assertExists()
+    }
+
+    @Test
+    fun `given no figures then no tile and no chart`() {
+        render(report(AiReportFigures()))
+
+        composeRule.onNodeWithTag("ai.report.tile").assertDoesNotExist()
+        composeRule.onNodeWithTag("ai.report.chart").assertDoesNotExist()
+        composeRule.onNodeWithText("You slept less").assertIsDisplayed()
     }
 
     @Test

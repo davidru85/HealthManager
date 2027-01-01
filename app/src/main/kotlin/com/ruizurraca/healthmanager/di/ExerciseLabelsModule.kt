@@ -8,7 +8,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import com.ruizurraca.healthmanager.feature.exercise.R as ExerciseR
+import com.ruizurraca.healthmanager.core.ui.R as UiR
 
 /**
  * The one place a raw exercise code becomes text. `ExerciseType.labelKey` names the resource; this
@@ -25,13 +25,13 @@ object ExerciseLabelsModule {
         ExerciseTypeLabels { type ->
             context.getString(
                 when (type) {
-                    ExerciseType.RUNNING -> ExerciseR.string.exercise_type_running
-                    ExerciseType.WALKING -> ExerciseR.string.exercise_type_walking
-                    ExerciseType.BIKING -> ExerciseR.string.exercise_type_biking
-                    ExerciseType.STRENGTH_TRAINING -> ExerciseR.string.exercise_type_strength
-                    ExerciseType.SWIMMING -> ExerciseR.string.exercise_type_swimming
-                    ExerciseType.YOGA -> ExerciseR.string.exercise_type_yoga
-                    ExerciseType.OTHER, ExerciseType.UNKNOWN -> ExerciseR.string.exercise_type_other
+                    ExerciseType.RUNNING -> UiR.string.exercise_type_running
+                    ExerciseType.WALKING -> UiR.string.exercise_type_walking
+                    ExerciseType.BIKING -> UiR.string.exercise_type_biking
+                    ExerciseType.STRENGTH_TRAINING -> UiR.string.exercise_type_strength
+                    ExerciseType.SWIMMING -> UiR.string.exercise_type_swimming
+                    ExerciseType.YOGA -> UiR.string.exercise_type_yoga
+                    ExerciseType.OTHER, ExerciseType.UNKNOWN -> UiR.string.exercise_type_other
                 },
             )
         }

@@ -1,0 +1,4 @@
+Answer with only this JSON, short texts:
+{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
+"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
+At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.

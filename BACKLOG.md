@@ -568,15 +568,16 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 
 ### 19.4 Report quality (one-off fourth sub-phase, SC-86)
 
-- [ ] **P19-22** Accept ADR-042 and the prompt texts (`docs/tasks/P19-prompts.md`).
+- [x] **P19-22** Accept ADR-042 and the prompt texts (`docs/tasks/P19-prompts.md`). **Accepted 2027-01-01** by the merge of PR #212.
 - [ ] **P19-23** Verify how each provider returns structured answers (V-23).
-- [ ] **P19-24** Prompts as replaceable resource files, behaviour unchanged.
-- [ ] **P19-25** Consent version 2 and privacy policy.
-- [ ] **P19-26** App-computed comparison figures in the payload.
-- [ ] **P19-27** Structured report model and parser.
-- [ ] **P19-28** Visual report screen with the app's own figures.
-- [ ] **P19-29** The new prompts for the twelve screens.
+- [x] **P19-24** Prompts as replaceable resource files, behaviour unchanged.
+- [x] **P19-25** Consent version 2 and privacy policy. **Open, owner:** publish the policy (`docs/user_actions.md` item 17).
+- [x] **P19-26** App-computed comparison figures in the payload.
+- [x] **P19-27** Structured report model and parser.
+- [x] **P19-28** Visual report screen with the app's own figures.
+- [x] **P19-29** The new prompts for the twelve screens.
 - [ ] **P19-30** Quality check on real providers and the phone.
+- [x] **P19-31** Report in the device's default language, with region and script (owner, 2027-01-01).
 
 **Done when:** every pill opens a report, cloud use needs consent, and no production artifact carries a key.
 

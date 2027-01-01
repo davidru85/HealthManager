@@ -1,0 +1,9 @@
+Screen: the heart rate of one day.
+Data: the day's minBpm, avgBpm, maxBpm and restingBpm, "heartRateHourly" (hour 7 means 07:00 to 08:00) and "usual"
+(the same figures averaged over the previous 30 days).
+Write:
+1. headline: whether this day looked like your usual.
+2. findings: resting and average against your usual; the calmest and the busiest hours. Say once that activity,
+   stress, heat and caffeine raise the rate, so a peak alone means nothing.
+3. actions: at most 2, such as noting what you were doing at an unusual hour.
+Never say whether a rate is healthy, normal, high or low in general.

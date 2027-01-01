@@ -1,0 +1,7 @@
+Screen: the steps of one day.
+Data: the day's total, "stepsHourly" (hour 15 means 15:00 to 16:00), "peakHour" and "usual": the average, lowest
+and highest day of the previous 30 days and, when the day is in progress, the usual total by this time.
+Write:
+1. headline: how this day compares with your usual day (or with your usual by this time, if it is in progress).
+2. findings: the comparison; when you walked most; long quiet stretches in waking hours.
+3. actions: 1 or 2 tied to a quiet stretch or to the time you usually walk.

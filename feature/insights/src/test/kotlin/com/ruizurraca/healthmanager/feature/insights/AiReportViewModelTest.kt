@@ -8,11 +8,13 @@ import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
 import com.ruizurraca.healthmanager.core.domain.ai.BuildAiPayloadUseCase
 import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
+import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.model.DailySteps
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
+import com.ruizurraca.healthmanager.core.model.ai.AiConsent
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
@@ -80,6 +82,9 @@ class AiReportViewModelTest {
         object : LocaleProvider {
             override fun locale(): Locale = Locale.forLanguageTag("es-ES")
 
+            // A French phone: the app has no French, so its own labels fall back to another language.
+            override fun deviceLocale(): Locale = Locale.forLanguageTag("fr-FR")
+
             override fun region(): String = "ES"
         }
 
@@ -111,6 +116,7 @@ class AiReportViewModelTest {
             GenerateAiReportUseCase(providers, build, consent),
             consent,
             spanish,
+            Formatters(spanish) { ZoneOffset.UTC },
             SavedStateHandle(mapOf("kind" to kind)),
         )
     }
@@ -219,7 +225,10 @@ class AiReportViewModelTest {
             assertEquals(AiReportUiState.Generating, viewModel.now())
             advanceUntilIdle()
 
-            assertEquals("## Spanish", assertIs<AiReportUiState.Report>(viewModel.now()).report.markdown)
+            assertEquals(
+                "## French (France)",
+                assertIs<AiReportUiState.Report>(viewModel.now()).report.content.headline,
+            )
         }
 
     @Test
@@ -337,4 +346,16 @@ class AiReportViewModelTest {
         listOf(scope("trend", "NOPE"), scope("steps", "yesterday"), scope("sleep"), scope("other", "x"))
             .forEach { assertEquals(null, it) }
     }
+
+    @Test
+    fun `given a version 1 consent then the report screen asks again`() =
+        runTest {
+            withData()
+            consent.state.value = AiConsent(1, Instant.EPOCH)
+
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            assertEquals(AiReportUiState.NeedsConsent, viewModel.now())
+        }
 }

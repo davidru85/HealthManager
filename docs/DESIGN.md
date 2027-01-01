@@ -941,9 +941,13 @@ trend, day or session) and one body.
 | Consent needed | The consent dialog over the frame |
 | Choose | Radio rows, "Automatic" first and selected, each provider with its local or cloud hint; "Generate report"; "Download the on-device model" when it can be fetched |
 | Downloading, generating | Indeterminate bar and one line saying which |
-| Report | The text, then the provider and model in caption style |
+| Report | The cards below |
 | Failed | The reason in the error colour and "Try again" |
 
-The report renders only `##`, `###`, `- `, `---`, `> [!TIP]` (as a card) and paragraphs; anything else is shown
-as written. Headings are headings for a screen reader, and bullet dots are not read.
+The report, top to bottom: a hero card in the type's accent (headline, summary); one card per figure; one chart;
+one card per finding; numbered actions; "General guidance" when the answer has one; what is missing; the app's
+disclaimer; provider and model.
 
+Every number in a figure or chart is the app's own (`AiReport.facts`), never the model's. A comparison is an arrow
+**and** a sentence, and a screen reader hears the sentence. A finding's direction and tone are words, never colour
+alone. A figure without data is not drawn. Which figures each report has: `docs/tasks/P19.md` §15.

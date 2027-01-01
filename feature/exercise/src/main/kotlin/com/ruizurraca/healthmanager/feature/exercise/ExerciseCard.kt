@@ -20,6 +20,7 @@ import com.ruizurraca.healthmanager.core.designsystem.HmType
 import com.ruizurraca.healthmanager.core.designsystem.hmAccent
 import com.ruizurraca.healthmanager.core.model.ExerciseType
 import com.ruizurraca.healthmanager.core.ui.ImportProgressBody
+import com.ruizurraca.healthmanager.core.ui.exerciseTypeLabel
 
 /**
  * The exercise card. The type label is resolved by an exhaustive `when`, so a new `ExerciseType` becomes
@@ -101,26 +102,13 @@ private fun Value(
     Text(text = unit, style = HmType.unit, color = accent)
     content.latest?.let { latest ->
         Text(
-            text = stringResource(R.string.exercise_latest, typeLabel(latest.type), latest.duration),
+            text = stringResource(R.string.exercise_latest, exerciseTypeLabel(latest.type), latest.duration),
             style = HmType.caption,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("exercise.latest"),
         )
     }
 }
-
-/** Exhaustive on purpose: a new type must be a compile error here, not a blank label. */
-@Composable
-private fun typeLabel(type: ExerciseType): String =
-    when (type) {
-        ExerciseType.RUNNING -> stringResource(R.string.exercise_type_running)
-        ExerciseType.WALKING -> stringResource(R.string.exercise_type_walking)
-        ExerciseType.BIKING -> stringResource(R.string.exercise_type_biking)
-        ExerciseType.STRENGTH_TRAINING -> stringResource(R.string.exercise_type_strength)
-        ExerciseType.SWIMMING -> stringResource(R.string.exercise_type_swimming)
-        ExerciseType.YOGA -> stringResource(R.string.exercise_type_yoga)
-        ExerciseType.OTHER, ExerciseType.UNKNOWN -> stringResource(R.string.exercise_type_other)
-    }
 
 @Preview(name = "Exercise light", showBackground = true)
 @Composable

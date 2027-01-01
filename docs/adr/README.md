@@ -47,7 +47,7 @@ ADR-037..ADR-040 (Phase 19, AI analysis): [037 providers](037-ai-providers-and-r
 
 [ADR-041](041-ml-kit-diagnostics.md): the on-device library's own diagnostics are accepted and declared.
 
-[ADR-042](042-ai-report-context-references-and-format.md) (Proposed): AI report context, reference values,
+[ADR-042](042-ai-report-context-references-and-format.md) : AI report context, reference values,
 structured answer and replaceable prompts; amends ADR-040.
 
 ## Template

@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.core.ai.cloud
 
+import com.ruizurraca.healthmanager.core.ai.answer.AiAnswerParser
 import com.ruizurraca.healthmanager.core.ai.prompt.AiPromptBuilder
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiKeyProvider
@@ -55,27 +56,40 @@ abstract class CloudProvider(
         language: String,
     ): AiOutcome {
         val key = key() ?: return AiOutcome.Failure(AiFailure.NoProvider)
-        return runCatching { send(key, prompts.build(payload, language)) }.getOrElse(::failed)
+        return runCatching { send(key, payload, language) }.getOrElse(::failed)
     }
 
     private fun key() = keys.key(id)?.takeIf { it.isNotBlank() }
 
     private suspend fun send(
         key: String,
-        prompt: String,
+        facts: AiPayload,
+        language: String,
     ): AiOutcome {
+        val prompt = prompts.build(facts, language)
         val response =
             client.post(url) {
                 contentType(ContentType.Application.Json)
                 setBody(authorizedBody(key, prompt))
             }
         val body = response.bodyAsText()
-        if (!response.status.isSuccess()) return AiOutcome.Failure(failureOf(response.status, body))
-        val text = textOf(body)
-        return if (text.isBlank()) {
-            AiOutcome.Failure(AiFailure.EmptyResponse)
+        return if (response.status.isSuccess()) {
+            reportOf(textOf(body), facts)
         } else {
-            AiOutcome.Success(AiReport(text, id, model, clock.instant()))
+            AiOutcome.Failure(failureOf(response.status, body))
+        }
+    }
+
+    private fun reportOf(
+        text: String,
+        facts: AiPayload,
+    ): AiOutcome {
+        if (text.isBlank()) return AiOutcome.Failure(AiFailure.EmptyResponse)
+        val content = AiAnswerParser.parse(text)
+        return if (content == null) {
+            AiOutcome.Failure(AiFailure.Unreadable)
+        } else {
+            AiOutcome.Success(AiReport(content, facts, id, model, clock.instant()))
         }
     }
 

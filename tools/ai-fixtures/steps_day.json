@@ -1,0 +1,43 @@
+{
+ "scope": "STEPS_DAY",
+ "period": {
+  "from": "2026-03-30",
+  "to": "2026-03-30"
+ },
+ "unitSystem": "METRIC",
+ "steps": [
+  {
+   "date": "2026-03-30",
+   "total": 6400
+  }
+ ],
+ "stepsHourly": [
+  {
+   "hour": 8,
+   "count": 900
+  },
+  {
+   "hour": 9,
+   "count": 300
+  },
+  {
+   "hour": 13,
+   "count": 1600
+  },
+  {
+   "hour": 18,
+   "count": 3200
+  },
+  {
+   "hour": 21,
+   "count": 400
+  }
+ ],
+ "peakHour": 18,
+ "usual": {
+  "averageTotal": 7600,
+  "lowestTotal": 2900,
+  "highestTotal": 13100,
+  "peakHour": 18
+ }
+}

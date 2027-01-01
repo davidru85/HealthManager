@@ -1,0 +1,73 @@
+{
+ "scope": "TYPE_TREND",
+ "period": {
+  "from": "2026-03-01",
+  "to": "2026-03-30"
+ },
+ "unitSystem": "METRIC",
+ "calories": [
+  {
+   "date": "2026-03-24",
+   "totalKcal": 2100,
+   "activeKcal": 260
+  },
+  {
+   "date": "2026-03-25",
+   "totalKcal": 2350,
+   "activeKcal": 480
+  },
+  {
+   "date": "2026-03-26",
+   "totalKcal": 2500,
+   "activeKcal": 620
+  },
+  {
+   "date": "2026-03-27",
+   "totalKcal": 2200,
+   "activeKcal": 390
+  },
+  {
+   "date": "2026-03-28",
+   "totalKcal": 1900,
+   "activeKcal": 150
+  },
+  {
+   "date": "2026-03-29",
+   "totalKcal": 2250,
+   "activeKcal": 420
+  },
+  {
+   "date": "2026-03-30",
+   "totalKcal": 2400,
+   "activeKcal": 510
+  }
+ ],
+ "stats": {
+  "last30": 2243,
+  "previous30": 2150,
+  "activeLast30": 404,
+  "activePrevious30": 350
+ },
+ "typicalDayByHour": [
+  {
+   "hour": 8,
+   "totalKcal": 110,
+   "activeKcal": 25
+  },
+  {
+   "hour": 13,
+   "totalKcal": 130,
+   "activeKcal": 40
+  },
+  {
+   "hour": 16,
+   "totalKcal": 85,
+   "activeKcal": 5
+  },
+  {
+   "hour": 19,
+   "totalKcal": 170,
+   "activeKcal": 80
+  }
+ ]
+}

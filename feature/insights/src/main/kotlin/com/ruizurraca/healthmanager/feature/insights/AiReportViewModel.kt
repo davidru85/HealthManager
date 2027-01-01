@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiConsentRepository
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
+import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
@@ -34,8 +35,11 @@ class AiReportViewModel
         private val generateReport: GenerateAiReportUseCase,
         private val consent: AiConsentRepository,
         private val locale: LocaleProvider,
+        formatters: Formatters,
         savedState: SavedStateHandle,
     ) : ViewModel() {
+        private val figures = AiReportFiguresMapper(formatters)
+
         private val scope: AiScope? = aiScopeOf(savedState[AiScopeArgs.KIND], savedState[AiScopeArgs.KEY])
 
         val title: AiReportTitle = titleOf(scope)
@@ -60,11 +64,13 @@ class AiReportViewModel
         fun generate(picked: AiProviderId? = null) {
             val asked = scope ?: return
             from<AiReportUiState.Choose>(AiReportUiState.Generating) {
-                // The report is written in English's name of the phone's language, such as "Spanish".
-                val language = locale.locale().getDisplayLanguage(Locale.ENGLISH)
+                // The prompts are in English, so the device's default language is named in English, with its
+                // region and script: "Spanish (Spain)", "Chinese (Traditional, Taiwan)".
+                val language = locale.deviceLocale().stripExtensions().getDisplayName(Locale.ENGLISH)
                 mutableState.value =
                     when (val outcome = generateReport(asked, language, picked)) {
-                        is AiOutcome.Success -> AiReportUiState.Report(outcome.report)
+                        is AiOutcome.Success ->
+                            AiReportUiState.Report(outcome.report, figures.map(outcome.report.facts))
                         is AiOutcome.Failure -> failed(outcome.failure)
                     }
             }

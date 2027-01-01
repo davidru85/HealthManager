@@ -1,7 +1,9 @@
 package com.ruizurraca.healthmanager.core.ai.cloud
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 
 internal val aiJson = Json { ignoreUnknownKeys = true }
 
@@ -15,6 +17,7 @@ internal data class ChatMessage(
 internal data class ChatRequest(
     val model: String,
     val messages: List<ChatMessage>,
+    @SerialName("response_format") val responseFormat: JsonObject,
 )
 
 @Serializable

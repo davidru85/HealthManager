@@ -1,0 +1,10 @@
+Screen: one exercise session.
+Data: type, date, start time, minutes, "heartRateWindow" (lowest, average and highest rate, when they happened, and
+segments in time order), "usual" (your previous sessions of the same type in 30 days: how many, average and longest
+duration, average and highest rate) and "last7DaysMinutes" (all exercise recorded in the week up to this session).
+Write:
+1. headline: what you did and how it compares with your usual session of this type.
+2. findings: duration; effort from heart rate, described against your own sessions only (warm-up, harder stretches,
+   how it eased off), or say no heart rate was recorded; your week so far.
+3. actions: 1 or 2 for the next session of this type.
+Never use training zones or maximum-heart-rate formulas: the reader's age is unknown.

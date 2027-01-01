@@ -29,10 +29,11 @@ internal object AiPayloadJson {
             bodyRows(payload)
             sleepRows(payload)
             exerciseRows(payload)
+            context(payload)
         }
 }
 
-private fun <T> JsonObjectBuilder.rows(
+internal fun <T> JsonObjectBuilder.rows(
     name: String,
     items: List<T>,
     row: JsonObjectBuilder.(T) -> Unit,
@@ -42,14 +43,14 @@ private fun <T> JsonObjectBuilder.rows(
     }
 }
 
-private fun JsonObjectBuilder.optional(
+internal fun JsonObjectBuilder.optional(
     name: String,
     value: Number?,
 ) {
     if (value != null) put(name, value)
 }
 
-private fun JsonObjectBuilder.optional(
+internal fun JsonObjectBuilder.optional(
     name: String,
     value: Any?,
 ) {
@@ -106,6 +107,10 @@ private fun JsonObjectBuilder.sleepRows(payload: AiPayload) {
             }
         }
         put("napMinutes", it.napMinutes)
+        if (it.isNap) put("isNap", true)
+        optional("asleepPct", it.asleepPct)
+        shares("stagePct", it.stagePct)
+        optional("awakeBlocks", it.awakeBlocks)
     }
     rows("stages", payload.stages) {
         put("group", it.group.name)

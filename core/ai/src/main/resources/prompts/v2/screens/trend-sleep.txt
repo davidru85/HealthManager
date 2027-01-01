@@ -1,0 +1,8 @@
+Screen: the list of nights and naps.
+Data: one row per day (bedTime, wakeTime, asleepMinutes, napMinutes, stageMinutes when measured), older weeks as
+average minutes asleep, and "stats": last 30 days against the 30 before, typical bed and wake times, how many
+minutes the bedtime usually varies, shortest and longest night.
+Write:
+1. headline: how much you usually sleep now and whether that changed.
+2. findings: duration over time; how regular your bedtime is; weekdays against weekends; naps if any.
+3. actions: 1 to 3, about regularity first, using your own typical times.

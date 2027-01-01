@@ -425,7 +425,7 @@ the debug build (`./gradlew :app:installDebug`) and, with the system gesture nav
 **Do not give a build with AI analysis to anyone before finishing this.** The published page still says the app has
 no internet permission, and the Data safety form says nothing is collected. Both are now false.
 
-1. Read `docs/PRIVACY_POLICY.md` and publish it at `https://davidru85.github.io/privacy/healthmanager/`. It sets the
+1. Read `docs/PRIVACY_POLICY.md` (updated on 2027-01-01 with the 30-day summaries, ADR-042) and publish it at `https://davidru85.github.io/privacy/healthmanager/`. It sets the
    AI reports at age 18 and over; tell me if you want something else.
 2. Check that the Gemini key belongs to a Google Cloud project with **active billing**. Google's terms allow only
    paid services for users in the EEA, Switzerland and the UK.
@@ -440,3 +440,11 @@ Then tell me, with the console's status text. I check the published page and clo
 
 Install the debug build and fill in the table in `docs/VERIFICATION_LOG.md` ("P19-19"). Write pass or fail and what
 you saw, never a health value.
+
+## 19. P19-30 — check the new reports with real providers
+
+Run `python3 tools/evaluate-ai-prompts.py` (26 requests with your keys, invented data only), then again with
+`--language "English (United States)"` if you want English. Read the reports it writes, open the report screens on
+your phone (also with the phone in two languages, such as French then Spanish: the report must come in the first),
+and tell me what to change. The result goes in `docs/VERIFICATION_LOG.md` and closes P19-30. The on-device call of
+P19-23 needs a supported phone and is still open.

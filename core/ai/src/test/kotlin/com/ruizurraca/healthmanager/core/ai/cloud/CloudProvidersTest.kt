@@ -7,13 +7,18 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
+import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiFinding
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiPeriod
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import com.ruizurraca.healthmanager.core.model.ai.AiSteps
+import com.ruizurraca.healthmanager.core.model.ai.AiTone
+import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
@@ -21,6 +26,7 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Test
 import java.io.IOException
 import java.time.Clock
@@ -54,8 +60,25 @@ class CloudProvidersTest {
         key: String? = "o-key",
     ) = OpenAiProvider(aiHttpClient(engine), { key }, clock)
 
-    private val geminiOk = """{"candidates":[{"content":{"parts":[{"text":"## A"},{"text":"\nB"}]}}],"x":1}"""
-    private val openAiOk = """{"choices":[{"message":{"role":"assistant","content":"## A\nB"}}]}"""
+    private val answer =
+        """{"headline":"H","summary":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same","tone":"neutral"}],"actions":[]}"""
+    private val quoted = JsonPrimitive(answer).toString()
+
+    // Gemini may split one answer into several parts.
+    private val geminiOk =
+        """{"candidates":[{"content":{"parts":[{"text":${JsonPrimitive(answer.take(20))}},""" +
+            """{"text":${JsonPrimitive(answer.drop(20))}}]}}],"x":1}"""
+    private val openAiOk = """{"choices":[{"message":{"role":"assistant","content":$quoted}}]}"""
+
+    private val content =
+        AiReportContent(
+            "H",
+            "S",
+            listOf(AiFinding(AiTopic.STEPS, "T", "X", AiComparison.SAME, AiTone.NEUTRAL)),
+            emptyList(),
+            null,
+            null,
+        )
 
     private suspend fun AiOutcome.failure() = (this as AiOutcome.Failure).failure
 
@@ -70,7 +93,9 @@ class CloudProvidersTest {
             )
             assertThat(request.headers["x-goog-api-key"]).isEqualTo("g-key")
             val body = request.body.toByteArray().decodeToString()
-            assertThat(body).contains("{\"contents\":[{\"parts\":[{\"text\":\"You are a health")
+            assertThat(body).contains("{\"contents\":[{\"parts\":[{\"text\":\"You explain")
+            assertThat(body).contains("\"responseMimeType\":\"application/json\"")
+            assertThat(body).contains("\"responseJsonSchema\":{\"type\":\"object\"")
             assertThat(body).doesNotContain("g-key")
         }
 
@@ -84,7 +109,11 @@ class CloudProvidersTest {
             assertThat(request.headers["Authorization"]).isEqualTo("Bearer o-key")
             val body = request.body.toByteArray().decodeToString()
             assertThat(body).contains("\"model\":\"gpt-6-luna\"")
-            assertThat(body).contains("\"messages\":[{\"role\":\"user\",\"content\":\"You are a health")
+            assertThat(body).contains("\"messages\":[{\"role\":\"user\",\"content\":\"You explain")
+            assertThat(body).contains("\"response_format\":{\"type\":\"json_schema\"")
+            assertThat(body).contains("\"strict\":true")
+            // Strict mode wants every property required, the optional ones as a null union.
+            assertThat(body).contains("\"type\":[\"string\",\"null\"]")
         }
 
     @Test
@@ -95,12 +124,22 @@ class CloudProvidersTest {
 
             assertThat(fromGemini).isEqualTo(
                 AiOutcome.Success(
-                    AiReport("## A\nB", AiProviderId.GEMINI, "gemini-3.5-flash-lite", clock.instant()),
+                    AiReport(content, payload, AiProviderId.GEMINI, "gemini-3.5-flash-lite", clock.instant()),
                 ),
             )
             assertThat(fromOpenAi).isEqualTo(
-                AiOutcome.Success(AiReport("## A\nB", AiProviderId.OPENAI, "gpt-6-luna", clock.instant())),
+                AiOutcome.Success(AiReport(content, payload, AiProviderId.OPENAI, "gpt-6-luna", clock.instant())),
             )
+        }
+
+    @Test
+    fun `given an answer that is not a report then Unreadable`() =
+        runTest {
+            val prose = """{"choices":[{"message":{"content":"You slept well."}}]}"""
+
+            val outcome = openAi(answering(HttpStatusCode.OK, prose)).generate(payload, "English")
+
+            assertThat(outcome.failure()).isEqualTo(AiFailure.Unreadable)
         }
 
     @Test

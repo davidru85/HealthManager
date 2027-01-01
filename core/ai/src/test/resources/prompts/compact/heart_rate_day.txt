@@ -1,0 +1,22 @@
+Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
+the listed values in English. Use only the data below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
+score, no population values except under "General guidance".
+
+Screen: the heart rate of one day.
+Data: the day's minBpm, avgBpm, maxBpm and restingBpm, "heartRateHourly" (hour 7 means 07:00 to 08:00) and "usual"
+(the same figures averaged over the previous 30 days).
+Write:
+1. headline: whether this day looked like your usual.
+2. findings: resting and average against your usual; the calmest and the busiest hours. Say once that activity,
+   stress, heat and caffeine raise the rate, so a peak alone means nothing.
+3. actions: at most 2, such as noting what you were doing at an unusual hour.
+Never say whether a rate is healthy, normal, high or low in general.
+
+Answer with only this JSON, short texts:
+{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
+"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
+At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+
+DATA:
+{"scope":"HEART_RATE_DAY","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","heartRateDaily":[{"date":"2026-12-31","avgBpm":66}],"heartRateHourly":[{"hour":7,"minBpm":50,"avgBpm":62,"maxBpm":88}]}

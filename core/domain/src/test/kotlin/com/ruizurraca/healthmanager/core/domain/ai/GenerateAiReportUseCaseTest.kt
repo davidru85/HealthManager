@@ -50,6 +50,26 @@ class GenerateAiReportUseCaseTest {
     private fun AiOutcome.failure() = (this as AiOutcome.Failure).failure
 
     @Test
+    fun `given an on-device report then its facts are the full payload`() =
+        runTest {
+            withData()
+
+            val facts = (report() as AiOutcome.Success).report.facts
+
+            assertThat(facts.steps.size).isEqualTo(30)
+        }
+
+    @Test
+    fun `given Unreadable in automatic mode then the next provider is tried`() =
+        runTest {
+            withData()
+            consent.grant()
+            device.failure = AiFailure.Unreadable
+
+            assertThat(report().provider()).isEqualTo(GEMINI)
+        }
+
+    @Test
     fun `given automatic mode then the on-device provider goes first with its budget`() =
         runTest {
             withData()
@@ -59,7 +79,7 @@ class GenerateAiReportUseCaseTest {
                 device.payloads
                     .single()
                     .steps.size,
-            ).isEqualTo(14)
+            ).isEqualTo(7)
             assertThat(gemini.payloads).isEmpty()
         }
 
@@ -89,6 +109,17 @@ class GenerateAiReportUseCaseTest {
             withData()
             device.status = AiAvailability.UNAVAILABLE
             consent.state.value = AiConsent(AI_CONSENT_VERSION - 1, Instant.EPOCH)
+
+            assertThat(report().failure()).isEqualTo(AiFailure.ConsentMissing)
+            assertThat(gemini.payloads).isEmpty()
+        }
+
+    @Test
+    fun `given a version 1 consent then no cloud provider is called`() =
+        runTest {
+            withData()
+            device.status = AiAvailability.UNAVAILABLE
+            consent.state.value = AiConsent(1, Instant.EPOCH)
 
             assertThat(report().failure()).isEqualTo(AiFailure.ConsentMissing)
             assertThat(gemini.payloads).isEmpty()

@@ -1,6 +1,6 @@
 # ADR-042: Report context, reference values, structured answer and replaceable prompts
 
-- **Status:** Proposed (accepted when the owner merges the sub-phase 19.4 specification)
+- **Status:** Accepted — the owner merged the sub-phase 19.4 specification (PR #212) on 2027-01-01
 - **Date:** 2027-01-01
 - **Deciders:** project owner (answered in session, 2027-01-01)
 - **Context task:** P19-22

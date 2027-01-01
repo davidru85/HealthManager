@@ -1,0 +1,67 @@
+{
+ "scope": "TYPE_TREND",
+ "period": {
+  "from": "2026-03-01",
+  "to": "2026-03-30"
+ },
+ "unitSystem": "METRIC",
+ "sleep": [
+  {
+   "wakeDate": "2026-03-24",
+   "bedTime": "23:40",
+   "wakeTime": "07:00",
+   "asleepMinutes": 380,
+   "napMinutes": 0
+  },
+  {
+   "wakeDate": "2026-03-25",
+   "bedTime": "23:40",
+   "wakeTime": "07:00",
+   "asleepMinutes": 415,
+   "napMinutes": 0
+  },
+  {
+   "wakeDate": "2026-03-26",
+   "bedTime": "23:40",
+   "wakeTime": "07:00",
+   "asleepMinutes": 402,
+   "napMinutes": 0
+  },
+  {
+   "wakeDate": "2026-03-27",
+   "bedTime": "23:40",
+   "wakeTime": "07:00",
+   "asleepMinutes": 350,
+   "napMinutes": 0
+  },
+  {
+   "wakeDate": "2026-03-28",
+   "bedTime": "23:40",
+   "wakeTime": "07:00",
+   "asleepMinutes": 460,
+   "napMinutes": 0
+  },
+  {
+   "wakeDate": "2026-03-29",
+   "bedTime": "23:40",
+   "wakeTime": "07:00",
+   "asleepMinutes": 430,
+   "napMinutes": 0
+  },
+  {
+   "wakeDate": "2026-03-30",
+   "bedTime": "23:40",
+   "wakeTime": "07:00",
+   "asleepMinutes": 352,
+   "napMinutes": 0
+  }
+ ],
+ "stats": {
+  "last30": 398,
+  "previous30": 421,
+  "bedTime": "23:40",
+  "wakeTime": "07:05",
+  "bedTimeSpreadMinutes": 48,
+  "naps": 2
+ }
+}

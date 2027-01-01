@@ -1,0 +1,19 @@
+{
+ "scope": "SLEEP_NIGHT",
+ "period": {
+  "from": "2026-03-01",
+  "to": "2026-03-30"
+ },
+ "unitSystem": "METRIC",
+ "sleep": [
+  {
+   "wakeDate": "2026-03-30",
+   "bedTime": "17:10",
+   "wakeTime": "18:05",
+   "inBedMinutes": 55,
+   "asleepMinutes": 48,
+   "napMinutes": 0,
+   "isNap": true
+  }
+ ]
+}

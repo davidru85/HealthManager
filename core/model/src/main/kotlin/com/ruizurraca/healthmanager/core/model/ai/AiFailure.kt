@@ -18,6 +18,9 @@ sealed interface AiFailure {
 
     data object EmptyResponse : AiFailure
 
+    /** The model answered, but not with a report the app can read. */
+    data object Unreadable : AiFailure
+
     data class Unknown(
         val errorClass: String,
     ) : AiFailure

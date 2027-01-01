@@ -1,0 +1,3 @@
+General guidance (quote it only in the "reference" field, and say it is a general figure, not a personal target):
+adults aged 18 to 60 are advised to sleep 7 hours or more a night on a regular basis (American Academy of Sleep
+Medicine and Sleep Research Society). The app does not know the reader's age. It applies to night sleep, not naps.

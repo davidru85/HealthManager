@@ -1,0 +1,32 @@
+{
+ "scope": "EXERCISE_SESSION",
+ "period": {
+  "from": "2026-03-01",
+  "to": "2026-03-30"
+ },
+ "unitSystem": "METRIC",
+ "exercise": [
+  {
+   "date": "2026-03-30",
+   "start": "18:30",
+   "type": "exercise_type_running",
+   "minutes": 34
+  }
+ ],
+ "heartRateWindow": {
+  "minBpm": 92,
+  "avgBpm": 142,
+  "maxBpm": 168,
+  "minAt": "18:30",
+  "maxAt": "18:52",
+  "segments": []
+ },
+ "usual": {
+  "sessions": 5,
+  "averageMinutes": 31,
+  "longestMinutes": 42,
+  "averageBpm": 146,
+  "maxBpm": 172
+ },
+ "last7DaysMinutes": 129
+}

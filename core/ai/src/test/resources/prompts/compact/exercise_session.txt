@@ -1,0 +1,28 @@
+Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
+the listed values in English. Use only the data below and copy numbers exactly. "usual", "stats" and "change" are already calculated: use them. A missing field
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
+score, no population values except under "General guidance".
+
+Screen: one exercise session.
+Data: type, date, start time, minutes, "heartRateWindow" (lowest, average and highest rate, when they happened, and
+segments in time order), "usual" (your previous sessions of the same type in 30 days: how many, average and longest
+duration, average and highest rate) and "last7DaysMinutes" (all exercise recorded in the week up to this session).
+Write:
+1. headline: what you did and how it compares with your usual session of this type.
+2. findings: duration; effort from heart rate, described against your own sessions only (warm-up, harder stretches,
+   how it eased off), or say no heart rate was recorded; your week so far.
+3. actions: 1 or 2 for the next session of this type.
+Never use training zones or maximum-heart-rate formulas: the reader's age is unknown.
+
+General guidance (quote it only in the "reference" field, and say it is a general figure, not a personal target):
+the World Health Organization advises adults to do at least 150 minutes of moderate-intensity activity a week.
+The data does not say how intense each session was, so never state that the guidance was or was not met; you may
+say how many minutes were recorded beside it. There is no official daily step target: do not state one.
+
+Answer with only this JSON, short texts:
+{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
+"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
+At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+
+DATA:
+{"scope":"EXERCISE_SESSION","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","exercise":[{"date":"2026-12-31","start":"13:05","type":"exercise_type_running","minutes":40}],"heartRateWindow":{"minBpm":62,"avgBpm":78,"maxBpm":103,"minAt":"13:58","maxAt":"13:31","segments":[{"start":"13:05","minBpm":70,"avgBpm":79,"maxBpm":90}]}}

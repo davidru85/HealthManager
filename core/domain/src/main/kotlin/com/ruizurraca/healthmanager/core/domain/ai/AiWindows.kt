@@ -10,16 +10,23 @@ internal object AiWindows {
     /** Days sent one row each; a trend sends anything older as weekly rows. */
     const val DAILY_DAYS = 90
 
+    /** The history a "usual" figure or a 30-day statistic looks at (ADR-042). */
+    const val USUAL_DAYS = 30L
+
+    /** The full days the dashboard calls "this week". */
+    const val WEEK_DAYS = 7L
+
     /** Weight readings a COMPACT entry request carries, the entry itself included. */
     const val COMPACT_ENTRIES = 10
     private const val TREND_DAYS = 365
-    private const val COMPACT_DASHBOARD_DAYS = 14
+    private const val DASHBOARD_DAYS = 30
+    private const val COMPACT_DASHBOARD_DAYS = 7
     private const val COMPACT_TREND_DAYS = 30
 
     fun dashboard(
         today: LocalDate,
         budget: AiBudget,
-    ): AiPeriod = period(today, if (budget == AiBudget.FULL) DAILY_DAYS else COMPACT_DASHBOARD_DAYS)
+    ): AiPeriod = period(today, if (budget == AiBudget.FULL) DASHBOARD_DAYS else COMPACT_DASHBOARD_DAYS)
 
     fun trend(
         today: LocalDate,

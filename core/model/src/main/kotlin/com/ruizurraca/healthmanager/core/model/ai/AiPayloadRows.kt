@@ -56,6 +56,11 @@ data class AiSleep(
     val asleepMinutes: Long?,
     val stageMinutes: Map<SleepStageGroup, Long>,
     val napMinutes: Long,
+    /** The four below describe one sleep on the detail screen only. */
+    val isNap: Boolean = false,
+    val asleepPct: Int? = null,
+    val stagePct: Map<SleepStageGroup, Int> = emptyMap(),
+    val awakeBlocks: Int? = null,
 )
 
 data class AiSleepStageBlock(

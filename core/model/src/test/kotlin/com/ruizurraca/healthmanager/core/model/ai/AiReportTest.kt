@@ -1,14 +1,22 @@
 package com.ruizurraca.healthmanager.core.model.ai
 
 import org.junit.Test
-import java.time.Instant
 import kotlin.test.assertFailsWith
 
 class AiReportTest {
+    private val finding = AiFinding(AiTopic.SLEEP, "t", "x", AiComparison.SAME, AiTone.NEUTRAL)
+
     @Test
-    fun `given a blank markdown then AiReport is rejected`() {
+    fun `given a blank headline then the content is rejected`() {
         assertFailsWith<IllegalArgumentException> {
-            AiReport(markdown = "  ", provider = AiProviderId.GEMINI, model = "m", createdAt = Instant.EPOCH)
+            AiReportContent("  ", "", listOf(finding), emptyList(), null, null)
+        }
+    }
+
+    @Test
+    fun `given no finding then the content is rejected`() {
+        assertFailsWith<IllegalArgumentException> {
+            AiReportContent("h", "", emptyList(), emptyList(), null, null)
         }
     }
 }

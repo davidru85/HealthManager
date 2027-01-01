@@ -47,26 +47,26 @@ class BuildAiTrendPayloadTest {
     ) = WeightEntry("w-$time", Instant.parse(time), offsetSeconds, kg, "pkg", LocalDate.parse(time.take(10)))
 
     @Test
-    fun `given 100 days of steps when FULL dashboard then only the last 90 are included`() =
+    fun `given 100 days of steps when FULL dashboard then only the last 30 are included`() =
         runTest {
             fixture.steps.data.value = stepDays(100)
 
             val payload = fixture.build(AiScope.Dashboard, AiBudget.FULL)
 
-            assertThat(payload.steps).hasSize(90)
-            assertThat(payload.steps.first().date).isEqualTo(today.minusDays(89))
-            assertThat(payload.period).isEqualTo(AiPeriod(today.minusDays(89), today))
+            assertThat(payload.steps).hasSize(30)
+            assertThat(payload.steps.first().date).isEqualTo(today.minusDays(29))
+            assertThat(payload.period).isEqualTo(AiPeriod(today.minusDays(29), today))
             assertThat(payload.weeks).isEmpty()
         }
 
     @Test
-    fun `given 100 days of steps when COMPACT dashboard then only the last 14 are included`() =
+    fun `given 100 days of steps when COMPACT dashboard then only the last 7 are included`() =
         runTest {
             fixture.steps.data.value = stepDays(100)
 
             val payload = fixture.build(AiScope.Dashboard, AiBudget.COMPACT)
 
-            assertThat(payload.steps).hasSize(14)
+            assertThat(payload.steps).hasSize(7)
         }
 
     @Test
@@ -222,7 +222,7 @@ class BuildAiTrendPayloadTest {
             val payload = madrid.build(AiScope.Dashboard, AiBudget.COMPACT)
 
             assertThat(payload.steps.map { it.date })
-                .isEqualTo((13L downTo 0).map { last.minusDays(it) })
+                .isEqualTo((6L downTo 0).map { last.minusDays(it) })
         }
 
     private fun walk(day: LocalDate) =

@@ -12,6 +12,7 @@ import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 /** Builds what an AI request carries for one screen (ADR-040). It reads Room once and never syncs. */
 class BuildAiPayloadUseCase(
@@ -26,23 +27,27 @@ class BuildAiPayloadUseCase(
         scope: AiScope,
         budget: AiBudget,
     ): AiPayload {
-        val today = clock.instant().atZone(zone()).toLocalDate()
+        val now = clock.instant().atZone(zone())
+        val today = now.toLocalDate()
+        val time = now.toLocalTime().truncatedTo(ChronoUnit.MINUTES)
         val unit = units.resolve(settings.settings.first().unitsOverride, locale.region())
-        return when (scope) {
-            AiScope.Dashboard -> dashboard(AiWindows.dashboard(today, budget), unit)
-            is AiScope.TypeTrend -> trend(scope, AiWindows.trend(today, budget), unit)
-            is AiScope.StepsDay -> items(unit, budget).stepsDay(scope)
-            is AiScope.SleepNight -> items(unit, budget).sleepNight(scope)
-            is AiScope.ExerciseSessionScope -> items(unit, budget).exerciseSession(scope)
-            is AiScope.HeartRateDayScope -> items(unit, budget).heartRateDay(scope)
-            is AiScope.WeightEntryScope -> items(unit, budget).weightEntry(scope)
-        } ?: AiPayload(scope, AiPeriod(today, today), unit)
+        val stats = AiStatsBuilder(data, zone(), unit, today)
+        val items = AiItemPayloads(data, zone(), unit, budget, today, time)
+        val payload =
+            when (scope) {
+                AiScope.Dashboard ->
+                    dashboard(AiWindows.dashboard(today, budget), unit).copy(dashboardStats = stats.dashboard())
+                is AiScope.TypeTrend ->
+                    stats.trend(scope.type, trend(scope, AiWindows.trend(today, budget), unit))
+                is AiScope.StepsDay -> items.stepsDay(scope)
+                is AiScope.SleepNight -> items.sleepNight(scope)
+                is AiScope.ExerciseSessionScope -> items.exerciseSession(scope)
+                is AiScope.HeartRateDayScope -> items.heartRateDay(scope)
+                is AiScope.WeightEntryScope -> items.weightEntry(scope)
+            } ?: AiPayload(scope, AiPeriod(today, today), unit)
+        val includesToday = today in payload.period.from..payload.period.to
+        return payload.copy(asOf = time.takeIf { includesToday && payload.hasData })
     }
-
-    private fun items(
-        unit: UnitSystem,
-        budget: AiBudget,
-    ) = AiItemPayloads(data, zone(), unit, budget)
 
     private suspend fun dashboard(
         period: AiPeriod,
