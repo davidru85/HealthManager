@@ -13,6 +13,7 @@ import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.model.DailySteps
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
+import com.ruizurraca.healthmanager.core.model.ai.AiConsent
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
@@ -337,4 +338,16 @@ class AiReportViewModelTest {
         listOf(scope("trend", "NOPE"), scope("steps", "yesterday"), scope("sleep"), scope("other", "x"))
             .forEach { assertEquals(null, it) }
     }
+
+    @Test
+    fun `given a version 1 consent then the report screen asks again`() =
+        runTest {
+            withData()
+            consent.state.value = AiConsent(1, Instant.EPOCH)
+
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            assertEquals(AiReportUiState.NeedsConsent, viewModel.now())
+        }
 }

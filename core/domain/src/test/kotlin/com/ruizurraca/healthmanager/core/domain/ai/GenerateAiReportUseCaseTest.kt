@@ -95,6 +95,17 @@ class GenerateAiReportUseCaseTest {
         }
 
     @Test
+    fun `given a version 1 consent then no cloud provider is called`() =
+        runTest {
+            withData()
+            device.status = AiAvailability.UNAVAILABLE
+            consent.state.value = AiConsent(1, Instant.EPOCH)
+
+            assertThat(report().failure()).isEqualTo(AiFailure.ConsentMissing)
+            assertThat(gemini.payloads).isEmpty()
+        }
+
+    @Test
     fun `given nothing available then NoProvider`() =
         runTest {
             consent.grant()

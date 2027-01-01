@@ -425,7 +425,7 @@ the debug build (`./gradlew :app:installDebug`) and, with the system gesture nav
 **Do not give a build with AI analysis to anyone before finishing this.** The published page still says the app has
 no internet permission, and the Data safety form says nothing is collected. Both are now false.
 
-1. Read `docs/PRIVACY_POLICY.md` and publish it at `https://davidru85.github.io/privacy/healthmanager/`. It sets the
+1. Read `docs/PRIVACY_POLICY.md` (updated on 2027-01-01 with the 30-day summaries, ADR-042) and publish it at `https://davidru85.github.io/privacy/healthmanager/`. It sets the
    AI reports at age 18 and over; tell me if you want something else.
 2. Check that the Gemini key belongs to a Google Cloud project with **active billing**. Google's terms allow only
    paid services for users in the EEA, Switzerland and the UK.

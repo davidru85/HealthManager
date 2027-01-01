@@ -89,6 +89,9 @@ console is the authority for the question set; if a question appears that is not
 | App info and performance: Other app performance data | Yes | No | No | Required | Analytics |
 | Device or other IDs | Yes | No | No | Required | Analytics |
 
+From P19-25 a request also carries summaries of the previous 30 days (ADR-042). They are the same data types, so no
+answer above changes; the consent is asked again.
+
 Judgement calls the owner should know before submitting:
 
 - **Not "shared" (health and fitness):** Play does not count as sharing a transfer made on a user-initiated action

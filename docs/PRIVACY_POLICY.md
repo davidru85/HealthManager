@@ -16,7 +16,7 @@ Settings open that exact value.
 
 # HealthManager Privacy Policy
 
-Last updated: 31 December 2026
+Last updated: 1 January 2027
 
 HealthManager is an Android app developed by David Ruiz ("we", "us"). It shows you a summary of the health and fitness data you keep in Android's Health Connect. This policy explains what the app reads, how it uses and stores that data, and the choices you have.
 
@@ -68,12 +68,14 @@ Only the data for the report you asked for, taken from what the app already hold
 
 | Report | Data |
 | --- | --- |
-| Dashboard | The last 90 days of all six types |
+| Dashboard | The last 30 days of all six types, with averages of the last 7 days and of the 30 before them |
 | A category's list | Up to 365 days of that category; older than 90 days as weekly averages |
 | A day of steps or heart rate | That day's totals or statistics and hourly values |
 | A night of sleep | The night, its stages and heart rate during it |
 | An exercise session | Its date, time, type and duration, and heart rate during it |
 | A weight entry | That entry and the entries of the 90 days before it |
+
+So that the report can compare, the request also carries figures the app calculates from your previous 30 days of the same kind: averages, highest and lowest values, and your usual times (for example, your usual bedtime).
 
 The request also contains dates and local times, your unit system and the language of the report. It never contains record identifiers, the names of the apps that wrote the data, your time zone name, titles or notes, the app version or your device model. It does not contain your name or email address; the provider receives your network (IP) address, as with any internet request. Health data is nevertheless sensitive, and dates and values may be enough to relate it to you.
 
