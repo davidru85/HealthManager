@@ -944,10 +944,11 @@ trend, day or session) and one body.
 | Report | The cards below |
 | Failed | The reason in the error colour and "Try again" |
 
-The report, top to bottom: a hero card in the type's accent (headline, summary); one card per figure; one chart;
-one card per finding; numbered actions; "General guidance" when the answer has one; what is missing; the app's
-disclaimer; provider and model.
+The report, top to bottom: the assessment in a hero card in the type's accent (headline, assessment, "What went
+well", "What to improve" with "What you can do" under each item); then one segmented list (§14.3 corners, `groupGap`
+between items) of one item per figure, the chart, one item per finding, "General guidance" when the answer has one and
+what is missing; the app's disclaimer; provider and model. A part of the assessment with no items is not drawn.
 
 Every number in a figure or chart is the app's own (`AiReport.facts`), never the model's. A comparison is an arrow
-**and** a sentence, and a screen reader hears the sentence. A finding's direction and tone are words, never colour
+**and** a sentence, and a screen reader hears the sentence. A finding's direction is words, never colour
 alone. A figure without data is not drawn. Which figures each report has: `docs/tasks/P19.md` §15.

@@ -8,8 +8,12 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -18,6 +22,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
@@ -205,6 +210,7 @@ class AiReportScreenTest {
         shows("What went well")
         shows("You got up on time.")
         shows("What to improve")
+        shows("What you can do")
         shows("Try 23:30 tonight.")
         shows("7 hours or more.")
         shows("No stages.")
@@ -227,6 +233,55 @@ class AiReportScreenTest {
         composeRule.onNodeWithTag("ai.report.tile").assertDoesNotExist()
         composeRule.onNodeWithTag("ai.report.chart").assertDoesNotExist()
         composeRule.onNodeWithText("You slept less").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a report then the assessment block holds what went well, what to improve and the advice`() {
+        render(report(AiReportFigures()))
+
+        listOf(
+            "You slept less",
+            "Shorter than your usual night.",
+            "What went well",
+            "You got up on time.",
+            "What to improve",
+            "You went to bed late.",
+            "What you can do",
+            "Try 23:30 tonight.",
+        ).forEach { composeRule.onNode(hasText(it) and hasAnyAncestor(hasTestTag("ai.report.hero"))).assertExists() }
+    }
+
+    @Test
+    fun `given nothing went well then that part is not composed`() {
+        render(
+            AiReportUiState.Report(
+                (report(AiReportFigures()).report).copy(content = content.copy(wentWell = emptyList())),
+                AiReportFigures(),
+            ),
+        )
+
+        composeRule.onNodeWithText("What went well").assertDoesNotExist()
+        composeRule.onNodeWithText("What to improve").assertExists()
+    }
+
+    @Test
+    fun `given the other blocks then they sit together as one segmented list`() {
+        val chart = AiChart.Stages(R.string.ai_chart_stages, listOf(AiStageShare(SleepStageGroup.DEEP, 16, 17)))
+        render(report(AiReportFigures(AccentKey.SLEEP, listOf(asleep, asleep), chart)))
+
+        val blocks =
+            listOf("tile", "chart", "finding", "reference", "missing").flatMap { name ->
+                val nodes = composeRule.onAllNodesWithTag("ai.report.$name")
+                List(nodes.fetchSemanticsNodes().size) { nodes[it].getUnclippedBoundsInRoot() }
+            }
+
+        assertEquals(6, blocks.size)
+        blocks.zipWithNext {
+            above,
+            below,
+            ->
+            assertEquals(HmSpacing.groupGap.value, (below.top - above.bottom).value, 0.5f)
+        }
     }
 
     @Test
