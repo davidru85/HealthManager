@@ -21,3 +21,6 @@ Answer with only this JSON, short texts:
 
 DATA:
 {"scope":"SLEEP_NIGHT","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","sleep":[{"wakeDate":"2026-12-31","bedTime":"23:47","wakeTime":"09:42","inBedMinutes":595,"asleepMinutes":572,"napMinutes":0,"isNap":true}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

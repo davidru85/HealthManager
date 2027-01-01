@@ -65,3 +65,6 @@ Plain text inside the strings: no Markdown, no emoji. Do not add a medical discl
 
 DATA:
 {"scope":"STEPS_DAY","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","steps":[{"date":"2026-12-31","total":8515}],"stepsHourly":[{"hour":15,"count":8515}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

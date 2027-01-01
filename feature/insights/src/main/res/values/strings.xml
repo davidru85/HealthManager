@@ -86,4 +86,5 @@
     <string name="ai_export_warning">The file holds your health data. Whoever you send it to can read it.</string>
     <string name="ai_export_cancel">Cancel</string>
     <string name="ai_export_failed">The file could not be created. Try again.</string>
+    <string name="ai_error_language">The report could not be written in your language. Try again or choose another provider.</string>
 </resources>

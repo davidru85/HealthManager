@@ -17,8 +17,10 @@ import com.ruizurraca.healthmanager.core.model.ai.AiProviderId.GEMINI
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId.ON_DEVICE
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId.OPENAI
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
+import com.ruizurraca.healthmanager.core.testing.fakes.ENGLISH
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeAiConsentRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeAiProvider
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeLanguageDetector
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -34,7 +36,13 @@ class GenerateAiReportUseCaseTest {
     private val openAi = FakeAiProvider(OPENAI)
 
     // Deliberately out of order: the use case follows the order of AiProviderId.
-    private val generate = GenerateAiReportUseCase(listOf(openAi, gemini, device), fixture.build, consent)
+    private val generate =
+        GenerateAiReportUseCase(
+            listOf(openAi, gemini, device),
+            fixture.build,
+            consent,
+            ReportLanguageGuard(FakeLanguageDetector("en")),
+        )
 
     private fun withData() {
         fixture.steps.data.value =
@@ -43,7 +51,7 @@ class GenerateAiReportUseCaseTest {
             }
     }
 
-    private suspend fun report(picked: AiProviderId? = null) = generate(AiScope.Dashboard, "English", picked)
+    private suspend fun report(picked: AiProviderId? = null) = generate(AiScope.Dashboard, ENGLISH, picked)
 
     private fun AiOutcome.provider() = (this as AiOutcome.Success).report.provider
 
@@ -235,6 +243,26 @@ class GenerateAiReportUseCaseTest {
                 assertThat(awaitItem()).isEqualTo(AiAvailability.AVAILABLE)
                 awaitComplete()
             }
-            assertThat(generate.invoke(AiScope.Dashboard, "English")).isInstanceOf<AiOutcome.Failure>()
+            assertThat(generate.invoke(AiScope.Dashboard, ENGLISH)).isInstanceOf<AiOutcome.Failure>()
+        }
+
+    @Test
+    fun `given a provider writes another language then it is WrongLanguage`() =
+        runTest {
+            fixture.steps.data.value = listOf(DailySteps(LocalDate.of(2026, 12, 31), 100, Instant.EPOCH))
+            consent.grant()
+            gemini.written = "es"
+
+            assertThat(report(picked = GEMINI).failure()).isEqualTo(AiFailure.WrongLanguage)
+        }
+
+    @Test
+    fun `given automatic mode and the phone writes another language then the next provider answers`() =
+        runTest {
+            fixture.steps.data.value = listOf(DailySteps(LocalDate.of(2026, 12, 31), 100, Instant.EPOCH))
+            consent.grant()
+            device.written = "es"
+
+            assertThat(report().provider()).isEqualTo(GEMINI)
         }
 }

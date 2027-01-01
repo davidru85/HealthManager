@@ -942,7 +942,7 @@ trend, day or session) and one body.
 | Choose | Radio rows, "Automatic" first and selected, each provider with its local or cloud hint; "Generate report"; "Download the on-device model" when it can be fetched |
 | Downloading, generating | Indeterminate bar and one line saying which |
 | Report | The cards below |
-| Failed | The reason in the error colour and "Try again" |
+| Failed | The reason in the error colour and "Try again". A report that could not be written in the phone's language is this state (ADR-044) |
 
 The report, top to bottom: the assessment in a hero card in the type's accent (headline, assessment, "What went
 well", "What to improve" with "What you can do" under each item); then one segmented list (§14.3 corners, `groupGap`

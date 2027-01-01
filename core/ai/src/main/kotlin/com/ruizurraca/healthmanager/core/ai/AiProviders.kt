@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.ai.cloud.aiHttpClient
 import com.ruizurraca.healthmanager.core.ai.local.OnDeviceProvider
 import com.ruizurraca.healthmanager.core.domain.ai.AiKeyProvider
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
+import com.ruizurraca.healthmanager.core.domain.ai.ReportLanguageGuard
 import io.ktor.client.engine.okhttp.OkHttp
 import java.time.Clock
 
@@ -13,7 +14,12 @@ import java.time.Clock
 fun aiProviders(
     keys: AiKeyProvider,
     clock: Clock,
+    guard: ReportLanguageGuard,
 ): List<AiProvider> {
     val client = aiHttpClient(OkHttp.create())
-    return listOf(OnDeviceProvider(clock), GeminiProvider(client, keys, clock), OpenAiProvider(client, keys, clock))
+    return listOf(
+        OnDeviceProvider(clock, guard),
+        GeminiProvider(client, keys, clock),
+        OpenAiProvider(client, keys, clock),
+    )
 }

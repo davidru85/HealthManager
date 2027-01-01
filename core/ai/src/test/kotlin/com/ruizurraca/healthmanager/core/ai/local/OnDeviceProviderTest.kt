@@ -2,11 +2,13 @@ package com.ruizurraca.healthmanager.core.ai.local
 
 import app.cash.turbine.test
 import assertk.assertThat
+import assertk.assertions.contains
 import assertk.assertions.isEqualTo
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.GenAiException
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
+import com.ruizurraca.healthmanager.core.domain.ai.ReportLanguageGuard
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
@@ -19,6 +21,8 @@ import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import com.ruizurraca.healthmanager.core.model.ai.AiSteps
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
+import com.ruizurraca.healthmanager.core.testing.fakes.ENGLISH
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeLanguageDetector
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -38,6 +42,10 @@ private class FakeOnDeviceModel : OnDeviceModel {
     var answer =
         """{"headline":"H","assessment":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
     var error: Throwable? = null
+
+    /** What it answers when asked to translate; null repeats [answer]. */
+    var translation: String? = null
+    var promptsSeen = mutableListOf<String>()
     var generations = 0
     var downloads = 0
 
@@ -56,8 +64,9 @@ private class FakeOnDeviceModel : OnDeviceModel {
 
     override suspend fun generate(prompt: String): String {
         generations++
+        promptsSeen += prompt
         error?.let { throw it }
-        return answer
+        return translation?.takeIf { generations > 1 } ?: answer
     }
 }
 
@@ -76,9 +85,9 @@ class OnDeviceProviderTest {
             null,
         )
     private val model = FakeOnDeviceModel()
-    private val provider = OnDeviceProvider(model, clock)
+    private val provider = OnDeviceProvider(model, clock, ReportLanguageGuard(FakeLanguageDetector("en")))
 
-    private suspend fun generate() = provider.generate(payload, "English")
+    private suspend fun generate() = provider.generate(payload, ENGLISH)
 
     private suspend fun failure() = (generate() as AiOutcome.Failure).failure
 
@@ -197,4 +206,35 @@ class OnDeviceProviderTest {
         assertThat(request.maxOutputTokens).isEqualTo(1_024)
         assertThat(request.temperature).isEqualTo(0.2f)
     }
+
+    @Test
+    fun `given an answer in another language then it is translated and that report is kept`() =
+        runTest {
+            model.translation = model.answer
+            model.answer = model.answer.replace("\"H\"", "\"es: H\"")
+
+            val report = (generate() as AiOutcome.Success).report
+
+            assertThat(report.content).isEqualTo(content)
+            assertThat(model.generations).isEqualTo(2)
+            assertThat(model.promptsSeen.last()).contains("Translate every text value")
+            assertThat(model.promptsSeen.last()).contains("es: H")
+        }
+
+    @Test
+    fun `given the translation is still in another language then WrongLanguage`() =
+        runTest {
+            model.answer = model.answer.replace("\"H\"", "\"es: H\"")
+
+            assertThat(failure()).isEqualTo(AiFailure.WrongLanguage)
+            assertThat(model.generations).isEqualTo(2)
+        }
+
+    @Test
+    fun `given an answer in the language then there is no second pass`() =
+        runTest {
+            generate()
+
+            assertThat(model.generations).isEqualTo(1)
+        }
 }

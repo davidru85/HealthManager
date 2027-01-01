@@ -23,3 +23,6 @@ Answer with only this JSON, short texts:
 
 DATA:
 {"scope":"WEIGHT_ENTRY","period":{"from":"2026-10-02","to":"2026-12-31"},"unitSystem":"METRIC","weight":[{"date":"2026-12-31","time":"09:15","value":100.8}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

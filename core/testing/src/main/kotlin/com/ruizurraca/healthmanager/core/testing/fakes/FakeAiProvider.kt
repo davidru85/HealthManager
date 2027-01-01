@@ -7,6 +7,7 @@ import com.ruizurraca.healthmanager.core.model.ai.AiBudget
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiLanguage
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
@@ -24,6 +25,9 @@ class FakeAiProvider(
     var status = AiAvailability.AVAILABLE
     var failure: AiFailure? = null
     var thrown: Throwable? = null
+
+    /** The language code it writes in, as [FakeLanguageDetector] reads it; null leaves the text unmarked. */
+    var written: String? = null
     var downloads: List<AiAvailability> = emptyList()
     val payloads = mutableListOf<AiPayload>()
 
@@ -31,7 +35,7 @@ class FakeAiProvider(
 
     override suspend fun generate(
         payload: AiPayload,
-        language: String,
+        language: AiLanguage,
     ): AiOutcome {
         payloads += payload
         thrown?.let { throw it }
@@ -41,9 +45,9 @@ class FakeAiProvider(
 
     override fun download(): Flow<AiAvailability> = downloads.asFlow()
 
-    private fun content(language: String) =
+    private fun content(language: AiLanguage) =
         AiReportContent(
-            headline = "## $language",
+            headline = written?.let { "$it: " }.orEmpty() + "## ${language.englishName}",
             assessment = "fake",
             wentWell = emptyList(),
             toImprove = emptyList(),

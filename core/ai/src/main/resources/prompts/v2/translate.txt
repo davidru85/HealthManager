@@ -1,0 +1,3 @@
+Translate every text value of the JSON below into {language} ({nativeLanguage}) and in no other language. Keep the
+JSON keys, the structure, the numbers, the units and the values of "topic" and "versusUsual" exactly as they are.
+Answer with only the translated JSON.

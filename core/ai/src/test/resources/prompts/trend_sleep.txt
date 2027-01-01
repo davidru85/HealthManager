@@ -70,3 +70,6 @@ Plain text inside the strings: no Markdown, no emoji. Do not add a medical discl
 
 DATA:
 {"scope":"TYPE_TREND","period":{"from":"2026-01-01","to":"2026-12-31"},"unitSystem":"METRIC","sleep":[{"wakeDate":"2026-12-31","bedTime":"23:47","wakeTime":"09:42","inBedMinutes":595,"asleepMinutes":572,"stageMinutes":{"DEEP":76,"REM":146},"napMinutes":0}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

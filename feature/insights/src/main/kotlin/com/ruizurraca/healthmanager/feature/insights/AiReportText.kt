@@ -31,6 +31,7 @@ internal fun AiFailure.message(): Int =
         AiFailure.KeyRejected -> R.string.ai_error_key
         AiFailure.QuotaExceeded -> R.string.ai_error_quota
         AiFailure.Unreadable -> R.string.ai_error_unreadable
+        AiFailure.WrongLanguage -> R.string.ai_error_language
         AiFailure.ConsentMissing, AiFailure.TooLarge, AiFailure.EmptyResponse, is AiFailure.Unknown ->
             R.string.ai_error_generic
     }

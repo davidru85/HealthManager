@@ -458,3 +458,9 @@ On your phone: open a report and read the first block (is it clear, is the advic
 blocks read as one list, and export it as PDF and as Markdown to an app you use. Open both files. Then run
 `python3 tools/evaluate-ai-prompts.py` again, or ask me to: the prompts changed, so the 23 of 26 no longer applies.
 
+## 21. P19-36 — the language of on-device reports
+
+On your phone, in Spanish: choose "Gemini Nano" and write a few reports. For each one note whether it came in
+Spanish or said it could not be written in your language. If it is refused often, tell me: the next step is to add
+Google's on-device translator (a new dependency and a download per language), which needs your approval.
+

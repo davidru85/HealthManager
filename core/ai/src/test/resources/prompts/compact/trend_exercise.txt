@@ -27,3 +27,6 @@ Answer with only this JSON, short texts:
 
 DATA:
 {"scope":"TYPE_TREND","period":{"from":"2026-01-01","to":"2026-12-31"},"unitSystem":"METRIC","exercise":[{"date":"2026-12-31","start":"18:48","type":"exercise_type_walking","minutes":62}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

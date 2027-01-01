@@ -24,3 +24,6 @@ Answer with only this JSON, short texts:
 
 DATA:
 {"scope":"HEART_RATE_DAY","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","heartRateDaily":[{"date":"2026-12-31","avgBpm":66}],"heartRateHourly":[{"hour":7,"minBpm":50,"avgBpm":62,"maxBpm":88}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

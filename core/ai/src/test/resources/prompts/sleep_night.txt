@@ -77,3 +77,6 @@ Plain text inside the strings: no Markdown, no emoji. Do not add a medical discl
 
 DATA:
 {"scope":"SLEEP_NIGHT","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","sleep":[{"wakeDate":"2026-12-31","bedTime":"23:47","wakeTime":"09:42","inBedMinutes":595,"asleepMinutes":572,"napMinutes":0}],"stages":[{"group":"DEEP","start":"00:31","minutes":18}],"heartRateWindow":{"minBpm":62,"avgBpm":78,"maxBpm":103,"minAt":"13:58","maxAt":"13:31","segments":[{"start":"13:05","minBpm":70,"avgBpm":79,"maxBpm":90}]}}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

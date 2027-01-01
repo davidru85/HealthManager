@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
 import com.ruizurraca.healthmanager.core.domain.ai.BuildAiPayloadUseCase
 import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
+import com.ruizurraca.healthmanager.core.domain.ai.ReportLanguageGuard
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
@@ -17,6 +18,7 @@ import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
 import com.ruizurraca.healthmanager.core.model.ai.AiConsent
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiLanguage
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId.GEMINI
@@ -28,6 +30,7 @@ import com.ruizurraca.healthmanager.core.testing.fakes.FakeAiProvider
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeCaloriesRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeExerciseRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeHeartRateRepository
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeLanguageDetector
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSettingsRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSleepRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeStepsRepository
@@ -68,7 +71,7 @@ private class HangingProvider : AiProvider {
 
     override suspend fun generate(
         payload: AiPayload,
-        language: String,
+        language: AiLanguage,
     ): AiOutcome {
         calls++
         try {
@@ -151,7 +154,7 @@ class AiReportViewModelTest {
                 { ZoneOffset.UTC },
             )
         return AiReportViewModel(
-            GenerateAiReportUseCase(providers, build, consent),
+            GenerateAiReportUseCase(providers, build, consent, ReportLanguageGuard(FakeLanguageDetector("fr"))),
             consent,
             spanish,
             Formatters(spanish) { ZoneOffset.UTC },
@@ -299,6 +302,21 @@ class AiReportViewModelTest {
 
             assertEquals(choose(ON_DEVICE), viewModel.now())
             assertTrue(device.payloads.isEmpty())
+        }
+
+    @Test
+    fun `given a model writes another language then no report is shown`() =
+        runTest {
+            withData()
+            consent.grant()
+            gemini.written = "en"
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            viewModel.generate(GEMINI)
+            advanceUntilIdle()
+
+            assertEquals(AiReportUiState.Failed(AiFailure.WrongLanguage), viewModel.now())
         }
 
     @Test

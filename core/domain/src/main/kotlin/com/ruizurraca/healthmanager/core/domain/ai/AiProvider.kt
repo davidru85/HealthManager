@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.domain.ai
 
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiLanguage
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
@@ -31,7 +32,7 @@ interface AiProvider {
 
     suspend fun generate(
         payload: AiPayload,
-        language: String,
+        language: AiLanguage,
     ): AiOutcome
 
     /** Only a provider with a model to fetch reports anything here. */

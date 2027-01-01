@@ -30,3 +30,6 @@ Answer with only this JSON, short texts:
 
 DATA:
 {"scope":"EXERCISE_SESSION","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","exercise":[{"date":"2026-12-31","start":"13:05","type":"exercise_type_running","minutes":40}],"heartRateWindow":{"minBpm":62,"avgBpm":78,"maxBpm":103,"minAt":"13:58","maxAt":"13:31","segments":[{"start":"13:05","minBpm":70,"avgBpm":79,"maxBpm":90}]}}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

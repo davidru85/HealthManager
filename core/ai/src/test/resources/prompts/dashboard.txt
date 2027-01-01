@@ -77,3 +77,6 @@ Plain text inside the strings: no Markdown, no emoji. Do not add a medical discl
 
 DATA:
 {"scope":"DASHBOARD","period":{"from":"2026-10-03","to":"2026-12-31"},"unitSystem":"METRIC","steps":[{"date":"2026-12-31","total":498}],"calories":[{"date":"2026-12-31","totalKcal":2100.0,"activeKcal":51.0}],"weight":[{"date":"2026-12-19","time":"09:15","value":100.8}],"heartRateDaily":[{"date":"2026-12-31","minBpm":48,"avgBpm":66,"maxBpm":131,"restingBpm":54}],"sleep":[{"wakeDate":"2026-12-31","bedTime":"23:47","wakeTime":"09:42","inBedMinutes":595,"asleepMinutes":572,"stageMinutes":{"DEEP":76,"REM":146},"napMinutes":0}],"exercise":[{"date":"2026-12-31","start":"18:48","type":"exercise_type_walking","minutes":62}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

@@ -21,6 +21,9 @@ sealed interface AiFailure {
     /** The model answered, but not with a report the app can read. */
     data object Unreadable : AiFailure
 
+    /** The model wrote in a language other than the reader's, also when asked to translate. */
+    data object WrongLanguage : AiFailure
+
     data class Unknown(
         val errorClass: String,
     ) : AiFailure

@@ -2,6 +2,7 @@ package com.ruizurraca.healthmanager.core.domain.ai
 
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiLanguage
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,7 @@ class GenerateAiReportUseCase(
     providers: List<AiProvider>,
     private val build: BuildAiPayloadUseCase,
     private val consent: AiConsentRepository,
+    private val guard: ReportLanguageGuard,
 ) {
     private val ordered = providers.sortedBy { it.id }
 
@@ -35,7 +37,7 @@ class GenerateAiReportUseCase(
 
     suspend operator fun invoke(
         scope: AiScope,
-        language: String,
+        language: AiLanguage,
         picked: AiProviderId? = null,
     ): AiOutcome {
         val candidates = ordered.filter { picked == null || it.id == picked }
@@ -60,17 +62,28 @@ class GenerateAiReportUseCase(
     private suspend fun firstReport(
         usable: List<AiProvider>,
         scope: AiScope,
-        language: String,
+        language: AiLanguage,
     ): AiOutcome {
         var outcome: AiOutcome = AiOutcome.Failure(AiFailure.NoData)
         for (provider in usable) {
             val payload = build(scope, provider.budget)
             if (!payload.hasData) return AiOutcome.Failure(AiFailure.NoData)
-            outcome = provider.generate(payload, language)
+            outcome = inLanguage(provider.generate(payload, language), language)
             if (outcome is AiOutcome.Success) break
         }
         return withFullFacts(outcome, scope)
     }
+
+    /** Whatever a provider says it wrote, a report in another language does not get through. */
+    private suspend fun inLanguage(
+        outcome: AiOutcome,
+        language: AiLanguage,
+    ): AiOutcome =
+        if (outcome is AiOutcome.Success && !guard.accepts(outcome.report.content, language)) {
+            AiOutcome.Failure(AiFailure.WrongLanguage)
+        } else {
+            outcome
+        }
 
     /** The figures on screen do not depend on how much the chosen model could read. */
     private suspend fun withFullFacts(

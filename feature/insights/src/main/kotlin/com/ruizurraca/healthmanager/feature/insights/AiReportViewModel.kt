@@ -11,6 +11,7 @@ import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiLanguage
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import com.ruizurraca.healthmanager.feature.insights.export.ReportExporter
@@ -95,16 +96,23 @@ class AiReportViewModel
         fun generate(picked: AiProviderId? = null) {
             val asked = scope ?: return
             from<AiReportUiState.Choose>(AiReportUiState.Generating) {
-                // The prompts are in English, so the device's default language is named in English, with its
-                // region and script: "Spanish (Spain)", "Chinese (Traditional, Taiwan)".
-                val language = locale.deviceLocale().stripExtensions().getDisplayName(Locale.ENGLISH)
                 mutableState.value =
-                    when (val outcome = generateReport(asked, language, picked)) {
+                    when (val outcome = generateReport(asked, deviceLanguage(), picked)) {
                         is AiOutcome.Success ->
                             AiReportUiState.Report(outcome.report, figures.map(outcome.report.facts))
                         is AiOutcome.Failure -> failed(outcome.failure)
                     }
             }
+        }
+
+        /** The phone's first language, with its region and script, as the prompts name it and as it names itself. */
+        private fun deviceLanguage(): AiLanguage {
+            val device = locale.deviceLocale().stripExtensions()
+            return AiLanguage(
+                tag = device.toLanguageTag(),
+                englishName = device.getDisplayName(Locale.ENGLISH),
+                nativeName = device.getDisplayName(device),
+            )
         }
 
         fun download() =

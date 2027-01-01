@@ -53,6 +53,9 @@ structured answer and replaceable prompts; amends ADR-040.
 [ADR-043](043-report-assessment-and-export.md) (Accepted): an assessment at the top of the report, habit advice and
 export through the share sheet; amends ADR-042.
 
+[ADR-044](044-report-language-is-verified.md): a report's language is verified on the device, and a report in another
+language is never shown.
+
 ## Template
 
 Copy any ADR above. Sections: Context, Decision, Rationale, Consequences. Statuses: Proposed, Accepted, Superseded by ADR-NNN.

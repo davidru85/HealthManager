@@ -582,6 +582,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [x] **P19-33** Report layout: the assessment block, then a segmented list.
 - [x] **P19-34** The report as a Markdown or PDF file.
 - [x] **P19-35** Export button and the system share sheet.
+- [~] **P19-36** A report in another language is never shown (ADR-044, owner, 2027-01-01). **Open, owner:** try the on-device model on a supported phone.
 
 **Done when:** every pill opens a report, cloud use needs consent, and no production artifact carries a key.
 

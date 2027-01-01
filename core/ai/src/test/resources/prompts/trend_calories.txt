@@ -68,3 +68,6 @@ Plain text inside the strings: no Markdown, no emoji. Do not add a medical discl
 
 DATA:
 {"scope":"TYPE_TREND","period":{"from":"2026-01-01","to":"2026-12-31"},"unitSystem":"METRIC","calories":[{"date":"2026-12-31","totalKcal":2100.0,"activeKcal":51.0}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.
