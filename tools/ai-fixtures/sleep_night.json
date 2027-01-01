@@ -1,0 +1,89 @@
+{
+ "scope": "SLEEP_NIGHT",
+ "period": {
+  "from": "2026-03-01",
+  "to": "2026-03-30"
+ },
+ "unitSystem": "METRIC",
+ "sleep": [
+  {
+   "wakeDate": "2026-03-30",
+   "bedTime": "00:20",
+   "wakeTime": "06:50",
+   "inBedMinutes": 390,
+   "asleepMinutes": 352,
+   "stageMinutes": {
+    "AWAKE": 38,
+    "REM": 74,
+    "LIGHT": 214,
+    "DEEP": 64
+   },
+   "napMinutes": 0,
+   "asleepPct": 90,
+   "stagePct": {
+    "AWAKE": 9,
+    "REM": 18,
+    "LIGHT": 54,
+    "DEEP": 16
+   },
+   "awakeBlocks": 4
+  }
+ ],
+ "heartRateWindow": {
+  "minBpm": 49,
+  "avgBpm": 58,
+  "maxBpm": 81,
+  "minAt": "04:10",
+  "maxAt": "00:35",
+  "segments": [
+   {
+    "start": "00:20",
+    "minBpm": 58,
+    "avgBpm": 66,
+    "maxBpm": 81
+   },
+   {
+    "start": "01:25",
+    "minBpm": 54,
+    "avgBpm": 60,
+    "maxBpm": 68
+   },
+   {
+    "start": "02:30",
+    "minBpm": 51,
+    "avgBpm": 57,
+    "maxBpm": 64
+   },
+   {
+    "start": "03:35",
+    "minBpm": 49,
+    "avgBpm": 54,
+    "maxBpm": 60
+   },
+   {
+    "start": "04:40",
+    "minBpm": 50,
+    "avgBpm": 55,
+    "maxBpm": 63
+   },
+   {
+    "start": "05:45",
+    "minBpm": 52,
+    "avgBpm": 59,
+    "maxBpm": 71
+   }
+  ]
+ },
+ "usual": {
+  "averageAsleepMinutes": 415,
+  "bedTime": "23:25",
+  "wakeTime": "07:00",
+  "stagePct": {
+   "AWAKE": 6,
+   "REM": 20,
+   "LIGHT": 55,
+   "DEEP": 17
+  },
+  "restingBpm": 55
+ }
+}

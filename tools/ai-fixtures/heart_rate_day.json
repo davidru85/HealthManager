@@ -1,0 +1,49 @@
+{
+ "scope": "HEART_RATE_DAY",
+ "period": {
+  "from": "2026-03-01",
+  "to": "2026-03-30"
+ },
+ "unitSystem": "METRIC",
+ "heartRateDaily": [
+  {
+   "date": "2026-03-30",
+   "minBpm": 48,
+   "avgBpm": 74,
+   "maxBpm": 139,
+   "restingBpm": 58
+  }
+ ],
+ "heartRateHourly": [
+  {
+   "hour": 3,
+   "minBpm": 48,
+   "avgBpm": 52,
+   "maxBpm": 58
+  },
+  {
+   "hour": 9,
+   "minBpm": 62,
+   "avgBpm": 78,
+   "maxBpm": 104
+  },
+  {
+   "hour": 15,
+   "minBpm": 60,
+   "avgBpm": 71,
+   "maxBpm": 90
+  },
+  {
+   "hour": 19,
+   "minBpm": 88,
+   "avgBpm": 112,
+   "maxBpm": 139
+  }
+ ],
+ "usual": {
+  "minBpm": 50,
+  "avgBpm": 71,
+  "maxBpm": 131,
+  "restingBpm": 55
+ }
+}

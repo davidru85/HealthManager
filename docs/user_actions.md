@@ -440,3 +440,11 @@ Then tell me, with the console's status text. I check the published page and clo
 
 Install the debug build and fill in the table in `docs/VERIFICATION_LOG.md` ("P19-19"). Write pass or fail and what
 you saw, never a health value.
+
+## 19. P19-30 — check the new reports with real providers
+
+Run `python3 tools/evaluate-ai-prompts.py` (26 requests with your keys, invented data only), then again with
+`--language "English (United States)"` if you want English. Read the reports it writes, open the report screens on
+your phone (also with the phone in two languages, such as French then Spanish: the report must come in the first),
+and tell me what to change. The result goes in `docs/VERIFICATION_LOG.md` and closes P19-30. The on-device call of
+P19-23 needs a supported phone and is still open.
