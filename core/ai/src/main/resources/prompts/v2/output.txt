@@ -12,4 +12,6 @@ Answer with one JSON object and nothing else, with these keys:
   do, when, and why).
 - "reference": string, only if there is "General guidance" above and it helps; otherwise omit it.
 - "missing": string, only if something important was not measured; otherwise omit it.
+Every string within its limit and ending in a complete sentence. Every action follows from one of your findings:
+no general advice the data does not point to, such as about screens or caffeine.
 Plain text inside the strings: no Markdown, no emoji. Do not add a medical disclaimer: the app shows one.

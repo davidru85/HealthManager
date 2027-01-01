@@ -9,13 +9,6 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-private const val HEADLINE = 80
-private const val SUMMARY = 320
-private const val FINDING_TITLE = 40
-private const val FINDING_TEXT = 220
-private const val ACTION_TITLE = 50
-private const val ACTION_DETAIL = 160
-
 private val REQUIRED = listOf("headline", "summary", "findings", "actions")
 private val OPTIONAL = listOf("reference", "missing")
 
@@ -24,8 +17,8 @@ internal object AiAnswerSchema {
     /** [strict] is OpenAI's rule: every property required, an optional one as a union with null. */
     fun of(strict: Boolean): JsonObject =
         objectSchema(if (strict) REQUIRED + OPTIONAL else REQUIRED) {
-            putJsonObject("headline") { string(HEADLINE) }
-            putJsonObject("summary") { string(SUMMARY) }
+            putJsonObject("headline") { string() }
+            putJsonObject("summary") { string() }
             putJsonObject("findings") { array(min = 1, max = MAX_FINDINGS) { finding() } }
             putJsonObject("actions") { array(min = 0, max = MAX_ACTIONS) { action() } }
             OPTIONAL.forEach { name ->
@@ -45,16 +38,16 @@ internal object AiAnswerSchema {
     private fun finding() =
         objectSchema(listOf("topic", "title", "text", "versusUsual", "tone")) {
             putJsonObject("topic") { choice(AiTopic.entries.map { it.name.lowercase() }) }
-            putJsonObject("title") { string(FINDING_TITLE) }
-            putJsonObject("text") { string(FINDING_TEXT) }
+            putJsonObject("title") { string() }
+            putJsonObject("text") { string() }
             putJsonObject("versusUsual") { choice(listOf("higher", "same", "lower", "unknown")) }
             putJsonObject("tone") { choice(listOf("positive", "neutral", "improve")) }
         }
 
     private fun action() =
         objectSchema(listOf("title", "detail")) {
-            putJsonObject("title") { string(ACTION_TITLE) }
-            putJsonObject("detail") { string(ACTION_DETAIL) }
+            putJsonObject("title") { string() }
+            putJsonObject("detail") { string() }
         }
 
     private fun objectSchema(
@@ -67,9 +60,9 @@ internal object AiAnswerSchema {
         put("additionalProperties", false)
     }
 
-    private fun JsonObjectBuilder.string(maxLength: Int) {
+    /** No `maxLength`: a provider that enforces one cuts the sentence there; `output.txt` states the limits. */
+    private fun JsonObjectBuilder.string() {
         put("type", "string")
-        put("maxLength", maxLength)
     }
 
     private fun JsonObjectBuilder.choice(values: List<String>) {

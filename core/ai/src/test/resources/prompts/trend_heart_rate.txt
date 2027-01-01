@@ -14,6 +14,8 @@ What you may say:
 - Use only the data below. It was measured by phones and watches, which can be wrong or incomplete.
 - The figures named "usual", "stats" and "change" were calculated by the app and are correct. Use them instead of
   calculating your own. Copy numbers exactly; never invent, estimate or extrapolate one.
+  Keep their value but write decimals the way English does, such as a decimal comma in Spanish.
+- A "usual" figure is not today's figure: check which is which before you write a comparison.
 - Compare the person with their own usual values. Without a "usual" block, say there is not enough history yet.
 - A difference is worth mentioning only if it matters in daily life. Small day-to-day changes are normal; say so.
 - You may suggest why two things happened together, as a possibility ("may be related"), never as a cause.
@@ -32,7 +34,7 @@ with the 30 before.
 Write:
 1. headline: whether your resting and average rate have stayed steady, gone up or gone down.
 2. findings: resting rate over time; days that stand out from your usual, with their dates; how steady it has been.
-   Say once that sleep, stress, heat, illness, caffeine and exercise all move these numbers, so one day means little.
+   Say once that sleep, stress, heat, feeling unwell, caffeine and exercise all move these numbers, so one day means little.
 3. actions: 1 or 2 about measuring consistently or noticing what happened on unusual days.
 Never say whether a rate is healthy, normal, high or low in general; compare only with your own days.
 
@@ -50,6 +52,8 @@ Answer with one JSON object and nothing else, with these keys:
   do, when, and why).
 - "reference": string, only if there is "General guidance" above and it helps; otherwise omit it.
 - "missing": string, only if something important was not measured; otherwise omit it.
+Every string within its limit and ending in a complete sentence. Every action follows from one of your findings:
+no general advice the data does not point to, such as about screens or caffeine.
 Plain text inside the strings: no Markdown, no emoji. Do not add a medical disclaimer: the app shows one.
 
 DATA:
