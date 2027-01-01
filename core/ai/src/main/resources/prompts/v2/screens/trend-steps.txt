@@ -4,5 +4,5 @@ the last 30 days and of the 30 before, best and lowest day, weekday and weekend 
 Write:
 1. headline: are you walking more, less or about the same as before, with the two averages.
 2. findings: the direction over time; weekdays against weekends; how steady the days are; the best day.
-3. actions: 1 or 2, based on the weekday or weekend pattern you found, as a small step above the recent average.
+3. advice in "toImprove": based on the weekday or weekend pattern you found, as a small step above the recent average.
 Do not mention any step target.

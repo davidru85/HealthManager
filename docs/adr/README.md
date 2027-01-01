@@ -50,7 +50,7 @@ ADR-037..ADR-040 (Phase 19, AI analysis): [037 providers](037-ai-providers-and-r
 [ADR-042](042-ai-report-context-references-and-format.md) : AI report context, reference values,
 structured answer and replaceable prompts; amends ADR-040.
 
-[ADR-043](043-report-assessment-and-export.md) (Proposed): an assessment at the top of the report, habit advice and
+[ADR-043](043-report-assessment-and-export.md) (Accepted): an assessment at the top of the report, habit advice and
 export through the share sheet; amends ADR-042.
 
 ## Template

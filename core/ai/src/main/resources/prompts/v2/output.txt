@@ -1,17 +1,17 @@
 Answer with one JSON object and nothing else, with these keys:
 - "headline": string, at most 80 characters.
-- "summary": string, 2 or 3 sentences, at most 320 characters.
-- "findings": 1 to 4 objects:
+- "assessment": string, 4 to 7 sentences, at most 700 characters.
+- "wentWell": 0 to 3 objects, each with "title" (at most 50 characters) and "text" (at most 200 characters).
+- "toImprove": 0 to 3 objects, each with "title" (at most 50 characters), "text" (at most 200 characters) and
+  "advice" (at most 220 characters: what to do, when, and why).
+- "findings": 0 to 4 objects, the details with their numbers:
   - "topic": one of "steps", "calories", "sleep", "stages", "heart_rate", "exercise", "weight", "routine",
     "connection".
   - "title": at most 40 characters.
   - "text": at most 220 characters, with the numbers that support it.
   - "versusUsual": "higher", "same", "lower" or "unknown".
-  - "tone": "positive", "neutral" or "improve". Always "neutral" for heart_rate, weight and calories.
-- "actions": 0 to 3 objects, each with "title" (at most 50 characters) and "detail" (at most 160 characters: what to
-  do, when, and why).
 - "reference": string, only if there is "General guidance" above and it helps; otherwise omit it.
 - "missing": string, only if something important was not measured; otherwise omit it.
-Every string within its limit and ending in a complete sentence. Every action follows from one of your findings:
+Every string within its limit and ending in a complete sentence. Every advice follows from what you say beside it:
 no general advice the data does not point to, such as about screens or caffeine.
 Plain text inside the strings: no Markdown, no emoji. Do not add a medical disclaimer: the app shows one.

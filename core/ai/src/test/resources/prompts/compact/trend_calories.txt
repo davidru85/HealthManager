@@ -1,7 +1,11 @@
 Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
 the listed values in English. Use only the data below and copy numbers exactly, writing decimals the way that language does. "usual", "stats" and "change" are already calculated: use them. A missing field
-means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
-score, no population values except under "General guidance".
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medicines or diets,
+no score, no population values except under "General guidance".
+The reader knows nothing about health metrics: in "assessment" say how it went and what it means for daily life,
+with at most two figures. "wentWell" only what went well; "toImprove" only what could be better, each with one habit
+to try. Leave either empty rather than invent. Never call a heart rate, weight or total calories good or bad, high or
+low.
 
 Screen: the list of energy burned, hour by hour.
 Data: daily totals (totalKcal includes what the body burns at rest; activeKcal is movement only), "stats" (last 30
@@ -11,13 +15,13 @@ Write:
 1. headline: how much you have been moving lately compared with before, using active calories when present.
 2. findings: the direction over time; the most and least active parts of a typical day; weekdays against weekends.
    Explain once the difference between total and active calories.
-3. actions: 1 or 2 about moving during your quietest waking hours.
+3. advice in "toImprove": about moving during your quietest waking hours.
 Never talk about food, diet, calorie balance or losing weight: the app does not know what you eat.
 
 Answer with only this JSON, short texts:
-{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
-"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
-At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+{"headline":"","assessment":"","wentWell":[{"title":"","text":""}],"toImprove":[{"title":"","text":"","advice":""}],
+"findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
+"assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.
 
 DATA:
 {"scope":"TYPE_TREND","period":{"from":"2026-01-01","to":"2026-12-31"},"unitSystem":"METRIC","calories":[{"date":"2026-12-31","totalKcal":2100.0,"activeKcal":51.0}]}

@@ -5,4 +5,4 @@ minutes the bedtime usually varies, shortest and longest night.
 Write:
 1. headline: how much you usually sleep now and whether that changed.
 2. findings: duration over time; how regular your bedtime is; weekdays against weekends; naps if any.
-3. actions: 1 to 3, about regularity first, using your own typical times.
+3. advice in "toImprove": about regularity first, using your own typical times.

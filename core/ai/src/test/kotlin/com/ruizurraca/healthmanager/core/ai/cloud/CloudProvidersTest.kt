@@ -17,7 +17,6 @@ import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import com.ruizurraca.healthmanager.core.model.ai.AiSteps
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -61,7 +60,7 @@ class CloudProvidersTest {
     ) = OpenAiProvider(aiHttpClient(engine), { key }, clock)
 
     private val answer =
-        """{"headline":"H","summary":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same","tone":"neutral"}],"actions":[]}"""
+        """{"headline":"H","assessment":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
     private val quoted = JsonPrimitive(answer).toString()
 
     // Gemini may split one answer into several parts.
@@ -74,8 +73,9 @@ class CloudProvidersTest {
         AiReportContent(
             "H",
             "S",
-            listOf(AiFinding(AiTopic.STEPS, "T", "X", AiComparison.SAME, AiTone.NEUTRAL)),
             emptyList(),
+            emptyList(),
+            listOf(AiFinding(AiTopic.STEPS, "T", "X", AiComparison.SAME)),
             null,
             null,
         )

@@ -20,17 +20,17 @@ import androidx.compose.ui.unit.Density
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
-import com.ruizurraca.healthmanager.core.model.ai.AiAction
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiImprovement
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiPeriod
+import com.ruizurraca.healthmanager.core.model.ai.AiPoint
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import org.junit.Rule
 import org.junit.Test
@@ -155,10 +155,10 @@ class AiReportScreenTest {
     private val content =
         AiReportContent(
             headline = "You slept less",
-            summary = "Shorter than your usual night.",
-            findings =
-                listOf(AiFinding(AiTopic.SLEEP, "Later bedtime", "00:20.", AiComparison.LOWER, AiTone.IMPROVE)),
-            actions = listOf(AiAction("Earlier to bed", "Tonight.")),
+            assessment = "Shorter than your usual night.",
+            wentWell = listOf(AiPoint("Steady wake time", "You got up on time.")),
+            toImprove = listOf(AiImprovement("Bedtime", "You went to bed late.", "Try 23:30 tonight.")),
+            findings = listOf(AiFinding(AiTopic.SLEEP, "Later bedtime", "00:20.", AiComparison.LOWER)),
             reference = "7 hours or more.",
             missing = "No stages.",
         )
@@ -201,8 +201,11 @@ class AiReportScreenTest {
         shows("5 h 52 min")
         shows("Deep: 16 % (usual 17 %)")
         shows("Later bedtime")
-        shows("Lower than usual · Could improve")
-        shows("1. Earlier to bed")
+        shows("Lower than usual")
+        shows("What went well")
+        shows("You got up on time.")
+        shows("What to improve")
+        shows("Try 23:30 tonight.")
         shows("7 hours or more.")
         shows("No stages.")
         shows("Written by an AI from your data. It is not medical advice and may be wrong.")

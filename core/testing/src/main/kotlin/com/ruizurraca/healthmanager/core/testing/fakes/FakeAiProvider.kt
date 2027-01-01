@@ -11,7 +11,6 @@ import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -45,9 +44,10 @@ class FakeAiProvider(
     private fun content(language: String) =
         AiReportContent(
             headline = "## $language",
-            summary = "",
-            findings = listOf(AiFinding(AiTopic.ROUTINE, "", "fake", AiComparison.UNKNOWN, AiTone.NEUTRAL)),
-            actions = emptyList(),
+            assessment = "fake",
+            wentWell = emptyList(),
+            toImprove = emptyList(),
+            findings = listOf(AiFinding(AiTopic.ROUTINE, "", "fake", AiComparison.UNKNOWN)),
             reference = null,
             missing = null,
         )

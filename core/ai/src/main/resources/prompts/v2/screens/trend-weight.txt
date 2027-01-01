@@ -5,5 +5,5 @@ Write:
 1. headline: the overall direction over the period, with the change and since which date.
 2. findings: the direction; how much readings usually jump from one to the next; how often you weigh yourself.
    Say once that water, food and clothing move a single reading, so the trend matters more than any one value.
-3. actions: 1 or 2 about weighing at the same time of day to get a clearer trend.
+3. advice in "toImprove": only about weighing at the same time of day, when that would give a clearer trend.
 You do not know the reader's height or goal: never call a change good or bad and never mention body mass index.

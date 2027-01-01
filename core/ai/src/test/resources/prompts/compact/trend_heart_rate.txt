@@ -1,7 +1,11 @@
 Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
 the listed values in English. Use only the data below and copy numbers exactly, writing decimals the way that language does. "usual", "stats" and "change" are already calculated: use them. A missing field
-means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
-score, no population values except under "General guidance".
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medicines or diets,
+no score, no population values except under "General guidance".
+The reader knows nothing about health metrics: in "assessment" say how it went and what it means for daily life,
+with at most two figures. "wentWell" only what went well; "toImprove" only what could be better, each with one habit
+to try. Leave either empty rather than invent. Never call a heart rate, weight or total calories good or bad, high or
+low.
 
 Screen: the list of daily heart rate.
 Data: per day minBpm, avgBpm, maxBpm and restingBpm; older weeks as averages; "stats" comparing the last 30 days
@@ -10,13 +14,13 @@ Write:
 1. headline: whether your resting and average rate have stayed steady, gone up or gone down.
 2. findings: resting rate over time; days that stand out from your usual, with their dates; how steady it has been.
    Say once that sleep, stress, heat, feeling unwell, caffeine and exercise all move these numbers, so one day means little.
-3. actions: 1 or 2 about measuring consistently or noticing what happened on unusual days.
+3. advice in "toImprove": habits only, such as measuring consistently or noticing what happened on unusual days.
 Never say whether a rate is healthy, normal, high or low in general; compare only with your own days.
 
 Answer with only this JSON, short texts:
-{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
-"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
-At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+{"headline":"","assessment":"","wentWell":[{"title":"","text":""}],"toImprove":[{"title":"","text":"","advice":""}],
+"findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
+"assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.
 
 DATA:
 {"scope":"TYPE_TREND","period":{"from":"2026-01-01","to":"2026-12-31"},"unitSystem":"METRIC","heartRateDaily":[{"date":"2026-12-31","minBpm":48,"avgBpm":66,"maxBpm":131,"restingBpm":54}]}

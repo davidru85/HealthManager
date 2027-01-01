@@ -1,5 +1,6 @@
 package com.ruizurraca.healthmanager.feature.insights
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,11 +12,9 @@ import androidx.compose.ui.semantics.semantics
 import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmType
-import com.ruizurraca.healthmanager.core.model.ai.AiAction
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFinding
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 
 /** The report of `docs/tasks/P19.md` §15, top to bottom: the model's words around the app's figures. */
 @Composable
@@ -26,12 +25,13 @@ internal fun AiReportCards(
     val content = report.content
     HmHeroCard(accent = figures.accent, tag = "ai.report.hero") {
         Heading(content.headline)
-        if (content.summary.isNotBlank()) Body(content.summary)
+        Body(content.assessment)
+        Points(R.string.ai_went_well, content.wentWell.map { Triple(it.title, it.text, "") })
+        Points(R.string.ai_to_improve, content.toImprove.map { Triple(it.title, it.text, it.advice) })
     }
     figures.tiles.forEach { Tile(it) }
     figures.chart?.let { Chart(it, figures.accent) }
     content.findings.forEach { Finding(it) }
-    if (content.actions.isNotEmpty()) Actions(content.actions)
     content.reference?.let {
         HmCard(tag = "ai.report.reference") {
             Heading(stringResource(R.string.ai_general_guidance))
@@ -71,35 +71,25 @@ private fun Finding(finding: AiFinding) {
     HmCard(tag = "ai.report.finding") {
         if (finding.title.isNotBlank()) Heading(finding.title)
         Body(finding.text)
-        val marks =
-            listOfNotNull(
-                when (finding.versusUsual) {
-                    AiComparison.HIGHER -> R.string.ai_finding_higher
-                    AiComparison.SAME -> R.string.ai_finding_same
-                    AiComparison.LOWER -> R.string.ai_finding_lower
-                    AiComparison.UNKNOWN -> null
-                },
-                when (finding.tone) {
-                    AiTone.POSITIVE -> R.string.ai_finding_positive
-                    AiTone.IMPROVE -> R.string.ai_finding_improve
-                    AiTone.NEUTRAL -> null
-                },
-            ).map { stringResource(it) }
-        if (marks.isNotEmpty()) Caption(marks.joinToString(" · "))
+        when (finding.versusUsual) {
+            AiComparison.HIGHER -> R.string.ai_finding_higher
+            AiComparison.SAME -> R.string.ai_finding_same
+            AiComparison.LOWER -> R.string.ai_finding_lower
+            AiComparison.UNKNOWN -> null
+        }?.let { Caption(stringResource(it)) }
     }
 }
 
 @Composable
-private fun Actions(actions: List<AiAction>) {
-    HmCard(tag = "ai.report.actions") {
-        Heading(stringResource(R.string.ai_try_next))
-        actions.forEachIndexed { index, action ->
-            Text(
-                text = "${index + 1}. ${action.title}",
-                style = HmType.statValue,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (action.detail.isNotBlank()) Body(action.detail)
-        }
+private fun Points(
+    @StringRes heading: Int,
+    points: List<Triple<String, String, String>>,
+) {
+    if (points.isEmpty()) return
+    Heading(stringResource(heading))
+    points.forEach { (title, text, advice) ->
+        if (title.isNotBlank()) Text(title, style = HmType.statValue, color = MaterialTheme.colorScheme.onSurface)
+        Body(text)
+        if (advice.isNotBlank()) Body(advice)
     }
 }

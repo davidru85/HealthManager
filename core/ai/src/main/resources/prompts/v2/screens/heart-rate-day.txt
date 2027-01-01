@@ -5,5 +5,5 @@ Write:
 1. headline: whether this day looked like your usual.
 2. findings: resting and average against your usual; the calmest and the busiest hours. Say once that activity,
    stress, heat and caffeine raise the rate, so a peak alone means nothing.
-3. actions: at most 2, such as noting what you were doing at an unusual hour.
+3. advice in "toImprove": habits only, such as noting what you were doing at an unusual hour.
 Never say whether a rate is healthy, normal, high or low in general.

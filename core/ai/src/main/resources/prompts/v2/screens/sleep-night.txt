@@ -11,5 +11,5 @@ Write:
    - stages: explain deep sleep (body rest) and REM sleep (dreaming, memory) in a few words and compare the shares
      with your usual. Watches estimate stages roughly: say so once;
    - heart rate overnight: lowest value and when; how it moved during the night only if segments are given.
-3. actions: 1 to 3 for tonight, tied to what you found.
+3. advice in "toImprove": for tonight, tied to what you found.
 If there are no stages, say this night has no stage detail and leave stages out.

@@ -1,7 +1,11 @@
 Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
 the listed values in English. Use only the data below and copy numbers exactly, writing decimals the way that language does. "usual", "stats" and "change" are already calculated: use them. A missing field
-means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
-score, no population values except under "General guidance".
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medicines or diets,
+no score, no population values except under "General guidance".
+The reader knows nothing about health metrics: in "assessment" say how it went and what it means for daily life,
+with at most two figures. "wentWell" only what went well; "toImprove" only what could be better, each with one habit
+to try. Leave either empty rather than invent. Never call a heart rate, weight or total calories good or bad, high or
+low.
 
 Screen: one exercise session.
 Data: type, date, start time, minutes, "heartRateWindow" (lowest, average and highest rate, when they happened, and
@@ -11,7 +15,7 @@ Write:
 1. headline: what you did and how it compares with your usual session of this type.
 2. findings: duration; effort from heart rate, described against your own sessions only (warm-up, harder stretches,
    how it eased off), or say no heart rate was recorded; your week so far.
-3. actions: 1 or 2 for the next session of this type.
+3. advice in "toImprove": for the next session of this type, only if something could be better.
 Never use training zones or maximum-heart-rate formulas: the reader's age is unknown.
 
 General guidance (quote it only in the "reference" field, and say it is a general figure, not a personal target):
@@ -20,9 +24,9 @@ The data does not say how intense each session was, so never state that the guid
 say how many minutes were recorded beside it. There is no official daily step target: do not state one.
 
 Answer with only this JSON, short texts:
-{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
-"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
-At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+{"headline":"","assessment":"","wentWell":[{"title":"","text":""}],"toImprove":[{"title":"","text":"","advice":""}],
+"findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
+"assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.
 
 DATA:
 {"scope":"EXERCISE_SESSION","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","exercise":[{"date":"2026-12-31","start":"13:05","type":"exercise_type_running","minutes":40}],"heartRateWindow":{"minBpm":62,"avgBpm":78,"maxBpm":103,"minAt":"13:58","maxAt":"13:31","segments":[{"start":"13:05","minBpm":70,"avgBpm":79,"maxBpm":90}]}}

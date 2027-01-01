@@ -68,9 +68,8 @@
     <string name="ai_finding_higher">Por encima de lo habitual</string>
     <string name="ai_finding_same">Como siempre</string>
     <string name="ai_finding_lower">Por debajo de lo habitual</string>
-    <string name="ai_finding_positive">Va bien</string>
-    <string name="ai_finding_improve">Se puede mejorar</string>
-    <string name="ai_try_next">Qué probar</string>
     <string name="ai_general_guidance">Orientación general</string>
     <string name="ai_disclaimer">Escrito por una IA a partir de tus datos. No es un consejo médico y puede equivocarse.</string>
+    <string name="ai_went_well">Lo que ha ido bien</string>
+    <string name="ai_to_improve">Lo que puedes mejorar</string>
 </resources>

@@ -18,7 +18,6 @@ import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import com.ruizurraca.healthmanager.core.model.ai.AiSteps
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -37,7 +36,7 @@ private class FakeOnDeviceModel : OnDeviceModel {
     var limit = 4_000
     var promptTokens = 1_000
     var answer =
-        """{"headline":"H","summary":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same","tone":"neutral"}],"actions":[]}"""
+        """{"headline":"H","assessment":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
     var error: Throwable? = null
     var generations = 0
     var downloads = 0
@@ -70,8 +69,9 @@ class OnDeviceProviderTest {
         AiReportContent(
             "H",
             "S",
-            listOf(AiFinding(AiTopic.STEPS, "T", "X", AiComparison.SAME, AiTone.NEUTRAL)),
             emptyList(),
+            emptyList(),
+            listOf(AiFinding(AiTopic.STEPS, "T", "X", AiComparison.SAME)),
             null,
             null,
         )
