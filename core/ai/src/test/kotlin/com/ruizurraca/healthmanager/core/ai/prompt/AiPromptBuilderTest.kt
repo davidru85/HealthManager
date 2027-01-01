@@ -1,9 +1,12 @@
 package com.ruizurraca.healthmanager.core.ai.prompt
 
+import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.doesNotContain
 import assertk.assertions.isEqualTo
+import assertk.assertions.messageContains
+import assertk.assertions.startsWith
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.core.model.ai.AiCalories
@@ -27,7 +30,7 @@ import java.time.LocalTime
 
 class AiPromptBuilderTest {
     private val day = LocalDate.of(2026, 12, 31)
-    private val builder = AiPromptBuilder()
+    private val builder = AiPromptBuilder(ClasspathPromptSource())
 
     private fun payload(
         scope: AiScope,
@@ -149,5 +152,17 @@ class AiPromptBuilderTest {
     @Test
     fun `given another language then the rules ask for it`() {
         assertThat(builder.build(dashboard, "Spanish")).contains("Write everything in Spanish.")
+    }
+
+    @Test
+    fun `given another source then its text is used`() {
+        val other = AiPromptBuilder { name -> "text of $name" }
+
+        assertThat(other.build(dashboard, "English")).startsWith("text of dashboard.txt\n\ntext of base.txt")
+    }
+
+    @Test
+    fun `given a missing file then the builder fails naming it`() {
+        assertFailure { ClasspathPromptSource().read("absent.txt") }.messageContains("absent.txt")
     }
 }
