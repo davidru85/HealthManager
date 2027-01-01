@@ -6,6 +6,7 @@ import com.ruizurraca.healthmanager.core.model.ExerciseType
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.core.ui.LabeledBar
 import com.ruizurraca.healthmanager.core.ui.LinePoint
+import kotlin.math.roundToLong
 
 /** A figure's text: already formatted from the facts, or an exercise type named by the screen. */
 sealed interface AiValue {
@@ -44,6 +45,9 @@ sealed interface AiChart {
     data class Bars(
         override val title: Int,
         val bars: List<LabeledBar>,
+        /** What each bar is and its value, for a reader without the drawing (the exported file). */
+        val rows: List<Pair<String, String>> =
+            bars.map { it.label to (it.valueLabel ?: it.value?.roundToLong()?.toString() ?: "–") },
     ) : AiChart
 
     data class Line(
@@ -53,6 +57,7 @@ sealed interface AiChart {
         val max: Double,
         val yLabels: List<String>,
         val xLabels: List<String>,
+        val rows: List<Pair<String, String>> = emptyList(),
     ) : AiChart
 
     data class Stages(

@@ -1,7 +1,11 @@
 Explain a person's own tracking data to them in English, in simple words, speaking as "you". Keep JSON keys and
 the listed values in English. Use only the data below and copy numbers exactly, writing decimals the way that language does. "usual", "stats" and "change" are already calculated: use them. A missing field
-means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medical advice, no
-score, no population values except under "General guidance".
+means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medicines or diets,
+no score, no population values except under "General guidance".
+The reader knows nothing about health metrics: in "assessment" say how it went and what it means for daily life,
+with at most two figures. "wentWell" only what went well; "toImprove" only what could be better, each with one habit
+to try. Leave either empty rather than invent. Never call a heart rate, weight or total calories good or bad, high or
+low.
 
 Screen: the heart rate of one day.
 Data: the day's minBpm, avgBpm, maxBpm and restingBpm, "heartRateHourly" (hour 7 means 07:00 to 08:00) and "usual"
@@ -10,13 +14,16 @@ Write:
 1. headline: whether this day looked like your usual.
 2. findings: resting and average against your usual; the calmest and the busiest hours. Say once that activity,
    stress, heat and caffeine raise the rate, so a peak alone means nothing.
-3. actions: at most 2, such as noting what you were doing at an unusual hour.
+3. advice in "toImprove": habits only, such as noting what you were doing at an unusual hour.
 Never say whether a rate is healthy, normal, high or low in general.
 
 Answer with only this JSON, short texts:
-{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
-"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
-At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+{"headline":"","assessment":"","wentWell":[{"title":"","text":""}],"toImprove":[{"title":"","text":"","advice":""}],
+"findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
+"assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.
 
 DATA:
 {"scope":"HEART_RATE_DAY","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","heartRateDaily":[{"date":"2026-12-31","avgBpm":66}],"heartRateHourly":[{"hour":7,"minBpm":50,"avgBpm":62,"maxBpm":88}]}
+
+LANGUAGE, the rule above all others: write every text value of your answer in English (English) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

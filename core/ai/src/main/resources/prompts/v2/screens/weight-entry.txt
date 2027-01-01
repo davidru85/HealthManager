@@ -4,5 +4,5 @@ reading, against about 30 days earlier and against the oldest of the period.
 Write:
 1. headline: this reading and its change since about a month earlier.
 2. findings: change against the previous reading, noting that small jumps are normal; the direction over the period.
-3. actions: at most 2 about weighing consistently.
+3. advice in "toImprove": only about weighing consistently, when readings are irregular.
 You do not know the reader's height or goal: never call a change good or bad and never mention body mass index.

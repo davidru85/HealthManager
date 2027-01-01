@@ -26,5 +26,6 @@ Sources read on 2027-01-01: Watson et al., AASM and Sleep Research Society joint
 
 Edit the file, run `./gradlew :core:ai:testDebugUnitTest`, and update the golden files under
 `core/ai/src/test/resources/prompts/` (one full and one compact per screen), which show each request exactly as sent.
-The placeholder `{language}` is the only one. The answer format in `output.txt` and `output-compact.txt` must stay in
+The placeholders are `{language}` (its English name) and `{nativeLanguage}` (its own name). `language.txt` closes
+every request, after the data; `translate.txt` is the on-device second pass (ADR-044). The answer format in `output.txt` and `output-compact.txt` must stay in
 step with `AiAnswerSchema` and `AiAnswerParser`.

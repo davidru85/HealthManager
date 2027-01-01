@@ -204,7 +204,16 @@ class AiReportFiguresMapper(
                         )
                     },
                 ),
-            chart = bars.takeIf { it.isNotEmpty() }?.let { AiChart.Bars(R.string.ai_chart_hours, it) },
+            chart =
+                bars.takeIf { it.isNotEmpty() }?.let { drawn ->
+                    AiChart.Bars(
+                        R.string.ai_chart_hours,
+                        drawn,
+                        facts.stepsHourly.map {
+                            format.dates.hourRange(it.hour, it.hour + 1) to format.formatSteps(it.count)
+                        },
+                    )
+                },
         )
     }
 
@@ -286,7 +295,7 @@ class AiReportFiguresMapper(
                 chart(
                     R.string.ai_chart_rate,
                     points,
-                    listOfNotNull(segments.firstOrNull()?.start, segments.lastOrNull()?.start).map { it.toString() },
+                    segments.map { it.start.toString() },
                     text::bpm,
                 ),
         )
@@ -331,7 +340,7 @@ class AiReportFiguresMapper(
                 chart(
                     R.string.ai_chart_rate,
                     points,
-                    listOfNotNull(hours.firstOrNull(), hours.lastOrNull()),
+                    hours,
                     text::bpm,
                 ),
         )
@@ -363,18 +372,20 @@ class AiReportFiguresMapper(
         val first = days.first().first
         val span = (days.last().first.toEpochDay() - first.toEpochDay()).coerceAtLeast(1)
         val points = days.map { LinePoint((it.first.toEpochDay() - first.toEpochDay()) / span.toFloat(), it.second) }
-        return chart(title, points, listOf(first, days.last().first).map(format.dates::shortDate), text)
+        return chart(title, points, days.map { format.dates.shortDate(it.first) }, text)
     }
 
     private fun chart(
         title: Int,
         points: List<LinePoint>,
-        xLabels: List<String>,
+        labels: List<String>,
         text: (Double) -> String,
     ): AiChart.Line? {
         if (points.size < 2) return null
         val min = points.minOf { it.y }
         val max = points.maxOf { it.y }.let { if (it == min) min + 1 else it }
-        return AiChart.Line(title, points, min, max, listOf(min, (min + max) / 2, max).map(text), xLabels)
+        val rows = labels.zip(points.map { text(it.y) })
+        val ends = listOf(labels.first(), labels.last())
+        return AiChart.Line(title, points, min, max, listOf(min, (min + max) / 2, max).map(text), ends, rows)
     }
 }

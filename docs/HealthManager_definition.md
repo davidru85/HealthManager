@@ -720,7 +720,7 @@ axis, fade through and predictive back. No change to data, sync or contracts. P1
 ### After the MVP
 
 1. **Product questions (general health focus):** am I sleeping enough this week?, am I moving enough?, how is my weight trending? They are answered with comparisons against the personal baseline, with no health scores or medical advice.
-2. **LLM analysis (Phase 19):** `:core:ai` and `:feature:insights`, an on-device model plus Gemini, OpenAI and OpenRouter, reading domain use cases only. Cloud use needs explicit consent, the `INTERNET` permission, updated Data safety and privacy policy (ADR-037..040). The on-device library also sends Google diagnostics without health values, which both declare (ADR-041).
+2. **LLM analysis (Phase 19):** (a report can also be exported as PDF or Markdown through the share sheet, ADR-043) `:core:ai` and `:feature:insights`, an on-device model plus Gemini, OpenAI and OpenRouter, reading domain use cases only. Cloud use needs explicit consent, the `INTERNET` permission, updated Data safety and privacy policy (ADR-037..040). The on-device library also sends Google diagnostics without health values, which both declare (ADR-041).
 3. **Google Play production release.**
 4. **Optional range selector:** the 7/30/90 control the original detail plan mentioned; the phase-11 screens use one fixed window per type (design question Q7) and a selector would be a separate item (X-01).
 
@@ -796,7 +796,8 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 ### Decision log
 
 - **AI report quality, ADR-042 (1 January 2027):** reports carry app-computed summaries of the previous 30 days (consent version 2), may quote two sourced general figures for sleep and activity, come back as structured data that the app draws, and their prompts are replaceable resource files.
-- **Report assessment and export, ADR-043 (1 January 2027, proposed):** the report opens with a plain-language assessment with habit advice, and can be shared as PDF or Markdown.
+- **Report assessment and export, ADR-043 (1 January 2027):** the report opens with a plain-language assessment with habit advice, and can be shared as PDF or Markdown.
+- **Report language, ADR-044 (1 January 2027):** the language of every report is verified on the device; one in another language is translated once by the phone's model or not shown.
 - **compileSdk 37, ADR-023 (14 December 2026):** the AndroidX releases the app needs require API 37 to compile; `compileSdk` moves to 37 while `targetSdk` stays 36 and `minSdk` 34 (ADR-003 unchanged).
 - **Toolchain versions (13 December 2026):** Gradle 8.14.3, AGP 8.13.2, Kotlin 2.2.21 and the rest of the approved table are in `docs/VERSIONS.md`; `gradle/libs.versions.toml` is the source of truth. AGP 9.x is deferred because it switches to built-in Kotlin.
 - **Non-functional requirements, ADR-021 (13 December 2026):** English and Spanish UI, Material 3 light/dark following the system with dynamic colour on Android 12+, and an accessibility baseline of 48 dp targets, described icons, AA contrast, 200 % font scale and one merged semantics node per card.

@@ -68,9 +68,23 @@
     <string name="ai_finding_higher">Higher than usual</string>
     <string name="ai_finding_same">Like usual</string>
     <string name="ai_finding_lower">Lower than usual</string>
-    <string name="ai_finding_positive">Going well</string>
-    <string name="ai_finding_improve">Could improve</string>
-    <string name="ai_try_next">What to try</string>
     <string name="ai_general_guidance">General guidance</string>
     <string name="ai_disclaimer">Written by an AI from your data. It is not medical advice and may be wrong.</string>
+    <string name="ai_went_well">What went well</string>
+    <string name="ai_to_improve">What to improve</string>
+    <string name="ai_how_to_improve">What you can do</string>
+    <string name="ai_export_title">Health report</string>
+    <string name="ai_export_figures">Your figures</string>
+    <string name="ai_export_details">Details</string>
+    <string name="ai_export_measure">Measure</string>
+    <string name="ai_export_value">Value</string>
+    <string name="ai_export_compared">Compared</string>
+    <string name="ai_export_when">When</string>
+    <string name="ai_export_labelled">%1$s: %2$s</string>
+    <string name="ai_export">Export report</string>
+    <string name="ai_export_choose">Choose a format</string>
+    <string name="ai_export_warning">The file holds your health data. Whoever you send it to can read it.</string>
+    <string name="ai_export_cancel">Cancel</string>
+    <string name="ai_export_failed">The file could not be created. Try again.</string>
+    <string name="ai_error_language">The report could not be written in your language. Try again or choose another provider.</string>
 </resources>

@@ -4,4 +4,4 @@ sessions and minutes per type, minutes in each of the last 4 weeks, usual days a
 Write:
 1. headline: how often you have been exercising lately.
 2. findings: frequency week by week; the mix of activities; the days and times that work for you; gaps.
-3. actions: 1 to 3 realistic next steps built on the activities you already do.
+3. advice in "toImprove": realistic next steps built on the activities you already do.

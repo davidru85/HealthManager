@@ -8,8 +8,12 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -18,19 +22,20 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
+import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
-import com.ruizurraca.healthmanager.core.model.ai.AiAction
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiImprovement
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiPeriod
+import com.ruizurraca.healthmanager.core.model.ai.AiPoint
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import org.junit.Rule
 import org.junit.Test
@@ -68,6 +73,7 @@ class AiReportScreenTest {
                                 generate = { events += "generate $it" },
                                 download = { events += "download" },
                                 retry = { events += "retry" },
+                                export = { events += "export $it" },
                             ),
                     )
                 }
@@ -155,10 +161,10 @@ class AiReportScreenTest {
     private val content =
         AiReportContent(
             headline = "You slept less",
-            summary = "Shorter than your usual night.",
-            findings =
-                listOf(AiFinding(AiTopic.SLEEP, "Later bedtime", "00:20.", AiComparison.LOWER, AiTone.IMPROVE)),
-            actions = listOf(AiAction("Earlier to bed", "Tonight.")),
+            assessment = "Shorter than your usual night.",
+            wentWell = listOf(AiPoint("Steady wake time", "You got up on time.")),
+            toImprove = listOf(AiImprovement("Bedtime", "You went to bed late.", "Try 23:30 tonight.")),
+            findings = listOf(AiFinding(AiTopic.SLEEP, "Later bedtime", "00:20.", AiComparison.LOWER)),
             reference = "7 hours or more.",
             missing = "No stages.",
         )
@@ -201,8 +207,12 @@ class AiReportScreenTest {
         shows("5 h 52 min")
         shows("Deep: 16 % (usual 17 %)")
         shows("Later bedtime")
-        shows("Lower than usual · Could improve")
-        shows("1. Earlier to bed")
+        shows("Lower than usual")
+        shows("What went well")
+        shows("You got up on time.")
+        shows("What to improve")
+        shows("What you can do")
+        shows("Try 23:30 tonight.")
         shows("7 hours or more.")
         shows("No stages.")
         shows("Written by an AI from your data. It is not medical advice and may be wrong.")
@@ -224,6 +234,87 @@ class AiReportScreenTest {
         composeRule.onNodeWithTag("ai.report.tile").assertDoesNotExist()
         composeRule.onNodeWithTag("ai.report.chart").assertDoesNotExist()
         composeRule.onNodeWithText("You slept less").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a report then the assessment block holds what went well, what to improve and the advice`() {
+        render(report(AiReportFigures()))
+
+        listOf(
+            "You slept less",
+            "Shorter than your usual night.",
+            "What went well",
+            "You got up on time.",
+            "What to improve",
+            "You went to bed late.",
+            "What you can do",
+            "Try 23:30 tonight.",
+        ).forEach { composeRule.onNode(hasText(it) and hasAnyAncestor(hasTestTag("ai.report.hero"))).assertExists() }
+    }
+
+    @Test
+    fun `given nothing went well then that part is not composed`() {
+        render(
+            AiReportUiState.Report(
+                (report(AiReportFigures()).report).copy(content = content.copy(wentWell = emptyList())),
+                AiReportFigures(),
+            ),
+        )
+
+        composeRule.onNodeWithText("What went well").assertDoesNotExist()
+        composeRule.onNodeWithText("What to improve").assertExists()
+    }
+
+    @Test
+    fun `given the other blocks then they sit together as one segmented list`() {
+        val chart = AiChart.Stages(R.string.ai_chart_stages, listOf(AiStageShare(SleepStageGroup.DEEP, 16, 17)))
+        render(report(AiReportFigures(AccentKey.SLEEP, listOf(asleep, asleep), chart)))
+
+        val blocks =
+            listOf("tile", "chart", "finding", "reference", "missing").flatMap { name ->
+                val nodes = composeRule.onAllNodesWithTag("ai.report.$name")
+                List(nodes.fetchSemanticsNodes().size) { nodes[it].getUnclippedBoundsInRoot() }
+            }
+
+        assertEquals(6, blocks.size)
+        blocks.zipWithNext {
+            above,
+            below,
+            ->
+            assertEquals(HmSpacing.groupGap.value, (below.top - above.bottom).value, 0.5f)
+        }
+    }
+
+    private fun openExport() {
+        composeRule.onNodeWithTag("metrics.list").performScrollToNode(hasTestTag("ai.report.writer"))
+        composeRule.onNodeWithTag("ai.report.export").performScrollTo().performClick()
+    }
+
+    @Test
+    fun `given a report when export is tapped then each format can be chosen`() {
+        render(report(AiReportFigures()))
+
+        openExport()
+        composeRule.onNodeWithText("PDF").performClick()
+        openExport()
+        composeRule.onNodeWithText("Markdown").performClick()
+
+        assertEquals(listOf("export PDF", "export MARKDOWN"), events)
+        composeRule.onNodeWithText("Markdown").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given a failed export then the report says so`() {
+        render(report(AiReportFigures()).copy(exportFailed = true))
+
+        shows("The file could not be created. Try again.")
+    }
+
+    @Test
+    fun `given no report then there is nothing to export`() {
+        render(AiReportUiState.Generating)
+
+        composeRule.onNodeWithTag("ai.report.export").assertDoesNotExist()
     }
 
     @Test

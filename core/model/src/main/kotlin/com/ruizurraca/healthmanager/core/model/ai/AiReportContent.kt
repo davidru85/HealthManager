@@ -4,32 +4,38 @@ enum class AiTopic { STEPS, CALORIES, SLEEP, STAGES, HEART_RATE, EXERCISE, WEIGH
 
 enum class AiComparison { HIGHER, SAME, LOWER, UNKNOWN }
 
-enum class AiTone { POSITIVE, NEUTRAL, IMPROVE }
-
 data class AiFinding(
     val topic: AiTopic,
     val title: String,
     val text: String,
     val versusUsual: AiComparison,
-    val tone: AiTone,
 )
 
-data class AiAction(
+/** Something the data shows went well. */
+data class AiPoint(
     val title: String,
-    val detail: String,
+    val text: String,
+)
+
+/** Something that could be better, and the habit that may help. */
+data class AiImprovement(
+    val title: String,
+    val text: String,
+    val advice: String,
 )
 
 /** What the model wrote, in the reader's language. The figures shown with it come from [AiReport.facts]. */
 data class AiReportContent(
     val headline: String,
-    val summary: String,
+    val assessment: String,
+    val wentWell: List<AiPoint>,
+    val toImprove: List<AiImprovement>,
     val findings: List<AiFinding>,
-    val actions: List<AiAction>,
     val reference: String?,
     val missing: String?,
 ) {
     init {
         require(headline.isNotBlank()) { "a report needs a headline" }
-        require(findings.isNotEmpty()) { "a report needs a finding" }
+        require(assessment.isNotBlank()) { "a report needs an assessment" }
     }
 }

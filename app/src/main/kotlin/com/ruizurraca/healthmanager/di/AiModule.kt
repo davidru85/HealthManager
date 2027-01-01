@@ -1,15 +1,19 @@
 package com.ruizurraca.healthmanager.di
 
+import android.content.Context
 import com.ruizurraca.healthmanager.BuildConfig
 import com.ruizurraca.healthmanager.ai.BuildConfigAiKeyProvider
+import com.ruizurraca.healthmanager.core.ai.SystemLanguageDetector
 import com.ruizurraca.healthmanager.core.ai.aiProviders
 import com.ruizurraca.healthmanager.core.data.ai.AiConsentRepositoryImpl
+import com.ruizurraca.healthmanager.core.data.di.IoDispatcher
 import com.ruizurraca.healthmanager.core.domain.ai.AiConsentRepository
 import com.ruizurraca.healthmanager.core.domain.ai.AiDataSources
 import com.ruizurraca.healthmanager.core.domain.ai.AiKeyProvider
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
 import com.ruizurraca.healthmanager.core.domain.ai.BuildAiPayloadUseCase
 import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
+import com.ruizurraca.healthmanager.core.domain.ai.ReportLanguageGuard
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.domain.repository.CaloriesRepository
@@ -22,7 +26,9 @@ import com.ruizurraca.healthmanager.core.domain.repository.WeightRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
 import java.time.Clock
 import java.time.ZoneId
 import javax.inject.Singleton
@@ -59,16 +65,26 @@ object AiModule {
         providers: List<@JvmSuppressWildcards AiProvider>,
         build: BuildAiPayloadUseCase,
         consent: AiConsentRepository,
-    ): GenerateAiReportUseCase = GenerateAiReportUseCase(providers, build, consent)
+        guard: ReportLanguageGuard,
+    ): GenerateAiReportUseCase = GenerateAiReportUseCase(providers, build, consent, guard)
 
     @Provides
     @Singleton
-    fun aiKeys(): AiKeyProvider = BuildConfigAiKeyProvider(BuildConfig.GEMINI_API_KEY, BuildConfig.OPENAI_API_KEY)
+    fun languageGuard(
+        @ApplicationContext context: Context,
+        @IoDispatcher io: CoroutineDispatcher,
+    ): ReportLanguageGuard = ReportLanguageGuard(SystemLanguageDetector(context, io))
+
+    @Provides
+    @Singleton
+    fun aiKeys(): AiKeyProvider =
+        BuildConfigAiKeyProvider(BuildConfig.GEMINI_API_KEY, BuildConfig.OPENAI_API_KEY, BuildConfig.OPENROUTER_API_KEY)
 
     @Provides
     @Singleton
     fun providers(
         keys: AiKeyProvider,
         clock: Clock,
-    ): List<@JvmSuppressWildcards AiProvider> = aiProviders(keys, clock)
+        guard: ReportLanguageGuard,
+    ): List<@JvmSuppressWildcards AiProvider> = aiProviders(keys, clock, guard)
 }

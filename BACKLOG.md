@@ -551,7 +551,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 
 - [x] **P19-09** Module `:core:ai`, dependencies and `INTERNET`.
 - [x] **P19-10** Prompts and payload serialization.
-- [x] **P19-11** Gemini, OpenAI and OpenRouter clients. Gemini and OpenAI built; OpenRouter deferred until a free private model answers (`docs/tasks/P19.md` §2).
+- [x] **P19-11** Gemini, OpenAI and OpenRouter clients. OpenRouter added on 2027-01-01 (V-24), with the paid `deepseek/deepseek-v4.1-flash-1214` (V-25). **Open, owner:** check its reports' quality.
 - [x] **P19-12** On-device provider.
 - [x] **P19-13** Build-time keys and Hilt wiring.
 - [x] **P19-14** Cloud consent storage and Settings section.
@@ -578,10 +578,11 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [x] **P19-29** The new prompts for the twelve screens.
 - [ ] **P19-30** Quality check on real providers and the phone.
 - [x] **P19-31** Report in the device's default language, with region and script (owner, 2027-01-01).
-- [ ] **P19-32** Plain-language assessment with advice (ADR-043, owner, 2027-01-01).
-- [ ] **P19-33** Report layout: the assessment block, then a segmented list.
-- [ ] **P19-34** The report as a Markdown or PDF file.
-- [ ] **P19-35** Export button and the system share sheet.
+- [x] **P19-32** Plain-language assessment with advice (ADR-043, owner, 2027-01-01).
+- [x] **P19-33** Report layout: the assessment block, then a segmented list.
+- [x] **P19-34** The report as a Markdown or PDF file.
+- [x] **P19-35** Export button and the system share sheet.
+- [~] **P19-36** A report in another language is never shown (ADR-044, owner, 2027-01-01). **Open, owner:** try the on-device model on a supported phone.
 
 **Done when:** every pill opens a report, cloud use needs consent, and no production artifact carries a key.
 

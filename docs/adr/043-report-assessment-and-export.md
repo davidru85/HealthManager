@@ -1,6 +1,6 @@
 # ADR-043: An assessment at the top of the report, habit advice, and export through the share sheet
 
-- **Status:** Proposed
+- **Status:** Accepted — approved by the owner in session on 2027-01-01
 - **Date:** 2027-01-01
 - **Deciders:** project owner
 - **Context task:** P19-32 to P19-35

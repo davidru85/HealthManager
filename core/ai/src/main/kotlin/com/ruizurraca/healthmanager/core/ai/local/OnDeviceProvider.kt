@@ -6,11 +6,14 @@ import com.ruizurraca.healthmanager.core.ai.prompt.AiPromptBuilder
 import com.ruizurraca.healthmanager.core.domain.ai.AiAvailability
 import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
+import com.ruizurraca.healthmanager.core.domain.ai.ReportLanguageGuard
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiLanguage
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
+import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import java.time.Clock
@@ -24,8 +27,9 @@ private const val MODEL_NAME = "gemini-nano"
 class OnDeviceProvider internal constructor(
     private val model: OnDeviceModel,
     private val clock: Clock,
+    private val guard: ReportLanguageGuard,
 ) : AiProvider {
-    constructor(clock: Clock) : this(MlKitOnDeviceModel(), clock)
+    constructor(clock: Clock, guard: ReportLanguageGuard) : this(MlKitOnDeviceModel(), clock, guard)
 
     private val prompts = AiPromptBuilder()
 
@@ -41,7 +45,7 @@ class OnDeviceProvider internal constructor(
 
     override suspend fun generate(
         payload: AiPayload,
-        language: String,
+        language: AiLanguage,
     ): AiOutcome {
         if (availability() != AiAvailability.AVAILABLE) return AiOutcome.Failure(AiFailure.NoProvider)
         return runCatching { answer(payload, language) }.getOrElse(::failed)
@@ -51,27 +55,41 @@ class OnDeviceProvider internal constructor(
 
     private suspend fun answer(
         facts: AiPayload,
-        language: String,
+        language: AiLanguage,
     ): AiOutcome {
         val prompt = prompts.build(facts, language, compact = true)
-        if (model.countTokens(prompt) + MAX_OUTPUT_TOKENS > model.tokenLimit()) {
-            return AiOutcome.Failure(AiFailure.TooLarge)
+        if (!fits(prompt)) return AiOutcome.Failure(AiFailure.TooLarge)
+        val text = model.generate(prompt)
+        val content = AiAnswerParser.parse(text)
+        return when {
+            text.isBlank() -> AiOutcome.Failure(AiFailure.EmptyResponse)
+            content == null -> AiOutcome.Failure(AiFailure.Unreadable)
+            guard.accepts(content, language) -> success(content, facts)
+            else -> translated(text, facts, language)
         }
-        return reportOf(model.generate(prompt), facts)
     }
 
-    private fun reportOf(
-        text: String,
+    /** The small model tends to answer in the prompt's English; translating its own answer is one more chance. */
+    private suspend fun translated(
+        answer: String,
         facts: AiPayload,
+        language: AiLanguage,
     ): AiOutcome {
-        if (text.isBlank()) return AiOutcome.Failure(AiFailure.EmptyResponse)
-        val content = AiAnswerParser.parse(text)
-        return if (content == null) {
-            AiOutcome.Failure(AiFailure.Unreadable)
+        val prompt = prompts.translation(answer, language)
+        val content = if (fits(prompt)) AiAnswerParser.parse(model.generate(prompt)) else null
+        return if (content != null && guard.accepts(content, language)) {
+            success(content, facts)
         } else {
-            AiOutcome.Success(AiReport(content, facts, id, MODEL_NAME, clock.instant()))
+            AiOutcome.Failure(AiFailure.WrongLanguage)
         }
     }
+
+    private suspend fun fits(prompt: String) = model.countTokens(prompt) + MAX_OUTPUT_TOKENS <= model.tokenLimit()
+
+    private fun success(
+        content: AiReportContent,
+        facts: AiPayload,
+    ) = AiOutcome.Success(AiReport(content, facts, id, MODEL_NAME, clock.instant()))
 
     private fun failed(error: Throwable): AiOutcome {
         if (error is CancellationException || error is Error) throw error

@@ -9,7 +9,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-private val REQUIRED = listOf("headline", "summary", "findings", "actions")
+private val REQUIRED = listOf("headline", "assessment", "wentWell", "toImprove", "findings")
 private val OPTIONAL = listOf("reference", "missing")
 
 /** The JSON Schema of `output.txt`, for the providers that can be held to one (V-23). */
@@ -18,9 +18,10 @@ internal object AiAnswerSchema {
     fun of(strict: Boolean): JsonObject =
         objectSchema(if (strict) REQUIRED + OPTIONAL else REQUIRED) {
             putJsonObject("headline") { string() }
-            putJsonObject("summary") { string() }
-            putJsonObject("findings") { array(min = 1, max = MAX_FINDINGS) { finding() } }
-            putJsonObject("actions") { array(min = 0, max = MAX_ACTIONS) { action() } }
+            putJsonObject("assessment") { string() }
+            putJsonObject("wentWell") { array(min = 0, max = MAX_POINTS) { strings("title", "text") } }
+            putJsonObject("toImprove") { array(min = 0, max = MAX_POINTS) { strings("title", "text", "advice") } }
+            putJsonObject("findings") { array(min = 0, max = MAX_FINDINGS) { finding() } }
             OPTIONAL.forEach { name ->
                 putJsonObject(name) {
                     if (strict) {
@@ -36,19 +37,15 @@ internal object AiAnswerSchema {
         }
 
     private fun finding() =
-        objectSchema(listOf("topic", "title", "text", "versusUsual", "tone")) {
+        objectSchema(listOf("topic", "title", "text", "versusUsual")) {
             putJsonObject("topic") { choice(AiTopic.entries.map { it.name.lowercase() }) }
             putJsonObject("title") { string() }
             putJsonObject("text") { string() }
             putJsonObject("versusUsual") { choice(listOf("higher", "same", "lower", "unknown")) }
-            putJsonObject("tone") { choice(listOf("positive", "neutral", "improve")) }
         }
 
-    private fun action() =
-        objectSchema(listOf("title", "detail")) {
-            putJsonObject("title") { string() }
-            putJsonObject("detail") { string() }
-        }
+    private fun strings(vararg names: String) =
+        objectSchema(names.toList()) { names.forEach { putJsonObject(it) { string() } } }
 
     private fun objectSchema(
         required: List<String>,

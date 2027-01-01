@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -27,8 +28,11 @@ import com.ruizurraca.healthmanager.core.ui.exerciseTypeLabel
 private const val PERCENT = 100f
 
 @Composable
-internal fun Tile(tile: AiTile) {
-    HmCard(tag = "ai.report.tile") {
+internal fun Tile(
+    tile: AiTile,
+    shape: Shape,
+) {
+    HmCard(tag = "ai.report.tile", shape = shape) {
         Caption(stringResource(tile.label))
         val value =
             when (val shown = tile.value) {
@@ -54,9 +58,10 @@ internal fun Tile(tile: AiTile) {
 internal fun Chart(
     chart: AiChart,
     accent: AccentKey,
+    shape: Shape,
 ) {
     val title = stringResource(chart.title)
-    HmCard(tag = "ai.report.chart") {
+    HmCard(tag = "ai.report.chart", shape = shape) {
         Heading(title)
         when (chart) {
             is AiChart.Bars ->
@@ -114,7 +119,7 @@ private fun Share(
 
 private const val USUAL_ALPHA = 0.4f
 
-private fun SleepStageGroup.label(): Int =
+internal fun SleepStageGroup.label(): Int =
     when (this) {
         SleepStageGroup.AWAKE -> R.string.ai_stage_awake
         SleepStageGroup.REM -> R.string.ai_stage_rem

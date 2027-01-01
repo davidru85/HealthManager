@@ -23,6 +23,7 @@ sealed interface AiReportUiState {
     data class Report(
         val report: AiReport,
         val figures: AiReportFigures = AiReportFigures(),
+        val exportFailed: Boolean = false,
     ) : AiReportUiState
 
     data class Failed(

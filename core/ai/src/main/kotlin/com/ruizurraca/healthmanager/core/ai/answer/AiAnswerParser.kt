@@ -1,10 +1,10 @@
 package com.ruizurraca.healthmanager.core.ai.answer
 
-import com.ruizurraca.healthmanager.core.model.ai.AiAction
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiImprovement
+import com.ruizurraca.healthmanager.core.model.ai.AiPoint
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -14,10 +14,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 internal const val MAX_FINDINGS = 4
-internal const val MAX_ACTIONS = 3
-
-/** A topic the app never colours as good or bad, whatever the model says (ADR-042). */
-private val NEUTRAL_TOPICS = setOf(AiTopic.HEART_RATE, AiTopic.WEIGHT, AiTopic.CALORIES)
+internal const val MAX_POINTS = 3
 
 /** Reads the JSON report out of a model's answer; null when there is none to read. */
 internal object AiAnswerParser {
@@ -25,15 +22,16 @@ internal object AiAnswerParser {
 
     private fun content(json: JsonObject): AiReportContent? {
         val headline = json.text("headline")
-        val findings = json.objects("findings").mapNotNull(::finding).take(MAX_FINDINGS)
-        return if (headline == null || findings.isEmpty()) {
+        val assessment = json.text("assessment")
+        return if (headline == null || assessment == null) {
             null
         } else {
             AiReportContent(
                 headline = headline,
-                summary = json.text("summary").orEmpty(),
-                findings = findings,
-                actions = json.objects("actions").mapNotNull(::action).take(MAX_ACTIONS),
+                assessment = assessment,
+                wentWell = json.objects("wentWell").mapNotNull(::point).take(MAX_POINTS),
+                toImprove = json.objects("toImprove").mapNotNull(::improvement).take(MAX_POINTS),
+                findings = json.objects("findings").mapNotNull(::finding).take(MAX_FINDINGS),
                 reference = json.text("reference"),
                 missing = json.text("missing"),
             )
@@ -75,30 +73,27 @@ internal object AiAnswerParser {
 
     private fun finding(json: JsonObject): AiFinding? {
         val text = json.text("text") ?: return null
-        val topic = json.value<AiTopic>("topic") ?: AiTopic.ROUTINE
-        val tone = json.value<AiTone>("tone") ?: AiTone.NEUTRAL
         return AiFinding(
-            topic = topic,
+            topic = json.value<AiTopic>("topic") ?: AiTopic.ROUTINE,
             title = json.text("title").orEmpty(),
             text = text,
             versusUsual = json.value<AiComparison>("versusUsual") ?: AiComparison.UNKNOWN,
-            tone = if (topic in NEUTRAL_TOPICS) AiTone.NEUTRAL else tone,
         )
     }
 
-    private fun action(json: JsonObject): AiAction? {
-        val title = json.text("title") ?: return null
-        return AiAction(title, json.text("detail").orEmpty())
-    }
+    private fun point(json: JsonObject): AiPoint? = json.text("text")?.let { AiPoint(json.text("title").orEmpty(), it) }
 
-    private fun JsonObject.text(name: String): String? =
-        (get(name) as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+    private fun improvement(json: JsonObject): AiImprovement? =
+        point(json)?.let { AiImprovement(it.title, it.text, json.text("advice").orEmpty()) }
+}
 
-    private fun JsonObject.objects(name: String): List<JsonObject> =
-        (get(name) as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
+private fun JsonObject.text(name: String): String? =
+    (get(name) as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
-    private inline fun <reified T : Enum<T>> JsonObject.value(name: String): T? {
-        val written = text(name)
-        return enumValues<T>().firstOrNull { it.name.equals(written, ignoreCase = true) }
-    }
+private fun JsonObject.objects(name: String): List<JsonObject> =
+    (get(name) as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
+
+private inline fun <reified T : Enum<T>> JsonObject.value(name: String): T? {
+    val written = text(name)
+    return enumValues<T>().firstOrNull { it.name.equals(written, ignoreCase = true) }
 }

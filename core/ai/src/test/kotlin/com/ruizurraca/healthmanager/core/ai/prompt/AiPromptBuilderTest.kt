@@ -24,6 +24,8 @@ import com.ruizurraca.healthmanager.core.model.ai.AiSleepStageBlock
 import com.ruizurraca.healthmanager.core.model.ai.AiSteps
 import com.ruizurraca.healthmanager.core.model.ai.AiWeek
 import com.ruizurraca.healthmanager.core.model.ai.AiWeight
+import com.ruizurraca.healthmanager.core.testing.fakes.ENGLISH
+import com.ruizurraca.healthmanager.core.testing.fakes.SPANISH
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
@@ -46,7 +48,7 @@ class AiPromptBuilderTest {
     ) {
         val golden = checkNotNull(javaClass.getResource("/prompts/$name.txt")) { "missing golden $name" }.readText()
 
-        assertThat(builder.build(payload, "English", compact) + "\n").isEqualTo(golden)
+        assertThat(builder.build(payload, ENGLISH, compact) + "\n").isEqualTo(golden)
     }
 
     private val window =
@@ -153,7 +155,7 @@ class AiPromptBuilderTest {
 
     @Test
     fun `given a nap then the nap text is used`() {
-        val prompt = builder.build(screens.getValue("sleep_nap"), "English")
+        val prompt = builder.build(screens.getValue("sleep_nap"), ENGLISH)
 
         assertThat(prompt).contains("Screen: one nap.")
         assertThat(prompt).doesNotContain("General guidance (")
@@ -162,7 +164,7 @@ class AiPromptBuilderTest {
     @Test
     fun `given heart-rate and weight scopes then no general guidance is included`() {
         listOf("trend_heart_rate", "heart_rate_day", "trend_weight", "weight_entry").forEach {
-            assertThat(builder.build(screens.getValue(it), "English")).doesNotContain("General guidance (")
+            assertThat(builder.build(screens.getValue(it), ENGLISH)).doesNotContain("General guidance (")
         }
     }
 
@@ -170,32 +172,43 @@ class AiPromptBuilderTest {
     fun `given any request then no placeholder is left`() {
         screens.values.forEach {
             listOf(false, true).forEach { compact ->
-                assertThat(builder.build(it, "English", compact)).doesNotContain("{language}")
+                assertThat(builder.build(it, ENGLISH, compact)).doesNotContain("{language}")
             }
         }
     }
 
     @Test
     fun `given a scope with an id then the id never appears`() {
-        val prompt = builder.build(payload(AiScope.SleepNight("secret-id")), "English")
+        val prompt = builder.build(payload(AiScope.SleepNight("secret-id")), ENGLISH)
 
         assertThat(prompt).doesNotContain("secret-id")
     }
 
     @Test
     fun `given another language then the rules ask for it`() {
-        assertThat(builder.build(dashboard, "Spanish")).contains("Write every text of the answer in Spanish,")
+        assertThat(builder.build(dashboard, SPANISH)).contains("Write every text of the answer in Spanish (Spain),")
     }
 
     @Test
     fun `given another source then its text is used`() {
         val other = AiPromptBuilder { name -> "text of $name" }
 
-        assertThat(other.build(dashboard, "English")).startsWith("text of base.txt\n\ntext of screens/dashboard.txt")
+        assertThat(other.build(dashboard, ENGLISH)).startsWith("text of base.txt\n\ntext of screens/dashboard.txt")
     }
 
     @Test
     fun `given a missing file then the builder fails naming it`() {
         assertFailure { ClasspathPromptSource().read("absent.txt") }.messageContains("absent.txt")
+    }
+
+    @Test
+    fun `given either size then the request ends ordering the reader's language, after the data`() {
+        listOf(false, true).forEach { compact ->
+            val prompt = builder.build(screens.getValue("sleep_night"), SPANISH, compact)
+            val order = prompt.substringAfterLast("\nDATA:\n").substringAfter("\n\n").replace("\n", " ")
+
+            assertThat(order).contains("Spanish (Spain) (español (España))")
+            assertThat(order).contains("and in no other language")
+        }
     }
 }

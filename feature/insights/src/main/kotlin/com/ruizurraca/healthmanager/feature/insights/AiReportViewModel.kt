@@ -11,14 +11,22 @@ import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiLanguage
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
+import com.ruizurraca.healthmanager.feature.insights.export.ReportExporter
+import com.ruizurraca.healthmanager.feature.insights.export.ReportFormat
+import com.ruizurraca.healthmanager.feature.insights.export.SharedReport
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
@@ -36,6 +44,7 @@ class AiReportViewModel
         private val consent: AiConsentRepository,
         private val locale: LocaleProvider,
         formatters: Formatters,
+        private val exporter: ReportExporter,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val figures = AiReportFiguresMapper(formatters)
@@ -48,8 +57,31 @@ class AiReportViewModel
 
         val state: StateFlow<AiReportUiState> = mutableState.asStateFlow()
 
+        private val sharing = Channel<SharedReport>(Channel.BUFFERED)
+
+        /** Each exported file, once. */
+        val shares: Flow<SharedReport> = sharing.receiveAsFlow()
+
+        private var export: Job? = null
+
         init {
             check()
+        }
+
+        fun export(format: ReportFormat) {
+            val shown = mutableState.value as? AiReportUiState.Report ?: return
+            if (export?.isActive == true) return
+            mutableState.value = shown.copy(exportFailed = false)
+            export =
+                viewModelScope.launch {
+                    try {
+                        sharing.send(exporter.export(shown.report, shown.figures, format))
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (ignored: Exception) {
+                        mutableState.value = shown.copy(exportFailed = true)
+                    }
+                }
         }
 
         fun allowCloud() =
@@ -64,16 +96,23 @@ class AiReportViewModel
         fun generate(picked: AiProviderId? = null) {
             val asked = scope ?: return
             from<AiReportUiState.Choose>(AiReportUiState.Generating) {
-                // The prompts are in English, so the device's default language is named in English, with its
-                // region and script: "Spanish (Spain)", "Chinese (Traditional, Taiwan)".
-                val language = locale.deviceLocale().stripExtensions().getDisplayName(Locale.ENGLISH)
                 mutableState.value =
-                    when (val outcome = generateReport(asked, language, picked)) {
+                    when (val outcome = generateReport(asked, deviceLanguage(), picked)) {
                         is AiOutcome.Success ->
                             AiReportUiState.Report(outcome.report, figures.map(outcome.report.facts))
                         is AiOutcome.Failure -> failed(outcome.failure)
                     }
             }
+        }
+
+        /** The phone's first language, with its region and script, as the prompts name it and as it names itself. */
+        private fun deviceLanguage(): AiLanguage {
+            val device = locale.deviceLocale().stripExtensions()
+            return AiLanguage(
+                tag = device.toLanguageTag(),
+                englishName = device.getDisplayName(Locale.ENGLISH),
+                nativeName = device.getDisplayName(device),
+            )
         }
 
         fun download() =

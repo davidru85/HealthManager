@@ -6,8 +6,8 @@ answer parses, keeps the limits of output.txt, states no number that is not in t
 and uses no medical wording. It never reads real data, never prints a key and writes the reports outside the
 repository. The owner runs it: it spends their quota.
 
-    python3 tools/evaluate-ai-prompts.py                                    # both providers, Spanish
-    python3 tools/evaluate-ai-prompts.py --language "English (United States)" --provider openai
+    python3 tools/evaluate-ai-prompts.py                                    # every provider, Spanish
+    python3 tools/evaluate-ai-prompts.py --language "English (United States)" --native-language "English (United States)" --provider openai
     python3 tools/evaluate-ai-prompts.py --self-test
 """
 import argparse
@@ -24,8 +24,11 @@ PROMPTS = ROOT / "core/ai/src/main/resources/prompts"
 FIXTURES = ROOT / "tools/ai-fixtures"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 OPENAI_MODEL = "gpt-6-luna"
+OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1214"
 TOPICS = ["steps", "calories", "sleep", "stages", "heart_rate", "exercise", "weight", "routine", "connection"]
-LIMITS = {"headline": 80, "summary": 320}
+LIMITS = {"headline": 80, "assessment": 700}
+ITEMS = {"wentWell": ("title", "text"), "toImprove": ("title", "text", "advice")}
+ITEM_LIMITS = {"title": 50, "text": 200, "advice": 220}
 BANNED = [
     "diagnos", "disease", "disorder", "insomnia", "apnea", "apnoea", "arrhythmia", "score", "medication",
     "diagnóstic", "enfermedad", "trastorno", "insomnio", "apnea", "arritmia", "puntuación", "medicamento",
@@ -41,7 +44,7 @@ NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 FULL_HOUR = re.compile(r"\b(?:[01]?\d|2[0-4]):00\b")
 
 
-def prompt_for(name, language, data):
+def prompt_for(name, language, data, native="español (España)"):
     folder = PROMPTS / (PROMPTS / "active.txt").read_text().strip()
 
     def read(file):
@@ -50,7 +53,8 @@ def prompt_for(name, language, data):
     parts = [read("base.txt").replace("{language}", language), read(f"screens/{name.replace('_', '-')}.txt")]
     parts += [read(file) for file in REFERENCES.get(name, [])]
     parts.append(read("output.txt"))
-    return "\n\n".join(parts) + "\n\nDATA:\n" + json.dumps(data, separators=(",", ":"))
+    order = read("language.txt").replace("{language}", language).replace("{nativeLanguage}", native)
+    return "\n\n".join(parts) + "\n\nDATA:\n" + json.dumps(data, separators=(",", ":")) + "\n\n" + order
 
 
 def forms(value):
@@ -87,14 +91,15 @@ def problems(answer, data, guidance, language):
         report = json.loads(match.group(0)) if match else None
     except ValueError:
         report = None
-    if not isinstance(report, dict) or not report.get("headline") or not report.get("findings"):
+    if not isinstance(report, dict) or not report.get("headline") or not report.get("assessment"):
         return ["the answer is not a report"]
     found = []
-    findings, actions = report["findings"], report.get("actions", [])
-    if not 1 <= len(findings) <= 4:
+    findings = report.get("findings", [])
+    if len(findings) > 4:
         found.append(f"{len(findings)} findings")
-    if len(actions) > 3:
-        found.append(f"{len(actions)} actions")
+    for name in ITEMS:
+        if len(report.get(name, [])) > 3:
+            found.append(f"{len(report[name])} items in {name}")
     texts = []
 
     def text(where, value, limit, sentence=False):
@@ -106,15 +111,16 @@ def problems(answer, data, guidance, language):
             found.append(f"{where} has {len(value)} characters of {limit}")
 
     for key, limit in LIMITS.items():
-        text(key, report.get(key), limit, sentence=key == "summary")
+        text(key, report.get(key), limit, sentence=key == "assessment")
     for finding in findings:
         text("a finding title", finding.get("title"), 40)
         text("a finding text", finding.get("text"), 220, sentence=True)
         if finding.get("topic") not in TOPICS:
             found.append(f"unknown topic {finding.get('topic')}")
-    for action in actions:
-        text("an action title", action.get("title"), 50)
-        text("an action detail", action.get("detail"), 160, sentence=True)
+    for name, fields in ITEMS.items():
+        for item in report.get(name, []):
+            for field in fields:
+                text(f"a {name} {field}", item.get(field), ITEM_LIMITS[field], sentence=field != "title")
     for key in ("reference", "missing"):
         texts.append(report.get(key) or "")
     written = " ".join(texts)
@@ -148,21 +154,23 @@ def schema(strict):
     def choice(values):
         return {"type": "string", "enum": values}
 
+    def items(*names):
+        entry = obj({name: string() for name in names}, list(names))
+        return {"type": "array", "items": entry, "minItems": 0, "maxItems": 3}
+
     finding = obj(
         {"topic": choice(TOPICS), "title": string(), "text": string(),
-         "versusUsual": choice(["higher", "same", "lower", "unknown"]),
-         "tone": choice(["positive", "neutral", "improve"])},
-        ["topic", "title", "text", "versusUsual", "tone"],
+         "versusUsual": choice(["higher", "same", "lower", "unknown"])},
+        ["topic", "title", "text", "versusUsual"],
     )
-    action = obj({"title": string(), "detail": string()}, ["title", "detail"])
     optional = {"type": ["string", "null"] if strict else "string"}
     properties = {
-        "headline": string(), "summary": string(),
-        "findings": {"type": "array", "items": finding, "minItems": 1, "maxItems": 4},
-        "actions": {"type": "array", "items": action, "minItems": 0, "maxItems": 3},
+        "headline": string(), "assessment": string(),
+        **{name: items(*fields) for name, fields in ITEMS.items()},
+        "findings": {"type": "array", "items": finding, "minItems": 0, "maxItems": 4},
         "reference": optional, "missing": optional,
     }
-    required = ["headline", "summary", "findings", "actions"]
+    required = ["headline", "assessment", "wentWell", "toImprove", "findings"]
     return obj(properties, list(properties) if strict else required)
 
 
@@ -192,48 +200,59 @@ def ask_gemini(secret, prompt):
     return status, "".join(part.get("text", "") for part in parts)
 
 
+def ask_chat(url, model, secret, prompt, extra=None):
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}],
+            "response_format": {"type": "json_schema", "json_schema":
+                                {"name": "health_report", "strict": True, "schema": schema(True)}}}
+    body.update(extra or {})
+    status, data = post(url, {"Authorization": f"Bearer {secret}"}, body)
+    choices = data.get("choices") if status == 200 else None
+    return status, (choices[0]["message"].get("content") or "") if choices else ""
+
+
 def ask_openai(secret, prompt):
-    status, data = post(
-        "https://api.openai.com/v1/chat/completions",
-        {"Authorization": f"Bearer {secret}"},
-        {"model": OPENAI_MODEL, "messages": [{"role": "user", "content": prompt}],
-         "response_format": {"type": "json_schema", "json_schema":
-                             {"name": "health_report", "strict": True, "schema": schema(True)}}},
-    )
-    return status, data["choices"][0]["message"]["content"] if status == 200 else ""
+    return ask_chat("https://api.openai.com/v1/chat/completions", OPENAI_MODEL, secret, prompt)
 
 
-PROVIDERS = {"gemini": ("GEMINI_API_KEY", ask_gemini), "openai": ("CHATGPT_API_KEY", ask_openai)}
+def ask_openrouter(secret, prompt):
+    return ask_chat("https://openrouter.ai/api/v1/chat/completions", OPENROUTER_MODEL, secret, prompt,
+                    {"provider": {"data_collection": "deny", "zdr": True, "require_parameters": True},
+                     "reasoning": {"effort": "low"}})
+
+
+PROVIDERS = {"gemini": ("GEMINI_API_KEY", ask_gemini), "openai": ("CHATGPT_API_KEY", ask_openai),
+             "openrouter": ("OPENROUTER_API_KEY", ask_openrouter)}
 
 
 def self_test():
     data = {"sleep": [{"asleepMinutes": 352, "bedTime": "00:20"}], "weight": [{"value": 80.4}], "steps": 7857}
     good = {
-        "headline": "Dormiste 5 h 52 min", "summary": "Te acostaste a las 00:20.",
-        "findings": [{"topic": "sleep", "title": "Más tarde", "text": "80,4 kg y 7.857 pasos."}], "actions": [],
+        "headline": "Dormiste 5 h 52 min", "assessment": "Te acostaste a las 00:20.",
+        "wentWell": [{"title": "Bien", "text": "80,4 kg y 7.857 pasos."}], "toImprove": [], "findings": [],
     }
     bad = {
-        "headline": "x" * 81, "summary": "Tienes insomnio.",
-        "findings": [{"topic": "mood", "title": "t", "text": "Dormiste 999 minutos."}], "actions": [],
+        "headline": "x" * 81, "assessment": "Tienes insomnio.",
+        "toImprove": [{"title": "t", "text": "Dormiste 999 minutos.", "advice": "Descansa"}],
+        "findings": [{"topic": "mood", "title": "t", "text": "x."}],
     }
     assert problems(json.dumps(good), data, "", "Spanish (Spain)") == []
     found = " | ".join(problems("```json\n" + json.dumps(bad) + "\n```", data, "", "Spanish (Spain)"))
-    for expected in ("81 characters", "insomnio", "999", "unknown topic mood"):
+    for expected in ("81 characters", "insomnio", "999", "unknown topic mood", "cut off: Descansa"):
         assert expected in found, found
     assert problems("You slept well.", data, "", "English") == ["the answer is not a report"]
     timed = {"stepsHourly": [{"hour": 19, "count": 5}], "change": -1.0}
     fine = {
-        "headline": "h", "summary": "De 19:00 a 20:00 bajó 1,0 kg.",
-        "findings": [{"topic": "steps", "title": "t", "text": "Entre las 10:00 y las 12:00."}], "actions": [],
+        "headline": "h", "assessment": "De 19:00 a 20:00 bajó 1,0 kg.",
+        "findings": [{"topic": "steps", "title": "t", "text": "Entre las 10:00 y las 12:00."}],
     }
     assert problems(json.dumps(fine), timed, "", "English") == [], problems(json.dumps(fine), timed, "", "English")
-    cut = {"headline": "h", "findings": [{"topic": "steps", "title": "t", "text": "Un pico aislado,"}]}
+    cut = {"headline": "h", "assessment": "a.", "findings": [{"topic": "steps", "title": "t", "text": "Un pico aislado,"}]}
     assert problems(json.dumps(cut), {}, "", "English") == ["a sentence is cut off: Un pico aislado,"]
     names = sorted(path.stem for path in FIXTURES.glob("*.json"))
     assert len(names) == 13, names
     for name in names:
         composed = prompt_for(name, "English", json.loads((FIXTURES / f"{name}.json").read_text()))
-        assert "{language}" not in composed
+        assert "{language}" not in composed and "{nativeLanguage}" not in composed
     print("self-test passed")
     return 0
 
@@ -241,6 +260,7 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--language", default="Spanish (Spain)")
+    parser.add_argument("--native-language", default="español (España)", help="--language in its own words")
     parser.add_argument("--provider", choices=sorted(PROVIDERS), action="append")
     parser.add_argument("--self-test", action="store_true")
     arguments = parser.parse_args()
@@ -258,7 +278,7 @@ def main():
             continue
         for path in sorted(FIXTURES.glob("*.json")):
             data = json.loads(path.read_text())
-            status, answer = ask(secret, prompt_for(path.stem, arguments.language, data))
+            status, answer = ask(secret, prompt_for(path.stem, arguments.language, data, arguments.native_language))
             if status == 200:
                 found = problems(answer, data, guidance, arguments.language)
                 (out / f"{provider}-{path.stem}.json").write_text(answer, encoding="utf-8")

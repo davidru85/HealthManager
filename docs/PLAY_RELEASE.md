@@ -66,6 +66,9 @@ From P19-09 the merged manifest also has `INTERNET` (`:core:ai`, for the consent
 - [x] Justification text for each sensitive permission, including total/active calories, `READ_HEALTH_DATA_IN_BACKGROUND` and `READ_HEALTH_DATA_IN_HISTORY`.
   Written and measured in the ten-row table above (limit 500).
 
+- [ ] Before submitting, check how Data safety treats a report the user exports through the share sheet (ADR-043):
+  Play's guidance exempts some user-initiated transfers from "sharing". Not verified.
+
 ### Data safety: answers for the build with AI analysis (P19-18)
 
 From *Provide information for Google Play's Data safety section*
@@ -76,7 +79,7 @@ console is the authority for the question set; if a question appears that is not
 | Question | Answer | Why |
 | --- | --- | --- |
 | Does your app collect or share any of the required user data types? | **Yes** | "Collect" is transmitting data off the device, SDKs included |
-| Is all collected data encrypted in transit? | **Yes** | HTTPS to Gemini and OpenAI; ML Kit states HTTPS |
+| Is all collected data encrypted in transit? | **Yes** | HTTPS to Gemini, OpenAI and OpenRouter; ML Kit states HTTPS |
 | Can users request deletion of their data? | **No** | We hold no copy and cannot delete what a provider received |
 | Independent security review | **No** | None commissioned |
 | Families policy | **No** | Not directed at children |
@@ -171,7 +174,7 @@ exit=1
 > list shows the last 30 days without importing anything when you open it, and "Load more" extends one
 > list to 90 days and then a year when you allow history access. Background sync refreshes today first.
 > There is no account. Data is stored in an encrypted local database and can be deleted entirely from
-> Settings. An optional AI report can be written on the phone or, only if you allow it, by Google or OpenAI.
+> Settings. An optional AI report can be written on the phone or, only if you allow it, by Google, OpenAI or OpenRouter.
 
 ---
 

@@ -27,7 +27,6 @@ class AiGraphTest {
     fun `given the hilt graph then the providers exist in the order of automatic mode`() {
         hiltRule.inject()
 
-        // OpenRouter is not wired while no free model answers (docs/tasks/P19.md §2).
-        assertEquals(listOf(AiProviderId.ON_DEVICE, AiProviderId.GEMINI, AiProviderId.OPENAI), providers.map { it.id })
+        assertEquals(AiProviderId.entries, providers.map { it.id })
     }
 }

@@ -1,43 +1,56 @@
 package com.ruizurraca.healthmanager.core.ai.answer
 
 import assertk.assertThat
-import assertk.assertions.containsExactly
 import assertk.assertions.hasSize
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
-import com.ruizurraca.healthmanager.core.model.ai.AiAction
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiImprovement
+import com.ruizurraca.healthmanager.core.model.ai.AiPoint
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import org.junit.Test
 
 class AiAnswerParserTest {
     private fun finding(
         topic: String = "sleep",
-        tone: String = "improve",
         comparison: String = "lower",
-    ) =
-        """{"topic":"$topic","title":"T","text":"Text {with} braces \"quoted\"","versusUsual":"$comparison","tone":"$tone"}"""
+    ) = """{"topic":"$topic","title":"T","text":"Text {with} braces \"quoted\"","versusUsual":"$comparison"}"""
+
+    private fun items(
+        count: Int,
+        item: String = """{"title":"W","text":"X","advice":"A"}""",
+    ) = List(count) { item }.joinToString()
 
     private fun answer(
-        vararg findings: String = arrayOf(finding()),
+        findings: String = finding(),
+        wentWell: String = "",
+        toImprove: String = "",
         extra: String = "",
-    ) = """{"headline":"H","summary":"S","findings":[${findings.joinToString()}],"actions":[]$extra}"""
+    ) = """{"headline":"H","assessment":"S","wentWell":[$wentWell],"toImprove":[$toImprove],""" +
+        """"findings":[$findings]$extra}"""
 
-    private val parsed =
-        AiFinding(AiTopic.SLEEP, "T", "Text {with} braces \"quoted\"", AiComparison.LOWER, AiTone.IMPROVE)
+    private val parsed = AiFinding(AiTopic.SLEEP, "T", "Text {with} braces \"quoted\"", AiComparison.LOWER)
 
     @Test
     fun `given an answer then every field is read`() {
-        val text =
-            answer(extra = ""","reference":"R","missing":"M","unknown":1""")
-                .replace(""""actions":[]""", """"actions":[{"title":"A","detail":"D"}]""")
+        val text = answer(wentWell = items(1), toImprove = items(1), extra = ""","reference":"R","missing":"M","x":1""")
 
         assertThat(AiAnswerParser.parse(text))
-            .isEqualTo(AiReportContent("H", "S", listOf(parsed), listOf(AiAction("A", "D")), "R", "M"))
+            .isEqualTo(
+                AiReportContent(
+                    headline = "H",
+                    assessment = "S",
+                    wentWell = listOf(AiPoint("W", "X")),
+                    toImprove = listOf(AiImprovement("W", "X", "A")),
+                    findings = listOf(parsed),
+                    reference = "R",
+                    missing = "M",
+                ),
+            )
     }
 
     @Test
@@ -59,46 +72,46 @@ class AiAnswerParserTest {
     }
 
     @Test
-    fun `given no findings then Unreadable`() {
-        assertThat(AiAnswerParser.parse(answer(findings = emptyArray()))).isNull()
+    fun `given nothing went well, nothing to improve and no findings then it is still a report`() {
+        val content = AiAnswerParser.parse(answer(findings = ""))!!
+
+        assertThat(content.wentWell).isEmpty()
+        assertThat(content.toImprove).isEmpty()
+        assertThat(content.findings).isEmpty()
     }
 
     @Test
-    fun `given no headline or broken JSON or plain text then Unreadable`() {
+    fun `given no headline or assessment or broken JSON or plain text then Unreadable`() {
         assertThat(AiAnswerParser.parse(answer().replace(""""H"""", """" """"))).isNull()
+        assertThat(AiAnswerParser.parse(answer().replace(""""S"""", """" """"))).isNull()
         assertThat(AiAnswerParser.parse(answer().dropLast(2))).isNull()
         assertThat(AiAnswerParser.parse("You slept well.")).isNull()
     }
 
     @Test
-    fun `given six findings then four`() {
-        val six = Array(6) { finding() }
+    fun `given too many items then four findings and three of each other`() {
+        val content =
+            AiAnswerParser.parse(
+                answer(findings = List(6) { finding() }.joinToString(), wentWell = items(5), toImprove = items(5)),
+            )!!
 
-        assertThat(AiAnswerParser.parse(answer(findings = six))!!.findings).hasSize(4)
+        assertThat(content.findings).hasSize(4)
+        assertThat(content.wentWell).hasSize(3)
+        assertThat(content.toImprove).hasSize(3)
     }
 
     @Test
-    fun `given five actions then three`() {
-        val actions = List(5) { """{"title":"A","detail":"D"}""" }.joinToString()
-        val text = answer().replace(""""actions":[]""", """"actions":[$actions]""")
+    fun `given an item without text then it is dropped`() {
+        val content = AiAnswerParser.parse(answer(toImprove = """{"title":"W","advice":"A"}"""))!!
 
-        assertThat(AiAnswerParser.parse(text)!!.actions).hasSize(3)
+        assertThat(content.toImprove).isEmpty()
     }
 
     @Test
-    fun `given a heart-rate, weight or calories finding marked improve then neutral`() {
-        val text = answer(finding("heart_rate"), finding("weight"), finding("calories", "positive"))
-
-        assertThat(AiAnswerParser.parse(text)!!.findings.map { it.tone })
-            .containsExactly(AiTone.NEUTRAL, AiTone.NEUTRAL, AiTone.NEUTRAL)
-    }
-
-    @Test
-    fun `given an unknown topic, tone or comparison then the safe value`() {
-        val read = AiAnswerParser.parse(answer(finding("mood", "bad", "worse")))!!.findings.single()
+    fun `given an unknown topic or comparison then the safe value`() {
+        val read = AiAnswerParser.parse(answer(finding("mood", "worse")))!!.findings.single()
 
         assertThat(read.topic).isEqualTo(AiTopic.ROUTINE)
-        assertThat(read.tone).isEqualTo(AiTone.NEUTRAL)
         assertThat(read.versusUsual).isEqualTo(AiComparison.UNKNOWN)
     }
 }

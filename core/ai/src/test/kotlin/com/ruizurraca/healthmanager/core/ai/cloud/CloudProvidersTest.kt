@@ -17,8 +17,8 @@ import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
 import com.ruizurraca.healthmanager.core.model.ai.AiSteps
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
+import com.ruizurraca.healthmanager.core.testing.fakes.ENGLISH
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
@@ -60,8 +60,13 @@ class CloudProvidersTest {
         key: String? = "o-key",
     ) = OpenAiProvider(aiHttpClient(engine), { key }, clock)
 
+    private fun openRouter(
+        engine: MockEngine,
+        key: String? = "r-key",
+    ) = OpenRouterProvider(aiHttpClient(engine), { key }, clock)
+
     private val answer =
-        """{"headline":"H","summary":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same","tone":"neutral"}],"actions":[]}"""
+        """{"headline":"H","assessment":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
     private val quoted = JsonPrimitive(answer).toString()
 
     // Gemini may split one answer into several parts.
@@ -74,8 +79,9 @@ class CloudProvidersTest {
         AiReportContent(
             "H",
             "S",
-            listOf(AiFinding(AiTopic.STEPS, "T", "X", AiComparison.SAME, AiTone.NEUTRAL)),
             emptyList(),
+            emptyList(),
+            listOf(AiFinding(AiTopic.STEPS, "T", "X", AiComparison.SAME)),
             null,
             null,
         )
@@ -85,7 +91,7 @@ class CloudProvidersTest {
     @Test
     fun `given a Gemini request then the key travels in a header and the prompt in the first part`() =
         runTest {
-            gemini(answering(HttpStatusCode.OK, geminiOk)).generate(payload, "English")
+            gemini(answering(HttpStatusCode.OK, geminiOk)).generate(payload, ENGLISH)
 
             val request = requests.single()
             assertThat(request.url.toString()).isEqualTo(
@@ -102,7 +108,7 @@ class CloudProvidersTest {
     @Test
     fun `given an OpenAI request then it is a bearer chat completion`() =
         runTest {
-            openAi(answering(HttpStatusCode.OK, openAiOk)).generate(payload, "English")
+            openAi(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
 
             val request = requests.single()
             assertThat(request.url.toString()).isEqualTo("https://api.openai.com/v1/chat/completions")
@@ -117,10 +123,66 @@ class CloudProvidersTest {
         }
 
     @Test
+    fun `given an OpenRouter request then deny and zdr are set`() =
+        runTest {
+            openRouter(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
+
+            val request = requests.single()
+            assertThat(request.url.toString()).isEqualTo("https://openrouter.ai/api/v1/chat/completions")
+            assertThat(request.headers["Authorization"]).isEqualTo("Bearer r-key")
+            val body = request.body.toByteArray().decodeToString()
+            assertThat(body).contains("\"model\":\"deepseek/deepseek-v4.1-flash-1214\"")
+            assertThat(body).contains(
+                "\"provider\":{\"data_collection\":\"deny\",\"zdr\":true,\"require_parameters\":true}",
+            )
+            assertThat(body).contains("\"reasoning\":{\"effort\":\"low\"}")
+            assertThat(body).contains("\"response_format\":{\"type\":\"json_schema\"")
+            assertThat(body).doesNotContain("r-key")
+        }
+
+    @Test
+    fun `given an OpenAI request then it carries no routing rules of another provider`() =
+        runTest {
+            openAi(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
+
+            val body =
+                requests
+                    .single()
+                    .body
+                    .toByteArray()
+                    .decodeToString()
+            assertThat(body).doesNotContain("\"provider\"")
+            assertThat(body).doesNotContain("\"reasoning\"")
+        }
+
+    @Test
+    fun `given OpenRouter answers then its report, and its failures, read like the others`() =
+        runTest {
+            val report = openRouter(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
+
+            assertThat(report).isEqualTo(
+                AiOutcome.Success(
+                    AiReport(
+                        content,
+                        payload,
+                        AiProviderId.OPENROUTER,
+                        "deepseek/deepseek-v4.1-flash-1214",
+                        clock.instant(),
+                    ),
+                ),
+            )
+            assertThat(
+                openRouter(answering(HttpStatusCode.TooManyRequests, "{}")).generate(payload, ENGLISH).failure(),
+            ).isEqualTo(AiFailure.QuotaExceeded)
+            assertThat(openRouter(answering(HttpStatusCode.OK, "{}"), key = "").availability())
+                .isEqualTo(AiAvailability.UNAVAILABLE)
+        }
+
+    @Test
     fun `given a successful answer then each client returns its report`() =
         runTest {
-            val fromGemini = gemini(answering(HttpStatusCode.OK, geminiOk)).generate(payload, "English")
-            val fromOpenAi = openAi(answering(HttpStatusCode.OK, openAiOk)).generate(payload, "English")
+            val fromGemini = gemini(answering(HttpStatusCode.OK, geminiOk)).generate(payload, ENGLISH)
+            val fromOpenAi = openAi(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
 
             assertThat(fromGemini).isEqualTo(
                 AiOutcome.Success(
@@ -137,7 +199,7 @@ class CloudProvidersTest {
         runTest {
             val prose = """{"choices":[{"message":{"content":"You slept well."}}]}"""
 
-            val outcome = openAi(answering(HttpStatusCode.OK, prose)).generate(payload, "English")
+            val outcome = openAi(answering(HttpStatusCode.OK, prose)).generate(payload, ENGLISH)
 
             assertThat(outcome.failure()).isEqualTo(AiFailure.Unreadable)
         }
@@ -150,6 +212,7 @@ class CloudProvidersTest {
                     (HttpStatusCode.Unauthorized to "{}") to AiFailure.KeyRejected,
                     (HttpStatusCode.Forbidden to "{}") to AiFailure.KeyRejected,
                     (HttpStatusCode.TooManyRequests to "{}") to AiFailure.QuotaExceeded,
+                    (HttpStatusCode.PaymentRequired to "{}") to AiFailure.QuotaExceeded,
                     (HttpStatusCode.PayloadTooLarge to "{}") to AiFailure.TooLarge,
                     (HttpStatusCode.BadRequest to """{"error":{"code":"context_length_exceeded"}}""")
                         to AiFailure.TooLarge,
@@ -159,8 +222,8 @@ class CloudProvidersTest {
 
             cases.forEach { (answer, expected) ->
                 val (status, body) = answer
-                assertThat(gemini(answering(status, body)).generate(payload, "English").failure()).isEqualTo(expected)
-                assertThat(openAi(answering(status, body)).generate(payload, "English").failure()).isEqualTo(expected)
+                assertThat(gemini(answering(status, body)).generate(payload, ENGLISH).failure()).isEqualTo(expected)
+                assertThat(openAi(answering(status, body)).generate(payload, ENGLISH).failure()).isEqualTo(expected)
             }
         }
 
@@ -169,7 +232,7 @@ class CloudProvidersTest {
         runTest {
             val engine = MockEngine { throw IOException("unreachable") }
 
-            assertThat(gemini(engine).generate(payload, "English").failure()).isEqualTo(AiFailure.Offline)
+            assertThat(gemini(engine).generate(payload, ENGLISH).failure()).isEqualTo(AiFailure.Offline)
         }
 
     @Test
@@ -177,16 +240,16 @@ class CloudProvidersTest {
         runTest {
             val blank = """{"choices":[{"message":{"content":"  "}}]}"""
 
-            assertThat(openAi(answering(HttpStatusCode.OK, blank)).generate(payload, "English").failure())
+            assertThat(openAi(answering(HttpStatusCode.OK, blank)).generate(payload, ENGLISH).failure())
                 .isEqualTo(AiFailure.EmptyResponse)
-            assertThat(gemini(answering(HttpStatusCode.OK, "{}")).generate(payload, "English").failure())
+            assertThat(gemini(answering(HttpStatusCode.OK, "{}")).generate(payload, ENGLISH).failure())
                 .isEqualTo(AiFailure.EmptyResponse)
         }
 
     @Test
     fun `given an unreadable body then Unknown carries only the error class`() =
         runTest {
-            val outcome = openAi(answering(HttpStatusCode.OK, "secret not json")).generate(payload, "English")
+            val outcome = openAi(answering(HttpStatusCode.OK, "secret not json")).generate(payload, ENGLISH)
 
             assertThat(outcome.toString()).doesNotContain("secret")
             assertThat(outcome.toString()).doesNotContain("o-key")
@@ -199,7 +262,7 @@ class CloudProvidersTest {
             val provider = gemini(answering(HttpStatusCode.OK, geminiOk), key = " ")
 
             assertThat(provider.availability()).isEqualTo(AiAvailability.UNAVAILABLE)
-            assertThat(provider.generate(payload, "English").failure()).isEqualTo(AiFailure.NoProvider)
+            assertThat(provider.generate(payload, ENGLISH).failure()).isEqualTo(AiFailure.NoProvider)
             assertThat(requests).isEmpty()
             assertThat(openAi(answering(HttpStatusCode.OK, openAiOk)).availability())
                 .isEqualTo(AiAvailability.AVAILABLE)
@@ -210,6 +273,6 @@ class CloudProvidersTest {
         runTest {
             val engine = MockEngine { throw CancellationException("left") }
 
-            assertFailsWith<CancellationException> { openAi(engine).generate(payload, "English") }
+            assertFailsWith<CancellationException> { openAi(engine).generate(payload, ENGLISH) }
         }
 }

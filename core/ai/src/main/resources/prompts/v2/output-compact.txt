@@ -1,4 +1,4 @@
 Answer with only this JSON, short texts:
-{"headline":"","summary":"","findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same",
-"tone":"neutral"}],"actions":[{"title":"","detail":""}]}
-At most 3 findings and 2 actions. "versusUsual": higher, same, lower, unknown. "tone": positive, neutral, improve.
+{"headline":"","assessment":"","wentWell":[{"title":"","text":""}],"toImprove":[{"title":"","text":"","advice":""}],
+"findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
+"assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.

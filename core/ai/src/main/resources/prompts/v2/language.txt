@@ -1,0 +1,2 @@
+LANGUAGE, the rule above all others: write every text value of your answer in {language} ({nativeLanguage}) and in no
+other language. Only the JSON keys and the values of "topic" and "versusUsual" stay as listed, in English.

@@ -56,7 +56,7 @@ Tests: JUnit 4 + kotlin-test + AssertK + Turbine + Robolectric. Quality: detekt,
 
 ## AI provider keys
 
-The AI analysis reads `GEMINI_API_KEY` and `CHATGPT_API_KEY` from `local.properties` or the
+The AI analysis reads `GEMINI_API_KEY`, `CHATGPT_API_KEY` and `OPENROUTER_API_KEY` from `local.properties` or the
 environment. Without them the app builds and the cloud providers are unavailable. **The keys are compiled into the
 app** (ADR-038): do not share a build made with yours.
 
@@ -90,7 +90,7 @@ CI runs the same work as independent jobs — `rules`, `format`, `detekt`, `lint
 
 ## Privacy
 
-Read-only access to Health Connect. Health data leaves the device only when you allow cloud AI and ask for a report, which is then sent to Google (Gemini) or OpenAI; the on-device AI library sends Google diagnostics without health values ([privacy policy](docs/PRIVACY_POLICY.md)). Database and settings excluded from backups, and the database encrypted with SQLCipher under a key held by the Android Keystore (usable while the device is locked, so background sync keeps working). Health values are never logged.
+Read-only access to Health Connect. Health data leaves the device only when you allow cloud AI and ask for a report, which is then sent to Google (Gemini), OpenAI or OpenRouter; the on-device AI library sends Google diagnostics without health values ([privacy policy](docs/PRIVACY_POLICY.md)). Database and settings excluded from backups, and the database encrypted with SQLCipher under a key held by the Android Keystore (usable while the device is locked, so background sync keeps working). Health values are never logged.
 
 ## Contributing
 

@@ -8,6 +8,7 @@ import com.ruizurraca.healthmanager.core.domain.ai.AiOutcome
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
+import com.ruizurraca.healthmanager.core.model.ai.AiLanguage
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import io.ktor.client.HttpClient
@@ -53,7 +54,7 @@ abstract class CloudProvider(
 
     override suspend fun generate(
         payload: AiPayload,
-        language: String,
+        language: AiLanguage,
     ): AiOutcome {
         val key = key() ?: return AiOutcome.Failure(AiFailure.NoProvider)
         return runCatching { send(key, payload, language) }.getOrElse(::failed)
@@ -64,7 +65,7 @@ abstract class CloudProvider(
     private suspend fun send(
         key: String,
         facts: AiPayload,
-        language: String,
+        language: AiLanguage,
     ): AiOutcome {
         val prompt = prompts.build(facts, language)
         val response =

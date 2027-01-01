@@ -5,17 +5,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
-import com.ruizurraca.healthmanager.core.model.ai.AiAction
 import com.ruizurraca.healthmanager.core.model.ai.AiComparison
 import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.model.ai.AiImprovement
 import com.ruizurraca.healthmanager.core.model.ai.AiPayload
 import com.ruizurraca.healthmanager.core.model.ai.AiPeriod
+import com.ruizurraca.healthmanager.core.model.ai.AiPoint
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 import com.ruizurraca.healthmanager.core.model.ai.AiScope
-import com.ruizurraca.healthmanager.core.model.ai.AiTone
 import com.ruizurraca.healthmanager.core.model.ai.AiTopic
 import java.time.Instant
 import java.time.LocalDate
@@ -63,12 +63,10 @@ private val PREVIEW_REPORT =
         content =
             AiReportContent(
                 headline = "You slept less than usual",
-                summary = "You went to bed later and woke up at your usual time.",
-                findings =
-                    listOf(
-                        AiFinding(AiTopic.SLEEP, "Later bedtime", "00:20.", AiComparison.LOWER, AiTone.IMPROVE),
-                    ),
-                actions = listOf(AiAction("Earlier to bed", "Try 23:30 tonight.")),
+                assessment = "You slept less than you usually do, so you may feel more tired today.",
+                wentWell = listOf(AiPoint("Steady wake time", "You got up at your usual time.")),
+                toImprove = listOf(AiImprovement("Later bedtime", "You went to bed late.", "Try 23:30 tonight.")),
+                findings = listOf(AiFinding(AiTopic.SLEEP, "Bedtime", "00:20.", AiComparison.LOWER)),
                 reference = "Adults are advised to sleep 7 hours or more.",
                 missing = null,
             ),
