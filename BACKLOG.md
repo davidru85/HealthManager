@@ -572,7 +572,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [ ] **P19-23** Verify how each provider returns structured answers (V-23).
 - [x] **P19-24** Prompts as replaceable resource files, behaviour unchanged.
 - [x] **P19-25** Consent version 2 and privacy policy. **Open, owner:** publish the policy (`docs/user_actions.md` item 17).
-- [ ] **P19-26** App-computed comparison figures in the payload.
+- [x] **P19-26** App-computed comparison figures in the payload.
 - [ ] **P19-27** Structured report model and parser.
 - [ ] **P19-28** Visual report screen with the app's own figures.
 - [ ] **P19-29** The new prompts for the twelve screens.

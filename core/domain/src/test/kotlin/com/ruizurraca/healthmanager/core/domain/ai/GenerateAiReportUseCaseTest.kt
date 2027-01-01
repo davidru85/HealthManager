@@ -59,7 +59,7 @@ class GenerateAiReportUseCaseTest {
                 device.payloads
                     .single()
                     .steps.size,
-            ).isEqualTo(14)
+            ).isEqualTo(7)
             assertThat(gemini.payloads).isEmpty()
         }
 

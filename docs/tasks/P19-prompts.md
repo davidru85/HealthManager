@@ -118,7 +118,7 @@ Do not mention any step target.
 ```text
 Screen: the list of energy burned, hour by hour.
 Data: daily totals (totalKcal includes what the body burns at rest; activeKcal is movement only), "stats" (last 30
-days against the 30 before, highest and lowest active day, weekdays and weekends) and "typicalDayByHour", the
+days against the 30 before, highest and lowest day, weekdays and weekends) and "typicalDayByHour", the
 average per hour of the day over 30 days.
 Write:
 1. headline: how much you have been moving lately compared with before, using active calories when present.
