@@ -77,7 +77,8 @@ object AiModule {
 
     @Provides
     @Singleton
-    fun aiKeys(): AiKeyProvider = BuildConfigAiKeyProvider(BuildConfig.GEMINI_API_KEY, BuildConfig.OPENAI_API_KEY)
+    fun aiKeys(): AiKeyProvider =
+        BuildConfigAiKeyProvider(BuildConfig.GEMINI_API_KEY, BuildConfig.OPENAI_API_KEY, BuildConfig.OPENROUTER_API_KEY)
 
     @Provides
     @Singleton

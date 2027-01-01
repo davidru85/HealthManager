@@ -42,7 +42,7 @@
     <string name="metrics_error_title_no_data">Couldn\'t update.</string>
     <string name="metrics_retry">Retry</string>
     <string name="ai_consent_title">Send health data to an AI provider?</string>
-    <string name="ai_consent_body">To write a report, the data shown on the screen you ask about and its period, with a summary of your previous 30 days to compare against, is sent to Google (Gemini) or OpenAI. It can include steps, sleep, weight, heart rate, calories and exercise. Those companies handle it under their own terms. Nothing is sent until you tap the AI button. You can turn this off in Settings.</string>
+    <string name="ai_consent_body">To write a report, the data shown on the screen you ask about and its period, with a summary of your previous 30 days to compare against, is sent to Google (Gemini), OpenAI or OpenRouter. OpenRouter passes it to another company that runs the model. It can include steps, sleep, weight, heart rate, calories and exercise. Those companies handle it under their own terms. Nothing is sent until you tap the AI button. You can turn this off in Settings.</string>
     <string name="ai_consent_accept">Allow</string>
     <string name="ai_consent_decline">Not now</string>
     <string name="exercise_type_running">Running</string>

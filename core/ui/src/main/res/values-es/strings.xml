@@ -44,7 +44,7 @@
     <string name="metrics_error_title_no_data">No se pudo actualizar.</string>
     <string name="metrics_retry">Reintentar</string>
     <string name="ai_consent_title">¿Enviar datos de salud a un proveedor de IA?</string>
-    <string name="ai_consent_body">Para redactar un informe, se envían a Google (Gemini) u OpenAI los datos de la pantalla sobre la que preguntas y su periodo, junto con un resumen de tus 30 días anteriores para compararlos. Pueden incluir pasos, sueño, peso, frecuencia cardíaca, calorías y ejercicio. Esas empresas los tratan según sus propias condiciones. No se envía nada hasta que pulsas el botón de IA. Puedes desactivarlo en Ajustes.</string>
+    <string name="ai_consent_body">Para redactar un informe, se envían a Google (Gemini), OpenAI u OpenRouter los datos de la pantalla sobre la que preguntas y su periodo, junto con un resumen de tus 30 días anteriores para compararlos. OpenRouter los pasa a otra empresa que ejecuta el modelo. Pueden incluir pasos, sueño, peso, frecuencia cardíaca, calorías y ejercicio. Esas empresas los tratan según sus propias condiciones. No se envía nada hasta que pulsas el botón de IA. Puedes desactivarlo en Ajustes.</string>
     <string name="ai_consent_accept">Permitir</string>
     <string name="ai_consent_decline">Ahora no</string>
     <string name="exercise_type_running">Correr</string>

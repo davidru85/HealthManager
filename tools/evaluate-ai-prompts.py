@@ -6,8 +6,8 @@ answer parses, keeps the limits of output.txt, states no number that is not in t
 and uses no medical wording. It never reads real data, never prints a key and writes the reports outside the
 repository. The owner runs it: it spends their quota.
 
-    python3 tools/evaluate-ai-prompts.py                                    # both providers, Spanish
-    python3 tools/evaluate-ai-prompts.py --language "English (United States)" --provider openai
+    python3 tools/evaluate-ai-prompts.py                                    # every provider, Spanish
+    python3 tools/evaluate-ai-prompts.py --language "English (United States)" --native-language "English (United States)" --provider openai
     python3 tools/evaluate-ai-prompts.py --self-test
 """
 import argparse
@@ -24,6 +24,7 @@ PROMPTS = ROOT / "core/ai/src/main/resources/prompts"
 FIXTURES = ROOT / "tools/ai-fixtures"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 OPENAI_MODEL = "gpt-6-luna"
+OPENROUTER_MODEL = "z-ai/glm-5.3:free"
 TOPICS = ["steps", "calories", "sleep", "stages", "heart_rate", "exercise", "weight", "routine", "connection"]
 LIMITS = {"headline": 80, "assessment": 700}
 ITEMS = {"wentWell": ("title", "text"), "toImprove": ("title", "text", "advice")}
@@ -43,7 +44,7 @@ NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 FULL_HOUR = re.compile(r"\b(?:[01]?\d|2[0-4]):00\b")
 
 
-def prompt_for(name, language, data):
+def prompt_for(name, language, data, native="español (España)"):
     folder = PROMPTS / (PROMPTS / "active.txt").read_text().strip()
 
     def read(file):
@@ -52,7 +53,8 @@ def prompt_for(name, language, data):
     parts = [read("base.txt").replace("{language}", language), read(f"screens/{name.replace('_', '-')}.txt")]
     parts += [read(file) for file in REFERENCES.get(name, [])]
     parts.append(read("output.txt"))
-    return "\n\n".join(parts) + "\n\nDATA:\n" + json.dumps(data, separators=(",", ":"))
+    order = read("language.txt").replace("{language}", language).replace("{nativeLanguage}", native)
+    return "\n\n".join(parts) + "\n\nDATA:\n" + json.dumps(data, separators=(",", ":")) + "\n\n" + order
 
 
 def forms(value):
@@ -198,18 +200,28 @@ def ask_gemini(secret, prompt):
     return status, "".join(part.get("text", "") for part in parts)
 
 
+def ask_chat(url, model, secret, prompt, routing=None):
+    body = {"model": model, "messages": [{"role": "user", "content": prompt}],
+            "response_format": {"type": "json_schema", "json_schema":
+                                {"name": "health_report", "strict": True, "schema": schema(True)}}}
+    if routing:
+        body["provider"] = routing
+    status, data = post(url, {"Authorization": f"Bearer {secret}"}, body)
+    choices = data.get("choices") if status == 200 else None
+    return status, (choices[0]["message"].get("content") or "") if choices else ""
+
+
 def ask_openai(secret, prompt):
-    status, data = post(
-        "https://api.openai.com/v1/chat/completions",
-        {"Authorization": f"Bearer {secret}"},
-        {"model": OPENAI_MODEL, "messages": [{"role": "user", "content": prompt}],
-         "response_format": {"type": "json_schema", "json_schema":
-                             {"name": "health_report", "strict": True, "schema": schema(True)}}},
-    )
-    return status, data["choices"][0]["message"]["content"] if status == 200 else ""
+    return ask_chat("https://api.openai.com/v1/chat/completions", OPENAI_MODEL, secret, prompt)
 
 
-PROVIDERS = {"gemini": ("GEMINI_API_KEY", ask_gemini), "openai": ("CHATGPT_API_KEY", ask_openai)}
+def ask_openrouter(secret, prompt):
+    return ask_chat("https://openrouter.ai/api/v1/chat/completions", OPENROUTER_MODEL, secret, prompt,
+                    {"data_collection": "deny", "zdr": True})
+
+
+PROVIDERS = {"gemini": ("GEMINI_API_KEY", ask_gemini), "openai": ("CHATGPT_API_KEY", ask_openai),
+             "openrouter": ("OPENROUTER_API_KEY", ask_openrouter)}
 
 
 def self_test():
@@ -240,7 +252,7 @@ def self_test():
     assert len(names) == 13, names
     for name in names:
         composed = prompt_for(name, "English", json.loads((FIXTURES / f"{name}.json").read_text()))
-        assert "{language}" not in composed
+        assert "{language}" not in composed and "{nativeLanguage}" not in composed
     print("self-test passed")
     return 0
 
@@ -248,6 +260,7 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--language", default="Spanish (Spain)")
+    parser.add_argument("--native-language", default="español (España)", help="--language in its own words")
     parser.add_argument("--provider", choices=sorted(PROVIDERS), action="append")
     parser.add_argument("--self-test", action="store_true")
     arguments = parser.parse_args()
@@ -265,7 +278,7 @@ def main():
             continue
         for path in sorted(FIXTURES.glob("*.json")):
             data = json.loads(path.read_text())
-            status, answer = ask(secret, prompt_for(path.stem, arguments.language, data))
+            status, answer = ask(secret, prompt_for(path.stem, arguments.language, data, arguments.native_language))
             if status == 200:
                 found = problems(answer, data, guidance, arguments.language)
                 (out / f"{provider}-{path.stem}.json").write_text(answer, encoding="utf-8")

@@ -35,6 +35,7 @@ android {
     defaultConfig {
         buildConfigField("String", "GEMINI_API_KEY", aiKey("GEMINI_API_KEY"))
         buildConfigField("String", "OPENAI_API_KEY", aiKey("CHATGPT_API_KEY"))
+        buildConfigField("String", "OPENROUTER_API_KEY", aiKey("OPENROUTER_API_KEY"))
         applicationId = "com.ruizurraca.healthmanager"
         // ADR-035: 3 is the first code the last v1 build cannot outrank. v1 ended at versionCode 2
         // (v1 app/build.gradle.kts, commit fcc8466), and nothing was ever uploaded to Play, so 3 clears

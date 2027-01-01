@@ -60,6 +60,11 @@ class CloudProvidersTest {
         key: String? = "o-key",
     ) = OpenAiProvider(aiHttpClient(engine), { key }, clock)
 
+    private fun openRouter(
+        engine: MockEngine,
+        key: String? = "r-key",
+    ) = OpenRouterProvider(aiHttpClient(engine), { key }, clock)
+
     private val answer =
         """{"headline":"H","assessment":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
     private val quoted = JsonPrimitive(answer).toString()
@@ -115,6 +120,52 @@ class CloudProvidersTest {
             assertThat(body).contains("\"strict\":true")
             // Strict mode wants every property required, the optional ones as a null union.
             assertThat(body).contains("\"type\":[\"string\",\"null\"]")
+        }
+
+    @Test
+    fun `given an OpenRouter request then deny and zdr are set`() =
+        runTest {
+            openRouter(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
+
+            val request = requests.single()
+            assertThat(request.url.toString()).isEqualTo("https://openrouter.ai/api/v1/chat/completions")
+            assertThat(request.headers["Authorization"]).isEqualTo("Bearer r-key")
+            val body = request.body.toByteArray().decodeToString()
+            assertThat(body).contains("\"model\":\"z-ai/glm-5.3:free\"")
+            assertThat(body).contains("\"provider\":{\"data_collection\":\"deny\",\"zdr\":true}")
+            assertThat(body).contains("\"response_format\":{\"type\":\"json_schema\"")
+            assertThat(body).doesNotContain("r-key")
+        }
+
+    @Test
+    fun `given an OpenAI request then it carries no routing rules of another provider`() =
+        runTest {
+            openAi(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
+
+            assertThat(
+                requests
+                    .single()
+                    .body
+                    .toByteArray()
+                    .decodeToString(),
+            ).doesNotContain("\"provider\"")
+        }
+
+    @Test
+    fun `given OpenRouter answers then its report, and its failures, read like the others`() =
+        runTest {
+            val report = openRouter(answering(HttpStatusCode.OK, openAiOk)).generate(payload, ENGLISH)
+
+            assertThat(report).isEqualTo(
+                AiOutcome.Success(
+                    AiReport(content, payload, AiProviderId.OPENROUTER, "z-ai/glm-5.3:free", clock.instant()),
+                ),
+            )
+            assertThat(
+                openRouter(answering(HttpStatusCode.TooManyRequests, "{}")).generate(payload, ENGLISH).failure(),
+            ).isEqualTo(AiFailure.QuotaExceeded)
+            assertThat(openRouter(answering(HttpStatusCode.OK, "{}"), key = "").availability())
+                .isEqualTo(AiAvailability.UNAVAILABLE)
         }
 
     @Test

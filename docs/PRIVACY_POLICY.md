@@ -58,9 +58,9 @@ An AI report is written only when you open one with the AI button and tap to gen
 ### Who writes it
 
 - **On your phone**, with the Gemini Nano model that some Android devices include, through Google's ML Kit library. Your health data does not leave the device. The app may first ask Android to download the model, only when you tap the download button.
-- **In the cloud**, by Google (Gemini API) or OpenAI. This happens only after you allow cloud AI, either when the app asks you or in Settings.
+- **In the cloud**, by Google (Gemini API), OpenAI or OpenRouter. This happens only after you allow cloud AI, either when the app asks you or in Settings.
 
-With "Automatic" selected, the app tries your phone first. If the phone cannot write the report, or fails to, and you have allowed cloud AI, the data is sent to Google and, if that also fails, to OpenAI. You can choose one provider instead; then only that one is used. The report names the provider that wrote it.
+With "Automatic" selected, the app tries your phone first. If the phone cannot write the report, or fails to, and you have allowed cloud AI, the data is sent to Google and, if that also fails, to OpenAI and then to OpenRouter. You can choose one provider instead; then only that one is used. The report names the provider that wrote it.
 
 ### What is sent
 
@@ -87,6 +87,7 @@ Each provider handles the request under its own terms, keeps it for as long as t
 
 - Google: [Gemini API Additional Terms](https://ai.google.dev/gemini-api/terms). For users in the European Economic Area, Switzerland and the United Kingdom, Google states that it does not use this data to improve its products and logs it for a limited time to detect abuse. Elsewhere this depends on whether the Gemini project used is a paid one; with an unpaid one, Google may use the data to improve its products and people may review it.
 - OpenAI: [data controls](https://developers.openai.com/api/docs/guides/your-data). OpenAI states that it does not train on API data by default and keeps abuse monitoring logs for up to 30 days, or longer where the law requires it.
+- OpenRouter: [privacy policy](https://openrouter.ai/privacy) and [data collection](https://openrouter.ai/docs/guides/privacy/data-collection). OpenRouter does not run the model: it passes the request to another company that does (for the model the app uses, `z-ai/glm-5.3`, that company may change). Every request tells OpenRouter to use only a company that does not collect the data and keeps none of it. OpenRouter states that it does not store requests or answers unless its user turns that on or content is flagged as illegal, and that it keeps technical figures about each request, such as its size and duration.
 
 ### Stopping it
 

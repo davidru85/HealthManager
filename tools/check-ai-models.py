@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Recurring provider check (docs/tasks/P19.md section 2): run it every two days during development.
 
-It reports a stable Gemini Flash-Lite model newer than the configured one, and any free OpenRouter model that
-answers with no data collection and zero retention. Keys come from local.properties and are never printed; the
+It reports a stable Gemini Flash-Lite model newer than the configured one, and whether the configured OpenRouter
+model is still free and answers with no data collection and zero retention (or which ones do). Keys come from local.properties and are never printed; the
 only text sent is an invented one. Exit code: 0 nothing to do, 10 something changed, 1 a check failed.
 
     python3 tools/check-ai-models.py
@@ -16,6 +16,7 @@ import urllib.error
 import urllib.request
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+OPENROUTER_MODEL = "z-ai/glm-5.3:free"
 FLASH_LITE = re.compile(r"^gemini-(\d+(?:\.\d+)?)-flash-lite$")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -29,6 +30,10 @@ def newer_flash_lite(models, current=GEMINI_MODEL):
     """Stable Flash-Lite models above [current], newest first; previews and aliases never count."""
     found = [m for m in models if version(m) and version(m) > version(current)]
     return sorted(found, key=version, reverse=True)
+
+
+def openrouter_changed(working, current=OPENROUTER_MODEL):
+    return current not in working
 
 
 def key(name):
@@ -110,7 +115,10 @@ def check_openrouter():
         if text:
             working.append(model)
     print(f"OpenRouter: free private models that answer: {', '.join(working) or 'none'} (of {len(free)} listed)")
-    return 10 if working else 0
+    if openrouter_changed(working):
+        print(f"OpenRouter: {OPENROUTER_MODEL} no longer answers as a free private model")
+        return 10
+    return 0
 
 
 def self_test():
@@ -125,6 +133,8 @@ def self_test():
     ]
     assert newer_flash_lite(names) == ["gemini-4-flash-lite", "gemini-3.10-flash-lite"]
     assert newer_flash_lite(["gemini-3.5-flash-lite"]) == []
+    assert openrouter_changed([]) and openrouter_changed(["other:free"])
+    assert not openrouter_changed(["other:free", OPENROUTER_MODEL])
     print("self-test: PASS")
 
 

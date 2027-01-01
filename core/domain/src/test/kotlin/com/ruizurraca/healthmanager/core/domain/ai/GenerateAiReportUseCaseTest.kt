@@ -123,6 +123,16 @@ class GenerateAiReportUseCaseTest {
         }
 
     @Test
+    fun `given the consent given before OpenRouter was named then the cloud is skipped`() =
+        runTest {
+            withData()
+            device.status = AiAvailability.UNAVAILABLE
+            consent.state.value = AiConsent(version = 2, Instant.EPOCH)
+
+            assertThat(report().failure()).isEqualTo(AiFailure.ConsentMissing)
+        }
+
+    @Test
     fun `given a version 1 consent then no cloud provider is called`() =
         runTest {
             withData()

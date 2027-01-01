@@ -464,3 +464,8 @@ On your phone, in Spanish: choose "Gemini Nano" and write a few reports. For eac
 Spanish or said it could not be written in your language. If it is refused often, tell me: the next step is to add
 Google's on-device translator (a new dependency and a download per language), which needs your approval.
 
+## 22. P19-11 — try OpenRouter
+
+Accept the new consent question (it now names OpenRouter), pick "OpenRouter" and write a few reports, in Spanish.
+Its free model has been asked one sentence so far: nothing is known about the quality of its reports or how often
+it refuses for its free limits.
