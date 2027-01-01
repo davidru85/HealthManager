@@ -119,7 +119,7 @@ private fun Share(
 
 private const val USUAL_ALPHA = 0.4f
 
-private fun SleepStageGroup.label(): Int =
+internal fun SleepStageGroup.label(): Int =
     when (this) {
         SleepStageGroup.AWAKE -> R.string.ai_stage_awake
         SleepStageGroup.REM -> R.string.ai_stage_rem

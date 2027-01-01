@@ -73,4 +73,12 @@
     <string name="ai_went_well">Lo que ha ido bien</string>
     <string name="ai_to_improve">Lo que puedes mejorar</string>
     <string name="ai_how_to_improve">Qué puedes hacer</string>
+    <string name="ai_export_title">Informe de salud</string>
+    <string name="ai_export_figures">Tus cifras</string>
+    <string name="ai_export_details">Detalles</string>
+    <string name="ai_export_measure">Medida</string>
+    <string name="ai_export_value">Valor</string>
+    <string name="ai_export_compared">Comparación</string>
+    <string name="ai_export_when">Cuándo</string>
+    <string name="ai_export_labelled">%1$s: %2$s</string>
 </resources>

@@ -168,6 +168,25 @@ class AiReportFiguresMapperTest {
         )
 
     @Test
+    fun `given a line or hourly chart then every value has its own label for the file`() {
+        val rates =
+            facts(AiScope.TypeTrend(HealthDataType.HEART_RATE))
+                .copy(heartRateDaily = (1L downTo 0).map { AiHeartRateDay(day.minusDays(it), 50, 60, 90, 55) })
+        val steps = facts(AiScope.StepsDay(day)).copy(stepsHourly = listOf(AiHourlySteps(9, 1_500)))
+
+        assertEquals(listOf("55 bpm", "55 bpm"), (mapper.map(rates).chart as AiChart.Line).rows.map { it.second })
+        assertEquals(
+            2,
+            (mapper.map(rates).chart as AiChart.Line)
+                .rows
+                .map { it.first }
+                .distinct()
+                .size,
+        )
+        assertEquals("1,500", (mapper.map(steps).chart as AiChart.Bars).rows.single().second)
+    }
+
+    @Test
     fun `given a night then its tiles and stage shares against usual`() {
         val usual = AiUsual.Night(415, at, at, mapOf(SleepStageGroup.DEEP to 17), null)
         val figures = mapper.map(facts(AiScope.SleepNight("n")).copy(sleep = listOf(night()), usual = usual))
