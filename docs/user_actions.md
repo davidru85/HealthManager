@@ -436,6 +436,9 @@ no internet permission, and the Data safety form says nothing is collected. Both
 
 Then tell me, with the console's status text. I check the published page and close P19-18.
 
+Added 2027-01-01 with ADR-043: the policy text now also describes exporting a report, so publish the current
+`docs/PRIVACY_POLICY.md`.
+
 ## 18. P19-19 — check the AI feature on your phone
 
 Install the debug build and fill in the table in `docs/VERIFICATION_LOG.md` ("P19-19"). Write pass or fail and what
@@ -448,3 +451,10 @@ report screens on your phone, also with the phone in two languages, such as Fren
 in the first), and tell me what to change. For English: `python3 tools/evaluate-ai-prompts.py --language
 "English (United States)"` (26 requests with your keys, invented data only). The on-device call of P19-23 needs a
 supported phone and is still open.
+
+## 20. P19-32..P19-35 — the new assessment and the export
+
+On your phone: open a report and read the first block (is it clear, is the advice useful?), check that the other
+blocks read as one list, and export it as PDF and as Markdown to an app you use. Open both files. Then run
+`python3 tools/evaluate-ai-prompts.py` again, or ask me to: the prompts changed, so the 23 of 26 no longer applies.
+

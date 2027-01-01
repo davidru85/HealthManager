@@ -81,4 +81,9 @@
     <string name="ai_export_compared">Comparación</string>
     <string name="ai_export_when">Cuándo</string>
     <string name="ai_export_labelled">%1$s: %2$s</string>
+    <string name="ai_export">Exportar informe</string>
+    <string name="ai_export_choose">Elige un formato</string>
+    <string name="ai_export_warning">El archivo contiene tus datos de salud. Quien lo reciba podrá leerlos.</string>
+    <string name="ai_export_cancel">Cancelar</string>
+    <string name="ai_export_failed">No se ha podido crear el archivo. Inténtalo de nuevo.</string>
 </resources>

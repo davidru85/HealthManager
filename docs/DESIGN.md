@@ -948,6 +948,8 @@ The report, top to bottom: the assessment in a hero card in the type's accent (h
 well", "What to improve" with "What you can do" under each item); then one segmented list (§14.3 corners, `groupGap`
 between items) of one item per figure, the chart, one item per finding, "General guidance" when the answer has one and
 what is missing; the app's disclaimer; provider and model. A part of the assessment with no items is not drawn.
+Last, "Export report": a dialog with the warning that the file holds health data, "PDF", "Markdown" and "Cancel";
+then Android's share sheet. A file that cannot be written is said in the error colour under the button.
 
 Every number in a figure or chart is the app's own (`AiReport.facts`), never the model's. A comparison is an arrow
 **and** a sentence, and a screen reader hears the sentence. A finding's direction is words, never colour

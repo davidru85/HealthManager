@@ -73,6 +73,7 @@ class AiReportScreenTest {
                                 generate = { events += "generate $it" },
                                 download = { events += "download" },
                                 retry = { events += "retry" },
+                                export = { events += "export $it" },
                             ),
                     )
                 }
@@ -282,6 +283,38 @@ class AiReportScreenTest {
             ->
             assertEquals(HmSpacing.groupGap.value, (below.top - above.bottom).value, 0.5f)
         }
+    }
+
+    private fun openExport() {
+        composeRule.onNodeWithTag("metrics.list").performScrollToNode(hasTestTag("ai.report.writer"))
+        composeRule.onNodeWithTag("ai.report.export").performScrollTo().performClick()
+    }
+
+    @Test
+    fun `given a report when export is tapped then each format can be chosen`() {
+        render(report(AiReportFigures()))
+
+        openExport()
+        composeRule.onNodeWithText("PDF").performClick()
+        openExport()
+        composeRule.onNodeWithText("Markdown").performClick()
+
+        assertEquals(listOf("export PDF", "export MARKDOWN"), events)
+        composeRule.onNodeWithText("Markdown").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given a failed export then the report says so`() {
+        render(report(AiReportFigures()).copy(exportFailed = true))
+
+        shows("The file could not be created. Try again.")
+    }
+
+    @Test
+    fun `given no report then there is nothing to export`() {
+        render(AiReportUiState.Generating)
+
+        composeRule.onNodeWithTag("ai.report.export").assertDoesNotExist()
     }
 
     @Test

@@ -66,6 +66,9 @@ From P19-09 the merged manifest also has `INTERNET` (`:core:ai`, for the consent
 - [x] Justification text for each sensitive permission, including total/active calories, `READ_HEALTH_DATA_IN_BACKGROUND` and `READ_HEALTH_DATA_IN_HISTORY`.
   Written and measured in the ten-row table above (limit 500).
 
+- [ ] Before submitting, check how Data safety treats a report the user exports through the share sheet (ADR-043):
+  Play's guidance exempts some user-initiated transfers from "sharing". Not verified.
+
 ### Data safety: answers for the build with AI analysis (P19-18)
 
 From *Provide information for Google Play's Data safety section*

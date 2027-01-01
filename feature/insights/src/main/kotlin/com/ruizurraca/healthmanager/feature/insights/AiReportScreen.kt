@@ -33,6 +33,7 @@ import com.ruizurraca.healthmanager.core.model.ai.AiFailure
 import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.ui.AiConsentDialog
 import com.ruizurraca.healthmanager.core.ui.MetricsScreen
+import com.ruizurraca.healthmanager.feature.insights.export.ReportFormat
 import com.ruizurraca.healthmanager.core.ui.R as UiR
 
 /** Which title the screen carries, by what the report is about. */
@@ -46,6 +47,7 @@ data class AiReportActions(
     val generate: (AiProviderId?) -> Unit = {},
     val download: () -> Unit = {},
     val retry: () -> Unit = {},
+    val export: (ReportFormat) -> Unit = {},
 )
 
 /** The report screen: the metrics frame without the AI pill. */
@@ -83,7 +85,10 @@ private fun Body(
             AiReportUiState.Downloading -> Progress(stringResource(R.string.ai_download_model))
             AiReportUiState.Generating -> Progress(stringResource(R.string.ai_generating))
             is AiReportUiState.Choose -> Choice(state, actions)
-            is AiReportUiState.Report -> AiReportCards(state.report, state.figures)
+            is AiReportUiState.Report -> {
+                AiReportCards(state.report, state.figures)
+                AiReportExport(state.exportFailed, actions.export)
+            }
             is AiReportUiState.Failed -> Failure(state.failure, actions.retry)
         }
     }

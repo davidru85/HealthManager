@@ -1,12 +1,16 @@
 package com.ruizurraca.healthmanager.navigation
 
+import android.content.Intent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.ruizurraca.healthmanager.export.reportShareIntent
 import com.ruizurraca.healthmanager.feature.insights.AiReportActions
 import com.ruizurraca.healthmanager.feature.insights.AiReportScreen
 import com.ruizurraca.healthmanager.feature.insights.AiReportViewModel
@@ -29,6 +33,10 @@ internal fun NavGraphBuilder.insightsRoute(onBack: () -> Unit) {
     ) {
         val viewModel: AiReportViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
+        val context = LocalContext.current
+        LaunchedEffect(viewModel) {
+            viewModel.shares.collect { context.startActivity(Intent.createChooser(reportShareIntent(it), null)) }
+        }
         AiReportScreen(
             title = viewModel.title,
             state = state,
@@ -40,6 +48,7 @@ internal fun NavGraphBuilder.insightsRoute(onBack: () -> Unit) {
                     generate = viewModel::generate,
                     download = viewModel::download,
                     retry = viewModel::retry,
+                    export = viewModel::export,
                 ),
         )
     }

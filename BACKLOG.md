@@ -581,7 +581,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [x] **P19-32** Plain-language assessment with advice (ADR-043, owner, 2027-01-01).
 - [x] **P19-33** Report layout: the assessment block, then a segmented list.
 - [x] **P19-34** The report as a Markdown or PDF file.
-- [ ] **P19-35** Export button and the system share sheet.
+- [x] **P19-35** Export button and the system share sheet.
 
 **Done when:** every pill opens a report, cloud use needs consent, and no production artifact carries a key.
 

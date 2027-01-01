@@ -12,6 +12,7 @@ import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import com.ruizurraca.healthmanager.core.model.DailySteps
+import com.ruizurraca.healthmanager.core.model.ExerciseType
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.ai.AiBudget
 import com.ruizurraca.healthmanager.core.model.ai.AiConsent
@@ -31,11 +32,21 @@ import com.ruizurraca.healthmanager.core.testing.fakes.FakeSettingsRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeSleepRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeStepsRepository
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeWeightRepository
+import com.ruizurraca.healthmanager.feature.insights.export.ReportDocument
+import com.ruizurraca.healthmanager.feature.insights.export.ReportExporter
+import com.ruizurraca.healthmanager.feature.insights.export.ReportFiles
+import com.ruizurraca.healthmanager.feature.insights.export.ReportFormat
+import com.ruizurraca.healthmanager.feature.insights.export.ReportWords
+import com.ruizurraca.healthmanager.feature.insights.export.SharedReport
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -68,6 +79,21 @@ private class HangingProvider : AiProvider {
     }
 }
 
+private class FakeReportFiles : ReportFiles {
+    val written = mutableListOf<Triple<ReportDocument, ReportFormat, LocalDate>>()
+    var failure: IOException? = null
+
+    override suspend fun write(
+        document: ReportDocument,
+        format: ReportFormat,
+        date: LocalDate,
+    ): String {
+        failure?.let { throw it }
+        written += Triple(document, format, date)
+        return "content://report.${format.extension}"
+    }
+}
+
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AiReportViewModelTest {
     @get:Rule
@@ -86,6 +112,18 @@ class AiReportViewModelTest {
             override fun deviceLocale(): Locale = Locale.forLanguageTag("fr-FR")
 
             override fun region(): String = "ES"
+        }
+
+    private val files = FakeReportFiles()
+
+    private val words =
+        object : ReportWords {
+            override fun text(
+                id: Int,
+                vararg args: Any,
+            ) = "s$id"
+
+            override fun exercise(type: ExerciseType) = type.name
         }
 
     private fun withData() {
@@ -117,9 +155,58 @@ class AiReportViewModelTest {
             consent,
             spanish,
             Formatters(spanish) { ZoneOffset.UTC },
+            ReportExporter(words, files, spanish) { ZoneOffset.UTC },
             SavedStateHandle(mapOf("kind" to kind)),
         )
     }
+
+    private suspend fun TestScope.reported(): AiReportViewModel {
+        withData()
+        consent.grant()
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.generate(GEMINI)
+        advanceUntilIdle()
+        return viewModel
+    }
+
+    @Test
+    fun `given a report when exported then its file is shared`() =
+        runTest {
+            val viewModel = reported()
+            val shared = async { viewModel.shares.first() }
+
+            viewModel.export(ReportFormat.MARKDOWN)
+            advanceUntilIdle()
+
+            assertEquals(SharedReport("content://report.md", ReportFormat.MARKDOWN), shared.await())
+            assertEquals(LocalDate.EPOCH, files.written.single().third)
+        }
+
+    @Test
+    fun `given the file cannot be written then the report stays and says so`() =
+        runTest {
+            files.failure = IOException("disk")
+            val viewModel = reported()
+
+            viewModel.export(ReportFormat.PDF)
+            advanceUntilIdle()
+
+            assertTrue(assertIs<AiReportUiState.Report>(viewModel.now()).exportFailed)
+        }
+
+    @Test
+    fun `given no report on screen then nothing is written`() =
+        runTest {
+            withData()
+            val viewModel = viewModel()
+            advanceUntilIdle()
+
+            viewModel.export(ReportFormat.PDF)
+            advanceUntilIdle()
+
+            assertTrue(files.written.isEmpty())
+        }
 
     private fun AiReportViewModel.now() = state.value
 

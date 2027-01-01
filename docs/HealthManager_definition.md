@@ -720,7 +720,7 @@ axis, fade through and predictive back. No change to data, sync or contracts. P1
 ### After the MVP
 
 1. **Product questions (general health focus):** am I sleeping enough this week?, am I moving enough?, how is my weight trending? They are answered with comparisons against the personal baseline, with no health scores or medical advice.
-2. **LLM analysis (Phase 19):** `:core:ai` and `:feature:insights`, an on-device model plus Gemini, OpenAI and OpenRouter, reading domain use cases only. Cloud use needs explicit consent, the `INTERNET` permission, updated Data safety and privacy policy (ADR-037..040). The on-device library also sends Google diagnostics without health values, which both declare (ADR-041).
+2. **LLM analysis (Phase 19):** (a report can also be exported as PDF or Markdown through the share sheet, ADR-043) `:core:ai` and `:feature:insights`, an on-device model plus Gemini, OpenAI and OpenRouter, reading domain use cases only. Cloud use needs explicit consent, the `INTERNET` permission, updated Data safety and privacy policy (ADR-037..040). The on-device library also sends Google diagnostics without health values, which both declare (ADR-041).
 3. **Google Play production release.**
 4. **Optional range selector:** the 7/30/90 control the original detail plan mentioned; the phase-11 screens use one fixed window per type (design question Q7) and a selector would be a separate item (X-01).
 
