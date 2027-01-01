@@ -62,7 +62,7 @@ class AiReportViewModel
             from<AiReportUiState.Choose>(AiReportUiState.Generating) {
                 // The prompts are in English, so the device's default language is named in English, with its
                 // region and script: "Spanish (Spain)", "Chinese (Traditional, Taiwan)".
-                val language = locale.locale().stripExtensions().getDisplayName(Locale.ENGLISH)
+                val language = locale.deviceLocale().stripExtensions().getDisplayName(Locale.ENGLISH)
                 mutableState.value =
                     when (val outcome = generateReport(asked, language, picked)) {
                         is AiOutcome.Success -> AiReportUiState.Report(outcome.report)

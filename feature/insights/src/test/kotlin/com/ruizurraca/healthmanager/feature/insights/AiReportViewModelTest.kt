@@ -81,6 +81,9 @@ class AiReportViewModelTest {
         object : LocaleProvider {
             override fun locale(): Locale = Locale.forLanguageTag("es-ES")
 
+            // A French phone: the app has no French, so its own labels fall back to another language.
+            override fun deviceLocale(): Locale = Locale.forLanguageTag("fr-FR")
+
             override fun region(): String = "ES"
         }
 
@@ -220,7 +223,7 @@ class AiReportViewModelTest {
             assertEquals(AiReportUiState.Generating, viewModel.now())
             advanceUntilIdle()
 
-            assertEquals("## Spanish (Spain)", assertIs<AiReportUiState.Report>(viewModel.now()).report.markdown)
+            assertEquals("## French (France)", assertIs<AiReportUiState.Report>(viewModel.now()).report.markdown)
         }
 
     @Test

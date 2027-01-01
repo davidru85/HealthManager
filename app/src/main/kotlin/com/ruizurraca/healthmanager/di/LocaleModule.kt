@@ -1,12 +1,14 @@
 package com.ruizurraca.healthmanager.di
 
-import com.ruizurraca.healthmanager.core.domain.format.DefaultLocaleProvider
+import android.app.LocaleManager
+import android.content.Context
 import com.ruizurraca.healthmanager.core.domain.format.Formatters
 import com.ruizurraca.healthmanager.core.domain.format.LocaleProvider
 import com.ruizurraca.healthmanager.core.domain.format.UnitSystemResolver
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.ZoneId
 import javax.inject.Singleton
@@ -17,7 +19,9 @@ import javax.inject.Singleton
 object LocaleModule {
     @Provides
     @Singleton
-    fun localeProvider(): LocaleProvider = DefaultLocaleProvider()
+    fun localeProvider(
+        @ApplicationContext context: Context,
+    ): LocaleProvider = SystemLocaleProvider { context.getSystemService(LocaleManager::class.java).systemLocales }
 
     @Provides
     @Singleton
