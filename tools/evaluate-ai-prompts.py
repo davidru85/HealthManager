@@ -37,6 +37,8 @@ REFERENCES = {
     "trend_exercise": [ACTIVITY], "exercise_session": [ACTIVITY],
 }
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+# A whole hour is how an hourly bucket, or the gap between two, is written.
+FULL_HOUR = re.compile(r"\b(?:[01]?\d|2[0-4]):00\b")
 
 
 def prompt_for(name, language, data):
@@ -63,6 +65,8 @@ def forms(value):
             whole = int(number)
             found |= {str(whole), f"{whole:,}", f"{whole:,}".replace(",", "."), str(whole // 60), str(whole % 60)}
         else:
+            found |= {f"{number:.1f}", f"{number:.1f}".replace(".", ",")}
+        if isinstance(value, float):
             found |= {f"{number:.1f}", f"{number:.1f}".replace(".", ",")}
     elif isinstance(value, str):
         for token in NUMBER.findall(value):
@@ -93,27 +97,29 @@ def problems(answer, data, guidance, language):
         found.append(f"{len(actions)} actions")
     texts = []
 
-    def text(where, value, limit):
+    def text(where, value, limit, sentence=False):
         value = value or ""
         texts.append(value)
+        if sentence and value and not value.rstrip().endswith((".", "!", "?", "…", ")")):
+            found.append(f"a sentence is cut off: {value[-40:]}")
         if len(value) > limit:
             found.append(f"{where} has {len(value)} characters of {limit}")
 
     for key, limit in LIMITS.items():
-        text(key, report.get(key), limit)
+        text(key, report.get(key), limit, sentence=key == "summary")
     for finding in findings:
         text("a finding title", finding.get("title"), 40)
-        text("a finding text", finding.get("text"), 220)
+        text("a finding text", finding.get("text"), 220, sentence=True)
         if finding.get("topic") not in TOPICS:
             found.append(f"unknown topic {finding.get('topic')}")
     for action in actions:
         text("an action title", action.get("title"), 50)
-        text("an action detail", action.get("detail"), 160)
+        text("an action detail", action.get("detail"), 160, sentence=True)
     for key in ("reference", "missing"):
         texts.append(report.get(key) or "")
     written = " ".join(texts)
     allowed = forms(data) | forms(guidance) | {str(n) for n in range(0, 11)} | {"30"}
-    unknown = sorted({n for n in NUMBER.findall(written) if n not in allowed and n.lstrip("0") not in allowed})
+    unknown = sorted({n for n in NUMBER.findall(FULL_HOUR.sub(" ", written)) if n not in allowed and n.lstrip("0") not in allowed})
     if unknown:
         found.append(f"numbers not in the data: {', '.join(unknown)}")
     words = [w for w in BANNED if w in written.lower()]
@@ -136,22 +142,22 @@ def schema(strict):
     def obj(properties, required):
         return {"type": "object", "properties": properties, "required": required, "additionalProperties": False}
 
-    def string(limit):
-        return {"type": "string", "maxLength": limit}
+    def string():
+        return {"type": "string"}
 
     def choice(values):
         return {"type": "string", "enum": values}
 
     finding = obj(
-        {"topic": choice(TOPICS), "title": string(40), "text": string(220),
+        {"topic": choice(TOPICS), "title": string(), "text": string(),
          "versusUsual": choice(["higher", "same", "lower", "unknown"]),
          "tone": choice(["positive", "neutral", "improve"])},
         ["topic", "title", "text", "versusUsual", "tone"],
     )
-    action = obj({"title": string(50), "detail": string(160)}, ["title", "detail"])
+    action = obj({"title": string(), "detail": string()}, ["title", "detail"])
     optional = {"type": ["string", "null"] if strict else "string"}
     properties = {
-        "headline": string(80), "summary": string(320),
+        "headline": string(), "summary": string(),
         "findings": {"type": "array", "items": finding, "minItems": 1, "maxItems": 4},
         "actions": {"type": "array", "items": action, "minItems": 0, "maxItems": 3},
         "reference": optional, "missing": optional,
@@ -215,6 +221,14 @@ def self_test():
     for expected in ("81 characters", "insomnio", "999", "unknown topic mood"):
         assert expected in found, found
     assert problems("You slept well.", data, "", "English") == ["the answer is not a report"]
+    timed = {"stepsHourly": [{"hour": 19, "count": 5}], "change": -1.0}
+    fine = {
+        "headline": "h", "summary": "De 19:00 a 20:00 bajó 1,0 kg.",
+        "findings": [{"topic": "steps", "title": "t", "text": "Entre las 10:00 y las 12:00."}], "actions": [],
+    }
+    assert problems(json.dumps(fine), timed, "", "English") == [], problems(json.dumps(fine), timed, "", "English")
+    cut = {"headline": "h", "findings": [{"topic": "steps", "title": "t", "text": "Un pico aislado,"}]}
+    assert problems(json.dumps(cut), {}, "", "English") == ["a sentence is cut off: Un pico aislado,"]
     names = sorted(path.stem for path in FIXTURES.glob("*.json"))
     assert len(names) == 13, names
     for name in names:

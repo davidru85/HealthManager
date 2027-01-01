@@ -46,7 +46,17 @@
   "last30": 2243,
   "previous30": 2150,
   "activeLast30": 404,
-  "activePrevious30": 350
+  "activePrevious30": 350,
+  "weekday": 2320,
+  "weekend": 2050,
+  "highest": {
+   "date": "2026-03-26",
+   "value": 2500
+  },
+  "lowest": {
+   "date": "2026-03-28",
+   "value": 1900
+  }
  },
  "typicalDayByHour": [
   {

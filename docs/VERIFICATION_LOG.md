@@ -369,6 +369,38 @@ segments (P19-29).
   [ML Kit device list](https://developers.google.com/ml-kit/genai), read the same day, names the Pixel 10, 10 Pro,
   10 Pro Fold, 11, 11 Pro and 11 Pro Fold for the Prompt API; it **does not name the 10a or the 11a**.
 
+## P19-30: reports from the real providers, 2027-01-01 (phone pending)
+
+`python3 tools/evaluate-ai-prompts.py`, invented payloads, Spanish (Spain), `gemini-3.5-flash-lite` and
+`gpt-6-luna`, one call per screen and provider, run by the agent at the owner's request. The check covers form,
+lengths, numbers and wording, not whether a sentence is true; the agent also read the reports.
+
+First run: 17 of 26 passed. Found and corrected: the script counted full hours and `1.0` as invented numbers; one
+OpenAI sentence was cut by the schema's `maxLength`, which the script missed; Gemini advised on screens with no data
+behind it; decimals came with a point; "illness" in a prompt came out as "enfermedad"; two fixtures lacked fields
+the app sends.
+
+Second run, after those changes: 23 of 26.
+
+| Screen file | Gemini | OpenAI |
+| --- | --- | --- |
+| dashboard | pass | pass |
+| trend-steps | pass | pass |
+| trend-calories | pass | pass |
+| trend-heart-rate | pass | pass |
+| trend-sleep | pass | pass |
+| trend-weight | pass | pass |
+| trend-exercise | pass | pass |
+| steps-day | **fail**: whole report without accents | pass |
+| sleep-night | pass | pass |
+| sleep-nap | pass | pass |
+| exercise-session | pass | pass |
+| heart-rate-day | pass | **fail**: a finding of 283 characters, limit 220 (shown whole) |
+| weight-entry | **fail**: "90 días", which it worked out from two dates | pass |
+
+The three are model behaviour and one run each; none is prevented by the app. **Pending, owner:** the screens on a
+phone. English was not run.
+
 ## P19-19: AI report on the owner's phone (pending)
 
 Debug build on the phone. One row per check: date, pass or fail, and what was seen. No health values.
