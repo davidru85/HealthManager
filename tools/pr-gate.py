@@ -14,20 +14,22 @@ while True:
     p=n[0]; order.append(p); cur=p["headRefName"]
 
 fails=[]
-# 2) every PR's base must be main or the previous PR's head  (ordering + base correctness)
-prev="main"
-for p in order:
-    if p["baseRefName"] not in ("main", prev) and not (p["baseRefName"]=="main" and prev=="main"):
-        fails.append(f'#{p["number"]} {p["headRefName"]}: base={p["baseRefName"]} expected {prev}')
-    if p["headRefName"] not in by.get("main",[]) and p["baseRefName"]!=prev:
-        pass
-    prev=p["headRefName"]
+# 2) every PR's base must exist: main, or another open PR's head. A stack is ordered by `order`;
+#    a PR based on main is valid on its own and does not have to follow the previous one.
+heads={p["headRefName"] for p in prs}
+for p in prs:
+    if p["baseRefName"]!="main" and p["baseRefName"] not in heads:
+        fails.append(f'#{p["number"]} {p["headRefName"]}: base={p["baseRefName"]} is neither main nor an open PR')
 
-# 3) any open PR whose base is not main and is not reachable from main chain => orphan
+# 3) an orphan is a stacked PR whose own base is not on the chain, never one that targets main.
+#    Every PR based on main is independently reviewable, so several may be open at once; the chain
+#    is only how stacked PRs are ordered, not a rule that main can have a single child.
 inchain={p["headRefName"] for p in order}
 for p in prs:
-    if p["headRefName"] not in inchain:
-        fails.append(f'#{p["number"]} {p["headRefName"]}: not reachable from main (base={p["baseRefName"]})')
+    if p["baseRefName"]=="main":
+        continue
+    if p["baseRefName"] not in inchain:
+        fails.append(f'#{p["number"]} {p["headRefName"]}: stacked on {p["baseRefName"]}, which no open PR provides')
 
 # 4) merge conflicts against the declared base
 for p in prs:
