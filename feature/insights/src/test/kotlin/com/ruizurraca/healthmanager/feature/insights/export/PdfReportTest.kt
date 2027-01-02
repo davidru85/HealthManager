@@ -31,6 +31,26 @@ class PdfReportTest {
         assertThat(PdfReport.pageCount(long)).isGreaterThan(1)
     }
 
+    /** A drawn bar takes room on the page and is never split, so a page of bars must lay out (P20-06). */
+    @Test
+    fun `given bars and a stacked bar then the PDF lays them out`() {
+        val document =
+            ReportDocument(
+                listOf(
+                    ReportBlock.Bar("Asleep", "5 h 52 min", 0.75, "45 min less than usual"),
+                    ReportBlock.Bar("Steps", "7,857", 0.0),
+                    ReportBlock.StackedBar(
+                        listOf(
+                            ReportBlock.StackedBar.Segment("Deep", 16.0, "Deep: 16 % (usual 17 %)"),
+                            ReportBlock.StackedBar.Segment("REM", 21.0, "REM: 21 % (usual 20 %)"),
+                        ),
+                    ),
+                ),
+            )
+
+        assertThat(PdfReport.pageCount(document)).isEqualTo(1)
+    }
+
     /** Both formats read one document, so the brief text cannot be missing from the PDF alone (P20-04). */
     @Test
     fun `given a report then the PDF lays out the summary and the detail`() {

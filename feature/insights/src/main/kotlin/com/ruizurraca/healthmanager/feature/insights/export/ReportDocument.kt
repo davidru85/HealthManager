@@ -35,6 +35,28 @@ sealed interface ReportBlock {
         val header: List<String>,
         val rows: List<List<String>>,
     ) : ReportBlock
+
+    /**
+     * One drawn value: [fraction] of its row filled, 0 to 1, always from an app-computed figure. [sentence] repeats
+     * the value in words, so a bar is never the only signal (P20-06).
+     */
+    data class Bar(
+        val label: String,
+        val value: String,
+        val fraction: Double,
+        val sentence: String? = null,
+    ) : ReportBlock
+
+    /** Several segments of one whole, such as the four sleep stages, drawn end to end in [segments]. */
+    data class StackedBar(
+        val segments: List<Segment>,
+    ) : ReportBlock {
+        data class Segment(
+            val label: String,
+            val share: Double,
+            val sentence: String,
+        )
+    }
 }
 
 /** A report as a file holds it, whatever the format: `docs/tasks/P19.md` §17.4. */
@@ -129,7 +151,39 @@ private fun MutableList<ReportBlock>.figures(
         }
     add(ReportBlock.Heading(words.text(R.string.ai_export_figures)))
     add(ReportBlock.Table(header.map { words.text(it) }, rows))
+    // The same figures drawn: only a tile the app compared has a size to draw, so no empty bar is invented.
+    tiles.forEach { tile ->
+        val difference = tile.difference ?: return@forEach
+        val value =
+            when (val shown = tile.value) {
+                is AiValue.Text -> shown.text
+                is AiValue.Exercise -> words.exercise(shown.type)
+            }
+        val sentence = words.text(difference.words, difference.amount)
+        add(ReportBlock.Bar(words.text(tile.label), value, differenceFraction(difference.amount), sentence))
+    }
 }
+
+/**
+ * How full a comparison bar is drawn, from the difference the app already calculated. The bar says "small" or
+ * "large" at a glance; the sentence beside it carries the exact figure, so this never has to be precise.
+ */
+internal fun differenceFraction(amount: String): Double {
+    val number =
+        amount
+            .replace('\u00A0', ' ')
+            .split(' ')
+            .firstOrNull { it.any(Char::isDigit) }
+            ?.filter { it.isDigit() || it == '.' || it == ',' }
+            ?.replace(',', '.')
+            ?.toDoubleOrNull()
+            ?: return MIN_BAR
+    return (number / FULL_BAR_SPAN).coerceIn(MIN_BAR, 1.0)
+}
+
+/** Below this a bar would vanish; above [FULL_BAR_SPAN] it is full. */
+private const val MIN_BAR = 0.08
+private const val FULL_BAR_SPAN = 60.0
 
 private fun MutableList<ReportBlock>.chart(
     chart: AiChart,
@@ -139,23 +193,61 @@ private fun MutableList<ReportBlock>.chart(
     val header = listOf(words.text(R.string.ai_export_when), words.text(R.string.ai_export_value))
 
     fun table(rows: List<Pair<String, String>>) = add(ReportBlock.Table(header, rows.map { it.toList() }))
+
+    /** Each point against the largest one, so the shape survives without a renderer's axes. */
+    fun drawn(
+        rows: List<Pair<String, String>>,
+        values: List<Double?>,
+    ) {
+        val top = values.filterNotNull().maxOrNull()?.takeIf { it > 0.0 } ?: return
+        rows.zip(values).forEach { (row, value) ->
+            add(ReportBlock.Bar(row.first, row.second, value?.div(top)?.coerceIn(0.0, 1.0) ?: 0.0))
+        }
+    }
+
     when (chart) {
-        is AiChart.Bars -> table(chart.rows)
-        is AiChart.Line -> table(chart.rows)
-        is AiChart.Stages ->
-            chart.shares.forEach { share ->
-                val name = words.text(share.group.label())
-                val usual = share.usualPercent
-                val text =
+        is AiChart.Bars -> {
+            table(chart.rows)
+            drawn(chart.rows, chart.bars.map { it.value ?: it.valueLabel?.let(::parseNumber) })
+        }
+        is AiChart.Line -> {
+            table(chart.rows)
+            drawn(chart.rows, chart.points.map { it.y })
+        }
+        is AiChart.Stages -> {
+            val sentences =
+                chart.shares.map { share ->
+                    val name = words.text(share.group.label())
+                    val usual = share.usualPercent
                     if (usual == null) {
                         words.text(R.string.ai_stage, name, share.percent)
                     } else {
                         words.text(R.string.ai_stage_with_usual, name, share.percent, usual)
                     }
-                add(ReportBlock.Paragraph(text))
-            }
+                }
+            add(
+                ReportBlock.StackedBar(
+                    chart.shares.mapIndexed { index, share ->
+                        ReportBlock.StackedBar.Segment(
+                            words.text(share.group.label()),
+                            share.percent.toDouble(),
+                            sentences[index],
+                        )
+                    },
+                ),
+            )
+            sentences.forEach { add(ReportBlock.Paragraph(it)) }
+        }
     }
 }
+
+/** A label a chart already printed, read back for the drawing; null when it carries no number. */
+private fun parseNumber(label: String): Double? =
+    label
+        .replace('\u00A0', ' ')
+        .replace(",", ".")
+        .filter { it.isDigit() || it == '.' }
+        .toDoubleOrNull()
 
 private fun MutableList<ReportBlock>.details(
     report: AiReport,
