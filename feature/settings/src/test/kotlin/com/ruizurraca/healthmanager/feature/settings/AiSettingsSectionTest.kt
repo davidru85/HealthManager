@@ -5,12 +5,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
 import com.ruizurraca.healthmanager.core.domain.ai.AiKeyPreview
@@ -117,8 +122,40 @@ class AiSettingsSectionTest {
 
         // The whole key is never on screen, only the four characters the store chooses to reveal.
         composeRule.onNodeWithText("AIza-super-secret-9876").assertDoesNotExist()
-        composeRule.onNodeWithText("Saved, ending in 9876").assertIsDisplayed()
-        composeRule.onNodeWithTag("settings.ai.key.delete.GEMINI").assertIsDisplayed()
+        composeRule.onNodeWithText("Saved, ending in 9876").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings.ai.key.delete.GEMINI").performScrollTo().assertIsDisplayed()
+    }
+
+    /** The fields are content of their section, not lazy items of their own (QA-001). */
+    @Test
+    fun `given consent then the key fields belong to the key section`() {
+        render(AiSettingsUiState(cloudAllowed = true))
+        composeRule
+            .onNodeWithTag("settings.list")
+            .performScrollToNode(hasTestTag("settings.ai.key.field.GEMINI"))
+
+        composeRule
+            .onNode(
+                hasTestTag("settings.ai.key.field.GEMINI") and
+                    hasAnyAncestor(hasTestTag("settings.card.settings.heading.ai_keys")),
+                useUnmergedTree = true,
+            ).assertExists()
+    }
+
+    @Test
+    fun `given consent when swiping down and up then the screen keeps working`() {
+        render(AiSettingsUiState(cloudAllowed = true))
+        val list = composeRule.onNodeWithTag("settings.list")
+
+        repeat(3) {
+            repeat(6) { list.performTouchInput { swipeUp() } }
+            composeRule.waitForIdle()
+            repeat(6) { list.performTouchInput { swipeDown() } }
+            composeRule.waitForIdle()
+        }
+
+        list.performScrollToNode(hasTestTag("settings.ai.key.field.GEMINI"))
+        composeRule.onNodeWithTag("settings.ai.key.field.GEMINI").assertIsDisplayed()
     }
 
     @Test
