@@ -145,6 +145,8 @@ class SleepAssembler(
                 SleepStageType.LIGHT,
                 SleepStageType.DEEP,
                 SleepStageType.REM,
+                // Counts as Light everywhere (SleepStageGrouping), so it is asleep on the card too.
+                SleepStageType.UNKNOWN,
             )
     }
 }

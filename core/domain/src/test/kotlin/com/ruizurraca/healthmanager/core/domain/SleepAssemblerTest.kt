@@ -226,6 +226,29 @@ class SleepAssemblerTest {
     }
 
     @Test
+    fun `given an unknown stage then it counts as asleep`() {
+        val night =
+            session(
+                start = at(23, 0, day = 14),
+                end = at(7, 0),
+                stages =
+                    listOf(
+                        SleepStage(at(23, 0, day = 14), at(3, 0), SleepStageType.LIGHT),
+                        SleepStage(at(3, 0), at(7, 0), SleepStageType.UNKNOWN),
+                    ),
+            )
+
+        assertEquals(
+            Duration.ofHours(8),
+            assembler
+                .assemble(listOf(night))
+                .single()
+                .night!!
+                .asleep,
+        )
+    }
+
+    @Test
     fun `given two nights on one date then the one longest in bed is the night`() {
         val long = session(id = "long", start = at(23, 0, day = 14), end = at(5, 0))
         val short = session(id = "short", start = at(7, 30), end = at(8, 30))
