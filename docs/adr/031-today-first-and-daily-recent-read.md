@@ -1,6 +1,8 @@
 # ADR-031: Today first, previous 30 days once a day, 4-hour default
 
-- **Status:** Accepted 2026-12-27 — P15-01. Owner: "I accept ADR-031 and ADR-032 as written"
+- **Status:** Accepted 2026-12-27 — P15-01. Owner: "I accept ADR-031 and ADR-032 as written".
+  Decision 4 (the 4-hour default interval) is **superseded by ADR-047** (2027-01-02): the default is one hour.
+  Decisions 1-3 and 5 stay in force.
 - **Date:** 2026-12-27
 - **Deciders:** project owner
 - **Context task:** P15-01

@@ -82,7 +82,7 @@ data class SettingsUiState(
     /** Frequency and units; the defaults are the model's, not a fresh guess. */
     val values: SettingsValues =
         SettingsValues(
-            frequency = FrequencyChoice.FOUR_HOURS,
+            frequency = FrequencyChoice.ONE_HOUR,
             units = null,
             syncChoicesEnabled = true,
         ),

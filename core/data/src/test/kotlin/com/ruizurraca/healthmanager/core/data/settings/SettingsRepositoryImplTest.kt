@@ -3,6 +3,7 @@ package com.ruizurraca.healthmanager.core.data.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import com.ruizurraca.healthmanager.core.domain.DomainConstants
 import com.ruizurraca.healthmanager.core.model.HealthDataType
 import com.ruizurraca.healthmanager.core.model.UnitSystem
 import kotlinx.coroutines.CoroutineScope
@@ -34,16 +35,26 @@ class SettingsRepositoryImplTest {
     }
 
     @Test
-    fun `given nothing stored when the sync interval is read then it is four hours`() =
+    fun `given nothing stored when the sync interval is read then it is one hour`() =
         runTest {
             val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
-            val repository = repository(scope, folder.newFile("four-hours.preferences_pb"))
+            val repository = repository(scope, folder.newFile("one-hour.preferences_pb"))
 
             val settings = repository.settings.first()
 
-            assertEquals(Duration.ofHours(4), settings.syncInterval)
+            assertEquals(Duration.ofHours(1), settings.syncInterval)
             scope.cancel()
         }
+
+    @Test
+    fun `given the domain default when the DataStore default is read then they are the same value`() {
+        // POT-001: the DataStore literal and the domain constant carried different values with nothing
+        // comparing them, which is how the 1-hour requirement and the 4-hour build drifted apart.
+        assertEquals(
+            DomainConstants.DEFAULT_SYNC_INTERVAL.toMinutes(),
+            SettingsKeys.DEFAULT_SYNC_INTERVAL_MINUTES,
+        )
+    }
 
     @Test
     fun `given one hour stored when the sync interval is read then the stored choice is kept`() =
@@ -65,7 +76,7 @@ class SettingsRepositoryImplTest {
 
             val settings = repository.settings.first()
 
-            assertEquals(Duration.ofHours(4), settings.syncInterval)
+            assertEquals(Duration.ofHours(1), settings.syncInterval)
             assertEquals(false, settings.onboardingCompleted)
             assertEquals(emptySet(), settings.pendingRevocationPrompts)
             assertNull(settings.unitsOverride)
@@ -101,7 +112,7 @@ class SettingsRepositoryImplTest {
 
             assertFailsWith<IllegalArgumentException> { repository.setSyncInterval(Duration.ofMinutes(14)) }
 
-            assertEquals(Duration.ofHours(4), repository.settings.first().syncInterval)
+            assertEquals(Duration.ofHours(1), repository.settings.first().syncInterval)
             scope.cancel()
         }
 
@@ -123,14 +134,14 @@ class SettingsRepositoryImplTest {
         runTest {
             val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
             val repository = repository(scope, folder.newFile("reset.preferences_pb"))
-            repository.setSyncInterval(Duration.ofHours(4))
+            repository.setSyncInterval(Duration.ofHours(2))
             repository.setOnboardingCompleted(true)
             repository.setDone()
 
             repository.resetToDefaults()
 
             val settings = repository.settings.first()
-            assertEquals(Duration.ofHours(4), settings.syncInterval)
+            assertEquals(Duration.ofHours(1), settings.syncInterval)
             assertEquals(false, settings.onboardingCompleted)
             assertTrue(repository.isDone())
             scope.cancel()
@@ -146,7 +157,7 @@ class SettingsRepositoryImplTest {
             repository.setSyncInterval(Duration.ofHours(2))
             val second = repository.settings.first()
 
-            assertEquals(Duration.ofHours(4), first.syncInterval)
+            assertEquals(Duration.ofHours(1), first.syncInterval)
             assertEquals(Duration.ofHours(2), second.syncInterval)
             scope.cancel()
         }

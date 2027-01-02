@@ -18,7 +18,9 @@ object DomainConstants {
     /** What every type imports without being asked (ADR-030). */
     val INITIAL_IMPORT_RANGE: Duration = Duration.ofDays(30)
     const val SYNC_MAX_RETRIES: Int = 3
-    val DEFAULT_SYNC_INTERVAL: Duration = Duration.ofHours(4)
+
+    /** What a new install schedules before the user picks a frequency (ADR-047). */
+    val DEFAULT_SYNC_INTERVAL: Duration = Duration.ofHours(1)
     val MIN_SYNC_INTERVAL: Duration = Duration.ofMinutes(15)
     const val IN_CLAUSE_CHUNK: Int = 500
 

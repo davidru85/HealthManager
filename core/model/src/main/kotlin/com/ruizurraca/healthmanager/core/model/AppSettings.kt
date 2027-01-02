@@ -21,7 +21,7 @@ data class AppSettings(
         /** WorkManager's floor for periodic work; mirrors `DomainConstants.MIN_SYNC_INTERVAL`. */
         val MIN_SYNC_INTERVAL: Duration = Duration.ofMinutes(15)
 
-        /** Mirrors `DomainConstants.DEFAULT_SYNC_INTERVAL` (ADR-031). */
-        val DEFAULT_SYNC_INTERVAL: Duration = Duration.ofHours(4)
+        /** Mirrors `DomainConstants.DEFAULT_SYNC_INTERVAL` (ADR-047). */
+        val DEFAULT_SYNC_INTERVAL: Duration = Duration.ofHours(1)
     }
 }

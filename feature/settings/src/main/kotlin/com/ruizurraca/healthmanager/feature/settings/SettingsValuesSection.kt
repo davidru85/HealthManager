@@ -168,7 +168,7 @@ private fun SettingsValuesSectionPreview() {
         SettingsValuesSection(
             values =
                 SettingsValues(
-                    frequency = FrequencyChoice.FOUR_HOURS,
+                    frequency = FrequencyChoice.ONE_HOUR,
                     units = null,
                     syncChoicesEnabled = true,
                 ),

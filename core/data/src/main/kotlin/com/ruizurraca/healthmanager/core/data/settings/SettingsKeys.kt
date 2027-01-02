@@ -46,6 +46,7 @@ object SettingsKeys {
     /** Why a saved AI key was dropped: the Keystore class that could not open it. Never a key, never a value. */
     const val AI_KEY_LOST = "ai_key_lost"
 
-    const val DEFAULT_SYNC_INTERVAL_MINUTES = 240L
+    /** A new install reads one hour until the user picks a frequency (ADR-047). */
+    const val DEFAULT_SYNC_INTERVAL_MINUTES = 60L
     const val MIN_SYNC_INTERVAL_MINUTES = 15L
 }

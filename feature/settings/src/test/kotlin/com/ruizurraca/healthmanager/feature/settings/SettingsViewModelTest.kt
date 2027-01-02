@@ -410,7 +410,7 @@ class SettingsViewModelTest {
             val viewModel = viewModel()
 
             viewModel.state.test {
-                // The default is FOUR_HOURS, so a stored 15 min proves the real value arrived.
+                // The default is ONE_HOUR, so a stored 15 min proves the real value arrived.
                 val state = awaitWhere { it.values.frequency == FrequencyChoice.FIFTEEN }
                 assertEquals(FrequencyChoice.FIFTEEN, state.values.frequency)
                 cancelAndIgnoreRemainingEvents()
