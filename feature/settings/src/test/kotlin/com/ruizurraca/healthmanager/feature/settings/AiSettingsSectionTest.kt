@@ -8,10 +8,13 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import com.ruizurraca.healthmanager.core.designsystem.HmTheme
+import com.ruizurraca.healthmanager.core.domain.ai.AiKeyPreview
+import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +46,9 @@ class AiSettingsSectionTest {
                                 setCloudAi = { events += "switch $it" },
                                 allow = { events += "allow" },
                                 decline = { events += "decline" },
+                                typeKey = { provider, text -> events += "type ${provider.name} $text" },
+                                saveKey = { provider, _ -> events += "save ${provider.name}" },
+                                deleteKey = { provider -> events += "delete ${provider.name}" },
                             ),
                     )
                 }
@@ -73,6 +79,53 @@ class AiSettingsSectionTest {
         composeRule.onNodeWithTag("settings.ai.switch").assertIsOn().performClick()
 
         assertEquals(listOf("switch false"), events)
+    }
+
+    /** Without a consent there is no key to use, so no field is offered (P19-20). */
+    @Test
+    fun `given no consent then the key fields are not shown`() {
+        render(AiSettingsUiState())
+
+        composeRule.onNodeWithTag("settings.ai.key.field.GEMINI").assertDoesNotExist()
+    }
+
+    @Test
+    fun `given consent then each cloud provider has a field and the on-device one does not`() {
+        render(AiSettingsUiState(cloudAllowed = true))
+
+        AiProviderId.entries.filter { it != AiProviderId.ON_DEVICE }.forEach { provider ->
+            composeRule
+                .onNodeWithTag("settings.list")
+                .performScrollToNode(hasTestTag("settings.ai.key.field.${provider.name}"))
+            composeRule.onNodeWithTag("settings.ai.key.field.${provider.name}").assertIsDisplayed()
+        }
+        composeRule.onNodeWithTag("settings.ai.key.field.ON_DEVICE").assertDoesNotExist()
+    }
+
+    /** A saved key is never shown again, only its tail: the field starts empty even when a key exists. */
+    @Test
+    fun `given a saved key then the field is empty and only the last four are named`() {
+        render(
+            AiSettingsUiState(
+                cloudAllowed = true,
+                keyPreviews = mapOf(AiProviderId.GEMINI to AiKeyPreview("9876")),
+            ),
+        )
+        composeRule
+            .onNodeWithTag("settings.list")
+            .performScrollToNode(hasTestTag("settings.ai.key.field.GEMINI"))
+
+        // The whole key is never on screen, only the four characters the store chooses to reveal.
+        composeRule.onNodeWithText("AIza-super-secret-9876").assertDoesNotExist()
+        composeRule.onNodeWithText("Saved, ending in 9876").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings.ai.key.delete.GEMINI").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given no saved key then there is nothing to delete`() {
+        render(AiSettingsUiState(cloudAllowed = true))
+
+        composeRule.onNodeWithTag("settings.ai.key.delete.OPENAI").assertDoesNotExist()
     }
 
     @Test

@@ -59,6 +59,10 @@ language is never shown.
 [ADR-045](045-brief-and-expandable-ai-report.md) (Accepted): each report opens with a short, plain-language summary;
 the user can expand the complete analysis, and both export formats always retain the full report.
 
+[ADR-046](046-owner-only-ai-terms-accepted.md) (Accepted): the three provider gaps — Play's report control, the
+Gemini consumer-use terms and OpenAI with a reader's key — are accepted for an owner-only build and tracked as
+P19-37, P19-38 and P19-39; any distribution reopens the decision.
+
 ## Template
 
 Copy any ADR above. Sections: Context, Decision, Rationale, Consequences. Statuses: Proposed, Accepted, Superseded by ADR-NNN.

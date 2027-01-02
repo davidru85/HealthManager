@@ -3,8 +3,11 @@ package com.ruizurraca.healthmanager.feature.settings
 import app.cash.turbine.test
 import com.ruizurraca.healthmanager.core.domain.ai.AI_CONSENT_VERSION
 import com.ruizurraca.healthmanager.core.model.ai.AiConsent
+import com.ruizurraca.healthmanager.core.model.ai.AiProviderId
 import com.ruizurraca.healthmanager.core.testing.MainDispatcherRule
 import com.ruizurraca.healthmanager.core.testing.fakes.FakeAiConsentRepository
+import com.ruizurraca.healthmanager.core.testing.fakes.FakeAiKeyStore
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
@@ -22,7 +25,52 @@ class AiSettingsViewModelTest {
     private val consent = FakeAiConsentRepository()
 
     // Lazy: its scope must be created after the rule installed the test main dispatcher.
-    private val viewModel by lazy { AiSettingsViewModel(consent) }
+    private val keys = FakeAiKeyStore()
+
+    private val viewModel by lazy { AiSettingsViewModel(consent, keys) }
+
+    @Test
+    fun `given a typed key then saving it reaches the store and the field clears`() =
+        runTest {
+            viewModel.state.test {
+                awaitItem()
+                viewModel.typeKey(AiProviderId.GEMINI, "  AIza-typed-key-9001  ")
+                advanceUntilIdle()
+                assertEquals("  AIza-typed-key-9001  ", expectMostRecentItem().keyInputs[AiProviderId.GEMINI])
+
+                viewModel.saveKey(AiProviderId.GEMINI, "  AIza-typed-key-9001  ")
+                advanceUntilIdle()
+
+                assertEquals("AIza-typed-key-9001", keys.savedText.first().getValue(AiProviderId.GEMINI))
+                assertEquals("", expectMostRecentItem().keyInputs[AiProviderId.GEMINI].orEmpty())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `given a saved key then Settings shows only its last four characters`() =
+        runTest {
+            keys.store(AiProviderId.OPENAI, "sk-a-long-secret-4321")
+
+            assertEquals(
+                "4321",
+                viewModel.state
+                    .first { it.keyPreviews[AiProviderId.OPENAI] != null }
+                    .keyPreviews
+                    .getValue(AiProviderId.OPENAI)
+                    .lastFour,
+            )
+        }
+
+    @Test
+    fun `given a delete then the provider has no key afterwards`() =
+        runTest {
+            keys.store(AiProviderId.OPENROUTER, "or-key-7777")
+            viewModel.deleteKey(AiProviderId.OPENROUTER)
+            advanceUntilIdle()
+
+            assertEquals(emptyMap(), keys.savedText.first())
+        }
 
     @Test
     fun `given the switch is turned on then only the dialog opens`() =

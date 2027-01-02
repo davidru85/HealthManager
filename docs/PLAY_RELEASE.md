@@ -108,6 +108,36 @@ Before distributing, also: the key behind Gemini must belong to a project with a
 only paid services for users in the EEA, Switzerland and the UK), and the target audience must be 18 and over (the
 same terms forbid apps likely to be accessed by minors).
 
+### External conditions for production (P19-21), read on 2027-01-02
+
+Five conditions P19-21 requires answered with a source and a date. **Two are negative, and P19-21 stops on a
+negative**: with a key the reader brings, the Gemini terms and the OpenAI guidance both point against this use, and
+Play requires an in-app control this app does not have. The owner decides the consequence; nothing below is a
+decision this repository can take alone.
+
+| # | Condition | Answer | Source (read 2027-01-02) |
+| --- | --- | --- | --- |
+| 1 | May a user bring their own Gemini key, and under what billing? | **Negative as written.** "Use of Google AI Studio and Gemini API is for developers building with Google AI models for professional or business purposes, not for consumer use." The terms only permit Paid Services when API clients are made available "to users in the European Economic Area, Switzerland, or the United Kingdom". A per-reader key in a consumer app is outside both clauses, and enabling billing on the reader's project does not change the "not for consumer use" wording. | [Gemini API Additional Terms](https://aistudio.google.com/docs/terms), effective 2026-03-23, "Age Requirements" and "Use Restrictions" |
+| 2 | Play's AI-generated content policy: is an in-app report control required? | **Required.** "Apps that generate content using AI must contain in-app user reporting or flagging features that allow users to report or flag offensive content to developers without needing to exit the app." **HealthManager has no such control.** The policy's limited-scope exclusions name bots hosting AI content, summarizing non-AI content, and productivity apps improving an existing feature; a health report written by a model is not among them, so the safe reading is that it applies. | [AI-Generated Content](https://support.google.com/googleplay/android-developer/answer/13985936) |
+| 3 | Health apps declaration and Data safety with AI | **Answered for the current design.** The declaration lists the six read permissions only; the report sends summaries to the provider the reader chose, only after the consent dialog, and the Data safety answers in this document already carry the AI rows. No answer changes with a user-supplied key: the transfer still happens on a user-initiated action. | This document, "Data safety: answers for the build with AI analysis"; `tools/check-health-permissions.rb` |
+| 4 | Minimum age 18 | **Required, and it constrains the app itself.** "You must be 18 years of age or older to use the APIs. You also will not use the Services as part of a … service … that is directed towards or is likely to be accessed by individuals under the age of 18." The clause is about the app, not about a checkbox a user ticks. | Gemini API Additional Terms, "Age Requirements" |
+| 5 | OpenAI and OpenRouter terms for user-supplied keys | **OpenAI: negative.** Keys are intended for the keyholder, sharing a key is against the terms, and the Services Agreement forbids transferring keys; asking a reader to paste one into this app is the pattern its guidance warns against. **OpenRouter: positive.** BYOK is a documented, supported feature, the key is encrypted at rest, and the terms and the model provider's terms still apply. | [Best practices for API key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), [Services Agreement](https://openai.com/policies/services-agreement/), [OpenRouter BYOK](https://openrouter.ai/docs/guides/overview/auth/byok), [OpenRouter Terms](https://openrouter.ai/terms) |
+
+**Decided by the owner on 2027-01-02 (ADR-046):** keep the three providers as they are and do not build the
+report control yet, because the owner is the only user and no build leaves his devices. The three gaps stay open
+as P19-37, P19-38 and P19-39 and are **blockers for any distribution**, the closed testing track included. What
+follows is the work each needs when that changes:
+
+- **The in-app report control (2)** is the cheapest of the three to close: a control beside a
+  report that records "this text is wrong or offensive" and an owner-visible place for those reports. It is not
+  implemented, so the app does not meet the policy today.
+- **Gemini (1, 4) does not fit a consumer app on these terms** whichever billing the reader enables. The options
+  are dropping the provider, distributing only to a closed set of testers the owner controls, or obtaining written
+  clarification from Google. Dropping it leaves OpenAI (see 5) and OpenRouter as the cloud paths, and the on-device
+  model, which needs no key at all.
+- **OpenAI with a reader's key (5) is against that provider's guidance**, so shipping it as-is would be the third
+  gap. OpenRouter is the only cloud provider whose terms support BYOK outright.
+
 The submission of 2026-12-23, and the evidence that it was right for that build, are in the git history of this
 file (before P19-18). Its `ACCESS_NETWORK_STATE` reasoning still holds: a permission alone is not collection.
 

@@ -1,4 +1,3 @@
-import java.util.Properties
 
 plugins {
     id("healthmanager.android.application")
@@ -13,29 +12,14 @@ baselineProfile {
     saveInSrc = true
 }
 
-// AI provider keys (ADR-038): `local.properties` first, then the environment, empty when absent. They are
-// compiled into the app, so they are only fit for builds that do not leave the owner. Never print them.
-val localProperties =
-    Properties().apply {
-        val file = rootProject.file("local.properties")
-        if (file.isFile) file.inputStream().use(::load)
-    }
-
-fun aiKey(name: String): String {
-    val value = localProperties.getProperty(name)?.takeIf { it.isNotBlank() } ?: System.getenv(name).orEmpty()
-    val key = value.trim().takeUnless { it.startsWith("REPLACE") }.orEmpty()
-    return "\"" + key.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-}
-
 android {
     buildFeatures {
         buildConfig = true
     }
 
     defaultConfig {
-        buildConfigField("String", "GEMINI_API_KEY", aiKey("GEMINI_API_KEY"))
-        buildConfigField("String", "OPENAI_API_KEY", aiKey("CHATGPT_API_KEY"))
-        buildConfigField("String", "OPENROUTER_API_KEY", aiKey("OPENROUTER_API_KEY"))
+        // No provider key is a BuildConfig field: the reader types their own in Settings and it is stored
+        // encrypted (ADR-038 step 2, P19-20). A key in the artifact would ship to every install.
         applicationId = "com.ruizurraca.healthmanager"
         // ADR-035: 3 is the first code the last v1 build cannot outrank. v1 ended at versionCode 2
         // (v1 app/build.gradle.kts, commit fcc8466), and nothing was ever uploaded to Play, so 3 clears

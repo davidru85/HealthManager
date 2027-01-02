@@ -60,7 +60,7 @@ abstract class CloudProvider(
         return runCatching { send(key, payload, language) }.getOrElse(::failed)
     }
 
-    private fun key() = keys.key(id)?.takeIf { it.isNotBlank() }
+    private suspend fun key() = keys.key(id)?.takeIf { it.isNotBlank() }
 
     private suspend fun send(
         key: String,

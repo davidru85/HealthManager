@@ -1,15 +1,18 @@
 package com.ruizurraca.healthmanager.di
 
 import android.content.Context
-import com.ruizurraca.healthmanager.BuildConfig
-import com.ruizurraca.healthmanager.ai.BuildConfigAiKeyProvider
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.ruizurraca.healthmanager.core.ai.SystemLanguageDetector
 import com.ruizurraca.healthmanager.core.ai.aiProviders
 import com.ruizurraca.healthmanager.core.data.ai.AiConsentRepositoryImpl
+import com.ruizurraca.healthmanager.core.data.ai.EncryptedAiKeyStore
 import com.ruizurraca.healthmanager.core.data.di.IoDispatcher
+import com.ruizurraca.healthmanager.core.database.key.AI_KEYS_ALIAS
+import com.ruizurraca.healthmanager.core.database.key.AndroidKeystoreCrypto
 import com.ruizurraca.healthmanager.core.domain.ai.AiConsentRepository
 import com.ruizurraca.healthmanager.core.domain.ai.AiDataSources
-import com.ruizurraca.healthmanager.core.domain.ai.AiKeyProvider
+import com.ruizurraca.healthmanager.core.domain.ai.AiKeyStore
 import com.ruizurraca.healthmanager.core.domain.ai.AiProvider
 import com.ruizurraca.healthmanager.core.domain.ai.BuildAiPayloadUseCase
 import com.ruizurraca.healthmanager.core.domain.ai.GenerateAiReportUseCase
@@ -75,15 +78,22 @@ object AiModule {
         @IoDispatcher io: CoroutineDispatcher,
     ): ReportLanguageGuard = ReportLanguageGuard(SystemLanguageDetector(context, io))
 
+    /**
+     * One object is both the store Settings writes through and the provider the cloud clients read from, so a key
+     * saved is a key used without a second cache (P19-20). Its keys are encrypted with their own Keystore alias.
+     */
     @Provides
     @Singleton
-    fun aiKeys(): AiKeyProvider =
-        BuildConfigAiKeyProvider(BuildConfig.GEMINI_API_KEY, BuildConfig.OPENAI_API_KEY, BuildConfig.OPENROUTER_API_KEY)
+    fun aiKeyStore(dataStore: DataStore<Preferences>): EncryptedAiKeyStore =
+        EncryptedAiKeyStore(dataStore, AndroidKeystoreCrypto(AI_KEYS_ALIAS))
+
+    @Provides
+    fun keyStore(store: EncryptedAiKeyStore): AiKeyStore = store
 
     @Provides
     @Singleton
     fun providers(
-        keys: AiKeyProvider,
+        keys: EncryptedAiKeyStore,
         clock: Clock,
         guard: ReportLanguageGuard,
     ): List<@JvmSuppressWildcards AiProvider> = aiProviders(keys, clock, guard)

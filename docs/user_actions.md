@@ -492,3 +492,21 @@ Google's on-device translator (a new dependency and a download per language), wh
 Accept the new consent question (it now names OpenRouter), pick "OpenRouter" and write a few reports, in Spanish.
 The model is paid (`deepseek/deepseek-v4.1-flash-1214`), so the account needs credit. No report has been written
 with it: nothing is known about its quality or how long it takes.
+
+## 24. P19-21 — decide what the AI providers' terms allow
+
+**Decided 2027-01-02:** keep all three providers and add no report control while you are the only user. The three
+gaps stay open as P19-37, P19-38 and P19-39 and become blockers the moment a build reaches anyone else, the closed
+testing track included. Nothing more is needed from you until then; P21-09 tracks the closure.
+
+For the record, what you accepted and what each item will need:
+
+1. **Gemini** — its terms are "for developers building with Google AI models for professional or business purposes,
+   not for consumer use", and only allow Paid Services for clients offered in the EEA, Switzerland or the UK. Not
+   engaged while nobody else installs the app. P19-38 holds the three options.
+2. **Play's report control** — required for apps that generate AI content. Not engaged without a listing. P19-37
+   holds the specification.
+3. **OpenAI's key guidance** — against asking a reader to paste a key into an app. Not engaged when the only reader
+   is you. P19-39 holds the options; OpenRouter documents BYOK as supported and is unaffected.
+
+The on-device model needs no key and no provider terms.

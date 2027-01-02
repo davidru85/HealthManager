@@ -56,6 +56,9 @@ fun AppSettingsRoute(
                 setCloudAi = aiViewModel::setCloudAi,
                 allow = aiViewModel::allowCloudAi,
                 decline = aiViewModel::declineCloudAi,
+                typeKey = aiViewModel::typeKey,
+                saveKey = aiViewModel::saveKey,
+                deleteKey = aiViewModel::deleteKey,
             ),
         privacyUrl = privacyLink.url,
         onOpenPrivacy = { url ->

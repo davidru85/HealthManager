@@ -12,7 +12,9 @@ import javax.crypto.spec.GCMParameterSpec
  * AES-256-GCM key in the Android Keystore. It is usable while the device is locked (background sync)
  * and requires no user authentication.
  */
-class AndroidKeystoreCrypto : KeystoreCrypto {
+class AndroidKeystoreCrypto(
+    private val alias: String = DATABASE_ALIAS,
+) : KeystoreCrypto {
     override fun encrypt(plain: ByteArray): EncryptedBlob {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
@@ -32,17 +34,17 @@ class AndroidKeystoreCrypto : KeystoreCrypto {
 
     override fun deleteKey() {
         val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
-        if (store.containsAlias(ALIAS)) store.deleteEntry(ALIAS)
+        if (store.containsAlias(alias)) store.deleteEntry(alias)
     }
 
     private fun secretKey(): SecretKey {
         val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
-        (store.getKey(ALIAS, null) as? SecretKey)?.let { return it }
+        (store.getKey(alias, null) as? SecretKey)?.let { return it }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
         generator.init(
             KeyGenParameterSpec
                 .Builder(
-                    ALIAS,
+                    alias,
                     KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
                 ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
@@ -56,9 +58,14 @@ class AndroidKeystoreCrypto : KeystoreCrypto {
 
     private companion object {
         const val PROVIDER = "AndroidKeyStore"
-        const val ALIAS = "healthmanager_db_key"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_TAG_BITS = 128
         const val KEY_BITS = 256
     }
 }
+
+/** The database key's alias: never reused for another secret, so losing one never loses the other. */
+const val DATABASE_ALIAS = "healthmanager_db_key"
+
+/** The AI providers' keys alias, separate from the database's (P19-20). */
+const val AI_KEYS_ALIAS = "healthmanager_ai_keys"
