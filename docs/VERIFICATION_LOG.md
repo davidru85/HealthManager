@@ -431,6 +431,15 @@ Second run, after those changes: 23 of 26.
 The three are model behaviour and one run each; none is prevented by the app. **Pending, owner:** the screens on a
 phone. English was not run.
 
+**Evaluator gap found and fixed, 2027-01-02:** the accent check only knew `áéíóúñ`, so a Spanish report containing
+just the diaeresis — "pingüino", "vergüenza" — would have been counted as accent-free and passed, and one with no
+accent at all would have been counted the same. The check now covers every letter Spanish puts a diacritic on,
+upper-case forms included, and the self-test asserts both directions: a long unaccented text fails and a text whose
+only diacritic is the diaeresis passes. Verified by restoring the old pattern, which fails the self-test.
+
+The `steps-day` fail above is worth re-reading in that light: Gemini wrote a whole report with no accents, which
+means the check caught a real symptom. It says nothing about the diaeresis case, which no run had produced.
+
 ## P19-19: AI report on the owner's phone (pending)
 
 Debug build on the phone. One row per check: date, pass or fail, and what was seen. No health values.

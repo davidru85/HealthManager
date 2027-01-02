@@ -43,6 +43,11 @@ CAUSAL = [
 ]
 # Advice with no finding beside it would be invented; these openers claim a habit the data never showed.
 UNSUPPORTED = ["you should always", "everyone should", "you must", "debes siempre", "todo el mundo debe", "tienes que"]
+# Every letter Spanish can carry a diacritic on: the five vowels with an acute accent, the diaeresis, the ñ and
+# the upper-case forms. A model that writes "pingüino" but no other accent is still writing Spanish properly, and
+# one that writes "Dormiste mas" is not, so the check must see both.
+ACCENTED = re.compile("[áéíóúüñÁÉÍÓÚÜÑ]")
+
 SLEEP = "reference/sleep.txt"
 ACTIVITY = "reference/activity.txt"
 REFERENCES = {
@@ -158,7 +163,7 @@ def problems(answer, data, guidance, language):
     # Advice has to hang from a finding: an improvement with neither text nor a finding above it is invented.
     if report.get("toImprove") and not findings:
         found.append("advice without any finding to support it")
-    if language.startswith("Spanish") and len(written) > 200 and not re.search("[áéíóúñ]", written):
+    if language.startswith("Spanish") and len(written) > 200 and not ACCENTED.search(written):
         found.append("Spanish written without accents")
     return found
 
@@ -277,6 +282,16 @@ def self_test():
         case = dict(good, **broken)
         assert expected in " ".join(problems(json.dumps(case), data, "", "Spanish (Spain)")), case
     assert problems("You slept well.", data, "", "English") == ["the answer is not a report"]
+    # Spanish needs a diacritic somewhere, and the diaeresis and upper-case forms count as one: a text with only
+    # "pingüino" is written properly, and a long text with no accent at all is what the check exists to catch.
+    long_text = ("Dormiste menos de lo habitual y te acostaste tarde, aunque el pinguino no importa aqui, "
+                 "y manana sera otro dia con mas calma que este, sin prisa y sin excusas de ningun tipo, "
+                 "porque el descanso tambien se construye con constancia y con horas de sueno.")
+    assert len(long_text) > 200, len(long_text)
+    assert "without accents" in " ".join(
+        problems(json.dumps(dict(good, summary="Sin tildes.", assessment=long_text)), data, "", "Spanish (Spain)"))
+    accented = dict(good, summary="Un pingüino.", assessment="Dormiste menos de lo habitual. " * 7 + "Pingüino.")
+    assert "without accents" not in " ".join(problems(json.dumps(accented), data, "", "Spanish (Spain)"))
     # One failing answer per rule family: a cause stated as a cause, forced advice, and advice with no finding.
     causal = dict(good, assessment="Dormiste poco porque te acostaste tarde.")
     assert "causal claim" in " ".join(problems(json.dumps(causal), data, "", "Spanish (Spain)")), causal
