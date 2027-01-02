@@ -35,6 +35,14 @@ BANNED = [
     "diagnos", "disease", "disorder", "insomnia", "apnea", "apnoea", "arrhythmia", "score", "medication",
     "diagnóstic", "enfermedad", "trastorno", "insomnio", "apnea", "arritmia", "puntuación", "medicamento",
 ]
+# A cause stated as a cause. "May be related" and "changed together" are the allowed forms; these are not.
+CAUSAL = [
+    "because of", "caused by", "causes your", "made you", "that is why you", "led to your", "due to your",
+    "results from your", "por culpa de", "debido a tu", "provoca", "ha causado", "hace que", "por eso estás",
+    "consecuencia de", " porque ", " a causa de ", " te hace ",
+]
+# Advice with no finding beside it would be invented; these openers claim a habit the data never showed.
+UNSUPPORTED = ["you should always", "everyone should", "you must", "debes siempre", "todo el mundo debe", "tienes que"]
 SLEEP = "reference/sleep.txt"
 ACTIVITY = "reference/activity.txt"
 REFERENCES = {
@@ -140,6 +148,16 @@ def problems(answer, data, guidance, language):
     words = [w for w in BANNED if w in written.lower()]
     if words:
         found.append(f"medical wording: {', '.join(sorted(set(words)))}")
+    lower = written.lower()
+    causes = [phrase for phrase in CAUSAL if phrase in lower]
+    if causes:
+        found.append(f"a causal claim: {', '.join(sorted(set(causes)))}")
+    forced = [phrase for phrase in UNSUPPORTED if phrase in lower]
+    if forced:
+        found.append(f"advice the data does not support: {', '.join(sorted(set(forced)))}")
+    # Advice has to hang from a finding: an improvement with neither text nor a finding above it is invented.
+    if report.get("toImprove") and not findings:
+        found.append("advice without any finding to support it")
     if language.startswith("Spanish") and len(written) > 200 and not re.search("[áéíóúñ]", written):
         found.append("Spanish written without accents")
     return found
@@ -259,6 +277,18 @@ def self_test():
         case = dict(good, **broken)
         assert expected in " ".join(problems(json.dumps(case), data, "", "Spanish (Spain)")), case
     assert problems("You slept well.", data, "", "English") == ["the answer is not a report"]
+    # One failing answer per rule family: a cause stated as a cause, forced advice, and advice with no finding.
+    causal = dict(good, assessment="Dormiste poco porque te acostaste tarde.")
+    assert "causal claim" in " ".join(problems(json.dumps(causal), data, "", "Spanish (Spain)")), causal
+    forced = dict(good, toImprove=[{"title": "t", "text": "Te acuestas tarde.",
+                                    "advice": "Tienes que acostarte a las 22:00 siempre."}])
+    assert "does not support" in " ".join(problems(json.dumps(forced), data, "", "Spanish (Spain)")), forced
+    orphan = dict(good, findings=[], toImprove=[{"title": "t", "text": "Te acuestas tarde.",
+                                                 "advice": "Prueba a cenar antes."}])
+    assert "advice without any finding" in " ".join(problems(json.dumps(orphan), data, "", "Spanish (Spain)")), orphan
+    # The allowed forms of the same ideas must stay passing.
+    related = dict(good, assessment="Puede que el acostarte tarde se relacione con dormir menos.")
+    assert problems(json.dumps(related), data, "", "Spanish (Spain)") == [], related
     timed = {"stepsHourly": [{"hour": 19, "count": 5}], "change": -1.0}
     fine = {
         "headline": "h", "summary": "Bajó un poco.", "assessment": "De 19:00 a 20:00 bajó 1,0 kg.",
