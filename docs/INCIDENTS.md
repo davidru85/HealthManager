@@ -70,3 +70,25 @@ A running record of process failures that reached `main`, what they cost, and th
   `:baselineprofile:compileBenchmarkReleaseKotlin`, so the files compile on every pull request.
 - **Lesson:** a module that no task compiles is not a module. "The build is green" says only that what was
   built works; the set of things built has to be asserted separately, by a rule that names it.
+
+## INC-005 — The PR gate refused the second parallel pull request
+
+- **What happened:** with two independent pull requests open against `main` (#218 and #219, each a single
+  commit on `main` with its own green run), `tools/pr-gate.py` reported `FAILURES: 1`:
+  `#218 …: not reachable from main (base=main)`. Its own comment said the rule was for "any open PR whose
+  base is **not main** and is not reachable from main chain", but the code tested chain membership alone.
+  The chain is built by following `main`'s first child, then that child's first child, so it can hold
+  exactly one branch per level: every other PR based on `main` was called an orphan. A stacked PR whose
+  base was another PR's head was therefore indistinguishable from a perfectly valid sibling.
+- **Why nothing caught it:** the gate had only ever run with one open PR, the case where the chain and the
+  set of PRs coincide. Its three branch rules were never exercised together, and no test asserted a shape
+  the gate should reject.
+- **Cost:** the gate blocked two correct PRs and would have blocked every future pair, pushing toward
+  serializing review for the tool's convenience — the opposite of what it exists for.
+- **Guard now in place:** check 2 validates each PR's base on its own (`main`, or another open PR's head)
+  and no longer compares it to a neighbour; check 3 reports an orphan only when a PR is stacked on a branch
+  no open PR provides. Verified against three shapes by hand: two parallel PRs on `main` pass, a two-deep
+  stack passes, and a PR based on a deleted branch still fails with both `base` and `stacked on …` lines.
+- **Lesson:** a gate written for one shape encodes that shape even where it means to be general. Every
+  branch rule needs a case that must fail *and* a second valid shape that must pass, or the tool silently
+  narrows the process to whatever it was first run on.
