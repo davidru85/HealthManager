@@ -234,6 +234,24 @@ private fun checkVersionTable(root: java.io.File): List<String> {
 }
 
 /**
+ * No provider key may be compiled into the app: it would ship to every install, and rotating it would need a
+ * release (ADR-038 step 2, P19-20). Settings stores the reader's own key, encrypted, instead.
+ */
+private fun checkNoProviderKeyInTheArtifact(root: java.io.File): List<String> {
+    val pattern = Regex("""buildConfigField\w*\(\s*"String"\s*,\s*"(\w*(?:API_KEY|APIKEY|TOKEN))\"""")
+    return java.io.File(root, "app")
+        .walkTopDown()
+        .filter { it.isFile && (it.extension == "kts" || it.extension == "kt") }
+        .flatMap { file ->
+            file.readLines().mapIndexedNotNull { index, line ->
+                val match = pattern.find(line) ?: return@mapIndexedNotNull null
+                "${file.relativeTo(root).invariantSeparatorsPath}:${index + 1}: " +
+                    "${match.groupValues[1]} is compiled into the app; the reader's key comes from Settings (P19-20)"
+            }
+        }.toList()
+}
+
+/**
  * ADR-030: a syncer's window comes from `HistoryWindowPolicy`, never straight from the settings.
  *
  * Reading `historyRange` directly in `:app` looks harmless and silently disables the two-tier import:
@@ -417,6 +435,7 @@ abstract class VerifyProjectRulesTask : org.gradle.api.DefaultTask() {
         failures += checkVersionTable(java.io.File(sourceRoot.get()))
         failures += checkDocumentation(java.io.File(sourceRoot.get()))
         failures += checkSyncersAskTheWindowPolicy(java.io.File(sourceRoot.get()))
+        failures += checkNoProviderKeyInTheArtifact(java.io.File(sourceRoot.get()))
         if (migrationsEnabled.getOrElse(false)) failures += checkMigrations(java.io.File(sourceRoot.get()))
         if (releaseEnabled.getOrElse(false)) failures += checkPrivacyIsFinal(java.io.File(sourceRoot.get()))
 

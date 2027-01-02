@@ -37,6 +37,15 @@ object SettingsKeys {
     const val AI_CONSENT_VERSION = "ai_consent_version"
     const val AI_CONSENT_AT = "ai_consent_at"
 
+    /** Prefix of the per-provider `ai_key_<PROVIDER>` key: ciphertext only, never the key itself (ADR-038). */
+    const val AI_KEY = "ai_key_"
+
+    /** The storage key of [provider]'s encrypted key. */
+    fun aiKey(provider: String) = "$AI_KEY$provider"
+
+    /** Why a saved AI key was dropped: the Keystore class that could not open it. Never a key, never a value. */
+    const val AI_KEY_LOST = "ai_key_lost"
+
     const val DEFAULT_SYNC_INTERVAL_MINUTES = 240L
     const val MIN_SYNC_INTERVAL_MINUTES = 15L
 }

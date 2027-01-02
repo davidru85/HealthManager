@@ -563,7 +563,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 - [x] **P19-17** Navigation and live pills. **State:** the twelve pills open `insights/{kind}?key={key}` on the real graph (`AiEntryPointsNavigationTest`, with an in-memory database because the JVM has no SQLCipher). Not seen on a device: P19-19.
 - [~] **P19-18** Privacy policy, Data safety and documents. **State:** texts, Data safety answers and the onboarding claim are updated in the repository. **Open, owner:** publish the policy and resubmit both Play forms (`docs/user_actions.md` item 17); no build with AI analysis is distributed before that.
 - [~] **P19-19** Device verification. **State:** the checklist is in `docs/VERIFICATION_LOG.md`; **open, owner:** run it on the phone (`docs/user_actions.md` item 18).
-- [ ] **P19-20** User-supplied keys; no key in the artifact.
+- [x] **P19-20** User-supplied keys; no key in the artifact. **Done:** `EncryptedAiKeyStore` saves each cloud key as AES-256-GCM ciphertext under its own Keystore alias (`healthmanager_ai_keys`) in the settings DataStore, shows only the last four characters, deletes a key or all of them, and reads an unopenable key as absent instead of crashing; Settings gained one masked field per provider; the three `BuildConfig` fields and `BuildConfigAiKeyProvider` are gone, and `verifyProjectRules` fails a build that adds a key field back.
 - [ ] **P19-21** Compliance gates for production.
 
 ### 19.4 Report quality (one-off fourth sub-phase, SC-86)

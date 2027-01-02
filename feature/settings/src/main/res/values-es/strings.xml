@@ -88,4 +88,14 @@
     <string name="settings_access_section">Acceso</string>
     <string name="ai_settings_title">Análisis de IA</string>
     <string name="ai_cloud_switch">Permitir IA en la nube</string>
+    <string name="ai_keys_title">Tus propias claves de API</string>
+    <string name="ai_key_label">Clave de API</string>
+    <string name="ai_key_saved">Guardada, termina en %1$s</string>
+    <string name="ai_key_save">Guardar</string>
+    <string name="ai_key_delete">Borrar</string>
+    <string name="ai_key_hint">La clave se queda en este teléfono, cifrada, y solo se envía al proveedor que elijas.</string>
+    <string name="ai_provider_gemini">Google Gemini</string>
+    <string name="ai_provider_openai">OpenAI</string>
+    <string name="ai_provider_openrouter">OpenRouter</string>
+    <string name="ai_provider_on_device">Modelo de este teléfono</string>
 </resources>
