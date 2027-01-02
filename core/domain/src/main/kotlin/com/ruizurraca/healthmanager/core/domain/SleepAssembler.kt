@@ -75,7 +75,8 @@ class SleepAssembler(
             // The gap is measured from the latest end of the group, not the previous session's end:
             // a contained session must not make the next one look like a separate night.
             val gap = current?.maxOf { it.end }?.let { Duration.between(it, session.start) }
-            val continues = gap != null && !gap.isNegative && gap < DomainConstants.SPLIT_NIGHT_MAX_GAP
+            // A negative gap is an overlap: sessions are sorted by start, so it belongs to this group.
+            val continues = gap != null && gap < DomainConstants.SPLIT_NIGHT_MAX_GAP
             if (current != null && continues) {
                 current += session
             } else {

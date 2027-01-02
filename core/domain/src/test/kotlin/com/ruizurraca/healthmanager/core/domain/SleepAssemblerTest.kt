@@ -181,6 +181,31 @@ class SleepAssemblerTest {
     }
 
     @Test
+    fun `given two overlapping sessions from one origin then they are one night`() {
+        val first = session(id = "a", start = at(23, 0, day = 14), end = at(3, 0))
+        val second = session(id = "b", start = at(2, 0), end = at(7, 0))
+
+        val night = assembler.assemble(listOf(first, second)).single().night!!
+
+        assertEquals(listOf("a", "b"), night.sessionIds)
+        assertEquals(Duration.ofHours(8), night.inBed)
+        assertEquals(Duration.ofHours(8), night.asleep)
+    }
+
+    @Test
+    fun `given a contained session then a later continuation still joins the night`() {
+        val long = session(id = "a", start = at(23, 0, day = 14), end = at(5, 0))
+        val inner = session(id = "b", start = at(0, 0), end = at(1, 0))
+        val later = session(id = "c", start = at(5, 30), end = at(7, 0))
+
+        val night = assembler.assemble(listOf(long, inner, later)).single().night!!
+
+        assertEquals(listOf("a", "b", "c"), night.sessionIds)
+        assertEquals(Duration.ofHours(8), night.inBed)
+        assertEquals(Duration.ofMinutes(450), night.asleep)
+    }
+
+    @Test
     fun `given two nights on one date then the one longest in bed is the night`() {
         val long = session(id = "long", start = at(23, 0, day = 14), end = at(5, 0))
         val short = session(id = "short", start = at(7, 30), end = at(8, 30))

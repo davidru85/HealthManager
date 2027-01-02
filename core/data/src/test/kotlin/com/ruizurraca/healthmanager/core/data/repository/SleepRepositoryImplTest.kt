@@ -131,6 +131,16 @@ class SleepRepositoryImplTest {
     }
 
     @Test
+    fun `given overlapping sessions from one origin then the detail counts the shared time once`() =
+        runTest {
+            assertDetail(
+                listOf(span("a", -1, 3), span("b", 2, 7)),
+                inBed = java.time.Duration.ofHours(8),
+                asleep = java.time.Duration.ofHours(8),
+            )
+        }
+
+    @Test
     fun `given a partly overlapping session from another origin then the detail keeps its own night`() =
         runTest {
             assertDetail(
