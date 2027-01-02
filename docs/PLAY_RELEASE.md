@@ -1,6 +1,6 @@
 # Google Play release checklist
 
-**Ordering:** this release is phase 20 and follows phase 11 (the list and detail screens) since 2026-12-19, so the build submitted to contacts carries them. Phase 17 is the quiet-refresh work. See `BACKLOG.md` and SC-75/SC-77/SC-82/SC-83 in `docs/tasks/README.md`.
+**Ordering:** this release is phase 21 and follows phase 20's AI report improvements, and phase 11's list and detail screens, so the build submitted to contacts carries the current reports and screens. Phase 17 is the quiet-refresh work. See `BACKLOG.md` and SC-75/SC-77/SC-82/SC-83/SC-88 in `docs/tasks/README.md`.
 
 Distribution plan (ADR-001): portfolio plus contacts via Play testing tracks; production later, not a priority. The developer account is personal and predates November 2023, so the "12 testers for 14 days" rule does not apply. A closed test already requires the Health apps declaration.
 
@@ -111,7 +111,7 @@ same terms forbid apps likely to be accessed by minors).
 The submission of 2026-12-23, and the evidence that it was right for that build, are in the git history of this
 file (before P19-18). Its `ACCESS_NETWORK_STATE` reasoning still holds: a permission alone is not collection.
 
-### Closed testing artifact (P20-03): local checklist
+### Closed testing artifact (P21-03): local checklist
 
 Prepared 2026-12-28. Every row is either observed locally or waiting for you; no row is ticked from a
 console state the agent has not read.

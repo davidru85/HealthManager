@@ -56,6 +56,9 @@ export through the share sheet; amends ADR-042.
 [ADR-044](044-report-language-is-verified.md): a report's language is verified on the device, and a report in another
 language is never shown.
 
+[ADR-045](045-brief-and-expandable-ai-report.md) (Accepted): each report opens with a short, plain-language summary;
+the user can expand the complete analysis, and both export formats always retain the full report.
+
 ## Template
 
 Copy any ADR above. Sections: Context, Decision, Rationale, Consequences. Statuses: Proposed, Accepted, Superseded by ADR-NNN.
