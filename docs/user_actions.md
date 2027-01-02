@@ -495,23 +495,18 @@ with it: nothing is known about its quality or how long it takes.
 
 ## 24. P19-21 — decide what the AI providers' terms allow
 
-I read the five conditions and wrote each answer with its source and date in `docs/PLAY_RELEASE.md`
-("External conditions for production"). Two came out against the app as it stands, and the item stops here until
-you decide; I cannot decide a provider's terms or a Play policy.
+**Decided 2027-01-02:** keep all three providers and add no report control while you are the only user. The three
+gaps stay open as P19-37, P19-38 and P19-39 and become blockers the moment a build reaches anyone else, the closed
+testing track included. Nothing more is needed from you until then; P21-09 tracks the closure.
 
-1. **Gemini is not for consumer apps on these terms.** They say the API is "for developers building with Google AI
-   models for professional or business purposes, not for consumer use", and they only allow Paid Services when an
-   API client is offered to users in the EEA, Switzerland or the UK. A reader pasting their own key into this app
-   falls outside both, and enabling billing does not change the "not for consumer use" sentence. The terms also
-   forbid using them as part of a service "likely to be accessed by individuals under the age of 18", which is
-   about the app, not a checkbox. Options: drop Gemini, keep it only for a closed tester set you control, or ask
-   Google in writing. That is P19-38.
-2. **Play requires an in-app way to report offensive AI output**, without leaving the app. HealthManager has none,
-   so it does not meet that policy today. I opened P19-37 for it; tell me whether to build it now or drop AI
-   analysis.
-3. **OpenAI's own guidance is against asking a reader to paste a key in**, so that provider is the third gap.
-   OpenRouter, by contrast, documents BYOK as a supported feature with the key encrypted at rest. That is P19-39:
-   drop OpenAI, send it through OpenRouter's BYOK, or ask OpenAI in writing.
+For the record, what you accepted and what each item will need:
 
-The on-device model needs no key and no provider terms, so it is the one path that stays unaffected. Tell me your
-three choices and I will turn each into an ADR and follow it through.
+1. **Gemini** — its terms are "for developers building with Google AI models for professional or business purposes,
+   not for consumer use", and only allow Paid Services for clients offered in the EEA, Switzerland or the UK. Not
+   engaged while nobody else installs the app. P19-38 holds the three options.
+2. **Play's report control** — required for apps that generate AI content. Not engaged without a listing. P19-37
+   holds the specification.
+3. **OpenAI's key guidance** — against asking a reader to paste a key into an app. Not engaged when the only reader
+   is you. P19-39 holds the options; OpenRouter documents BYOK as supported and is unaffected.
+
+The on-device model needs no key and no provider terms.

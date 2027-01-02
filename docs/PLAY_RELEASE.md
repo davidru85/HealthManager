@@ -123,9 +123,12 @@ decision this repository can take alone.
 | 4 | Minimum age 18 | **Required, and it constrains the app itself.** "You must be 18 years of age or older to use the APIs. You also will not use the Services as part of a … service … that is directed towards or is likely to be accessed by individuals under the age of 18." The clause is about the app, not about a checkbox a user ticks. | Gemini API Additional Terms, "Age Requirements" |
 | 5 | OpenAI and OpenRouter terms for user-supplied keys | **OpenAI: negative.** Keys are intended for the keyholder, sharing a key is against the terms, and the Services Agreement forbids transferring keys; asking a reader to paste one into this app is the pattern its guidance warns against. **OpenRouter: positive.** BYOK is a documented, supported feature, the key is encrypted at rest, and the terms and the model provider's terms still apply. | [Best practices for API key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), [Services Agreement](https://openai.com/policies/services-agreement/), [OpenRouter BYOK](https://openrouter.ai/docs/guides/overview/auth/byok), [OpenRouter Terms](https://openrouter.ai/terms) |
 
-What follows from the two negatives, for the owner to decide (each is its own item, not done here):
+**Decided by the owner on 2027-01-02 (ADR-046):** keep the three providers as they are and do not build the
+report control yet, because the owner is the only user and no build leaves his devices. The three gaps stay open
+as P19-37, P19-38 and P19-39 and are **blockers for any distribution**, the closed testing track included. What
+follows is the work each needs when that changes:
 
-- **The in-app report control (2) is a concrete gap** and the cheapest of the three to close: a control beside a
+- **The in-app report control (2)** is the cheapest of the three to close: a control beside a
   report that records "this text is wrong or offensive" and an owner-visible place for those reports. It is not
   implemented, so the app does not meet the policy today.
 - **Gemini (1, 4) does not fit a consumer app on these terms** whichever billing the reader enables. The options
