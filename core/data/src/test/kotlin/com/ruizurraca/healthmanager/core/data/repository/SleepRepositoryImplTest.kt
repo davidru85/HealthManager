@@ -97,4 +97,66 @@ class SleepRepositoryImplTest {
             }
             db.close()
         }
+
+    /** Hours are counted from midnight UTC of the wake date; negative means the evening before. */
+    private fun span(
+        id: String,
+        fromHour: Int,
+        toHour: Int,
+        origin: String = "com.test.watch",
+    ): SleepSessionEntity {
+        val midnight = wakeDate.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
+        return session(id).copy(
+            startEpochMs = midnight + fromHour * 3_600_000L,
+            endEpochMs = midnight + toHour * 3_600_000L,
+            originPackage = origin,
+        )
+    }
+
+    private suspend fun kotlinx.coroutines.test.TestScope.assertDetail(
+        sessions: List<SleepSessionEntity>,
+        inBed: java.time.Duration,
+        asleep: java.time.Duration,
+    ) {
+        val db = database()
+        db.sleepDao().upsertSessions(sessions)
+
+        repository(db, testScheduler).observeDetail("a").test {
+            val detail = awaitItem()
+            assertEquals(inBed, detail?.inBed)
+            assertEquals(asleep, detail?.duration)
+            cancelAndIgnoreRemainingEvents()
+        }
+        db.close()
+    }
+
+    @Test
+    fun `given overlapping sessions from one origin then the detail counts the shared time once`() =
+        runTest {
+            assertDetail(
+                listOf(span("a", -1, 3), span("b", 2, 7)),
+                inBed = java.time.Duration.ofHours(8),
+                asleep = java.time.Duration.ofHours(8),
+            )
+        }
+
+    @Test
+    fun `given a partly overlapping session from another origin then the detail keeps its own night`() =
+        runTest {
+            assertDetail(
+                listOf(span("a", -1, 5), span("b", 3, 8, origin = "com.test.phone")),
+                inBed = java.time.Duration.ofHours(6),
+                asleep = java.time.Duration.ofHours(6),
+            )
+        }
+
+    @Test
+    fun `given a long daytime session on the same date then the night detail does not span it`() =
+        runTest {
+            assertDetail(
+                listOf(span("a", -1, 6), span("b", 14, 18)),
+                inBed = java.time.Duration.ofHours(7),
+                asleep = java.time.Duration.ofHours(7),
+            )
+        }
 }

@@ -47,17 +47,15 @@ internal fun LazyListScope.aiSection(
     if (state.cloudAllowed) {
         section(tag = "settings.heading.ai_keys", titleRes = R.string.ai_keys_title) {
             KEYED.forEach { provider ->
-                item(key = "ai_key_${provider.name}") {
-                    HmCard(tag = "settings.ai.key.${provider.name}") {
-                        ProviderKeyField(
-                            provider = provider,
-                            preview = state.keyPreviews[provider],
-                            typed = state.keyInputs[provider].orEmpty(),
-                            onType = { actions.typeKey(provider, it) },
-                            onSave = { actions.saveKey(provider, it) },
-                            onDelete = { actions.deleteKey(provider) },
-                        )
-                    }
+                HmCard(tag = "settings.ai.key.${provider.name}") {
+                    ProviderKeyField(
+                        provider = provider,
+                        preview = state.keyPreviews[provider],
+                        typed = state.keyInputs[provider].orEmpty(),
+                        onType = { actions.typeKey(provider, it) },
+                        onSave = { actions.saveKey(provider, it) },
+                        onDelete = { actions.deleteKey(provider) },
+                    )
                 }
             }
         }

@@ -206,6 +206,15 @@ Steps and calories: HC aggregate. Others: own priority + overlap detection. Dupl
 - Nap: starts 09:00-20:00 local and lasts < 3 h; kept separate.
 - Night sessions from the same origin with gap < 2 h merge into one night (gap counts as awake), assigned to the last session's wake-up day.
 - Stages optional; show "no stages" when missing.
+- Asleep time: a session without stages is asleep for its whole span; a session with stages contributes only its
+  asleep stages (`LIGHT`, `DEEP`, `REM`, `SLEEPING` and `UNKNOWN`, the last two counted as Light by
+  `[Q10]=B`). The decision is per session, so one staged half cannot hide the recorded awake time of the other.
+- Overlaps: sessions are sorted by start and the group runs to the latest end. A session starting before that
+  end (a negative gap) belongs to the same night, and time covered twice is counted once: in-bed is the span and
+  asleep is the union of the asleep intervals.
+- Detail: the night detail of a session is the night this section defines, from that session's own origin, so
+  the header, in-bed and asleep figures are the card's. A nap's detail is the nap alone. Sessions of the same
+  wake date from other origins, and later separate nights, are not part of it.
 
 ## 11. Hourly aggregates (phase 11)
 

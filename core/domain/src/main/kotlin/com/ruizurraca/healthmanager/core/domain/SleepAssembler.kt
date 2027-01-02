@@ -49,6 +49,25 @@ class SleepAssembler(
             }.sortedBy { it.date }
     }
 
+    /**
+     * The night a session's detail shows: its own span for a nap, otherwise the merged night of its
+     * origin that names it. Null when [sessionId] is not among [sessions].
+     */
+    fun nightOf(
+        sessions: List<SleepSession>,
+        sessionId: String,
+    ): SleepNight? {
+        val target = sessions.firstOrNull { it.id == sessionId }
+        return when {
+            target == null -> null
+            isNap(target) -> toNight(listOf(target))
+            else -> {
+                val sameOrigin = sessions.filter { it.originPackage == target.originPackage && !isNap(it) }
+                mergeOrigin(sameOrigin.sortedBy { it.start }).first { sessionId in it.sessionIds }
+            }
+        }
+    }
+
     private fun mergeOrigin(sessions: List<SleepSession>): List<SleepNight> {
         val groups = mutableListOf<MutableList<SleepSession>>()
         sessions.forEach { session ->
@@ -56,7 +75,8 @@ class SleepAssembler(
             // The gap is measured from the latest end of the group, not the previous session's end:
             // a contained session must not make the next one look like a separate night.
             val gap = current?.maxOf { it.end }?.let { Duration.between(it, session.start) }
-            val continues = gap != null && !gap.isNegative && gap < DomainConstants.SPLIT_NIGHT_MAX_GAP
+            // A negative gap is an overlap: sessions are sorted by start, so it belongs to this group.
+            val continues = gap != null && gap < DomainConstants.SPLIT_NIGHT_MAX_GAP
             if (current != null && continues) {
                 current += session
             } else {
@@ -79,14 +99,15 @@ class SleepAssembler(
                 .mapValues { (_, stages) ->
                     stages.fold(Duration.ZERO) { acc, stage -> acc + Duration.between(stage.start, stage.end) }
                 }
+        // Decided per session: one without stages is asleep for its whole span, a staged one only in
+        // its asleep stages.
         val asleepIntervals =
-            if (hasStages) {
-                sessions
-                    .flatMap { it.stages }
-                    .filter { it.type in ASLEEP_STAGES }
-                    .map { it.start to it.end }
-            } else {
-                sessions.map { it.start to it.end }
+            sessions.flatMap { session ->
+                if (session.stages.isEmpty()) {
+                    listOf(session.start to session.end)
+                } else {
+                    session.stages.filter { it.type in ASLEEP_STAGES }.map { it.start to it.end }
+                }
             }
         // Clamped to the night's own span and unioned: overlapping sessions from one app count once.
         val asleep = unionDuration(asleepIntervals.map { (s, e) -> maxOf(s, start) to minOf(e, end) })
@@ -124,6 +145,8 @@ class SleepAssembler(
                 SleepStageType.LIGHT,
                 SleepStageType.DEEP,
                 SleepStageType.REM,
+                // Counts as Light everywhere (SleepStageGrouping), so it is asleep on the card too.
+                SleepStageType.UNKNOWN,
             )
     }
 }
