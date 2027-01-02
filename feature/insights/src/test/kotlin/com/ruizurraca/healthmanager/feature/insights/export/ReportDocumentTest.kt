@@ -5,6 +5,7 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.doesNotContain
 import assertk.assertions.isEqualTo
+import assertk.assertions.isGreaterThan
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
 import com.ruizurraca.healthmanager.core.model.ExerciseType
 import com.ruizurraca.healthmanager.core.model.SleepStageGroup
@@ -88,6 +89,8 @@ class ReportDocumentTest {
             |
             |## You slept less
             |
+            |About an hour shorter than usual.
+            |
             |Shorter than usual.
             |
             |## What went well
@@ -158,5 +161,17 @@ class ReportDocumentTest {
 
         assertThat(written).contains("## \\# \\*a\\* \\[b\\](c) \\| d\n")
         assertThat(written).contains("\n\\- one two\n")
+    }
+
+    /** The file is the whole report, whatever the screen's state: the brief text never replaces the detail. */
+    @Test
+    fun `given a report then both the summary and the detailed assessment are in the file`() {
+        val written = markdown()
+
+        assertThat(written).contains("About an hour shorter than usual.")
+        assertThat(written).contains("Shorter than usual.")
+        assertThat(written).contains("Try 23:30.")
+        assertThat(written.indexOf("Shorter than usual."))
+            .isGreaterThan(written.indexOf("About an hour shorter than usual."))
     }
 }

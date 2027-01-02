@@ -31,6 +31,23 @@ class PdfReportTest {
         assertThat(PdfReport.pageCount(long)).isGreaterThan(1)
     }
 
+    /** Both formats read one document, so the brief text cannot be missing from the PDF alone (P20-04). */
+    @Test
+    fun `given a report then the PDF lays out the summary and the detail`() {
+        val document =
+            ReportDocument(
+                listOf(
+                    ReportBlock.Heading("You slept less"),
+                    ReportBlock.Paragraph("About an hour shorter than usual."),
+                    ReportBlock.Paragraph("Shorter than usual, with the full detail."),
+                ),
+            )
+
+        assertThat(document.blocks.map { (it as? ReportBlock.Paragraph)?.text })
+            .containsExactly(null, "About an hour shorter than usual.", "Shorter than usual, with the full detail.")
+        assertThat(PdfReport.pageCount(document)).isEqualTo(1)
+    }
+
     @Test
     fun `given a short report then one page`() {
         val short =

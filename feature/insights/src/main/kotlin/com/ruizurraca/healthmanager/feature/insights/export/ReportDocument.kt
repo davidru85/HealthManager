@@ -89,6 +89,7 @@ private fun MutableList<ReportBlock>.assessment(
 ) {
     val content = report.content
     add(ReportBlock.Heading(content.headline))
+    add(ReportBlock.Paragraph(content.summary))
     add(ReportBlock.Paragraph(content.assessment))
     if (content.wentWell.isNotEmpty()) add(ReportBlock.Heading(words.text(R.string.ai_went_well)))
     content.wentWell.forEach { point(it.title, it.text) }
