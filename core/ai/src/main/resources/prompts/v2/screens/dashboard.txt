@@ -4,7 +4,11 @@ recent days: steps, calories (totalKcal includes what the body burns at rest; ac
 (by the morning the person woke up), heart rate (restingBpm is the rate at rest), weight, exercise.
 Write:
 1. headline: the single most useful thing about this week.
-2. findings: the 2 to 4 metrics that changed most or matter most, one finding each. Skip metrics with little data.
-3. One finding with topic "connection" only if the daily rows show two metrics moving together on at least 14 days
-   that have both. Otherwise none.
-4. advice in "toImprove": small enough to do this week.
+2. summary: that one weekly observation and what it means for the days ahead, in 1 or 2 short sentences, at most one
+   figure, on its own.
+3. assessment: the fuller picture, one or two sentences per metric with enough data, each with its own comparison
+   when there is one.
+4. findings: the 2 to 4 metrics that changed most or matter most, one finding each. Skip metrics with little data.
+5. One finding with topic "connection" only if the daily rows show two metrics moving together on at least 14 days
+   that have both. Otherwise none, and say they changed together, never that one caused the other.
+6. advice in "toImprove": one small step that follows from the observation and fits this week.

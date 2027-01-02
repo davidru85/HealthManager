@@ -80,6 +80,7 @@ class ReportLanguageDeviceTest {
         advice: String,
     ) = AiReportContent(
         headline,
+        text,
         assessment,
         listOf(AiPoint(title, text)),
         listOf(AiImprovement(title, text, advice)),

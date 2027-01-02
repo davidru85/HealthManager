@@ -3,5 +3,9 @@ Data: the day's total, "stepsHourly" (hour 15 means 15:00 to 16:00), "peakHour" 
 and highest day of the previous 30 days and, when the day is in progress, the usual total by this time.
 Write:
 1. headline: how this day compares with your usual day (or with your usual by this time, if it is in progress).
-2. findings: the comparison; when you walked most; long quiet stretches in waking hours.
-3. advice in "toImprove": tied to a quiet stretch or to the time you usually walk.
+2. summary: the day's steps against your usual, in 1 or 2 short sentences, at most one figure, on its own.
+3. assessment: the day against the person's own baseline, explaining in a few words whether the day is over yet.
+4. findings: the comparison; when you walked most; hours with fewer recorded steps.
+5. advice in "toImprove": optional, tied to a quiet stretch or to the time you usually walk.
+If the day is in progress, say it is partial; never call it low. Hours with few steps may simply be hours the phone
+was not carried: never say the person was awake, sitting for long or inactive. No step target.

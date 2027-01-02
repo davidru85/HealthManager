@@ -4,7 +4,12 @@ segments in time order), "usual" (your previous sessions of the same type in 30 
 duration, average and highest rate) and "last7DaysMinutes" (all exercise recorded in the week up to this session).
 Write:
 1. headline: what you did and how it compares with your usual session of this type.
-2. findings: duration; effort from heart rate, described against your own sessions only (warm-up, harder stretches,
-   how it eased off), or say no heart rate was recorded; your week so far.
-3. advice in "toImprove": for the next session of this type, only if something could be better.
-Never use training zones or maximum-heart-rate formulas: the reader's age is unknown.
+2. summary: what the session was and what it means, in 1 or 2 short sentences, at most one figure, on its own.
+3. assessment: the session with its duration and heart rate in everyday words, each against your own sessions only,
+   and your week so far.
+4. findings: duration; effort from heart rate, described against your own sessions only (warm-up, harder stretches,
+   how it eased off), or say no heart rate was recorded; your week so far. One peak does not explain its cause and
+   does not establish a health state.
+5. advice in "toImprove": for the next session of this type, optional and only if something could be better.
+Never use training zones, maximum-heart-rate formulas or a normal range: the reader's age is unknown. A longer or
+harder session is not automatically better.

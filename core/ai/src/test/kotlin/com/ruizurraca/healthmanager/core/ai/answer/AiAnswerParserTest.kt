@@ -30,8 +30,11 @@ class AiAnswerParserTest {
         wentWell: String = "",
         toImprove: String = "",
         extra: String = "",
-    ) = """{"headline":"H","assessment":"S","wentWell":[$wentWell],"toImprove":[$toImprove],""" +
-        """"findings":[$findings]$extra}"""
+        summary: String = summary(),
+    ) = """{"headline":"H","summary":$summary,"assessment":"S","wentWell":[$wentWell],""" +
+        """"toImprove":[$toImprove],"findings":[$findings]$extra}"""
+
+    private fun summary(text: String = "You walked every day.") = "\"$text\""
 
     private val parsed = AiFinding(AiTopic.SLEEP, "T", "Text {with} braces \"quoted\"", AiComparison.LOWER)
 
@@ -43,6 +46,7 @@ class AiAnswerParserTest {
             .isEqualTo(
                 AiReportContent(
                     headline = "H",
+                    summary = "You walked every day.",
                     assessment = "S",
                     wentWell = listOf(AiPoint("W", "X")),
                     toImprove = listOf(AiImprovement("W", "X", "A")),
@@ -86,6 +90,38 @@ class AiAnswerParserTest {
         assertThat(AiAnswerParser.parse(answer().replace(""""S"""", """" """"))).isNull()
         assertThat(AiAnswerParser.parse(answer().dropLast(2))).isNull()
         assertThat(AiAnswerParser.parse("You slept well.")).isNull()
+    }
+
+    /** The short text is its own field: the screen shows it whole and the detail only on demand (ADR-045). */
+    @Test
+    fun `given a valid answer with a summary then both texts are parsed independently`() {
+        val content = AiAnswerParser.parse(answer(summary = summary("Your week was steady.")))!!
+
+        assertThat(content.summary).isEqualTo("Your week was steady.")
+        assertThat(content.assessment).isEqualTo("S")
+    }
+
+    @Test
+    fun `given a missing summary then the answer is unreadable`() {
+        assertThat(AiAnswerParser.parse(answer().replace(""""summary":"You walked every day.",""", ""))).isNull()
+    }
+
+    @Test
+    fun `given a blank summary then the answer is unreadable`() {
+        assertThat(AiAnswerParser.parse(answer(summary = summary("  ")))).isNull()
+    }
+
+    /** Never truncated: a cut sentence is not a summary, so the whole answer is refused (ADR-045). */
+    @Test
+    fun `given an overlong summary then the answer is unreadable`() {
+        assertThat(AiAnswerParser.parse(answer(summary = summary("a".repeat(201))))).isNull()
+        assertThat(AiAnswerParser.parse(answer(summary = summary("a".repeat(200))))).isNotNull()
+    }
+
+    @Test
+    fun `given a missing or blank detailed assessment then the answer is unreadable`() {
+        assertThat(AiAnswerParser.parse(answer().replace(""""assessment":"S",""", ""))).isNull()
+        assertThat(AiAnswerParser.parse(answer().replace(""""assessment":"S",""", """"assessment":" ","""))).isNull()
     }
 
     @Test

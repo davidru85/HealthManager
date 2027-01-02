@@ -3,5 +3,10 @@ Data: sessions (date, start time, type, minutes), older weeks as average minutes
 sessions and minutes per type, minutes in each of the last 4 weeks, usual days and times.
 Write:
 1. headline: how often you have been exercising lately.
-2. findings: frequency week by week; the mix of activities; the days and times that work for you; gaps.
-3. advice in "toImprove": realistic next steps built on the activities you already do.
+2. summary: how often you exercised in the last weeks, in 1 or 2 short sentences, at most one figure, on its own.
+3. assessment: the recorded frequency, types and durations in everyday words, without treating longer or harder
+   sessions as better.
+4. findings: frequency week by week; the mix of activities; the days and times that work for you; gaps.
+5. advice in "toImprove": optional, built on the activities you already do, and only when a gap or pattern supports it.
+Never equate longer or harder exercise with better, and never state whether the activity guidance was met: how
+intense each session was is unknown.

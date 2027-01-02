@@ -46,16 +46,30 @@ private fun AiReportFailedPreview() {
     Sample(AiReportUiState.Failed(AiFailure.Offline))
 }
 
-@Preview(name = "Report", showBackground = true, heightDp = 1400)
+/** The card opens collapsed: the brief text and the control, with the figures and details already visible. */
+@Preview(name = "Report, collapsed", showBackground = true, heightDp = 1400)
 @Composable
 private fun AiReportReportPreview() {
     Sample(AiReportUiState.Report(PREVIEW_REPORT, PREVIEW_FIGURES))
 }
 
-@Preview(name = "Report, dark, large font", showBackground = true, fontScale = 2f, heightDp = 2400)
+@Preview(name = "Report, collapsed, dark, large font", showBackground = true, fontScale = 2f, heightDp = 2400)
 @Composable
 private fun AiReportReportDarkPreview() {
     Sample(AiReportUiState.Report(PREVIEW_REPORT, PREVIEW_FIGURES), dark = true)
+}
+
+/** The same report once the reader asked for the detail: nothing outside the top card moves. */
+@Preview(name = "Report, expanded", showBackground = true, heightDp = 1700)
+@Composable
+private fun AiReportExpandedPreview() {
+    HmTheme { ReportCards(PREVIEW_REPORT, PREVIEW_FIGURES, startExpanded = true) }
+}
+
+@Preview(name = "Report, expanded, dark, large font", showBackground = true, fontScale = 2f, heightDp = 2800)
+@Composable
+private fun AiReportExpandedDarkPreview() {
+    HmTheme(darkTheme = true) { ReportCards(PREVIEW_REPORT, PREVIEW_FIGURES, startExpanded = true) }
 }
 
 private val PREVIEW_REPORT =
@@ -63,6 +77,7 @@ private val PREVIEW_REPORT =
         content =
             AiReportContent(
                 headline = "You slept less than usual",
+                summary = "You slept about an hour less than usual last night.",
                 assessment = "You slept less than you usually do, so you may feel more tired today.",
                 wentWell = listOf(AiPoint("Steady wake time", "You got up at your usual time.")),
                 toImprove = listOf(AiImprovement("Later bedtime", "You went to bed late.", "Try 23:30 tonight.")),

@@ -22,8 +22,10 @@ class ReportLanguageGuardTest {
         title: String = "Sueño",
         advice: String = long,
         reference: String? = null,
+        summary: String = long,
     ) = AiReportContent(
         headline = "Has dormido menos",
+        summary = summary,
         assessment = assessment,
         wentWell = listOf(AiPoint(title, long)),
         toImprove = listOf(AiImprovement(title, long, advice)),

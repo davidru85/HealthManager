@@ -5,6 +5,8 @@
 - **Deciders:** project owner
 - **Context task:** P19-32 to P19-35
 - **Amends:** ADR-042, decisions 3 and 4. Its other decisions stand.
+- **Amended by:** ADR-045 (2027-01-02): decision 1 splits into a required brief `summary` shown collapsed and a
+  detailed `assessment` shown on demand. The answer content, advice rules and export decision here stand.
 
 ## Context
 

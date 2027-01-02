@@ -48,6 +48,7 @@ class FakeAiProvider(
     private fun content(language: AiLanguage) =
         AiReportContent(
             headline = written?.let { "$it: " }.orEmpty() + "## ${language.englishName}",
+            summary = "fake",
             assessment = "fake",
             wentWell = emptyList(),
             toImprove = emptyList(),

@@ -16,18 +16,23 @@ import kotlinx.serialization.json.contentOrNull
 internal const val MAX_FINDINGS = 4
 internal const val MAX_POINTS = 3
 
+/** A summary longer than this is not a summary, and cutting it would show half a sentence (ADR-045). */
+internal const val MAX_SUMMARY = 200
+
 /** Reads the JSON report out of a model's answer; null when there is none to read. */
 internal object AiAnswerParser {
     fun parse(answer: String): AiReportContent? = firstObject(answer)?.let(::content)
 
     private fun content(json: JsonObject): AiReportContent? {
         val headline = json.text("headline")
+        val summary = json.text("summary")?.takeIf { it.length <= MAX_SUMMARY }
         val assessment = json.text("assessment")
-        return if (headline == null || assessment == null) {
+        return if (headline == null || summary == null || assessment == null) {
             null
         } else {
             AiReportContent(
                 headline = headline,
+                summary = summary,
                 assessment = assessment,
                 wentWell = json.objects("wentWell").mapNotNull(::point).take(MAX_POINTS),
                 toImprove = json.objects("toImprove").mapNotNull(::improvement).take(MAX_POINTS),

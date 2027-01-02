@@ -1,4 +1,8 @@
 Answer with only this JSON, short texts:
-{"headline":"","assessment":"","wentWell":[{"title":"","text":""}],"toImprove":[{"title":"","text":"","advice":""}],
-"findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
-"assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.
+{"headline":"","summary":"","assessment":"","wentWell":[{"title":"","text":""}],
+"toImprove":[{"title":"","text":"","advice":""}],
+"findings":[{"topic":"","title":"","text":"","versusUsual":""}]}
+"summary": 1 or 2 sentences, at most 200 characters, at most one figure, and it must stand on its own.
+"assessment": 3 or 4 sentences, at most 450 characters. At most 2 items in each list.
+"topic": steps, calories, sleep, stages, heart_rate, exercise, weight, routine, connection.
+"versusUsual": higher, same, lower, unknown.

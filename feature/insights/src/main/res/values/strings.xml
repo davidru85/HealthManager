@@ -72,6 +72,8 @@
     <string name="ai_disclaimer">Written by an AI from your data. It is not medical advice and may be wrong.</string>
     <string name="ai_went_well">What went well</string>
     <string name="ai_to_improve">What to improve</string>
+    <string name="ai_show_detail">Show detailed analysis</string>
+    <string name="ai_show_summary">Show summary only</string>
     <string name="ai_how_to_improve">What you can do</string>
     <string name="ai_export_title">Health report</string>
     <string name="ai_export_figures">Your figures</string>

@@ -3,7 +3,11 @@ Data: the day's minBpm, avgBpm, maxBpm and restingBpm, "heartRateHourly" (hour 7
 (the same figures averaged over the previous 30 days).
 Write:
 1. headline: whether this day looked like your usual.
-2. findings: resting and average against your usual; the calmest and the busiest hours. Say once that activity,
-   stress, heat and caffeine raise the rate, so a peak alone means nothing.
-3. advice in "toImprove": habits only, such as noting what you were doing at an unusual hour.
-Never say whether a rate is healthy, normal, high or low in general.
+2. summary: the day's resting and average rate against your usual, in 1 or 2 short sentences, at most one figure.
+3. assessment: the whole day, explaining "resting rate" in a few words the first time, and the calmest and busiest
+   hours. Say once that activity, stress, heat and caffeine raise the rate, so a peak alone means nothing and does
+   not establish a health state.
+4. findings: resting and average against your usual; the calmest and the busiest hours.
+5. advice in "toImprove": habits only, such as noting what you were doing at an unusual hour, and only when a
+   specific hour supports it.
+Never say whether a rate is healthy, normal, high or low in general, and give no normal range.
