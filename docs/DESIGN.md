@@ -5,6 +5,7 @@
 - **Revision 2026-12-24 (Material 3 alignment), approved by David Ruiz.** Adds sections 3.7-3.9 and 11 and amends 3.5, 3.6, 5.3, 5.4, 6 and 7. Section 11 is the implementation brief. Numbers of earlier sections are unchanged because code and task files cite them.
 - **Revision 2026-12-24 (warm visual language, ADR-029, phase 13), approved with ADR-029 accepted on 2026-12-24.** Rewrites sections 3 and 5.1-5.2, amends 6, and adds 12 (charts) and 13 (reference mapping). Sections 2 and 11 are history: their colour values and fonts are superseded. Implementation brief: `docs/tasks/P13.md`.
 - **Revision 2026-12-30 (Material 3 Expressive, ADR-036, phase 18), approved with ADR-036 accepted on 2026-12-30.** Adds section 14. **Precedence: from phase 18, section 14 wins over every earlier section it differs from** (3.1-3.5, 3.7-3.9, 5.1, 5.2, 9, 12). Those sections describe the app as built before phase 18. Implementation brief: `docs/tasks/P18.md`.
+- **Revision 2027-01-02 (brief and expandable AI report, ADR-045, phase 20).** Updates section 15 with a short initial summary and an expandable full report. Section 14 remains the source for visual tokens and components; detailed implementation contract: `docs/tasks/P20.md`.
 - The reference screenshot is **not** in this repository. The review was **text-only** and approved by the user; nothing below reconstructs its pixels.
 - Light mode is defined here from scratch (section 3.2).
 - Every contrast pair below was **measured** with the WCAG 2.1 relative-luminance formula, not estimated (section 3.2.1).
@@ -930,7 +931,7 @@ The library's own predictive defaults (fade plus scale to 0.7) are replaced.
   `docs/tasks/P18.md`. The surface tones, figure sizes and group corners were chosen by the owner from mockup
   option B (2026-12-30).
 
-## 15. AI report screen (phase 19)
+## 15. AI report screen (phases 19 and 20)
 
 The metrics frame (§6.3) without the AI pill: eyebrow "AI analysis", a title by what was asked about (health,
 trend, day or session) and one body.
@@ -941,15 +942,33 @@ trend, day or session) and one body.
 | Consent needed | The consent dialog over the frame |
 | Choose | Radio rows, "Automatic" first and selected, each provider with its local or cloud hint; "Generate report"; "Download the on-device model" when it can be fetched |
 | Downloading, generating | Indeterminate bar and one line saying which |
-| Report | The cards below |
+| Report | Brief AI summary card, collapsed by default; objective figure tiles and chart stay visible in both states |
 | Failed | The reason in the error colour and "Try again". A report that could not be written in the phone's language is this state (ADR-044) |
 
-The report, top to bottom: the assessment in a hero card in the type's accent (headline, assessment, "What went
-well", "What to improve" with "What you can do" under each item); then one segmented list (§14.3 corners, `groupGap`
-between items) of one item per figure, the chart, one item per finding, "General guidance" when the answer has one and
-what is missing; the app's disclaimer; provider and model. A part of the assessment with no items is not drawn.
-Last, "Export report": a dialog with the warning that the file holds health data, "PDF", "Markdown" and "Cancel";
-then Android's share sheet. A file that cannot be written is said in the error colour under the button.
+The report, top to bottom:
+
+1. **Collapsed by default:** the hero card in the type's accent contains the headline, the complete `summary` text
+   (1–2 sentences, at most 200 characters) and a small text button, **Show detailed analysis**. The summary is never
+   ellipsized. Hide only the detailed assessment and positive/improvement text in this card. Keep the existing
+   segmented list below it entirely visible and unchanged in both states: figure tiles, chart, findings, reference
+   and missing-data item keep their current components and order. The disclaimer, provider/model and export action
+   remain available.
+2. **Expanded:** keep the headline and summary visible, then reveal the detailed `assessment` and the non-empty "What
+   went well" and "What to improve" sections (with "What you can do" under each improvement). Keep the existing
+   segmented list below the card unchanged, including its objective figure tiles and chart, AI-written findings,
+   general guidance and missing-data item. Put **Show summary only** after the detailed AI text in the hero card.
+   Empty assessment subsections are not drawn.
+3. **Export:** "Export report" is available in both states. Its dialog warns that the file holds health data and
+   offers "PDF", "Markdown" and "Cancel"; then Android's share sheet. Both formats always include the summary and
+   the full detailed report, independent of expansion state. A file that cannot be written is said in the error
+   colour under the button.
+
+Expansion is UI state only: it does not call the model again, is retained across configuration changes for the same
+report, and resets when a different report is loaded. It affects only detail inside the top AI card; the existing
+segmented list remains visible. Both controls have visible text, an expansion direction icon, a minimum 48 dp target and
+expanded/collapsed semantics. Motion follows the system setting; the control and content work with animation
+disabled. Preview both states in both themes and at 200 % font scale. The full mockup is
+`mockups/prototype/2027-01-02_1131/`; the implementation contract is `docs/tasks/P20.md`.
 
 Every number in a figure or chart is the app's own (`AiReport.facts`), never the model's. A comparison is an arrow
 **and** a sentence, and a screen reader hears the sentence. A finding's direction is words, never colour

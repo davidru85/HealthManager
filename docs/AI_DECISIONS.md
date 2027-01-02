@@ -88,10 +88,10 @@ compliance). The last two wait until you decide to publish, so 19.3 is delivered
 | Pros | Cons |
 | --- | --- |
 | The AI becomes usable without waiting for production | An exception to the one-pull-request rule |
-| The phase keeps all the AI work together | Phase 19 stays open for a long time, maybe after phase 20 starts |
+| The phase keeps all the AI work together | Phase 19 stays open for a long time, maybe after phase 21 starts |
 | | P19-20 and P19-21 must not be forgotten: they gate production |
 
-**Options.** Move P19-20 and P19-21 into phase 20 (Play release), where production is decided. It needs a new
+**Options.** Move P19-20 and P19-21 into phase 21 (Play release), where production is decided. It needs a new
 renumbering record, but it is arguably tidier.
 
 ---
@@ -101,7 +101,7 @@ renumbering record, but it is arguably tidier.
 ### 2.1 The closed-testing build can carry your API keys
 
 **What it refers to.** ADR-038: while you are the only user, the three keys are read from `local.properties` when
-the app is built and end up inside the app. With the new order, the closed test with contacts (P20-03) happens
+the app is built and end up inside the app. With the new order, the closed test with contacts (P21-03) happens
 after phase 19, so that build contains the AI.
 
 **Implication.** An APK or AAB is an archive. A string compiled into it can be read with ordinary tools;
@@ -117,14 +117,14 @@ getting the key suspended for what they do with it. Google Play distributing the
 | D. Do P19-20 (each user's own key) before the closed test | No shared key at all | Testers must create accounts and keys, most will not; brings P19-20 forward and supersedes the order in ADR-038 |
 
 **Other details.** Whatever you choose, rotate any key that has been inside a distributed file. With option A, the
-report screen offers only what is available, so nothing breaks. P20-03 is already blocked on the upload keystore
+report screen offers only what is available, so nothing breaks. P21-03 is already blocked on the upload keystore
 and your console actions, so there is time to choose.
 
 ### 2.2 The Health declaration and the Data safety form must be revisited
 
 **What it refers to.** Both were prepared for an app that never sends data off the phone and has no `INTERNET`
-permission. Data safety was submitted on 2026-12-23 (P20-06, Google review pending); the Health apps declaration
-is drafted and its submission is not confirmed (P20-05). From P19-09 the app declares `INTERNET`, and with consent
+permission. Data safety was submitted on 2026-12-23 (P21-06, Google review pending); the Health apps declaration
+is drafted and its submission is not confirmed (P21-05). From P19-09 the app declares `INTERNET`, and with consent
 it sends health data to Google, OpenAI or OpenRouter.
 
 **Implications.** Publishing a build whose behaviour contradicts the form or the privacy policy can get the
@@ -243,10 +243,10 @@ describe the situation before those calls.
 | 1.1 | Send exercise titles and notes? | No | P19-07 |
 | 1.2 | Store reports? | No | P19-15 |
 | 1.3 | Allow general health guidance? | No | P19-10 |
-| 1.4 | Move production items to phase 20? | No | before 19.3 |
-| 2.1 | Keys in the closed-test build? | Whatever is in `local.properties` | P20-03 |
+| 1.4 | Move production items to phase 21? | No | before 19.3 |
+| 2.1 | Keys in the closed-test build? | Whatever is in `local.properties` | P21-03 |
 | 2.2 | Data safety and declaration answers | To be redone | P19-18 |
 | 3.1 | Which model names | Decided 2026-12-31: `gemini-3.5-flash-lite`, `gpt-6-luna` | review every two days |
-| 3.2 | Gemini billing and distribution | Undecided | P20-03 and P19-21 |
+| 3.2 | Gemini billing and distribution | Undecided | P21-03 and P19-21 |
 | 3.3 | On-device windows | 14 and 30 days | P19-06 |
 | 3.4 | Pay for OpenAI or OpenRouter? | Decided 2026-12-31: cheap OpenAI model; OpenRouter added 2027-01-01 with a cheap paid model (V-25) | recurring check |

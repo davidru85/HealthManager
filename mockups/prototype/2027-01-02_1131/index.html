@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo 2027-01-02 · Informes de IA</title>
+<style>
+body{margin:0;padding:32px;background:#F3ECE1;color:#1C1917;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto}h1{font:700 32px/1.2 serif;margin:0 0 8px}p{max-width:760px;margin:8px 0}
+a{color:#7A5F1C}section{margin-top:32px;padding:24px;background:#FFFCF8;border-radius:20px}
+ul{padding-left:22px}li{margin:8px 0}.note{font-size:14px;color:#655E56}
+</style>
+<main>
+  <p><a href="../2026-12-30_1447/index.html">Prototipo anterior (solo referencia de formato)</a></p>
+  <h1>Informes de IA: resumen y detalle</h1>
+  <p>Prototipo basado en el estado actual de HealthManager: Material 3 Expressive, jerarquía de superficies actual,
+    tema claro/oscuro del sistema y la pantalla de informe ya implementada. El contenido de salud es inventado.</p>
+  <section>
+    <h2>Estados incluidos</h2>
+    <ul>
+      <li><a href="06-ai-report.html#collapsed-light">Informe colapsado, tema claro</a></li>
+      <li><a href="06-ai-report.html#expanded-light">Informe expandido, tema claro</a></li>
+      <li><a href="06-ai-report.html#collapsed-dark">Informe colapsado, tema oscuro</a></li>
+      <li><a href="06-ai-report.html#expanded-dark">Informe expandido, tema oscuro</a></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Decisiones mostradas</h2>
+    <ul>
+      <li>El resumen aparece completo y no se corta con puntos suspensivos.</li>
+      <li>El detalle se abre con un botón de texto de al menos 48 dp, con icono y etiqueta comprensible.</li>
+      <li>La exportación permanece disponible en el estado colapsado.</li>
+      <li>Al expandir aparece más texto en la tarjeta de IA; la lista de detalles existente, incluidos sus datos objetivos y hallazgos, permanece visible y sin cambios.</li>
+    </ul>
+  </section>
+  <p class="note">Referencia funcional: <a href="../../../docs/tasks/P20.md">docs/tasks/P20.md</a> ·<br>
+    Fuente visual: <a href="../../../docs/DESIGN.md">docs/DESIGN.md §14–15</a>.</p>
+</main>
+</html>

@@ -20,6 +20,6 @@ Cloud providers need an API key. The owner is initially the only user.
 ## Consequences
 
 - **A key built into an APK or AAB can be extracted by anyone who has the file.** While decision 1 holds,
-  every build handed to another person (the P20-03 closed track included) carries the owner's keys. Building
+  every build handed to another person (the P21-03 closed track included) carries the owner's keys. Building
   with the three entries empty produces a keyless artifact.
 - Keys are never committed or logged.
