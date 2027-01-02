@@ -201,6 +201,66 @@ class AiPromptBuilderTest {
         assertFailure { ClasspathPromptSource().read("absent.txt") }.messageContains("absent.txt")
     }
 
+    /** The brief text and the detail are two instructions in every request (P20-02, ADR-045). */
+    @Test
+    fun `given each screen then the prompt asks for a summary and for the detailed assessment`() {
+        listOf(false, true).forEach { compact ->
+            screens.forEach { (name, payload) ->
+                val prompt = builder.build(payload, ENGLISH, compact)
+
+                assertThat(prompt).contains("\"summary\"")
+                assertThat(prompt).contains("assessment")
+                assertThat(prompt).contains("at most 200 characters")
+            }
+        }
+    }
+
+    /** A compact answer must not teach the model a wrong topic with its own example. */
+    @Test
+    fun `given the compact format then it carries no fixed topic example and the same enums`() {
+        val compact = builder.build(screens.getValue("dashboard"), ENGLISH, compact = true)
+
+        assertThat(compact).doesNotContain("""{"topic":"sleep",""")
+        assertThat(compact).contains("higher, same, lower, unknown")
+    }
+
+    /** Few steps at 03:00 may be a phone on the table, not a person lying awake: no prompt may claim otherwise. */
+    @Test
+    fun `given any prompt then it never describes waking hours as a measured fact`() {
+        screens.forEach { (name, payload) ->
+            val prompt = builder.build(payload, ENGLISH)
+
+            assertThat(prompt).doesNotContain("in waking hours")
+            assertThat(prompt).doesNotContain("your waking hours")
+        }
+    }
+
+    /** A population figure may arrive only through "General guidance", never as a rule of its own. */
+    @Test
+    fun `given a shape without guidance then the prompt states no population figure`() {
+        listOf("heart_rate_day", "trend_heart_rate", "trend_weight", "weight_entry", "sleep_nap").forEach { name ->
+            val prompt = builder.build(screens.getValue(name), ENGLISH)
+
+            assertThat(prompt).doesNotContain("7 hours or more")
+            assertThat(prompt).doesNotContain("150 minutes")
+            assertThat(prompt).doesNotContain("adults aged")
+        }
+    }
+
+    @Test
+    fun `given a shape without guidance then the prompt never mentions the reference`() {
+        listOf("heart_rate_day", "trend_heart_rate", "trend_weight", "weight_entry", "sleep_nap").forEach { name ->
+            assertThat(builder.build(screens.getValue(name), ENGLISH)).doesNotContain("General guidance (")
+        }
+    }
+
+    @Test
+    fun `given a nap, a heart-rate or a weight report then no training zone is taught`() {
+        listOf("sleep_nap", "heart_rate_day", "trend_heart_rate", "trend_weight", "weight_entry").forEach { name ->
+            assertThat(builder.build(screens.getValue(name), ENGLISH)).doesNotContain("training zone")
+        }
+    }
+
     @Test
     fun `given either size then the request ends ordering the reader's language, after the data`() {
         listOf(false, true).forEach { compact ->

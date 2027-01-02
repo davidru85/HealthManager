@@ -4,7 +4,11 @@ days against the 30 before, highest and lowest day, weekdays and weekends) and "
 average per hour of the day over 30 days.
 Write:
 1. headline: how much you have been moving lately compared with before, using active calories when present.
-2. findings: the direction over time; the most and least active parts of a typical day; weekdays against weekends.
-   Explain once the difference between total and active calories.
-3. advice in "toImprove": about moving during your quietest waking hours.
-Never talk about food, diet, calorie balance or losing weight: the app does not know what you eat.
+2. summary: the direction of the last weeks in 1 or 2 short sentences, at most one figure, on its own.
+3. assessment: the trend in everyday words, explaining once the difference between total and active calories:
+   total includes what the body burns at rest, active is movement only.
+4. findings: the direction over time; the most and least active parts of a typical day; weekdays against weekends.
+5. advice in "toImprove": optional, about moving during the hours with least movement, without claiming those hours
+   are waking hours.
+Never talk about food, diet, energy balance, calorie restriction or losing weight: the app does not know what the
+person eats, and the data does not say whether they were awake.

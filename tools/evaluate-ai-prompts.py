@@ -27,6 +27,8 @@ OPENAI_MODEL = "gpt-6-luna"
 OPENROUTER_MODEL = "deepseek/deepseek-v4.1-flash-1214"
 TOPICS = ["steps", "calories", "sleep", "stages", "heart_rate", "exercise", "weight", "routine", "connection"]
 LIMITS = {"headline": 80, "assessment": 700}
+SUMMARY_LIMIT = 200
+SUMMARY_SENTENCES = 2
 ITEMS = {"wentWell": ("title", "text"), "toImprove": ("title", "text", "advice")}
 ITEM_LIMITS = {"title": 50, "text": 200, "advice": 220}
 BANNED = [
@@ -93,6 +95,9 @@ def problems(answer, data, guidance, language):
         report = None
     if not isinstance(report, dict) or not report.get("headline") or not report.get("assessment"):
         return ["the answer is not a report"]
+    summary = (report.get("summary") or "").strip()
+    if not summary:
+        return ["the answer has no summary"]
     found = []
     findings = report.get("findings", [])
     if len(findings) > 4:
@@ -112,6 +117,10 @@ def problems(answer, data, guidance, language):
 
     for key, limit in LIMITS.items():
         text(key, report.get(key), limit, sentence=key == "assessment")
+    text("summary", summary, SUMMARY_LIMIT, sentence=True)
+    sentences = [part for part in re.split(r"(?<=[.!?…])\s+", summary) if part.strip()]
+    if len(sentences) > SUMMARY_SENTENCES:
+        found.append(f"the summary has {len(sentences)} sentences of {SUMMARY_SENTENCES}")
     for finding in findings:
         text("a finding title", finding.get("title"), 40)
         text("a finding text", finding.get("text"), 220, sentence=True)
@@ -165,12 +174,12 @@ def schema(strict):
     )
     optional = {"type": ["string", "null"] if strict else "string"}
     properties = {
-        "headline": string(), "assessment": string(),
+        "headline": string(), "summary": string(), "assessment": string(),
         **{name: items(*fields) for name, fields in ITEMS.items()},
         "findings": {"type": "array", "items": finding, "minItems": 0, "maxItems": 4},
         "reference": optional, "missing": optional,
     }
-    required = ["headline", "assessment", "wentWell", "toImprove", "findings"]
+    required = ["headline", "summary", "assessment", "wentWell", "toImprove", "findings"]
     return obj(properties, list(properties) if strict else required)
 
 
@@ -227,11 +236,13 @@ PROVIDERS = {"gemini": ("GEMINI_API_KEY", ask_gemini), "openai": ("CHATGPT_API_K
 def self_test():
     data = {"sleep": [{"asleepMinutes": 352, "bedTime": "00:20"}], "weight": [{"value": 80.4}], "steps": 7857}
     good = {
-        "headline": "Dormiste 5 h 52 min", "assessment": "Te acostaste a las 00:20.",
+        "headline": "Dormiste 5 h 52 min", "summary": "Dormiste menos de lo habitual.",
+        "assessment": "Te acostaste a las 00:20.",
         "wentWell": [{"title": "Bien", "text": "80,4 kg y 7.857 pasos."}], "toImprove": [], "findings": [],
     }
     bad = {
-        "headline": "x" * 81, "assessment": "Tienes insomnio.",
+        "headline": "x" * 81, "summary": "Una. Dos. Tres.",
+        "assessment": "Tienes insomnio.",
         "toImprove": [{"title": "t", "text": "Dormiste 999 minutos.", "advice": "Descansa"}],
         "findings": [{"topic": "mood", "title": "t", "text": "x."}],
     }
@@ -239,14 +250,23 @@ def self_test():
     found = " | ".join(problems("```json\n" + json.dumps(bad) + "\n```", data, "", "Spanish (Spain)"))
     for expected in ("81 characters", "insomnio", "999", "unknown topic mood", "cut off: Descansa"):
         assert expected in found, found
+    assert "3 sentences of 2" in found, found
+    for broken, expected in (
+        ({"summary": "", "assessment": "a."}, "no summary"),
+        ({"summary": "x" * 201}, "201 characters of 200"),
+        ({"summary": "Una frase sin punto"}, "cut off"),
+    ):
+        case = dict(good, **broken)
+        assert expected in " ".join(problems(json.dumps(case), data, "", "Spanish (Spain)")), case
     assert problems("You slept well.", data, "", "English") == ["the answer is not a report"]
     timed = {"stepsHourly": [{"hour": 19, "count": 5}], "change": -1.0}
     fine = {
-        "headline": "h", "assessment": "De 19:00 a 20:00 bajó 1,0 kg.",
+        "headline": "h", "summary": "Bajó un poco.", "assessment": "De 19:00 a 20:00 bajó 1,0 kg.",
         "findings": [{"topic": "steps", "title": "t", "text": "Entre las 10:00 y las 12:00."}],
     }
     assert problems(json.dumps(fine), timed, "", "English") == [], problems(json.dumps(fine), timed, "", "English")
-    cut = {"headline": "h", "assessment": "a.", "findings": [{"topic": "steps", "title": "t", "text": "Un pico aislado,"}]}
+    cut = {"headline": "h", "summary": "Un día tranquilo.", "assessment": "a.",
+           "findings": [{"topic": "steps", "title": "t", "text": "Un pico aislado,"}]}
     assert problems(json.dumps(cut), {}, "", "English") == ["a sentence is cut off: Un pico aislado,"]
     names = sorted(path.stem for path in FIXTURES.glob("*.json"))
     assert len(names) == 13, names

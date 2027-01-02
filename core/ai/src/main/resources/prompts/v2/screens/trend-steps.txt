@@ -3,6 +3,9 @@ Data: daily totals (recent days), "weeks" (older weekly averages over the days w
 the last 30 days and of the 30 before, best and lowest day, weekday and weekend averages.
 Write:
 1. headline: are you walking more, less or about the same as before, with the two averages.
-2. findings: the direction over time; weekdays against weekends; how steady the days are; the best day.
-3. advice in "toImprove": based on the weekday or weekend pattern you found, as a small step above the recent average.
-Do not mention any step target.
+2. summary: whether you walk more, less or about the same as before, in 1 or 2 short sentences, at most one figure.
+3. assessment: the direction over the last weeks against your own earlier average, in everyday words.
+4. findings: the direction over time; weekdays against weekends; how steady the days are; the busiest day.
+5. advice in "toImprove": optional, based on the weekday or weekend pattern you found, as a small step above the
+   recent average.
+Do not mention any step target, and do not say that more steps are better.

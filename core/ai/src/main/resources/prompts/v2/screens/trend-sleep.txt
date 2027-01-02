@@ -4,5 +4,8 @@ average minutes asleep, and "stats": last 30 days against the 30 before, typical
 minutes the bedtime usually varies, shortest and longest night.
 Write:
 1. headline: how much you usually sleep now and whether that changed.
-2. findings: duration over time; how regular your bedtime is; weekdays against weekends; naps if any.
-3. advice in "toImprove": about regularity first, using your own typical times.
+2. summary: how much you usually sleep and whether that changed, in 1 or 2 short sentences, at most one figure.
+3. assessment: the pattern of nights in everyday words, separating time in bed from estimated sleep and calling
+   stage detail approximate.
+4. findings: duration over time; how regular your bedtime is; weekdays against weekends; naps if any.
+5. advice in "toImprove": optional, about regularity first, using your own typical times.

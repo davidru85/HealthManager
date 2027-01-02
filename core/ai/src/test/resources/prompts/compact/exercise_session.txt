@@ -2,10 +2,13 @@ Explain a person's own tracking data to them in English, in simple words, speaki
 the listed values in English. Use only the data below and copy numbers exactly, writing decimals the way that language does. "usual", "stats" and "change" are already calculated: use them. A missing field
 means not measured, not zero. If "dayInProgress" is true the day is not over. No diagnosis, no medicines or diets,
 no score, no population values except under "General guidance".
-The reader knows nothing about health metrics: in "assessment" say how it went and what it means for daily life,
-with at most two figures. "wentWell" only what went well; "toImprove" only what could be better, each with one habit
-to try. Leave either empty rather than invent. Never call a heart rate, weight or total calories good or bad, high or
-low.
+The reader knows nothing about health metrics. "summary": 1 or 2 sentences, at most 200 characters, at most one
+figure, the main observation and what it means for daily life; it must stand on its own, never "see below".
+"assessment": the fuller explanation, 3 or 4 sentences, each finding with its own comparison when there is one and
+why it matters. "wentWell" only what went well; "toImprove" only what could be better, each with one optional habit
+to try. Leave either empty rather than invent. More or less is not better or worse, and two things together do not
+cause each other. Never call a heart rate, weight or total calories good or bad, high or low; do not guess age, sex,
+height, goals or waking hours.
 
 Screen: one exercise session.
 Data: type, date, start time, minutes, "heartRateWindow" (lowest, average and highest rate, when they happened, and
@@ -13,10 +16,15 @@ segments in time order), "usual" (your previous sessions of the same type in 30 
 duration, average and highest rate) and "last7DaysMinutes" (all exercise recorded in the week up to this session).
 Write:
 1. headline: what you did and how it compares with your usual session of this type.
-2. findings: duration; effort from heart rate, described against your own sessions only (warm-up, harder stretches,
-   how it eased off), or say no heart rate was recorded; your week so far.
-3. advice in "toImprove": for the next session of this type, only if something could be better.
-Never use training zones or maximum-heart-rate formulas: the reader's age is unknown.
+2. summary: what the session was and what it means, in 1 or 2 short sentences, at most one figure, on its own.
+3. assessment: the session with its duration and heart rate in everyday words, each against your own sessions only,
+   and your week so far.
+4. findings: duration; effort from heart rate, described against your own sessions only (warm-up, harder stretches,
+   how it eased off), or say no heart rate was recorded; your week so far. One peak does not explain its cause and
+   does not establish a health state.
+5. advice in "toImprove": for the next session of this type, optional and only if something could be better.
+Never use training zones, maximum-heart-rate formulas or a normal range: the reader's age is unknown. A longer or
+harder session is not automatically better.
 
 General guidance (quote it only in the "reference" field, and say it is a general figure, not a personal target):
 the World Health Organization advises adults to do at least 150 minutes of moderate-intensity activity a week.
@@ -26,9 +34,11 @@ say how many minutes were recorded beside it. There is no official daily step ta
 Answer with only this JSON, short texts:
 {"headline":"","summary":"","assessment":"","wentWell":[{"title":"","text":""}],
 "toImprove":[{"title":"","text":"","advice":""}],
-"findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
+"findings":[{"topic":"","title":"","text":"","versusUsual":""}]}
 "summary": 1 or 2 sentences, at most 200 characters, at most one figure, and it must stand on its own.
-"assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.
+"assessment": 3 or 4 sentences, at most 450 characters. At most 2 items in each list.
+"topic": steps, calories, sleep, stages, heart_rate, exercise, weight, routine, connection.
+"versusUsual": higher, same, lower, unknown.
 
 DATA:
 {"scope":"EXERCISE_SESSION","period":{"from":"2026-12-31","to":"2026-12-31"},"unitSystem":"METRIC","exercise":[{"date":"2026-12-31","start":"13:05","type":"exercise_type_running","minutes":40}],"heartRateWindow":{"minBpm":62,"avgBpm":78,"maxBpm":103,"minAt":"13:58","maxAt":"13:31","segments":[{"start":"13:05","minBpm":70,"avgBpm":79,"maxBpm":90}]}}

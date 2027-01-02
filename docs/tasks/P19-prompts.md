@@ -22,7 +22,32 @@ text and no guidance.
 Sources read on 2027-01-01: Watson et al., AASM and Sleep Research Society joint consensus statement, *Sleep* 2015;
 38(6):843-844; WHO fact sheet "Physical activity", <https://www.who.int/news-room/fact-sheets/detail/physical-activity>.
 
-## 3. Changing a text
+## 3. What every prompt now requires (phase 20, ADR-045)
+
+`base.txt` and `base-compact.txt` ask for two separate texts: a `summary` of 1 to 2 sentences and at most 200
+characters, with at most one figure, that stands on its own; and the detailed `assessment` with the screen's length.
+Every `screens/<name>.txt` has one numbered step for the summary and one for the assessment, in the screen's own
+words. The rules they all share:
+
+1. The summary states the main observation and its everyday meaning, and no advice unless one clear, low-effort
+   action follows from the data.
+2. The assessment gives, per finding, the observation, the comparison with the reader's own usual when one exists,
+   and why it matters in daily life; a necessary term is explained the first time.
+3. Device data is approximate and may be incomplete; a missing value is not zero; age, sex, symptoms, goals,
+   whether the person was awake, and causes are never inferred.
+4. Comparisons use the reader's own baseline only when it exists and the periods are comparable; too little history
+   is said, not filled in; small differences are ordinary variation; more is not automatically better.
+5. Advice follows from a stated finding, is optional and concrete, and leaves `toImprove` empty when no useful action
+   follows. No treatment, supplement, diet, calorie restriction or numerical target the data does not supply.
+6. Co-movement is not causation: a `connection` finding needs at least 14 shared days and says only that the two
+   measures changed together.
+7. `reference` carries general guidance and nothing else; a nap has no sleep reference, and activity guidance is
+   never reported as met or not met because intensity is unknown.
+
+`output-compact.txt` no longer shows a fixed `"topic":"sleep"` example, which taught the on-device model a wrong
+topic; it lists the nine topics and the four comparison values instead.
+
+## 4. Changing a text
 
 Edit the file, run `./gradlew :core:ai:testDebugUnitTest`, and update the golden files under
 `core/ai/src/test/resources/prompts/` (one full and one compact per screen), which show each request exactly as sent.
