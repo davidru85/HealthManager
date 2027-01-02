@@ -99,14 +99,15 @@ class SleepAssembler(
                 .mapValues { (_, stages) ->
                     stages.fold(Duration.ZERO) { acc, stage -> acc + Duration.between(stage.start, stage.end) }
                 }
+        // Decided per session: one without stages is asleep for its whole span, a staged one only in
+        // its asleep stages.
         val asleepIntervals =
-            if (hasStages) {
-                sessions
-                    .flatMap { it.stages }
-                    .filter { it.type in ASLEEP_STAGES }
-                    .map { it.start to it.end }
-            } else {
-                sessions.map { it.start to it.end }
+            sessions.flatMap { session ->
+                if (session.stages.isEmpty()) {
+                    listOf(session.start to session.end)
+                } else {
+                    session.stages.filter { it.type in ASLEEP_STAGES }.map { it.start to it.end }
+                }
             }
         // Clamped to the night's own span and unioned: overlapping sessions from one app count once.
         val asleep = unionDuration(asleepIntervals.map { (s, e) -> maxOf(s, start) to minOf(e, end) })

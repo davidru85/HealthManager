@@ -206,6 +206,26 @@ class SleepAssemblerTest {
     }
 
     @Test
+    fun `given a staged and an unstaged half then only the recorded awake time is removed`() {
+        val staged =
+            session(
+                id = "a",
+                start = at(23, 0, day = 14),
+                end = at(2, 0),
+                stages =
+                    listOf(
+                        SleepStage(at(23, 0, day = 14), at(1, 0), SleepStageType.DEEP),
+                        SleepStage(at(1, 0), at(2, 0), SleepStageType.AWAKE),
+                    ),
+            )
+        val unstaged = session(id = "b", start = at(2, 30), end = at(6, 0))
+
+        val night = assembler.assemble(listOf(staged, unstaged)).single().night!!
+
+        assertEquals(Duration.ofMinutes(330), night.asleep)
+    }
+
+    @Test
     fun `given two nights on one date then the one longest in bed is the night`() {
         val long = session(id = "long", start = at(23, 0, day = 14), end = at(5, 0))
         val short = session(id = "short", start = at(7, 30), end = at(8, 30))
