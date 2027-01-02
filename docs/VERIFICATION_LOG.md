@@ -441,3 +441,42 @@ Debug build on the phone. One row per check: date, pass or fail, and what was se
 | Rotation while the report is being written | | |
 | Report in Spanish with the phone in Spanish | | |
 | Report in English with the phone in English | | |
+
+## P20-05. The brief and the detailed AI text (phase 20, ADR-045)
+
+**Automated, 2027-01-02:** `python3 tools/evaluate-ai-prompts.py --self-test` reports `self-test passed`, now
+including the summary checks (present, 1–200 characters, at most two sentences); `./gradlew check` is
+`BUILD SUCCESSFUL`. These prove the contract, not the readability of a real answer.
+
+**Owner-run, open:** the provider evaluation below needs the owner's authorized provider configuration, and the
+screen states need an authorized supported phone. A provider without a key stays "not run", never "pass". Fill one
+row per provider and screen prompt with the date and PASS or FAIL; a FAIL becomes a follow-up P20 item before the
+phase closes.
+
+| Run | Provider / model | Screens | Date | Result |
+| --- | --- | --- | --- | --- |
+| Prompt evaluation, Spanish | Gemini | 13 | | |
+| Prompt evaluation, Spanish | OpenAI | 13 | | |
+| Prompt evaluation, Spanish | OpenRouter | 13 | | |
+| Prompt evaluation, English | Gemini | 13 | | |
+| Prompt evaluation, English | OpenAI | 13 | | |
+| Prompt evaluation, English | OpenRouter | 13 | | |
+| On-device report | Gemini Nano | 13 | not run | needs a supported phone |
+
+`python3 tools/evaluate-ai-prompts.py --language "Spanish (Spain)"` writes the raw answers outside the repository
+and prints PASS or FAIL per screen; repeat with `--language "English (United States)" --native-language
+"English (United States)"`.
+
+| Screen state on the phone | Date | Result |
+| --- | --- | --- |
+| Collapsed report, light | | |
+| Collapsed report, dark | | |
+| Expanded report, light | | |
+| Expanded report, dark | | |
+| Both states at 200 % font scale | | |
+| `Show detailed analysis` then `Show summary only`, with TalkBack: the state is announced | | |
+| Rotate while expanded: the detail stays, no new request | | |
+| Another report opens collapsed | | |
+| The whole `Details` list is identical in both states | | |
+| Export as PDF and as Markdown while collapsed: both files hold the summary and the detail | | |
+| The same two files in the other app language | | |
