@@ -572,7 +572,7 @@ Formerly `X-03` (SC-84). Specification: `docs/tasks/P19.md`; decisions ADR-037..
 ### 19.4 Report quality (one-off fourth sub-phase, SC-86)
 
 - [x] **P19-22** Accept ADR-042 and the prompt texts (`docs/tasks/P19-prompts.md`). **Accepted 2027-01-01** by the merge of PR #212.
-- [ ] **P19-23** Verify how each provider returns structured answers (V-23).
+- [~] **P19-23** Verify how each provider returns structured answers (V-23). **State, 2027-01-02:** the documented half is done — section 14 of `docs/tasks/P19.md` names the field each provider takes and V-23b confirms all four still match what the code sends, with the models existing in today's public lists. **Open, owner:** a fresh call per cloud provider on the current models, and the on-device call with `base-compact.txt` and its token count on a supported phone. One dated run per provider already exists (V-23, 2027-01-01); documentation is not a substitute for it.
 - [x] **P19-24** Prompts as replaceable resource files, behaviour unchanged.
 - [x] **P19-25** Consent version 2 and privacy policy. **Open, owner:** publish the policy (`docs/user_actions.md` item 17).
 - [x] **P19-26** App-computed comparison figures in the payload.

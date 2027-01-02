@@ -367,6 +367,25 @@ to `high`, so the app asks for `low`. **Not verified:** that a request under `da
 | OpenAI, `response_format: {type: json_schema, json_schema: {name, strict: true, schema}}` | HTTP 200 with `maxLength`, `maxItems` and null unions, 9.6 s, 1583 in and 1169 out (736 reasoning), all limits kept, correct French. A first attempt got no answer within 90 s. |
 | On-device (ML Kit) | **Not run**: needs a supported phone. Its structured output is experimental and needs `genai-schema` and its KSP compiler, so it is not used: plain JSON asked in the prompt. |
 
+**V-23b, the documented request field per provider, 2027-01-02** (P19-23: documentation read, no calls made). The
+point is that the field the code sends is still the one each provider documents today, so the request shape in
+`docs/tasks/P19.md` section 14 is an observed fact and not a memory.
+
+| Provider | Field the code sends | Documented on 2027-01-02 | Verdict |
+| --- | --- | --- | --- |
+| Gemini, `POST /v1beta/models/{model}:generateContent` | `generationConfig.responseMimeType: application/json` + `responseJsonSchema` | Both in the `GenerationConfig` reference. `responseSchema` is still listed but marked "an internal detail, use `responseJsonSchema` rather than this field", which is what the code does. The structured-output guide now leads with the `interactions` API and `response_format`, which the app does not use. | **Unchanged and correct** |
+| OpenAI, `POST /v1/chat/completions` | `response_format: {type: json_schema, json_schema: {name, strict: true, schema}}` | Still documented: "Structured Outputs via `response_format`" is supported from the `gpt-4o-2024-08-06` snapshots on. The guide's own examples moved to the Responses API with `text.format`, which the app does not use. | **Unchanged and correct** |
+| OpenRouter, `POST /api/v1/chat/completions` | The same `response_format` object, `strict: true` | Documented explicitly for Chat Completions, with `json_schema` carrying `name`, `strict` and `schema`. | **Unchanged and correct** |
+| On-device (ML Kit Prompt API) | No structured-output field: the JSON is asked for in the text, `base-compact.txt` | Its structured output remains experimental and needs `genai-schema` and its compiler, so the decision to ask in plain text stands. | **Unchanged and correct** |
+
+Models the code names exist in today's public lists: `gemini-3.5-flash-lite` in Google's, `gpt-6-luna` in OpenAI's,
+`deepseek/deepseek-v4.1-flash-1214` in OpenRouter's (already V-25). OpenRouter's BYOK page still states that provider
+keys are "securely encrypted and used for all requests routed through the specified provider", which is the claim
+ADR-046(5) rests on.
+
+**Not verified by this entry:** that any of it works end to end on the current models. That is the per-provider call
+the item reserves for the owner, and the table above observes documentation, not an answer.
+
 One call per provider, so none of this is a rate. Gemini also advised limiting screens and said the heart rate rose
 until waking, neither of which is in the data: the night screen text asks how the rate moved even without
 segments (P19-29).
