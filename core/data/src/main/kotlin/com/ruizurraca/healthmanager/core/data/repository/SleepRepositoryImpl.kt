@@ -10,7 +10,6 @@ import com.ruizurraca.healthmanager.core.domain.repository.SleepRepository
 import com.ruizurraca.healthmanager.core.model.SleepDay
 import com.ruizurraca.healthmanager.core.model.SleepDetail
 import com.ruizurraca.healthmanager.core.model.SleepSession
-import com.ruizurraca.healthmanager.core.model.SleepStageGroup
 import com.ruizurraca.healthmanager.core.model.SleepStageSegment
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -77,16 +76,9 @@ class SleepRepositoryImpl
             sessionId: String,
             sessions: List<SleepSession>,
         ): SleepDetail? {
-            val target = sessions.firstOrNull { it.id == sessionId } ?: return null
-            val day = assembler.assemble(sessions).firstOrNull { target.id in it.sessions.map { s -> s.id } }
-            val spans =
-                if (day == null || assembler.isNap(target)) {
-                    listOf(target)
-                } else {
-                    day.sessions.filterNot { assembler.isNap(it) }
-                }
-            val start = spans.minOf { it.start }
-            val end = spans.maxOf { it.end }
+            // The same night the card is computed from: one origin, overlaps counted once.
+            val night = assembler.nightOf(sessions, sessionId) ?: return null
+            val spans = sessions.filter { it.id in night.sessionIds }
             val segments =
                 spans
                     .flatMap { session ->
@@ -104,21 +96,12 @@ class SleepRepositoryImpl
                     .mapValues { (_, list) ->
                         list.fold(Duration.ZERO) { acc, segment -> acc + Duration.between(segment.start, segment.end) }
                     }
-            // A session without stages is asleep for its whole span, as on the card.
-            val unstaged =
-                spans
-                    .filter { it.stages.isEmpty() }
-                    .fold(Duration.ZERO) { acc, session -> acc + Duration.between(session.start, session.end) }
-            val asleep =
-                breakdown.entries
-                    .filter { it.key != SleepStageGroup.AWAKE }
-                    .fold(unstaged) { acc, entry -> acc + entry.value }
             return SleepDetail(
-                wakeDate = day?.date ?: target.wakeDate,
-                start = start,
-                end = end,
-                inBed = Duration.between(start, end),
-                duration = asleep,
+                wakeDate = night.wakeDate,
+                start = night.start,
+                end = night.end,
+                inBed = night.inBed,
+                duration = night.asleep,
                 segments = segments,
                 breakdown = breakdown,
                 startOffsetSeconds = spans.minBy { it.start }.startOffsetSeconds,

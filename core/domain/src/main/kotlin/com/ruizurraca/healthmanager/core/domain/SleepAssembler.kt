@@ -49,6 +49,25 @@ class SleepAssembler(
             }.sortedBy { it.date }
     }
 
+    /**
+     * The night a session's detail shows: its own span for a nap, otherwise the merged night of its
+     * origin that names it. Null when [sessionId] is not among [sessions].
+     */
+    fun nightOf(
+        sessions: List<SleepSession>,
+        sessionId: String,
+    ): SleepNight? {
+        val target = sessions.firstOrNull { it.id == sessionId }
+        return when {
+            target == null -> null
+            isNap(target) -> toNight(listOf(target))
+            else -> {
+                val sameOrigin = sessions.filter { it.originPackage == target.originPackage && !isNap(it) }
+                mergeOrigin(sameOrigin.sortedBy { it.start }).first { sessionId in it.sessionIds }
+            }
+        }
+    }
+
     private fun mergeOrigin(sessions: List<SleepSession>): List<SleepNight> {
         val groups = mutableListOf<MutableList<SleepSession>>()
         sessions.forEach { session ->
