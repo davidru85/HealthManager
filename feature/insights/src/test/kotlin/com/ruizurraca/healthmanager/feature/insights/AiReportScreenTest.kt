@@ -1,6 +1,7 @@
 package com.ruizurraca.healthmanager.feature.insights
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -182,6 +184,16 @@ class AiReportScreenTest {
             figures,
         )
 
+    /** A different report, so the card must start over instead of keeping the first one's expansion. */
+    private fun otherReport() =
+        AiReport(
+            content.copy(headline = "Another report", summary = "Another summary.", assessment = "Another detail."),
+            AiPayload(AiScope.Dashboard, AiPeriod(LocalDate.EPOCH, LocalDate.EPOCH)),
+            AiProviderId.GEMINI,
+            "gemini-x",
+            Instant.EPOCH,
+        )
+
     private val asleep =
         AiTile(
             R.string.ai_tile_asleep,
@@ -205,17 +217,20 @@ class AiReportScreenTest {
         )
 
         composeRule.onNodeWithText("You slept less").performScrollTo().assert(isHeading)
+        shows("About an hour shorter than usual.")
         shows("5 h 52 min")
         shows("Deep: 16 % (usual 17 %)")
         shows("Later bedtime")
         shows("Lower than usual")
+        shows("7 hours or more.")
+        shows("No stages.")
+        expand()
+        shows("Shorter than your usual night.")
         shows("What went well")
         shows("You got up on time.")
         shows("What to improve")
         shows("What you can do")
         shows("Try 23:30 tonight.")
-        shows("7 hours or more.")
-        shows("No stages.")
         shows("Written by an AI from your data. It is not medical advice and may be wrong.")
         shows("Gemini · gemini-x")
     }
@@ -241,6 +256,8 @@ class AiReportScreenTest {
     fun `given a report then the assessment block holds what went well, what to improve and the advice`() {
         render(report(AiReportFigures()))
 
+        scrollTo("ai.report.toggle")
+        composeRule.onNodeWithTag("ai.report.toggle").performClick()
         listOf(
             "You slept less",
             "Shorter than your usual night.",
@@ -253,6 +270,148 @@ class AiReportScreenTest {
         ).forEach { composeRule.onNode(hasText(it) and hasAnyAncestor(hasTestTag("ai.report.hero"))).assertExists() }
     }
 
+    private val hero = hasAnyAncestor(hasTestTag("ai.report.hero"))
+
+    private fun expand() {
+        scrollTo("ai.report.toggle")
+        composeRule.onNodeWithTag("ai.report.toggle").performClick()
+    }
+
+    /** Every item the collapsed card leaves alone: none of these may disappear or move (P20-03). */
+    private fun assertDetailsIntact() {
+        listOf(
+            "5 h 52 min",
+            "Later bedtime",
+            "Lower than usual",
+            "7 hours or more.",
+            "No stages.",
+        ).forEach { shows(it) }
+        scrollTo("ai.report.writer")
+        listOf("ai.report.tile", "ai.report.finding", "ai.report.reference", "ai.report.missing").forEach {
+            composeRule.onNodeWithTag(it).assertExists()
+        }
+        composeRule.onNodeWithTag("ai.report.export").assertExists()
+    }
+
+    @Test
+    fun `given a new report then the summary is shown whole and the detail waits behind one control`() {
+        render(report(AiReportFigures(AccentKey.SLEEP, listOf(asleep))))
+
+        composeRule.onNode(hasText("About an hour shorter than usual.") and hero).assertExists()
+        composeRule.onNode(hasText("You slept less") and hero).assertExists()
+        composeRule.onNodeWithTag("ai.report.toggle").assertTextContains("Show detailed analysis")
+        composeRule.onNode(hasText("Shorter than your usual night.") and hero).assertDoesNotExist()
+        composeRule.onNodeWithText("What went well").assertDoesNotExist()
+        composeRule.onNode(hasText("Try 23:30 tonight.") and hero).assertDoesNotExist()
+        assertDetailsIntact()
+    }
+
+    @Test
+    fun `given a collapsed report when the control is used then only the hero card shows its detail`() {
+        render(report(AiReportFigures(AccentKey.SLEEP, listOf(asleep))))
+
+        expand()
+
+        listOf(
+            "Shorter than your usual night.",
+            "What went well",
+            "You got up on time.",
+            "What to improve",
+            "You went to bed late.",
+            "What you can do",
+            "Try 23:30 tonight.",
+        ).forEach { composeRule.onNode(hasText(it) and hero).assertExists() }
+        composeRule.onNode(hasText("About an hour shorter than usual.") and hero).assertExists()
+        composeRule.onNodeWithTag("ai.report.toggle").assertTextContains("Show summary only")
+        assertDetailsIntact()
+    }
+
+    @Test
+    fun `given an expanded report when it is collapsed again then the whole Details list is still there`() {
+        render(report(AiReportFigures(AccentKey.SLEEP, listOf(asleep))))
+
+        expand()
+        expand()
+
+        composeRule.onNode(hasText("Shorter than your usual night.") and hero).assertDoesNotExist()
+        composeRule.onNode(hasText("About an hour shorter than usual.") and hero).assertExists()
+        assertDetailsIntact()
+    }
+
+    @Test
+    fun `given another report then the card opens collapsed again`() {
+        val loaded = mutableStateOf(report(AiReportFigures(AccentKey.SLEEP, listOf(asleep))))
+        composeRule.setContent {
+            HmTheme {
+                AiReportScreen(AiReportTitle.GENERAL, loaded.value, AiReportActions())
+            }
+        }
+        expand()
+        composeRule.onNode(hasText("Shorter than your usual night.") and hero).assertExists()
+
+        composeRule.runOnIdle { loaded.value = AiReportUiState.Report(otherReport(), AiReportFigures()) }
+
+        composeRule.onNode(hasText("Shorter than your usual night.") and hero).assertDoesNotExist()
+        composeRule.onNodeWithTag("ai.report.toggle").assertTextContains("Show detailed analysis")
+    }
+
+    /** Rotation keeps the card as the reader left it, with no new model request (ADR-045). */
+    @Test
+    fun `given a rotation while expanded then the detail is still shown`() {
+        val loaded = mutableStateOf(report(AiReportFigures(AccentKey.SLEEP, listOf(asleep))))
+        composeRule.setContent {
+            HmTheme {
+                AiReportScreen(AiReportTitle.GENERAL, loaded.value, AiReportActions())
+            }
+        }
+        expand()
+
+        composeRule.runOnIdle { loaded.value = loaded.value.copy(figures = AiReportFigures()) }
+
+        composeRule.onNode(hasText("Shorter than your usual night.") and hero).assertExists()
+        composeRule.onNodeWithTag("ai.report.toggle").assertTextContains("Show summary only")
+    }
+
+    @Test
+    fun `given no points then the expanded card has no empty sections`() {
+        render(
+            AiReportUiState.Report(
+                report(AiReportFigures()).report.copy(
+                    content = content.copy(wentWell = emptyList(), toImprove = emptyList()),
+                ),
+                AiReportFigures(),
+            ),
+        )
+
+        expand()
+
+        composeRule.onNode(hasText("Shorter than your usual night.") and hero).assertExists()
+        composeRule.onNodeWithText("What went well").assertDoesNotExist()
+        composeRule.onNodeWithText("What to improve").assertDoesNotExist()
+    }
+
+    /** The control must say its state to a screen reader, not only to the eye (ADR-045). */
+    @Test
+    fun `given either state then the control announces whether the detail is expanded`() {
+        render(report(AiReportFigures()))
+
+        composeRule.onNodeWithTag("ai.report.toggle").assertIsNotSelected()
+
+        expand()
+
+        composeRule.onNodeWithTag("ai.report.toggle").assertIsSelected()
+    }
+
+    @Test
+    fun `given the summary state then export still carries the whole report`() {
+        render(report(AiReportFigures()))
+
+        openExport()
+        composeRule.onNodeWithText("Markdown").performClick()
+
+        assertEquals(listOf("export MARKDOWN"), events)
+    }
+
     @Test
     fun `given nothing went well then that part is not composed`() {
         render(
@@ -261,6 +420,8 @@ class AiReportScreenTest {
                 AiReportFigures(),
             ),
         )
+
+        expand()
 
         composeRule.onNodeWithText("What went well").assertDoesNotExist()
         composeRule.onNodeWithText("What to improve").assertExists()

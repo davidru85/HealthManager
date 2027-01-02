@@ -4,50 +4,93 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.ruizurraca.healthmanager.core.designsystem.AccentKey
-import com.ruizurraca.healthmanager.core.designsystem.HmCard
 import com.ruizurraca.healthmanager.core.designsystem.HmHeroCard
 import com.ruizurraca.healthmanager.core.designsystem.HmSpacing
-import com.ruizurraca.healthmanager.core.designsystem.HmType
-import com.ruizurraca.healthmanager.core.designsystem.hmGroupPosition
-import com.ruizurraca.healthmanager.core.designsystem.shape
-import com.ruizurraca.healthmanager.core.model.ai.AiComparison
-import com.ruizurraca.healthmanager.core.model.ai.AiFinding
+import com.ruizurraca.healthmanager.core.designsystem.HmTextButton
 import com.ruizurraca.healthmanager.core.model.ai.AiImprovement
 import com.ruizurraca.healthmanager.core.model.ai.AiReport
 import com.ruizurraca.healthmanager.core.model.ai.AiReportContent
 
-/** The report of `docs/tasks/P19.md` §17.3: the assessment first, then everything else as one segmented list. */
+/**
+ * The report of `docs/tasks/P19.md` §17.3 and ADR-045: the brief AI text first, the AI detail on demand, and the
+ * app's own figures and details always visible.
+ */
 @Composable
 internal fun AiReportCards(
     report: AiReport,
     figures: AiReportFigures,
 ) {
-    Assessment(report.content, figures.accent)
+    ReportCards(report, figures)
+}
+
+/**
+ * Everything the report card block holds. [startExpanded] exists for a preview of the expanded state; a generated
+ * report always opens collapsed and the reader's own taps drive it afterwards (ADR-045).
+ */
+@Composable
+internal fun ReportCards(
+    report: AiReport,
+    figures: AiReportFigures,
+    startExpanded: Boolean = false,
+) {
+    Assessment(report.content, figures.accent, startExpanded)
     Details(report.content, figures)
     Caption(stringResource(R.string.ai_disclaimer))
     Caption("${report.provider.displayName()} · ${report.model}", Modifier.testTag("ai.report.writer"))
 }
 
+/**
+ * Only the longer AI-written text opens and closes; the list below is never part of this (ADR-045). The state is
+ * keyed by the report, so a different report starts collapsed without another model request.
+ */
 @Composable
 private fun Assessment(
     content: AiReportContent,
     accent: AccentKey,
+    startExpanded: Boolean,
 ) {
+    var expanded by rememberSaveable(content) { mutableStateOf(startExpanded) }
     HmHeroCard(accent = accent, tag = "ai.report.hero") {
         Heading(content.headline)
-        Body(content.assessment)
-        Points(R.string.ai_went_well, content.wentWell.map { AiImprovement(it.title, it.text, advice = "") })
-        Points(R.string.ai_to_improve, content.toImprove)
+        Body(content.summary)
+        if (expanded) {
+            Body(content.assessment)
+            Points(R.string.ai_went_well, content.wentWell.map { AiImprovement(it.title, it.text, advice = "") })
+            Points(R.string.ai_to_improve, content.toImprove)
+        }
+        Disclosure(expanded = expanded, onToggle = { expanded = !expanded })
+    }
+}
+
+/** Visible words plus a direction, and a state a screen reader announces; never colour or an icon alone. */
+@Composable
+private fun Disclosure(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+) {
+    val text = stringResource(if (expanded) R.string.ai_show_summary else R.string.ai_show_detail)
+    HmTextButton(
+        onClick = onToggle,
+        modifier =
+            Modifier
+                .testTag("ai.report.toggle")
+                .semantics { selected = expanded },
+    ) {
+        // The label is its own text so its words are announced alone; the glyph only points the way.
+        Text(text)
+        Text(if (expanded) "▲" else "▼")
     }
 }
 
@@ -72,78 +115,5 @@ private fun Points(
                 }
             }
         }
-    }
-}
-
-/** The figures, the chart and the model's details: items of one group, `groupGap` apart. */
-@Composable
-private fun Details(
-    content: AiReportContent,
-    figures: AiReportFigures,
-) {
-    val reference = content.reference
-    val missing = content.missing
-    val items =
-        buildList<@Composable (Shape) -> Unit> {
-            figures.tiles.forEach { tile -> add { Tile(tile, it) } }
-            figures.chart?.let { chart -> add { Chart(chart, figures.accent, it) } }
-            content.findings.forEach { finding -> add { Finding(finding, it) } }
-            if (reference != null) {
-                add { shape ->
-                    HmCard(tag = "ai.report.reference", shape = shape) {
-                        Heading(stringResource(R.string.ai_general_guidance))
-                        Body(reference)
-                    }
-                }
-            }
-            if (missing != null) add { HmCard(tag = "ai.report.missing", shape = it) { Body(missing) } }
-        }
-    Column(verticalArrangement = Arrangement.spacedBy(HmSpacing.groupGap)) {
-        items.forEachIndexed { index, item -> item(hmGroupPosition(index, items.size).shape()) }
-    }
-}
-
-@Composable
-internal fun Heading(text: String) {
-    Text(
-        text = text,
-        style = HmType.titleMedium,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.semantics { heading() },
-    )
-}
-
-@Composable
-internal fun Body(text: String) {
-    Text(text = text, style = HmType.body, color = MaterialTheme.colorScheme.onSurface)
-}
-
-@Composable
-internal fun Caption(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Text(text = text, style = HmType.caption, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
-}
-
-@Composable
-private fun Label(text: String) {
-    Text(text = text, style = HmType.statValue, color = MaterialTheme.colorScheme.onSurface)
-}
-
-@Composable
-private fun Finding(
-    finding: AiFinding,
-    shape: Shape,
-) {
-    HmCard(tag = "ai.report.finding", shape = shape) {
-        if (finding.title.isNotBlank()) Heading(finding.title)
-        Body(finding.text)
-        when (finding.versusUsual) {
-            AiComparison.HIGHER -> R.string.ai_finding_higher
-            AiComparison.SAME -> R.string.ai_finding_same
-            AiComparison.LOWER -> R.string.ai_finding_lower
-            AiComparison.UNKNOWN -> null
-        }?.let { Caption(stringResource(it)) }
     }
 }

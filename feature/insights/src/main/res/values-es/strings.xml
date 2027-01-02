@@ -72,6 +72,8 @@
     <string name="ai_disclaimer">Escrito por una IA a partir de tus datos. No es un consejo médico y puede equivocarse.</string>
     <string name="ai_went_well">Lo que ha ido bien</string>
     <string name="ai_to_improve">Lo que puedes mejorar</string>
+    <string name="ai_show_detail">Ver análisis detallado</string>
+    <string name="ai_show_summary">Mostrar solo el resumen</string>
     <string name="ai_how_to_improve">Qué puedes hacer</string>
     <string name="ai_export_title">Informe de salud</string>
     <string name="ai_export_figures">Tus cifras</string>
