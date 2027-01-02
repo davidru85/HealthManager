@@ -9,7 +9,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-private val REQUIRED = listOf("headline", "assessment", "wentWell", "toImprove", "findings")
+private val REQUIRED = listOf("headline", "summary", "assessment", "wentWell", "toImprove", "findings")
 private val OPTIONAL = listOf("reference", "missing")
 
 /** The JSON Schema of `output.txt`, for the providers that can be held to one (V-23). */
@@ -18,6 +18,7 @@ internal object AiAnswerSchema {
     fun of(strict: Boolean): JsonObject =
         objectSchema(if (strict) REQUIRED + OPTIONAL else REQUIRED) {
             putJsonObject("headline") { string() }
+            putJsonObject("summary") { string() }
             putJsonObject("assessment") { string() }
             putJsonObject("wentWell") { array(min = 0, max = MAX_POINTS) { strings("title", "text") } }
             putJsonObject("toImprove") { array(min = 0, max = MAX_POINTS) { strings("title", "text", "advice") } }

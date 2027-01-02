@@ -66,7 +66,8 @@ class CloudProvidersTest {
     ) = OpenRouterProvider(aiHttpClient(engine), { key }, clock)
 
     private val answer =
-        """{"headline":"H","assessment":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
+        """{"headline":"H","summary":"S","assessment":"S",""" +
+            """"findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
     private val quoted = JsonPrimitive(answer).toString()
 
     // Gemini may split one answer into several parts.
@@ -78,6 +79,7 @@ class CloudProvidersTest {
     private val content =
         AiReportContent(
             "H",
+            "S",
             "S",
             emptyList(),
             emptyList(),

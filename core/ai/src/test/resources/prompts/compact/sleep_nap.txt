@@ -15,8 +15,10 @@ Write:
 3. advice in "toImprove": at most 1, only if a late or long nap may be related to the next bedtime, said as a possibility.
 
 Answer with only this JSON, short texts:
-{"headline":"","assessment":"","wentWell":[{"title":"","text":""}],"toImprove":[{"title":"","text":"","advice":""}],
+{"headline":"","summary":"","assessment":"","wentWell":[{"title":"","text":""}],
+"toImprove":[{"title":"","text":"","advice":""}],
 "findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
+"summary": 1 or 2 sentences, at most 200 characters, at most one figure, and it must stand on its own.
 "assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.
 
 DATA:

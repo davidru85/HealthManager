@@ -161,6 +161,7 @@ class AiReportScreenTest {
     private val content =
         AiReportContent(
             headline = "You slept less",
+            summary = "About an hour shorter than usual.",
             assessment = "Shorter than your usual night.",
             wentWell = listOf(AiPoint("Steady wake time", "You got up on time.")),
             toImprove = listOf(AiImprovement("Bedtime", "You went to bed late.", "Try 23:30 tonight.")),

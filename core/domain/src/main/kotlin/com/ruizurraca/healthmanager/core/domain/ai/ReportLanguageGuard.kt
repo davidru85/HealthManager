@@ -45,7 +45,7 @@ class ReportLanguageGuard(
         val titles =
             content.wentWell.map { it.title } + content.toImprove.map { it.title } + content.findings.map { it.title }
         val body =
-            listOf(content.headline, content.assessment) +
+            listOf(content.headline, content.summary, content.assessment) +
                 content.wentWell.map { it.text } +
                 content.toImprove.flatMap { listOf(it.text, it.advice) } +
                 content.findings.map { it.text } +

@@ -39,6 +39,7 @@ class ReportDocumentTest {
     private val content =
         AiReportContent(
             headline = "You slept less",
+            summary = "About an hour shorter than usual.",
             assessment = "Shorter than usual.",
             wentWell = listOf(AiPoint("Wake time", "Steady.")),
             toImprove = listOf(AiImprovement("Bedtime", "Late.", "Try 23:30.")),

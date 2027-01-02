@@ -52,7 +52,9 @@ Medicine and Sleep Research Society). The app does not know the reader's age. It
 
 Answer with one JSON object and nothing else, with these keys:
 - "headline": string, at most 80 characters.
-- "assessment": string, 4 to 7 sentences, at most 700 characters.
+- "summary": string, 1 or 2 sentences, at most 200 characters: the main observation and what it means in daily life.
+  It must stand on its own, with at most one figure and no "see below".
+- "assessment": string, 4 to 7 sentences, at most 700 characters: the fuller explanation.
 - "wentWell": 0 to 3 objects, each with "title" (at most 50 characters) and "text" (at most 200 characters).
 - "toImprove": 0 to 3 objects, each with "title" (at most 50 characters), "text" (at most 200 characters) and
   "advice" (at most 220 characters: what to do, when, and why).

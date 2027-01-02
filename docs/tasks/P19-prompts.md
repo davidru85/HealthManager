@@ -15,7 +15,7 @@ text and no guidance.
 | `screens/<name>.txt` | one per row of section 4 |
 | `reference/sleep.txt` | `dashboard`, `trend-sleep`, `sleep-night` |
 | `reference/activity.txt` | `dashboard`, `trend-exercise`, `exercise-session` |
-| `output.txt`, `output-compact.txt` | every request |
+| `output.txt`, `output-compact.txt` | every request; both require `summary` and the detailed `assessment` |
 
 ## 2. Sources of the general guidance (the only population values)
 

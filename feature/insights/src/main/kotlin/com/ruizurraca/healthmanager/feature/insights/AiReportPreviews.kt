@@ -63,6 +63,7 @@ private val PREVIEW_REPORT =
         content =
             AiReportContent(
                 headline = "You slept less than usual",
+                summary = "You slept about an hour less than usual last night.",
                 assessment = "You slept less than you usually do, so you may feel more tired today.",
                 wentWell = listOf(AiPoint("Steady wake time", "You got up at your usual time.")),
                 toImprove = listOf(AiImprovement("Later bedtime", "You went to bed late.", "Try 23:30 tonight.")),

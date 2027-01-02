@@ -7,7 +7,8 @@ class AiReportTest {
     private fun content(
         headline: String,
         assessment: String,
-    ) = AiReportContent(headline, assessment, emptyList(), emptyList(), emptyList(), null, null)
+        summary: String = "a",
+    ) = AiReportContent(headline, summary, assessment, emptyList(), emptyList(), emptyList(), null, null)
 
     @Test
     fun `given a blank headline then the content is rejected`() {
@@ -17,5 +18,10 @@ class AiReportTest {
     @Test
     fun `given a blank assessment then the content is rejected`() {
         assertFailsWith<IllegalArgumentException> { content("h", " ") }
+    }
+
+    @Test
+    fun `given a blank summary then the content is rejected`() {
+        assertFailsWith<IllegalArgumentException> { content("h", "a", " ") }
     }
 }

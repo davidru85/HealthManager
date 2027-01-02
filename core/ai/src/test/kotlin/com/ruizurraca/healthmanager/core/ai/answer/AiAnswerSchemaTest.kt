@@ -3,7 +3,9 @@ package com.ruizurraca.healthmanager.core.ai.answer
 import assertk.assertThat
 import assertk.assertions.containsAtLeast
 import assertk.assertions.doesNotContain
+import assertk.assertions.isEqualTo
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 
@@ -19,6 +21,24 @@ class AiAnswerSchemaTest {
                     .map { it.jsonPrimitive.content }
 
             assertThat(required).containsAtLeast("headline", "assessment", "wentWell", "toImprove", "findings")
+        }
+    }
+
+    /** A required brief text of its own: the screen never cuts the detailed assessment to get it (ADR-045). */
+    @Test
+    fun `given either schema then the summary is required and the detailed keys are unchanged`() {
+        listOf(false, true).forEach { strict ->
+            val properties = AiAnswerSchema.of(strict).getValue("properties").jsonObject
+
+            assertThat(properties.keys)
+                .containsAtLeast("headline", "summary", "assessment", "wentWell", "toImprove", "findings")
+            assertThat(
+                properties
+                    .getValue("summary")
+                    .jsonObject
+                    .getValue("type")
+                    .jsonPrimitive.content,
+            ).isEqualTo("string")
         }
     }
 

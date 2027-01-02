@@ -28,8 +28,10 @@ adults aged 18 to 60 are advised to sleep 7 hours or more a night on a regular b
 Medicine and Sleep Research Society). The app does not know the reader's age. It applies to night sleep, not naps.
 
 Answer with only this JSON, short texts:
-{"headline":"","assessment":"","wentWell":[{"title":"","text":""}],"toImprove":[{"title":"","text":"","advice":""}],
+{"headline":"","summary":"","assessment":"","wentWell":[{"title":"","text":""}],
+"toImprove":[{"title":"","text":"","advice":""}],
 "findings":[{"topic":"sleep","title":"","text":"","versusUsual":"same"}]}
+"summary": 1 or 2 sentences, at most 200 characters, at most one figure, and it must stand on its own.
 "assessment": 3 or 4 sentences. At most 2 items in each list. "versusUsual": higher, same, lower, unknown.
 
 DATA:

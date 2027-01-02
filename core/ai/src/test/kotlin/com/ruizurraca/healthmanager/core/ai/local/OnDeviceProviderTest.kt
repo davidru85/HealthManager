@@ -40,7 +40,8 @@ private class FakeOnDeviceModel : OnDeviceModel {
     var limit = 4_000
     var promptTokens = 1_000
     var answer =
-        """{"headline":"H","assessment":"S","findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
+        """{"headline":"H","summary":"S","assessment":"S",""" +
+            """"findings":[{"topic":"steps","title":"T","text":"X","versusUsual":"same"}]}"""
     var error: Throwable? = null
 
     /** What it answers when asked to translate; null repeats [answer]. */
@@ -77,6 +78,7 @@ class OnDeviceProviderTest {
     private val content =
         AiReportContent(
             "H",
+            "S",
             "S",
             emptyList(),
             emptyList(),

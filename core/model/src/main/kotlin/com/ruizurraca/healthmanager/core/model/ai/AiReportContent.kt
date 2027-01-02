@@ -24,9 +24,15 @@ data class AiImprovement(
     val advice: String,
 )
 
-/** What the model wrote, in the reader's language. The figures shown with it come from [AiReport.facts]. */
+/**
+ * What the model wrote, in the reader's language. The figures shown with it come from [AiReport.facts].
+ *
+ * [summary] and [assessment] are two separate texts, never one cut from the other (ADR-045): the screen shows
+ * [summary] whole and the detail on demand, and an export always carries both.
+ */
 data class AiReportContent(
     val headline: String,
+    val summary: String,
     val assessment: String,
     val wentWell: List<AiPoint>,
     val toImprove: List<AiImprovement>,
@@ -36,6 +42,7 @@ data class AiReportContent(
 ) {
     init {
         require(headline.isNotBlank()) { "a report needs a headline" }
+        require(summary.isNotBlank()) { "a report needs a summary" }
         require(assessment.isNotBlank()) { "a report needs an assessment" }
     }
 }
