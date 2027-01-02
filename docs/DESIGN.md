@@ -962,6 +962,9 @@ The report, top to bottom:
    offers "PDF", "Markdown" and "Cancel"; then Android's share sheet. Both formats always include the summary and
    the full detailed report, independent of expansion state. A file that cannot be written is said in the error
    colour under the button.
+4. **The file shows what the screen shows (P20-06):** the figures as a table *and* as comparison bars, the chart
+   drawn as bars (or one stacked bar for sleep stages), each bar with its value in words beside it. Markdown uses
+   plain `█` cells so a reader without a renderer loses no shape and no number. The filename carries no health value.
 
 Expansion is UI state only: it does not call the model again, is retained across configuration changes for the same
 report, and resets when a different report is loaded. It affects only detail inside the top AI card; the existing

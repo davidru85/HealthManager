@@ -64,7 +64,20 @@ object PdfReport {
             is ReportBlock.Table ->
                 listOf(row(block.header, paint(BODY_SIZE, bold = true))) +
                     block.rows.map { row(it, paint(BODY_SIZE)) }
+            is ReportBlock.Bar -> bar(block)
+            is ReportBlock.StackedBar -> listOf(stacked(block))
         } + Strip(GAP) {}
+
+    /** The label and its value, then the bar: [ReportBlock.Bar.sentence] is drawn under it when there is one. */
+    private fun bar(block: ReportBlock.Bar): List<Strip> {
+        val texts = lines("${block.label}: ${block.value}", paint(BODY_SIZE, bold = true))
+        val drawing = Strip(ReportBars.ONE_ROW) { with(ReportBars) { one(block.fraction, WIDTH) } }
+        val sentence = block.sentence?.let { lines(it, paint(BODY_SIZE - 1f)) }.orEmpty()
+        return texts + drawing + sentence
+    }
+
+    private fun stacked(block: ReportBlock.StackedBar): Strip =
+        Strip(BAR_HEIGHT) { with(ReportBars) { stacked(block.segments, WIDTH) } }
 
     private fun paint(
         size: Float,
