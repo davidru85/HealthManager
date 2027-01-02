@@ -363,7 +363,7 @@ Single scrolling list under an `HmScreenHeader` with a back button. Each section
 
 | Section | Rows |
 | --- | --- |
-| Sync | Last sync + status per type (six rows with icon, `Synced 3 h ago` / error / `Permission needed`); `Sync now` button; `Sync frequency` (15 min / 1 h / 2 h / 4 h; default 4 h) | The rows say `Syncing…` only for a run the surface shows: a user-requested run always, an automatic one only while that type's cache is at least seven days old. `Sync now` is disabled only while a run the user started is in flight; during an automatic run the policy hides it stays enabled, and a tap joins that run and makes it visible (P17-02).
+| Sync | Last sync + status per type (six rows with icon, `Synced 3 h ago` / error / `Permission needed`); `Sync now` button; `Sync frequency` (15 min / 1 h / 2 h / 4 h; default 1 h) | The rows say `Syncing…` only for a run the surface shows: a user-requested run always, an automatic one only while that type's cache is at least seven days old. `Sync now` is disabled only while a run the user started is in flight; during an automatic run the policy hides it stays enabled, and a tap joins that run and makes it visible (P17-02).
 | Data | `Source priority` per type (reorderable list of the apps writing that type); `Units` (shows the regional default) |
 | Access | `Granted permissions` summary; `Open Health Connect settings`; `Unlink from Health Connect` (confirmation dialog) |
 | Privacy | `Privacy policy`; `Delete all local data` (confirmation dialog, destructive style) |

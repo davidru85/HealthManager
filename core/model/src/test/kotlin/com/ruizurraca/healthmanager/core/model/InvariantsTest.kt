@@ -82,10 +82,10 @@ class InvariantsTest {
     }
 
     @Test
-    fun `given default settings then the interval is four hours and the history a year`() {
+    fun `given default settings then the interval is one hour and the history a year`() {
         val settings = AppSettings()
 
-        assertEquals(Duration.ofHours(4), settings.syncInterval)
+        assertEquals(Duration.ofHours(1), settings.syncInterval)
         assertEquals(false, settings.onboardingCompleted)
         assertEquals(null, settings.unitsOverride)
     }

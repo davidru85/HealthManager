@@ -169,9 +169,9 @@ class DataWiperTest {
 
             assertEquals(WipeResult.FAILURE, wiper.wipeAllLocalData())
             assertTrue(sync.log.isEmpty() && reminder.log.isEmpty() && retention.log.isEmpty())
-            // The settings were never reset: the interval is still whatever it was.
+            // The settings were never reset: nothing wrote an interval, so the default is read.
             assertEquals(
-                Duration.ofHours(4),
+                Duration.ofHours(1),
                 settings.settings.first().syncInterval,
             )
         }

@@ -126,7 +126,7 @@ Stop immediately and ask when any of these happens. Do not "work around" them.
 | `NAP_MAX_DURATION` | strictly less than 3 hours | ADR-013 |
 | `SPLIT_NIGHT_MAX_GAP` | strictly less than 2 hours | ADR-013 |
 | `SYNC_MAX_RETRIES` | 3 | definition §7 |
-| `DEFAULT_SYNC_INTERVAL` | 4 hours (minimum allowed by WorkManager: 15 minutes) | ADR-031 (was ADR-006: 1 hour) |
+| `DEFAULT_SYNC_INTERVAL` | 1 hour (minimum allowed by WorkManager: 15 minutes) | ADR-047 (supersedes ADR-031 decision 4: 4 hours; ADR-006 had set 1 hour) |
 | `MIN_SYNC_INTERVAL` | 15 minutes | WorkManager; `AppSettings` invariant |
 | `REMINDER_MIN_INTERVAL` | 7 days | P6-05 spec decision |
 | `SLEEP_CROSSCHECK_TOLERANCE` | 60 seconds | SC-24 |
@@ -303,6 +303,7 @@ Phase 11 adds lists per type and details. These rows resolve the spec-only gaps 
 | SC-84 | On 2026-12-31 the owner asked for "After the MVP (P2)" to become Phase 20 and limited it to AI analysis | A **recorded renumbering**. `X-03` → Phase 20 (`P20-01`..`P20-21`, `docs/tasks/P20.md`); the ID `X-03` is retired. `X-00`, `X-02`, `X-04`, `X-05` stay under "Deferred after the MVP". Phase 20 no longer depends on `X-02` or `P19-03` (ADR-037). The `X.md` section for X-03 is replaced by a pointer |
 | SC-83 | The owner asked (2026-12-30) for a new Material 3 Expressive phase before the Play release | A **recorded renumbering**. Old → new: Phase 18 (Google Play release) → Phase 19; release item IDs `P18-NN` → `P19-NN`; sub-phases `18.x` → `19.x`; release spec `docs/tasks/P18.md` → `docs/tasks/P19.md`. The **new** phase 18 reuses the `P18-NN` ids and `docs/tasks/P18.md`, so a `P18-NN` in a commit or pull request dated before this row means today's `P19-NN`. Rows SC-1..SC-82 keep the numbers that were true when written | Resolved 2026-12-30 |
 | SC-81 | ADR-025 kept every list and detail in `:feature:metrics`, and ADR-020 kept the cards in the per-type modules; the owner moved the screens (2026-12-29, D15) | ADR-034 supersedes ADR-025: each list and detail lives in its type's module, the shared chrome in the new `:core:ui`, and each type module owns its card ViewModel. `:feature:metrics` is deleted; its tests and strings move with their screens | Resolved 2026-12-29 |
+| SC-89 | POT-001 of the analysis run `20270102T154119Z`: the stated product requirement asks for an approximately hourly, configurable background sync, while ADR-031 decision 4 and every document that repeated it said 4 hours. The owner resolved it on 2027-01-02 in favour of the requirement | ADR-047 supersedes decision 4 of ADR-031 (its today-first, daily-30-day, no-preemption and changes-log-only decisions stand). The default is 1 hour in `DomainConstants`, `AppSettings`, `SettingsKeys` and the Settings screen, it stays configurable at 15 min / 1 h / 2 h / 4 h, and a stored choice is kept with no migration. The definition's No. 6 row and decision log, `DESIGN.md` §6.2, `SYNC_ENGINE.md` §7 and this file's §4.3 carry the new value | Resolved 2027-01-02 |
 
 ## 6. Verifying library facts (do this, never guess)
 

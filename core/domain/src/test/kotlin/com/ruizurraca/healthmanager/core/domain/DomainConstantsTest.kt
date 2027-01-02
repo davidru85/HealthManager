@@ -16,7 +16,7 @@ class DomainConstantsTest {
         assertEquals(Duration.ofDays(30), DomainConstants.NO_HISTORY_WINDOW)
         assertEquals(Duration.ofDays(30), DomainConstants.INITIAL_IMPORT_RANGE)
         assertEquals(3, DomainConstants.SYNC_MAX_RETRIES)
-        assertEquals(Duration.ofHours(4), DomainConstants.DEFAULT_SYNC_INTERVAL)
+        assertEquals(Duration.ofHours(1), DomainConstants.DEFAULT_SYNC_INTERVAL)
         assertEquals(Duration.ofMinutes(15), DomainConstants.MIN_SYNC_INTERVAL)
         assertEquals(500, DomainConstants.IN_CLAUSE_CHUNK)
         assertEquals(50, DomainConstants.HR_APPLY_CHUNK)

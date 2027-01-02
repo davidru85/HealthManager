@@ -51,7 +51,7 @@ Cross-cutting permissions: `READ_HEALTH_DATA_IN_BACKGROUND` to sync while the ap
 1. **Onboarding and permissions:** Health Connect availability, per-type permission request, rationale screen (mandatory), mandatory background read permission request and optional history permission request.
 2. **Dashboard:** the MVP's only data screen, with all the data for the six types, last sync indicator and status.
 3. **Lists and details per type (phase 11):** six lists (steps, sleep, weight, calories, exercise, heart rate) and five detail screens (steps day, sleep night, exercise session, heart rate day, weight entry), designed after the MVP was declared and now part of the build handed to contacts.
-4. **Settings:** per-type sync status, granted permissions, sync now, sync frequency (4 hours by default), per-type source priority, units, unlink from Health Connect and local data wipe. There is no history-range setting: history depth is loaded from the end of each list (ADR-032).
+4. **Settings:** per-type sync status, granted permissions, sync now, sync frequency (1 hour by default, ADR-047), per-type source priority, units, unlink from Health Connect and local data wipe. There is no history-range setting: history depth is loaded from the end of each list (ADR-032).
 
 ### Out of scope for v1
 
@@ -374,7 +374,7 @@ Buckets that Health Connect does not return are days without data and are stored
 | --- | --- | --- |
 | App comes to the foreground | `ProcessLifecycleOwner` at `ON_START` towards `SyncCoordinator` | If more than 5 minutes have passed since the last success |
 | Pull to refresh or button | ViewModel to use case | Always |
-| Periodic | Unique `PeriodicWorkRequest` (UPDATE policy), every 4 hours by default (ADR-031), adjustable in Settings (15 minutes, 1, 2 or 4 hours) | Background permission granted, feature available and battery not low |
+| Periodic | Unique `PeriodicWorkRequest` (UPDATE policy), every hour by default (ADR-047), adjustable in Settings (15 minutes, 1, 2 or 4 hours) | Background permission granted, feature available and battery not low |
 | Permissions just granted | Onboarding | Immediately |
 | Expiry reminder | `WorkManager` with a local notification | No background permission and 25 days without syncing |
 
@@ -664,7 +664,7 @@ The two-tier import of ADR-030 (`docs/tasks/P14.md`).
 
 ### Phase 15. Today first, load on demand, background freshness
 
-Planned on 2026-12-27 from the owner's manual review: stored data is shown at once, today is synchronised before the previous 30 days, lists show 30 days and load 3 months and then a year on request, and the periodic sync defaults to 4 hours. ADR-031 (today first, previous 30 days once a day, 4-hour default) supersedes part of No. 6 (ADR-006); ADR-032 (history on demand) supersedes ADR-030 and amends No. 9 (ADR-009).
+Planned on 2026-12-27 from the owner's manual review: stored data is shown at once, today is synchronised before the previous 30 days, lists show 30 days and load 3 months and then a year on request, and the periodic sync kept its configurable interval. ADR-031 (today first, previous 30 days once a day) supersedes part of No. 6 (ADR-006); ADR-032 (history on demand) supersedes ADR-030 and amends No. 9 (ADR-009). Since ADR-047 (2 January 2027) the default interval is 1 hour instead of the 4 hours ADR-031 chose.
 
 **Done when:** the items of `docs/tasks/P15.md` are accepted on a device.
 
@@ -810,7 +810,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 | 3 | minSdk | 28 or 34 | Decided: minSdk 34 (Android 14) | Decided |
 | 4 | Room version | 2.8.x or 3.0.x | Decided: Room 3.0.x (`androidx.room3`) | Decided |
 | 5 | `connect-client` version | 1.1.0 stable or 1.2.0 alpha | Decided: 1.1.0 now; move to 1.2.0 once it reaches beta or stable | Decided |
-| 6 | Background sync frequency | 15 minutes, 1 hour or 2 to 4 hours | Decided: 4 hours by default, adjustable in Settings | Decided |
+| 6 | Background sync frequency | 15 minutes, 1 hour or 2 to 4 hours | Decided: 1 hour by default, adjustable in Settings (ADR-047) | Decided |
 | 7 | Background permission denied or unavailable | Block the app or degraded mode | Decided: degraded mode with a persistent notice and a reminder after 25 days | Decided |
 | 8 | Deduplication method for sleep, exercise, heart rate and weight | Source priority, automatic rule or both | Decided: configurable source priority plus overlap detection | Decided |
 | 9 | History depth | 30 days or history permission with a configurable range | Decided: optional history permission; lists load 30 days, then 3 months and a year on request (ADR-032) | Decided |
@@ -847,7 +847,7 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Replacing the old app (13 December 2026):** the old HealthManager's applicationId is reused so the new app replaces it as an update. The steps are in the development plan, section "Replacing the previous HealthManager".
 - **Lesson from the previous design (13 December 2026):** its biggest problem was reading and syncing from Health Connect into Room. The sync engine is the critical piece and is validated first.
 - **minSdk, No. 3 (13 December 2026):** 34 (Android 14). Health Connect ships with the system and the install and update flows disappear.
-- **Frequency, No. 6 (13 December 2026):** hourly by default, adjustable in Settings (WorkManager's minimum for periodic work is 15 minutes). Since ADR-031 (27 December 2026) the default is 4 hours.
+- **Frequency, No. 6 (13 December 2026):** hourly by default, adjustable in Settings (WorkManager's minimum for periodic work is 15 minutes). ADR-031 (27 December 2026) raised the default to 4 hours; ADR-047 (2 January 2027) restored it to 1 hour, so the default is 1 hour again and the four choices are unchanged.
 - **Background permission denied, No. 7 (13 December 2026):** degraded mode with a persistent notice and a local reminder after 25 days.
 - **Deduplication, No. 8 (13 December 2026):** configurable source priority plus overlap detection; rules in the sync engine, section 8.
 - **History, No. 9 (13 December 2026):** optional history permission, 1 year by default. Since ADR-032 the depth is loaded on demand from each list; the 1-year default no longer applies.
@@ -870,8 +870,9 @@ All decisions are closed: the two cross-cutting ones and the 17 numbered ones. T
 - **Charts decision superseded, ADR-029 (24 December 2026):** ADR-022 chose Vico, and no module ever added it. ADR-029 draws the charts of `docs/DESIGN.md` §12 with `Canvas` and adds no dependency, which supersedes ADR-022's decision; the ADR stays as history.
 - **Warm visual language, ADR-029 (24 December 2026, accepted):** the UI adopts the warm palette, hierarchy and charts of the owner's Stitch reference. System fonts and dynamic colour stay (answered by the owner). Implemented by phase 13 (`docs/tasks/P13.md`).
 - **Two-tier history sync, ADR-030 (2026-12-26):** the automatic import covers 30 days; opening a list imports that type's configured range (1 year by default) in the background; the calories list reads 365 days; every list is newest first. No. 9 (history permission optional, 1 year by default) is unchanged. Superseded by ADR-032 on 2026-12-27.
-- **Today first, ADR-031 (2026-12-27, accepted):** every run reads today for all permitted types before the per-type sync, and re-reads the previous 30 days at most once per local day and per type, without moving changes tokens or import cursors; a run already in flight is never preempted. The default background interval is 4 hours and a stored user choice is kept. Supersedes No. 6 (ADR-006) in part.
+- **Today first, ADR-031 (2026-12-27, accepted):** every run reads today for all permitted types before the per-type sync, and re-reads the previous 30 days at most once per local day and per type, without moving changes tokens or import cursors; a run already in flight is never preempted. The default background interval was 4 hours and a stored user choice is kept. Supersedes No. 6 (ADR-006) in part; its interval decision is superseded by ADR-047.
 - **History on demand, ADR-032 (2026-12-27, accepted):** lists show 30 days and load 3 months and then a year from a button at their end, for that type only, remembering the depth; the history permission is asked for by that button and a denial hides it; the history-range setting is removed; charts and detail screens never request older data. Supersedes ADR-030 and amends No. 9 (ADR-009).
+- **Background sync defaults to one hour, ADR-047 (2 January 2027, accepted):** the default interval is back to 1 hour and stays configurable (15 minutes, 1, 2 or 4 hours); a stored choice is kept and no migration rewrites it. Supersedes decision 4 of ADR-031; its today-first, daily-30-day and no-preemption decisions stay in force. POT-001 of the analysis run `20270102T154119Z` raised the contradiction with the stated requirement.
 - **Material 3 Expressive, ADR-036 (30 December 2026):** the owner chose mockup option B for phase 18: tonal warm surfaces instead of card borders (amends ADR-029's flat bordered look), a ten-step shape scale with connected list groups, larger figures, emphasized type, one dashboard column from font scale 1.5 below 600 dp, and container-transform, shared-axis and fade-through transitions with predictive back. Values: `docs/DESIGN.md` section 14.
 - **Phase 16 owner decisions (29 December 2026):** the owner answered the open questions of analysis run `20261228T161529Z`. ADR-033 (heart-rate chunked transactions and the token after the page) relaxes the atomicity principle for heart rate only, and ADR-034 (lists, details and cards per type module, shared UI in `:core:ui`) supersedes ADR-025. The record of every decision and the step-by-step instructions are in `docs/tasks/P16.md`; the items are `BACKLOG.md` phase 16.
 
